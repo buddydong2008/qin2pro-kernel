@@ -2,7 +2,8 @@
 
 | ID | 假设 | 优先级 | 验证方法 | 反证条件 | 状态 |
 |---|---|---|---|---|---|
-| H-001 | 原厂 Qin 2 Pro 内核（4.4.147）与候选 A（ZTE SharkL3 4.4.147）共享 Unisoc 4.4.147 BSP 主体，差异集中在板级 DTS/defconfig/驱动补丁 | 高 | 原厂 boot/recovery 提取 version/config/symbol/字符串 vs A 的 System.map/配置 | A 的关键符号/驱动接口与原厂二进制不兼容或版本子级不同 | OPEN |
+| H-001 | 原厂 Qin 2 Pro 内核（4.4.147）与候选 A（ZTE SharkL3 4.4.147）共享 Unisoc 4.4.147 BSP 主体，差异集中在板级 DTS/defconfig/驱动补丁 | 高 | 原厂 boot/recovery 提取 version/config/symbol/字符串 vs A 的 System.map/配置 | A 的关键符号/驱动接口与原厂二进制不兼容或版本子级不同 | OPEN（E-002：A 已克隆；与 4.14 kx defconfig 差异 333/144 项，尚不能判定与原厂匹配） |
+| H-008 | KevinXu07 4.14.199 的 defconfig/DTS 中的硬件名（focaltech,FT5436、sprd,generic-mipi-panel、SC2703 等）可指示 Qin 2 Pro 的真实器件，但不可直接作配置输入 | 中 | 原厂 DTB/dmesg/i2c 枚举对照 | 原厂 DT compatible 与 kx DTS 不符 | OPEN |
 | H-002 | 原厂固件 PAC（社区镜像 v1.1.x）与实机 build fingerprint/分区表匹配 | 高 | 下载 → 解包 → 核对 fingerprint、分区大小、版本 | fingerprint 不一致 / 解包失败 / 来源不可信 | OPEN |
 | H-003 | 历史 `.dbg/qin*` 设备（qin2pro-1418，Android 11 GSI + Magisk 22）即本项目 Qin 2 Pro，当前可能已解锁 BL | 中 | 实机 getprop ro.product.*、ro.boot.*、ls /dev/block/by-name | 实机型号非 s9863a1h10 或状态与历史不符 | OPEN |
 | H-004 | 原厂 boot 分区 0x2300000 B、recovery 0x2800000 B，boot header v1，pagesize 2048，base 0，ramdisk_offset 0x05400000 | 中 | 实机分区表 + 原厂镜像解包 | 分区大小/header 字段不符 | OPEN |

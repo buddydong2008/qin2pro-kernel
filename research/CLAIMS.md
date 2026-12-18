@@ -51,5 +51,13 @@ CONFIRMED 仅用于与主张匹配的直接证据（本轮无任何 Qin 实机/�
 - 选择 Hadenix 4.4.147 为**工作基线候选**：同 SoC（SharkL3/SC9863A）、同内核版本（4.4.147）、完整树、含 ZTE sharkl3 defconfig 与 sc9863a DTS、adaptive-ts focaltech 驱动结构与第三方 Qin 触摸事实一致。
 - 未证实：与原厂 Qin 内核的 ABI、config、DTS、驱动补丁是否匹配。P1 门槛未过。
 
+## C-011 [OBSERVED] 候选 A 工作树已克隆并解析 defconfig；与 4.14 移植配置差异
+- 克隆 `02656cbf2b9dfde4bbfc8fe584a02e25943d2144` 到 `../qin2pro-kernel-tree`（--depth 1），56050 entries，工作树 942 MB。
+- 解析（scripts/diff_configs.py，exit 0）：hx_defconfig_sharkl3 1291 项，hx_defconfig_A1_EU 1280 项，kx_defconfig（KevinXu07 4.14.199）1480 项；kx 相对 hx 多 333 项少 144 项。
+- kx-only 触摸：`CONFIG_TOUCHSCREEN_FOCALTECH_TS`、`CHIPONE`、`ILITEK_TDDI`、`NVT_SPI`；hx-only 触摸：`CONFIG_TOUCHSCREEN_ADAPTIVE`、`_VENDOR_FOCALTECH`、`_PROPERTIES`（kx defconfig 也保留 ADAPTIVE 两项，见 NOTES-002 注）。
+- 显示：kx 有 `DRM_SPRD`/`DRM_SPRD_GSP`/`DRM_MIPI_DSI`/`DRM_PANEL`；hx 仅 `DRM`/`DRM_BRIDGE`/`FB`/`FB_CMDLINE`。
+- DTS（kx 4.14 对照）：`dsi@63100000`（sprd,dsi-host），`panel { compatible = "sprd,generic-mipi-panel" }`，触摸 `controller = "focaltech,FT5436"`。
+- 结论：两树不同 BSP 代际，不能互用配置；对 H-001 仍为 INCONCLUSIVE。详见 research/NOTES-002.md。
+
 ## C-010 [UNKNOWN] 设备当前状态
 - bootloader 锁/解锁、AVB、槽位、当前系统（GSI 或原厂）、是否存在 Magisk：全部 UNKNOWN，需实机只读采集。

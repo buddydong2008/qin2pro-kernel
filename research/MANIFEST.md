@@ -18,7 +18,17 @@
 | ks_BoardConfig.mk | https://raw.githubusercontent.com/Kscope-Devices/android_device_duoqin_qin2pro/sunflowerleaf/BoardConfig.mk | `dedaac3e1fd148df9a746049987af08f59eb6ecb4d1c2300d30cdca4ebe4be32` |
 | nos_BoardConfig.mk | https://raw.githubusercontent.com/nos1609/qin2pro_devicetree_recovery/android-11/BoardConfig.mk | `07596b75d74a429b5e8ed6a4fb5eca484095e08c07b6361465a3c2d47715178e` |
 | nos_README.md | https://raw.githubusercontent.com/nos1609/qin2pro_devicetree_recovery/android-11/README.md | `9670467cb8420b385c6cf139a9dafc82a673518d14a1a96646aa41398cc723f8` |
+| hx_defconfig_A1_EU | git show HEAD:arch/arm64/configs/sprd_BY_A1_EU_Alpha_sharkl3_defconfig（Hadenix @02656cbf） | 见 SHA256SUMS |
+| hx_defconfig_sharkl3 | git show HEAD:arch/arm64/configs/sprd_sharkl3_defconfig | 见 SHA256SUMS |
+| kx_defconfig | https://raw.githubusercontent.com/KevinXu07/android_kernel_qin_qin2pro/qin2pro-bringup/arch/arm64/configs/lineage_qin2pro_defconfig | 见 SHA256SUMS |
+| kx_merged-sp9863a-1h10.dts | https://raw.githubusercontent.com/KevinXu07/android_kernel_qin_qin2pro/qin2pro-bringup/qin2pro-dtb/merged-sp9863a-1h10.dts | 见 SHA256SUMS |
+
 完整哈希见 `research/evidence/2026-12-19/SHA256SUMS`。
+
+## 2b. 本地源码克隆（2026-12-19 已完成）
+| 树 | 位置 | commit | 文件数 | 体积 |
+|---|---|---|---|---|
+| 候选 A（Hadenix 4.4.147） | `C:/Users/drq-b/dsh/qin2pro-kernel-tree`（独立工作树，不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1） | `git ls-tree -r` 56050 | 工作树 942 MB / .git 159 MB |
 
 ## 3. 源码仓库（未克隆）
 | 仓库 | URL | HEAD / 树 | 备注 |
