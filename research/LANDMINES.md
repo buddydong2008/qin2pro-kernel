@@ -34,3 +34,4 @@
 10. **PAC by Sillage 不可整包刷**：FlashTypeID=1(NAND) vs 实机 eMMC；system 4096 MB vs 3000 MiB；system.img 4,227,117,056 B 超分区；logo 20 vs 3 MiB；NV/IMEI 另一号段；prodvn 空 ext4 / persist 全零。unpac 的 data_crc 不一致是其 32 位长度截断 bug（重算 0x5e0d 匹配），不要误判 PAC 损坏。
 11. **历史日志不等于当前状态**：U-Boot 日志的 `rm67191 read id failed!`、`calc DPI_CLK_SRC failed`，pstore 的 `Internal error: : 96000010 [#1] PREEMPT SMP` 都是历史残留；当前 dmesg 环缓冲从 t≈13161 s 开始（无冷启动 probe）。
 12. **私密数据**：`qin2pro-local/Qin2Pro_HANDOVER.md`、`logs/device/{cmdline,getprop,dmesg,...}`、`device-backup/q2small.tgz` 含 IMEI/MAC/序列号/NV，禁止提交到公库。
+15. **fl_bash 下 post-commit 后台 push 不保证执行**：2026-12-19 commit 5f0903a 触发 hook 后 .git/auto-push.log 无记录、远端未更新；已改为前台 git push origin main 并用 git ls-remote origin -h refs/heads/main 复核。以后每次 commit 后显式前台 push 并核对远端 SHA。
