@@ -1,0 +1,10 @@
+# 大型/专有二进制不入库
+*.pac
+*.img
+*.bin
+*.ko
+*.so
+# 巨型源码树独立工作树
+qin2pro-kernel-tree/
+# 本地临时
+*.tmp

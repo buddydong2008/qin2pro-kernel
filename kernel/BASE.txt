@@ -1,0 +1,11 @@
+# Qin 2 Pro 内核基线记录
+# 状态：工作基线候选已选（D-001），P1 门槛未过；尚未克隆/构建
+
+primary_candidate_repo=https://github.com/Hadenix/android_kernel_zte_sc9863a
+primary_candidate_branch=4.4.147
+primary_candidate_commit=02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+primary_candidate_version=4.4.147
+primary_candidate_defconfigs=sprd_sharkl3_defconfig,sprd_BY_A1_EU_Alpha_sharkl3_defconfig,sprd_BY_A1_Alpha_sharkl3_defconfig,sprd_RU_D_V10_VITA_V1.1_sharkl3_defconfig,sprd_RU_D_V10_VITA_V1.3_sharkl3_defconfig
+
+reference_device_port=https://github.com/KevinXu07/android_kernel_qin_qin2pro@55ba83c0ea43925b2b2421f24c59b80565cdfb90 (4.14.199; reference only, NOT build baseline)
+reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/android-mainline/arch/arm64/boot/dts/sprd/sc9863a.dtsi
