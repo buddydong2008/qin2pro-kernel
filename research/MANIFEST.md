@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-19（E-004 后：PAC 原厂身份静态复核）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/` 与 Pi `/home/pi/spd-tools/qin2pro/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-19（E-005 后：q2p 国际版 build 12117 包静态核查）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -40,6 +40,14 @@
 | device_modules.txt | /proc/modules | — | `bbef1fc12e7559dc6049a09785fd2a237097b0550664e0d4824e2d6ae69eb9ca` |
 | device_input_devices.txt | /proc/bus/input/devices | — | `7daa18566ef9a941a46e2bffad2f9f7480c3d0a53ecf174188334befdab2d762` |
 
+E-004/E-005 静态派生证据（同目录，纯文本已入库；无 IMEI 明文）：
+| 文件 | 内容 | 大小 | SHA-256 |
+|---|---|---|---|
+| pac_identity_static.txt | 国内 PAC 身份/分区/XML/FDL 字符串（E-004） | — | `0bb22f5d7989e9f21058359605df8cfe1ae090ed1459d501260ade9593d53bb0` |
+| q2p_intl_buildprops.txt | q2p 国际版 ZIP/PAC 哈希、三层 build.prop 摘要、ZIP 时间与内容（E-005） | 2936 B | `228e53ba037874b1b3f69d7b06886ba2fd190f33f5d3dc788c4d4941370a3ff7` |
+| q2p_intl_avb_verify.txt | 各镜像哈希/大小、AVB verify_image 结果、vbmeta 顶层/chain/footer/hashtree 参数与局限（E-005） | 5895 B | `2a85b2d1f06c0eda17d20b4e8f1d97fecf33c6b9e41b7fdb7b9069eda709a804` |
+| q2p_intl_nv_summary.txt | 设备 NV 分区哈希、l_modem 三处对比、两版 XML NVBackup 差异、通用 NV blob 哈希（E-005） | 2864 B | `458bb49e7353264c7e1c859c927165afc00228485e5667537c5bb32b79f03134` |
+
 未入库的原始只读日志（含序列号/IMEI/MAC）在 `C:/Users/drq-b/dsh/qin2pro-local/logs/device/`：cmdline、getprop、dmesg（200623 B/2374 行）、kallsyms（1906498 B/48960 行？实测 48809 t/T）、interrupts、iomem、partitions、pm_stats、sys_class、vendor_modules、runtime_fdt.bin、pstore-pmsg-ramoops-0.bin（32756 B）等。
 
 ## 4. 私有二进制材料（不入公库；本机 qin2pro-local/ 与 Pi /home/pi/spd-tools/qin2pro/）
@@ -67,6 +75,26 @@
 | dtb-active（损坏） | 8,388,836 | `2729180e...` | 禁用 |
 | dtb-trim（损坏） | 8,388,608 | `9c6d98ba...` | 禁用 |
 
+## 4a. 私有二进制材料 — q2p 国际版包（E-005；不入公库）
+Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/spd-tools/q2p-intl/q2p/`；PAC 解包 `/home/pi/spd-tools/q2p-intl/extracted/`（unsparse 子目录）；设备只读镜像 `/home/pi/spd-tools/q2p-intl/device/`。
+| 材料 | 大小 (B) | SHA-256 | 说明 |
+|---|---|---|---|
+| q2p国际版系统.zip | 1,473,412,138 | `5390e2791e25ef4d6e1cdbf6ef32afb3fd196333716222fa6b02edd11abbe243` | 含 PAC、ResearchDownload R23.19.3301、SPRD USB 驱动；私有 |
+| s9863a1h10_Natv-user-gms_SHARKL3_9863A_9.pac | 3,551,458,525 | `f3ad3d4e509528deaaecf4338442a5c12d27d10ae89f6ff07b83708222b2ce36` | build 12117 内容；XML 含 FlashTypeID=1/NVBackup 等 |
+| extracted/system.img | 3,145,728,000 | `b2d2343b98c077b6479e64eb23b56a2240879e6e8ac5fb07d7c94d9905fb124d` | SPRD 12117，Android 9；与现网 system 分区同尺寸 |
+| extracted/vendor.img（sparse） | 238,481,640 | `92562f48c58b7a6f108e268ae8c50abf4207322a8d44d16571c8a650f8c21b` | sparse 原始文件 |
+| extracted/unsparse/vendor.img | 419,430,400 | `7920e65531b99ee1badd30cbd9a0abf324290549718292f89b3fa5d84619108f` | unsparse；与设备 vendor 内容一致（仅用户改动差异） |
+| extracted/product.img（sparse） | 1,740,984 | `9973998b5026fbd2d9d3ec9a77c395db51ad40fa601d4416fd308373e5917ce1` | sparse 原始文件 |
+| extracted/unsparse/product.img | 104,857,600 | `6668f4a8aa61bfe026e1532a62769b23d31dd12f75231ea1c4383524c6ecdf98` | unsparse；与设备 product 内容相同 |
+| extracted/boot.img | 36,700,160 | `97a1ca7441910e59bc72527c2b046f741c9fe223f6b4eaa4e212d475a5033b8b` | kernel 9b3e411b...#1 Mar 23 2020；ramdisk_size=0 |
+| extracted/recovery.img | 41,943,040 | `cf5b8caf3f4d51ba0dfba71e47a55b811016e97d0865110ad671c1bc8157e5a9` | 同 kernel；ramdisk 8,009,714 B gzip sha 158f8bdd... |
+| extracted/dtb.img | 8,388,608 | `6367f216993e2fb77bb9837fdfd75ef39eac6fb0cefe4fa438189bded1ec029b` | FDT 153,600 B；与设备 raw/small/dtb 逐字节相同 |
+| extracted/dtbo.img | 8,388,608 | `64387c31b91f80249e9594c34708f7fe562bce7bf67122f16f1547a5edfb80d2` | 与设备 raw/small/dtbo 逐字节相同 |
+| extracted/vbmeta-sign.img | 1,048,576 | `bd46dd13b0472115c2a2893d4fd2af87462a940c07736608f8205f178e25072b` | 与设备 vbmeta_bak 逐字节相同；11 个 chain descriptors |
+| extracted/l_modem 镜像（SC9600_sharkl3_pubcp_VSIM_modem.dat） | — | `92ca9bd86203e91652999b905625956bc814795c4090c66c5a0c3a56b3e9c6fa` | 与设备 l_modem 相同；AVB hash mismatch 三处共有（C-030） |
+| device/vendor_dev.img（设备只读） | 419,430,400 | `61eb69148e0bc1ffbff73bcc45b34c428cf22ec4d0d8fa3300fb8677ce95f811` | vendor 整分区哈希；内容=12117+用户改动 |
+| device/product_dev.img（设备只读） | 104,857,600 | `b444c253dc1e1c7b15f30d327fcf8150c2d00dc24d58424257e02d91a75cc123` | product 整分区哈希；内容与包一致 |
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
@@ -77,7 +105,7 @@
 ## 6. 缺失 / 待收集
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | **PRESENT（内容）** | PAC v1.1.8 解出 system/vendor/product/boot/recovery/dtb/dtbo/vbmeta 为 Qin 2 Pro build 251 原厂发布构建（C-023，E-004）；build 251 vs 设备 vendor build 12117 关系、eMMC 整包刷写/重分区/NV 行为未验证（C-026） |
+| 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | **PRESENT（内容，两套构建）** | ① PAC v1.1.8：Qin 2 Pro build 251（C-023，E-004）；② q2p 国际版包：SPRD build 12117（C-027，E-005），与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（C-028）。两套构建不同，不能混用；整包 eMMC 刷写/重分区/NV 行为未验证（C-026/C-029）；“DuoQin 官方国际版”来源未证明 |
 | 原厂冷启动 dmesg/串口/pstore | MISSING | 当前 /sys/fs/pstore 只有 804 B 历史尾部；dmesg 环缓冲仅 t≈13161 s 后；需用户授权后只读冷重启/串口抓取 |
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
 | aw87339 驱动源码 | MISSING | Hadenix 树缺失；待检索其他 SPRD 树（H-009） |

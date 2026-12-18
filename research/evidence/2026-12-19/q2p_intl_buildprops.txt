@@ -1,0 +1,64 @@
+Evidence E-005: q2p international firmware build props (static, read-only)
+Date: 2026-12-19
+Source archive (Pi, private): /home/pi/spd-tools/q2p国际版系统.zip
+  size 1,473,412,138 B; sha256 5390e2791e25ef4d6e1cdbf6ef32afb3fd196333716222fa6b02edd11abbe243
+Source PAC inside zip: q2p/s9863a1h10_Natv-user-gms_SHARKL3_9863A_9.pac
+  size 3,551,458,525 B; sha256 f3ad3d4e509528deaaecf4338442a5c12d27d10ae89f6ff07b83708222b2ce36
+Extracted images: /home/pi/spd-tools/q2p-intl/extracted/ (unpac -d ../extracted extract ...)
+Commands: sudo -n /sbin/debugfs -R 'cat /system/build.prop' system.img
+          sudo -n /sbin/debugfs -R 'cat /build.prop' unsparse/vendor.img
+          sudo -n /sbin/debugfs -R 'cat /build.prop' unsparse/product.img
+
+== system /system/build.prop (selected) ==
+ro.build.id=PPR1.180610.011
+ro.build.display.id=PPR1.180610.011 release-keys
+ro.build.version.incremental=12117
+ro.build.version.sdk=28
+ro.build.version.release=9
+ro.build.date=Mon Mar 23 17:15:59 CST 2020
+ro.build.date.utc=1584954959
+ro.build.type=user
+ro.build.tags=release-keys
+ro.build.flavor=s9863a1h10_Natv-user
+ro.product.model=s9863a1h10_Natv
+ro.product.brand=SPRD
+ro.product.name=s9863a1h10_Natv
+ro.product.device=s9863a1h10
+ro.product.manufacturer=sprd
+ro.product.locale=en-US
+ro.build.fingerprint=SPRD/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/12117:user/release-keys
+
+== vendor /build.prop (identity fields) ==
+ro.product.first_api_level=28
+ro.vendor.build.date=Mon Mar 23 17:15:59 CST 2020
+ro.vendor.build.date.utc=1584954959
+ro.vendor.build.fingerprint=SPRD/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/12117:user/release-keys
+ro.vendor.build.security_patch=2019-03-05
+ro.product.board=sp9863a_1h10
+ro.board.platform=sp9863a
+ro.product.vendor.manufacturer=sprd
+ro.product.vendor.model=s9863a1h10_Natv
+ro.product.vendor.brand=SPRD
+ro.product.vendor.name=s9863a1h10_Natv
+ro.product.vendor.device=s9863a1h10
+ro.vendor.product.partitionpath=/dev/block/platform/soc/soc:ap-ahb/20600000.sdio/by-name/
+ro.vendor.modem.nv=/dev/spipe_lte1
+ro.vendor.modem.fixnv_size=0x100000
+ro.vendor.modem.runnv_size=0x120000
+ro.vendor.wcn.hardware.product=sharkl3
+ro.treble.enabled=true
+ro.vendor.vndk.version=1
+ro.sf.lcd_density=307
+
+== product /build.prop (identity fields) ==
+ro.product.build.date=Mon Mar 23 17:15:59 CST 2020
+ro.product.build.date.utc=1584954959
+ro.product.build.fingerprint=SPRD/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/12117:user/release-keys
+ro.carrier=oversea
+
+== ZIP contents (summary) ==
+q2p/(Chinese-named)SPRD_NPI_USBDriver_1.4/ (32/64 install/uninstall exe, drivers)
+q2p/ResearchDownload_R23.19.3301/ (ResearchDownload.exe, CmdDloader.exe, dlls, ini, BMAConfig.xml, ...)
+q2p/s9863a1h10_Natv-user-gms_SHARKL3_9863A_9.pac
+ZIP entry timestamps: directories 2021-08-05 15:18-15:24; ResearchDownload.exe 2019-12-19 10:12; PAC entry 2020-03-27 05:35.
+Note: zip entry timestamps are packaging metadata, not an OEM provenance proof.

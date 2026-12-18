@@ -92,9 +92,16 @@ p18 gpsgl           1048576     p36 userdata      57822658048
 - `device-backup/boot-active.img`/`boot-trim.img`/`dtb-active`/`dtb-trim` 由 adb exec-out 文本模式损坏，禁止作为证据（C-013）。
 
 ## 8. UNKNOWN（下一步需材料/操作）
-- 原厂 Android 9 内容已确认：PAC v1.1.8 的 system/vendor/product 为 Qin 2 Pro build 251（2020-11-06，user/release-keys，C-023），含 boot/recovery/dtb/dtbo/vbmeta；但设备当前 vendor 为构建 12117（2020-03-23）、内核 #2（2020-11-07），两者版本关系未明；PAC 整包在 eMMC 现网分区下如何/能否写入（重分区、NV 备份、ResearchDownload 行为）未验证（C-025/C-026）。
+- 原厂 Android 9 内容已确认两套：PAC v1.1.8 为 Qin 2 Pro build 251（2020-11-06，user/release-keys，C-023）；q2p 国际版包为 SPRD build 12117（2020-03-23，user/release-keys，C-027），后者与设备当前 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（C-028）。两者是不同构建，不能混用；设备当前内核 #2（2020-11-07）与两套原厂 kernel 的关系未明；整套包在 eMMC 现网分区下如何/能否写入（重分区、NV 备份、ResearchDownload 行为）未验证（C-025/C-026）。
 - 冷启动 probe 日志（dmesg 早期/串口/pstore）——需用户授权后只读重启或串口抓取。
 - focaltech_touch V2_2 与 V3 哪个与设备二进制一致（需差异符号/反汇编/固件版本）。
 - aw87339 驱动源码来源（Hadenix 缺失）；指纹 silead 是否在其它 SKU 使用。
 - pstore `Internal error 96000010` 的完整调用栈与触发原因（历史残留）。
 - 刷机/救砖协议：仅知 Spreadtrum PAC 通用流程；针对本机由解锁状态经 fastboot 写 boot/dtbo 等可行性、以及 ResearchDownload 仅 eMMC/正确 XML 的恢复方案需另行确认（默认不写实机）。
+
+## 9. E-005：q2p 国际版固件包（build 12117）与设备匹配（2026-12-19）
+- 私有包：Pi `/home/pi/spd-tools/q2p国际版系统.zip`（1,473,412,138 B，sha `5390e279…`），含 `q2p/s9863a1h10_Natv-user-gms_SHARKL3_9863A_9.pac`（3,551,458,525 B，sha `f3ad3d4e…`）、ResearchDownload R23.19.3301、SPRD_NPI_USBDriver_1.4；解包在 `/home/pi/spd-tools/q2p-intl/`。
+- 身份：system/vendor/product 三层指纹 `SPRD/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/12117:user/release-keys`，Android 9/SDK 28/user/release-keys，构建 2020-03-23 17:15:59 CST；product `ro.carrier=oversea`，locale en-US；boot/recovery kernel 4.4.147 #1 Mar 23 2020（sha `9b3e411b…`）。
+- 与现机：dtb `6367f216…`、dtbo `64387c31…`、vbmeta `bd46dd13…`、l_modem `92ca9bd8…` 与设备只读备份逐字节相同；设备 vendor/product build.prop 与包内一致。展树：product 内容相同；vendor 仅设备侧修改 `fstab.s9863a1h10`（`encryptable=aes-256-xts` vs 原厂 `fileencryption=aes-256-xts`，2024-06 改动）并多 3 个用户文件（去 Data 加密挂载 zip、test.txt、v2rayNG apk）。⇒ 当前 vendor 层是 build 12117 stock、非国内 build 251。
+- 风险线索（未验证）：两版 XML 的 IMEI 项均为 `BackupFlag use=0`，校准项 use=1；包内无逐机 l_fixnv/l_runtimenv，只有通用 VSIM NV。仅靠包不能恢复设备唯一 IMEI；整包写入的 NV/IMEI 行为 UNKNOWN，未运行工具、未刷写。
+- 已知异常：l_modem 的 AVB hash 描述符不匹配在国际版、国内 PAC、现机备份三处共有（签名结构通过），不能当作国际版独有篡改或 IMEI bug 归因（C-030）。

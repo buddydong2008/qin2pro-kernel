@@ -1,0 +1,50 @@
+Evidence E-005: AVB static verification for q2p international images (2026-12-19)
+Tool: /tmp/avbtool.py on Pi (from https://android.googlesource.com/platform/external/avb/+/refs/heads/main/avbtool.py?format=TEXT, decoded 207502 B)
+Images: /home/pi/spd-tools/q2p-intl/extracted/ (vendor/product unsparsed to unsparse/ with simg2img before verification)
+
+== sha256sum (selected) ==
+b2d2343b98c077b6479e64eb23b56a2240879e6e8ac5fb07d7c94d9905fb124d  system.img (3,145,728,000 B)
+92562f48c58b7a6f108e268ae8c50abf4207322a8d44d16571c8a650f8c21b  vendor.img (sparse)
+7920e65531b99ee1badd30cbd9a0abf324290549718292f89b3fa5d84619108f  unsparse/vendor.img (419,430,400 B)
+9973998b5026fbd2d9d3ec9a77c395db51ad40fa601d4416fd308373e5917ce1  product.img (sparse)
+6668f4a8aa61bfe026e1532a62769b23d31dd12f75231ea1c4383524c6ecdf98  unsparse/product.img (104,857,600 B)
+97a1ca7441910e59bc72527c2b046f741c9fe223f6b4eaa4e212d475a5033b8b  boot.img (36,700,160 B)
+cf5b8caf3f4d51ba0dfba71e47a55b811016e97d0865110ad671c1bc8157e5a9  recovery.img (41,943,040 B)
+6367f216993e2fb77bb9837fdfd75ef39eac6fb0cefe4fa438189bded1ec029b  dtb.img (8,388,608 B)
+64387c31b91f80249e9594c34708f7fe562bce7bf67122f16f1547a5edfb80d2  dtbo.img (8,388,608 B)
+bd46dd13b0472115c2a2893d4fd2af87462a940c07736608f8205f178e25072b  vbmeta-sign.img (1,048,576 B) [SHA of full file; first bytes are AVB0]
+
+== avbtool verify_image (embedded vbmeta) — PASS ==
+boot.img:      vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct; boot: Successfully verified sha256 hash of boot.img for image of 17360896 bytes
+recovery.img:  vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct; recovery: Successfully verified sha256 hash of recovery.img for image of 25376768 bytes
+dtb.img:       vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct; dtb: Successfully verified sha256 hash of dtb.img for image of 153600 bytes
+dtbo.img:      vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct; dtbo: Successfully verified sha256 hash of dtbo.img for image of 5933 bytes
+system.img:    vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct; system: Successfully verified sha1 hashtree of system.img for image of 3096010752 bytes
+unsparse/vendor.img:  vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct; vendor: Successfully verified sha1 hashtree of unsparse/vendor.img for image of 412729344 bytes
+unsparse/product.img: vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct; product: Successfully verified sha1 hashtree of unsparse/product.img for image of 103116800 bytes
+l_gdsp.bin (sharkl3_pubcp_VSIM_DM_DSP.bin): vbmeta verified; l_gdsp: Successfully verified sha256 hash for image of 5242880 bytes
+l_ldsp.bin (sharkl3_pubcp_VSIM_LTEA_DSP.bin): vbmeta verified; l_ldsp: Successfully verified sha256 hash for image of 3145728 bytes
+pm_sys.bin (sharkl3_cm4.bin): vbmeta verified; pm_sys: Successfully verified sha256 hash for image of 149180 bytes
+
+== l_modem (SC9600_sharkl3_pubcp_VSIM_modem.dat, 26,214,400 B) — HASH MISMATCH, SIGNATURE OK ==
+sha256 digest of /tmp/q2v/l_modem.dat does not match digest in descriptor
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in /tmp/q2v/l_modem.dat
+Descriptor: partition l_modem, image_size 14156208, hash sha256, digest 550b17cde698b9b3b85322c5cf7154c05e473803ce6ba12bcf11f3539961925f, salt 2c3755d77447b976fd2e77149d27db1593ce2c9e78a51937db7fbcc1847260a8
+Cross-check: the same mismatch occurs for the domestic PAC l_modem and for the current-device l_modem backup; see q2p_intl_nv_summary.txt and NOTES-005.md.
+
+== top-level vbmeta-sign.img ==
+avbtool info_image --image vbmeta-sign.img: Minimum libavb version 1.0; Header 256 B; Auth 576 B; Aux 13504 B; Public key (sha1) 2597c218aae470a130f61162feaae70afd97f011; Algorithm SHA256_RSA4096; Rollback Index 0; Flags 0; Release String 'avbtool 1.1.0'
+Descriptors: Chain Partition descriptors for boot(rollback 1), system(3), vendor(4), product(10), dtbo(9), recovery(2), l_modem(5), l_ldsp(6), l_gdsp(7), pm_sys(8); pubkey sha1: boot/dtbo/dtb group ea410c1b46cdb2e40e526880ff383f083bd615d5; system e2c66ff8a1d787d7bf898711187bff150f691d27; vendor 9885bf5bf909e5208dfd42abaf51ad9b104ee117; product 766a95798206f6e980e42414e3cb658617c27daf; recovery d9093b9a181bdb5731b44d60a9f850dc724e2874; l_modem/l_ldsp/l_gdsp/pm_sys e93e7d91ba1a46b81a5f15129b4dc5769bf41f26
+avbtool verify_image --image vbmeta-sign.img: 'vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in .../vbmeta-sign.img'; descriptor verification needs --follow_chain_partitions or --expected_chain_partition (not run), so top-level chain-complete verification is NOT claimed.
+
+== AVB footer details (from avb_inspect.py) ==
+boot.img: original_image_size 17,360,896; vbmeta_offset 17,362,944; vbmeta_size 2,112
+recovery.img: original_image_size 25,376,768; vbmeta_offset 25,378,816; vbmeta_size 2,112
+dtbo.img: original_image_size 5,933; vbmeta_offset 8,192; vbmeta_size 2,112
+dtb.img: original_image_size 153,600
+system hashtree: image_size 3,096,010,752; tree_offset 3,096,010,752; tree_size 24,387,584; data_block_size 4096; hash_block_size 4096; salt 71929dc0332e8eec6f2851b36d215776ef74ecd3; root 789b586b1502ac413f86a18bd942ebdd0cb00273 flags 0
+vendor hashtree: image_size 412,729,344; tree_offset 412,729,344; tree_size 3,260,416; dbs 4096; hbs 4096; salt 3cfbe0d135b392036bed670bd1732705c85d816d; root 41895a5687f9dd41b086f77dc50f2c857eb41440
+product hashtree: image_size 103,116,800; tree_offset 103,116,800; tree_size 819,200; dbs 4096; hbs 4096; salt 0b8a9f8a96e2964d8f8f00ab4ea2e20ea573a472; root b2dd4c3f070d9d10fe7af62ee7f0d58384a255a4
+
+== Limits ==
+AVB checks prove internal cryptographic consistency using keys embedded in the images; they are NOT an independent OEM-provenance proof and the top-level vbmeta chain was not followed end-to-end.

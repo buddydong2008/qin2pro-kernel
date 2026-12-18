@@ -1,9 +1,9 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
-- 更新：2026-12-19（E-004：PAC 原厂身份静态复核；纠正 E-003 对 PAC 的误判）
+- 更新：2026-12-19（E-005：q2p 国际版 build 12117 包静态身份与设备匹配；E-004 的 PAC build 251 仍成立）
 - 仓库：https://github.com/buddydong2008/qin2pro-kernel
-- 当前 HEAD：见 `git log -1`（E-003 文档提交；此前 2609efa E-002 结论）。
-- 当前阶段：**P0 进行中（实机只读证据已取得；原厂 Android 9 固件内容已由 PAC 静态确认；eMMC 整包写入/恢复链未确认）+ P1 条件性通过（候选 A 固定，需适配）**；P2 未开始（用户已授权用 Windows gcloud 的 johnsmith 账号申请云端构建机，尚未使用）；**无构建产物、无实机刷写、无设备写操作**。
+- 当前 HEAD：见 `git log -1`（E-005 文档提交；此前 51c465c E-004 结论）。
+- 当前阶段：**P0 进行中（实机只读证据已取得；两套原厂 Android 9 内容经静态确认：国内 PAC build 251 + q2p 国际版 build 12117；eMMC 整包写入/恢复链/NV 行为未确认）+ P1 条件性通过（候选 A 固定，需适配）**；P2 未开始（用户已授权用 Windows gcloud 的 johnsmith 账号申请云端构建机，尚未使用）；**无构建产物、无实机刷写、无设备写操作**。
 
 ## 1. 本轮新事实（E-003，细节见 research/NOTES-003.md）
 1. 实机经 Pi 10.144.144.2 USB `adb -d` 在线：Qin 2 Pro s9863a1h10，4.4.147 build #2（Sat Nov 7 11:19:39 CST 2020，GCC 4.9.x），GSI Android 11 + Magisk 22，bootloader 真值 unlocked/orange（cmdline）。
@@ -22,7 +22,16 @@
 - 设备为 64GB eMMC（mmcblk0 120,832,000 扇区 = 61,865,984,000 B）；现网 p30 system 3,145,728,000 B、p12 logo 3,145,728 B、p36 userdata 57,822,658,048 B（DEVICE.md 旧表已修正）。
 - PAC XML：`FlashTypeID=1`（0=Nor/1=Nand）、NAND_FDL、YAFFS_IMG2、system 4096 MB、logo 20 MB、userdata 0xFFFFFFFF、NVBackup 块（IMEI use=0、部分校准 use=1）；其余 33 分区同现网。FDL2 二进制含 eMMC 代码路径字符串（`The Emmc partition config was used`、`Find gpt header from user partition,emmc was used`、`The Emmc rpmb partition was used` 等），FDL1 含 vddemmccore/vddsdio ⇒ 不能据 NAND 标签断言不可用于 eMMC。
 - 仍 OPEN：ResearchDownload 是否按 XML 重分区到 4GB/20MB、是否自动选择 eMMC 模式、NV backup 是否生效；任何实机写入仍需授权。
-- 设备当前 vendor 为 SPRD 品牌指纹构建 12117（2020-03-23），与 PAC build 251 同产品不同构建；两者关系未明。
+- 设备当前 vendor 为 SPRD 品牌指纹构建 12117（2020-03-23），与 PAC build 251 同产品不同构建；E-005 已确认设备当前 vendor/product 内容来自 12117 国际版包（见 1b）。
+
+## 1b. E-005：q2p 国际版包静态核查（详情见 research/NOTES-005.md、research/evidence/2026-12-19/q2p_intl_*.txt）
+- 用户上传 `/home/pi/spd-tools/q2p国际版系统.zip`（1,473,412,138 B，sha `5390e279…`）；内含 PAC `s9863a1h10_Natv-user-gms_SHARKL3_9863A_9.pac`（3,551,458,525 B，sha `f3ad3d4e…`）、ResearchDownload R23.19.3301、SPRD USB 驱动 1.4；解包在 Pi `/home/pi/spd-tools/q2p-intl/`。
+- 内容是 build 12117：system/vendor/product 三层指纹 `SPRD/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/12117:user/release-keys`，Android 9/SDK 28/user/release-keys，2020-03-23 17:15:59 CST；product `ro.carrier=oversea`、locale en-US；boot/recovery 内核 4.4.147 #1 Mar 23 2020（kernel sha `9b3e411b…`；boot ramdisk=0，recovery ramdisk 8,009,714 B gzip）；分区表 36 项与现网同尺寸（system 3GB）；未见第三方 GSI/Magisk/su 文件名。
+- AVB 自校验：boot/recovery/dtb/dtbo hash、system/vendor/product sha1 hashtree、l_gdsp/l_ldsp/pm_sys hash 通过；vbmeta 签名结构通过（14,336 B，SHA256_RSA4096，11 个 chain descriptors）。顶层 chain 未完整 follow，未锚定 OEM 根 ⇒ “自洽”已证，“DuoQin 官方国际版”来源 UNKNOWN。
+- 与现机匹配：dtb `6367f216…`、dtbo `64387c31…`、vbmeta `bd46dd13…`、l_modem `92ca9bd8…` 与设备只读备份逐字节相同；设备 vendor/product build.prop 与包内一致；debugfs 展树 product 内容相同，vendor 仅设备侧用户改动（fstab `encryptable` vs 原厂 `fileencryption` + 3 个 2024 文件）。⇒ 当前 vendor 层是 12117 stock，非国内 build 251；国际版包对现机 vendor/硬件层的适配证据优于国内 PAC。
+- 已知异常：l_modem 的 AVB hash 描述符不匹配在国际版、国内 PAC、现机备份三处共有（签名通过）；不是国际版独有，原因 UNKNOWN（C-030）。
+- IMEI/NV：两版 XML 的 IMEI 项均为 `BackupFlag use=0`（校准项 use=1）；国际包无逐机 l_fixnv/runtimenv，只有通用 VSIM NV（nvitem blob 与国内同哈希 `f3dbb4c2…`，deltanv 不同）。仅靠包不能补设备唯一 IMEI；整包刷写是否导致用户听说的“IMEI 无法识别”未验证、未复现、未建立因果（C-029/H-016）。
+- 对 P0 的价值：补齐国内 PAC 缺的 build 12117 stock boot/recovery/system/工具（H-015 CONFIRMED 于材料层面）；不能替代国内 build 251、不能补逐机 NV、不能证明官方发行渠道；未刷写、未运行 ResearchDownload、未重启。
 
 ## 2. 请审计方重点核对
 1. **基线判定**：以 E-003 证据把 Hadenix 4.4.147 固定为工作基线（P1 条件性通过）是否成立？是否有更接近 Qin 原厂的公开 4.4.147 树（DuoQin/Unisoc/ODM）被遗漏？
@@ -33,9 +42,11 @@
 6. **kallsyms 比对局限**：KALLSYMS_ALL=n 下 symcmp 命中率解释是否合理？是否需要反汇编/`__ksymtab` 级证据区分 V2_2/V3 与 BSP 版本？
 7. **PAC 原厂身份**：E-004 用 build.prop（system/vendor/product 三层）+ AVB footer + vbmeta 与设备 vbmeta_bak 哈希一致 + DTB/DTBO 同源，判定 PAC 内容为原厂 Android 9 build 251、by_Sillage 仅为整理者，是否成立？是否需要对 AVB 公钥链/RSA 签名做进一步离线校验？
 8. **eMMC 适配**：XML 的 NAND 标签与 FDL2 的 eMMC 字符串并存；ResearchDownload 是否会自动按 eMMC 处理并按 XML 重分区 system 3GB→4GB、logo 3MB→20MB？NVBackup 是否可靠？请指出最小无实机写入的验证路径。
+9. **E-005 国际版来源身份**：build 12117 三层指纹一致、AVB 自校验通过、与现机 vendor/product/dtb/dtbo/vbmeta/l_modem 匹配，是否足以称为“原厂生产签名固件（内容）”？“DuoQin 官方国际版”如何从外部来源/公钥锚定证明，还是应保持 UNKNOWN？
+10. **IMEI 风险与最小验证**：XML `IMEI BackupFlag use=0` 与包内无逐机 NV，是否足以解释“IMEI 无法识别”传闻？请指出 ResearchDownload R23.19.3301 的 NV 备份/恢复语义、eMMC 模式与最小无实机写入验证方法；l_modem AVB hash mismatch 三处共有应如何登记/排查？
 
 ## 3. 未决主张
-见 [research/CLAIMS.md](research/CLAIMS.md)：C-001..C-026（C-014 改为 REFUTED as stated；C-023 原厂构建 251 CONFIRMED；C-024 64GB eMMC 现网分区 CONFIRMED；C-025 FDL2 eMMC 字符串 vs NAND XML，工具行为 UNKNOWN；C-026 整包 eMMC 刷写/NV 保留 UNKNOWN；H-007/H-009/H-010/H-011/H-013 OPEN）。
+见 [research/CLAIMS.md](research/CLAIMS.md)：C-001..C-031（C-014 改为 REFUTED as stated；C-023 国内 PAC 原厂构建 251 CONFIRMED；C-024 64GB eMMC 现网分区 CONFIRMED；C-025/C-026 工具 eMMC/重分区/NV 行为 UNKNOWN；C-027 q2p 国际版=build 12117 内容 CONFIRMED；C-028 设备 vendor/product 与 12117 一致 CONFIRMED；C-029 IMEI/NV 风险 UNKNOWN；C-030 l_modem hash mismatch 三处共有；C-031 仅自校验/未 full-chain；H-007/H-009/H-010/H-011/H-013/H-016 OPEN）。
 
 ## 4. 已否证 / 降级
 - C-006：nos1609/qin2pro_devicetree_recovery 实为 Realme RMX3231/RMX3235。
@@ -46,12 +57,12 @@
 - boot-active/boot-trim/dtb-active/dtb-trim 作为设备备份 → 否证（exec-out 文本膨胀损坏，C-013）。
 
 ## 5. 最小材料包（本轮）
-- 本仓库 HEAD + research/NOTES-003.md、research/NOTES-004.md、research/DEVICE.md、research/CLAIMS.md、research/MANIFEST.md、research/HYPOTHESES.md、research/LANDMINES.md、kernel/configs/qin2pro-device-4.4.147.config、research/evidence/2026-12-19/（含 SHA256SUMS：dev_dtb/dev_dtbo/dev_runtime/pac_dtb/pac_dtbo.dts、uboot_log、pstore、sizes、modules、input_devices、pac_identity_static.txt）。
-- E-004 私有原件的 SHA-256 见 MANIFEST.md §4（PAC、system/vendor/product/boot/recovery/dtb/dtbo/vbmeta/XML；原件不入公库）。
+- 本仓库 HEAD + research/NOTES-003.md、research/NOTES-004.md、research/NOTES-005.md、research/DEVICE.md、research/CLAIMS.md、research/MANIFEST.md、research/HYPOTHESES.md、research/LANDMINES.md、kernel/configs/qin2pro-device-4.4.147.config、scripts/avb_inspect.py、research/evidence/2026-12-19/（含 SHA256SUMS：dev_dtb/dev_dtbo/dev_runtime/pac_dtb/pac_dtbo.dts、uboot_log、pstore、sizes、modules、input_devices、pac_identity_static.txt、q2p_intl_buildprops.txt、q2p_intl_avb_verify.txt、q2p_intl_nv_summary.txt）。
+- E-004/E-005 私有原件的 SHA-256 见 MANIFEST.md §4/§4a（PAC、system/vendor/product/boot/recovery/dtb/dtbo/vbmeta/XML；q2p 国际版 ZIP/PAC/镜像；原件不入公库）。
 - 私有原件位置与哈希见 MANIFEST.md §4（不入公库，含 IMEI/MAC/serial）。
 - 无镜像产物、无构建日志（P2 未开始）。
 
 ## 6. 需要用户做什么
-- 原厂 Android 9 固件内容已具备（PAC build 251，E-004）；无需再索取。
+- 原厂 Android 9 固件内容已具备两套（PAC build 251 E-004；q2p 国际版 build 12117 E-005）；无需再索取固件，但“DuoQin 官方国际版”来源证明与 ResearchDownload NV 行为如审计方有线索请指出。
 - 如需要冷启动 dmesg/串口日志：授权一次只读冷重启采集（默认只读规则下不擅自重启）。
-- 恢复链确认前不刷写任何分区（本机无任何写授权；AGENTS 默认只读）。P2 云构建已获用户授权（Windows gcloud，johnsmith 账号），尚未使用。
+- 恢复链确认前不刷写任何分区（本机无任何写授权；AGENTS 默认只读）；尤其 IMEI/NV 保全方案未验证前不整包刷写。P2 云构建已获用户授权（Windows gcloud，johnsmith 账号），尚未使用。

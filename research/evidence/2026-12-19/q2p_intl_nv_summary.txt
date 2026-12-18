@@ -1,0 +1,32 @@
+Evidence E-005: NV/IMEI-related static comparison (no IMEI values included), 2026-12-19
+
+== Device current NV-related partition SHA-256 (from Pi qin2pro/device-backup/raw/q2backup) ==
+l_fixnv1      a8fcfbb4a3a228816e50e6a90bc7c3a20a61c5b082132270cd524faf91aa28e9
+l_fixnv2      a8fcfbb4a3a228816e50e6a90bc7c3a20a61c5b082132270cd524faf91aa28e9
+l_runtimenv1  8df9ece69aa8274773c7249de5964185fdc4024b21e6154da135cff9e41859d2
+l_runtimenv2  8df9ece69aa8274773c7249de5964185fdc4024b21e6154da135cff9e41859d2
+l_deltanv     9de82752443d22b0005fdf337bb2f5bc79ee3c65b0b217dd9632cf80b35129b8
+prodvn        23b4bceffaac6d4f65302395f3622c23a4e0f37e710dcfc72a619163836dc893
+persist       b6a0ba241c44e91ecfc760f8b565504bba6e32a6f276ddfce5ca6fe9233a1655
+misc          30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+miscdata      bb94b296de1e9707283d43924896fac75c75b4888c06541a49d7e07ce47aad90
+
+== l_modem cross-comparison ==
+current device l_modem  92ca9bd86203e91652999b905625956bc814795c4090c66c5a0c3a56b3e9c6fa (size 26,214,400 B)
+international PAC l_modem 92ca9bd86203e91652999b905625956bc814795c4090c66c5a0c3a56b3e9c6fa (SC9600_sharkl3_pubcp_VSIM_modem.dat)
+domestic PAC l_modem    a44f0965e81962281481c2edb59b1774b6faa166faa14a3ef932eca37b91f477
+All three show the same avbtool result: embedded vbmeta signature OK, sha256 hash descriptor mismatch (descriptor image_size 14,156,208). Cause UNKNOWN; common packaging/platform quirk rather than an international-only alteration.
+
+== q2p international XML NVBackup ==
+<NVBackup backup="1"> present. NVItem IMEI backup="1" with <BackupFlag use="0">; Calibration/TD_Calibration/LTE_Calibration/LTE_Cali_Band*/W_Calibration/AFC/GSM_Agc_Cali use="1".
+International-only NVItems vs domestic XML: BandSelect(0xA18), WIFI(0x199), MMITest(0x19A), WIFICal1(0x19F), WIFICal2(0x1A0), WIFICal3(0x1A1).
+Domestic-only items include SIMLOCK_* and GSM-related entries (see NOTES-005.md).
+XML NVBackup block length: domestic 7,382 chars; international 8,151 chars.
+
+== Generic NV files bundled in PACs ==
+NV item blob: international sharkl3_pubcp_VSIM_nvitem.bin and domestic ltenvitem.bin sha256 both f3dbb4c23baf79bf0874b2a832a465567eb927e34fe31248abf8c00fd56348cf
+deltanv: international 152bbaf6786c06285dfb5d64d21d29dd74d2a21df64008466fa50fc3f3792cf9; domestic 1c4e65c67704b499b93a6d2b77273cd12aba9c5abe65229732fcaf068457b984
+International package does not contain per-device l_fixnv1/2 or l_runtimenv1/2 images (unpac listing); these are device-specific and exist in the current device backup.
+
+== Interpretation (evidence-based) ==
+The package alone cannot restore a device-unique IMEI. A full flash that erases/writes l_fixnv/l_runtimenv without a tool-side backup/restore could lose IMEI; the XML IMEI BackupFlag use=0 is a risk signal, not proof that the reported IMEI bug occurs. No flash or NV write was performed.

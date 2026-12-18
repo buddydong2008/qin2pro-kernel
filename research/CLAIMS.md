@@ -1,7 +1,7 @@
 # CLAIMS.md — 可追踪主张
 
 状态：OBSERVED（直接观测）/ INFERRED（推断）/ HYPOTHESIS（假设）/ CONFIRMED / REFUTED / UNKNOWN。
-CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取得 Qin 实机只读证据、第三方 PAC 解包物证与设备 /proc/config.gz，见 C-012 起。
+CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取得 Qin 实机只读证据、第三方 PAC 解包物证与设备 /proc/config.gz，见 C-012 起；E-005（q2p 国际版固件包）见 C-027 起。
 
 ## C-001 [OBSERVED] 工程规范已完整读取
 - 主张：项目规范 v1.0 = 用户附件 AGENTS.md，218 行，sha256 `f5568fa2c9a406f66f4b407435996813f6888279e45ac8528d0c9b9fb0a2e5f2`，已原样复制为项目 AGENTS.md。
@@ -124,6 +124,7 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：PAC 解出的 system.img（4,294,967,296 B，sha `8c717ec1…`）、vendor.img（419,430,400 B，sha `f343757f…`）、product.img（104,857,600 B，sha `5a68e8f1…`）均为 Qin/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/251:user/release-keys，Android 9 / SDK 28 / user / release-keys，构建日期 2020-11-06 13:48:52 CST（utc 1604641732）；同 iOS 指纹在三层 build.prop 一致；system 无 su/magisk/phh/daemonsu 文件名；镜像带 AVB footer，vbmeta.img sha `bd46dd13…` 与设备 vbmeta_bak 一致；DTB/DTBO 同源。
 - 证据：`research/evidence/2026-12-19/pac_identity_static.txt`；`research/NOTES-004.md` §1-2；私有原件哈希见 MANIFEST。
 - 反证/替代：build.prop 可伪造；综合 AVB/vbmeta/DTB/DTBO 与设备匹配提高可信度，但尚未做 AVB RSA 链校验。影响：P0 已有原厂内容样本；P2/P3/P4 可作原厂 Android 9 对照。
+- E-005 注：用户另提供的 q2p 国际版包是不同构建线（SPRD 品牌 build 12117，2020-03-23，见 C-027），不改变本条对 v1.1.8 PAC=build 251 的结论，也不能把两套包当成同一构建。
 
 ## C-024 [CONFIRMED] 设备为 64GB eMMC，现网分区与 PAC XML 有 system/logo 两处尺寸差
 - 主张：`/sys/block/mmcblk0/size`=120,832,000 扇区（61,865,984,000 B）；`/proc/partitions` 36 分区，p30 system=3072000 KiB（3,145,728,000 B）、p12 logo=3072 KiB（3,145,728 B）、p36 userdata=56467439 KiB（57,822,658,048 B）、p27 boot=35840 KiB、p28 dtb=8192 KiB、p29 dtbo=8192 KiB、p31 cache=153600 KiB、p32 vendor=409600 KiB、p33 product=102400 KiB、p34/35 vbmeta=1024 KiB。PAC XML 单位 MB：logo=20、system=0x1000（4096）、userdata=0xFFFFFFFF（自动）；其余分区同现网。
@@ -138,3 +139,29 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 ## C-026 [UNKNOWN] PAC eMMC 整包刷写与 NV 保留行为未验证
 - 主张：目前只能确认 PAC 内的 Android 9 镜像内容与现网硬件同源，不能确认整包在本机 eMMC 上可直接写入、是否自动重分区（当前 system 3GB→XML 4GB、logo 3MB→20MB）、是否擦除 userdata、是否保留/恢复 NV/IMEI。
 - 反证条件：版本匹配的 ResearchDownload/PAC 日志证明 eMMC 模式可用且可回退；或离线/真机受控实验验证。影响：P0 恢复链未确认；任何写入保持未授权。
+
+## C-027 [CONFIRMED（内容）；official provenance UNKNOWN] q2p 国际版包内容为完整自洽签名 Android 9 build 12117
+- 主张：Pi `/home/pi/spd-tools/q2p国际版系统.zip`（1,473,412,138 B，sha `5390e279…`）内 PAC（3,551,458,525 B，sha `f3ad3d4e…`）解出的 system/vendor/product 均指向 `SPRD/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/12117:user/release-keys`，Android 9/SDK 28/user/release-keys，构建日期 Mon Mar 23 17:15:59 CST 2020（utc 1584954959），system locale en-US，product `ro.carrier=oversea`，vendor board `sp9863a_1h10`/platform `sp9863a`/first_api_level 28；boot/recovery 内核 banner 为 4.4.147 `#1 Mon Mar 23 17:35:29 CST 2020`（kernel sha `9b3e411b…`，boot ramdisk=0，recovery ramdisk=8,009,714 B gzip）；包内还有 ResearchDownload R23.19.3301 与 SPRD 驱动。现有扫描未见第三方 GSI/Magisk/su 文件名。
+- AVB 自校验：boot/recovery/dtb/dtbo hash、system/vendor/product sha1 hashtree、l_gdsp/l_ldsp/pm_sys hash 均通过（内嵌公钥）；vbmeta 签名结构通过；l_modem 见 C-030；顶层 chain 未完整 follow（C-031）。
+- 证据：`research/NOTES-005.md` §1–§3；`research/evidence/2026-12-19/q2p_intl_buildprops.txt`、`q2p_intl_avb_verify.txt`；私有原件在 Pi `/home/pi/spd-tools/q2p-intl/`。
+- 反证/替代/局限：build.prop 可伪造；品牌是 SPRD 通用而非 Qin；无官方发布说明；未锚定 OEM 根公钥 ⇒ “DuoQin 官方国际版”来源身份 UNKNOWN/INFERRED。影响：作为 build 12117 的 P0 补充材料，不改变 build 251 的 C-023。
+
+## C-028 [CONFIRMED] 设备当前 vendor/product 内容与 q2p 国际版 build 12117 一致；dtb/dtbo/vbmeta/l_modem 逐字节相同
+- 主张：设备只读备份的 dtb sha `6367f216…`、dtbo sha `64387c31…`、vbmeta_bak sha `bd46dd13…`、l_modem sha `92ca9bd8…` 均与 q2p 国际版对应文件相同；当前 `/vendor/build.prop` 与 `/product/build.prop` 为 build 12117 SPRD 指纹（2020-03-23），与包内相同。debugfs 展树显示 product 内容一致（文件树 diff=0，各 1 个文件），vendor 内容仅设备侧用户改动不同：`/etc/fstab.s9863a1h10` 为 `encryptable=aes-256-xts`（包内 `fileencryption=aes-256-xts`，设备侧 mtime 2024-06），以及额外 `NO_去除Data加密挂载参数.zip`、`test.txt`、`v2rayNG_1.8.19_arm64-v8a.apk`；设备 vendor 931 文件 vs 包 928 文件。整分区哈希不同归因于 ext4 元数据/打包布局。
+- 证据：`research/NOTES-005.md` §4；`q2p_intl_nv_summary.txt`；Pi `/home/pi/spd-tools/q2p-intl/device/{vendor_dev,product_dev}.img` 与 `/tmp/q2cmp` 展树结果。
+- 反证/替代：仅证明当前设备上的 vendor/product 来自 12117 代际（且被用户改动），不能证明购买时来源，也不能推定设备未被刷过。影响：当前设备 vendor 层不是国内 build 251；国际版包在 vendor/product/dtb/dtbo/vbmeta/l_modem 上比国内 251 PAC 更贴合现机。
+
+## C-029 [UNKNOWN] q2p 国际版包不包含设备唯一 IMEI/NV；整包刷写对 IMEI 的影响未验证
+- 主张：两版 XML 均有 `<NVBackup backup="1">`，IMEI 项 `<BackupFlag use="0">`，校准项 use=1；国际包未含逐机 l_fixnv1/2、l_runtimenv1/2；只有通用 VSIM NV（nvitem blob 与国内同哈希 `f3dbb4c2…`，deltanv 不同：国际 `152bba…`、国内 `1c4e65…`）。设备唯一 NV 只存在于设备现有备份（q2small 等，哈希见证据文件）。
+- 推断/风险：仅靠 PAC 不能恢复设备唯一 IMEI；若整包流程擦除/覆盖 l_fixnv/l_runtimenv 且工具未可靠备份-恢复，存在 IMEI 丢失风险，与用户听到的“IMEI 无法识别”方向一致。
+- 反证条件：ResearchDownload 文档/日志/受控实验证明 BackupFlag use=0 不导致 NV 丢失，或备份-恢复实测有效。现状：未运行工具、未刷写、未复现 bug ⇒ 因果 UNKNOWN，不得当作已证实原因。影响：禁止无保全备份的整包写入。
+
+## C-030 [OBSERVED] l_modem 的 AVB hash 描述符不匹配在 q2p 国际版、国内 PAC 与现机备份三处共有
+- 主张：`avbtool verify_image` 对 q2p 国际版 l_modem 报 `sha256 digest ... does not match digest in descriptor`（descriptor image_size 14,156,208，期望 digest `550b17cd…`、salt `2c3755d7…`），但 vbmeta footer RSA 签名结构通过；同一失败也出现在国内 PAC 的 l_modem 与设备当前 l_modem 备份。设备与 q2p 国际版 l_modem sha 相同 `92ca9bd8…`（国内 `a44f0965…` 不同）。
+- 证据：`q2p_intl_avb_verify.txt`、`q2p_intl_nv_summary.txt`、`research/NOTES-005.md` §3。
+- 解释：不是国际版独有，不能据此判定被篡改或直接归因 IMEI bug；原因（AVB descriptor 与镜像不匹配的来源）UNKNOWN。影响：AVB 校验需把 l_modem 列为已知异常，并防止误报。
+
+## C-031 [CONFIRMED（仅自校验）] q2p 国际版 vbmeta 顶层 VMeta 自校验通过，但未完成链式校验与 OEM 根锚定
+- 主张：`vbmeta-sign.img`（14,336 B，AVB0，SHA256_RSA4096，flags 0，rollback 0，release avbtool 1.1.0，pubkey sha1 `2597c218…`/sha256 `7728e30f…`，文件 sha `bd46dd13…`）含 11 个 chain descriptors：boot/system/vendor/product/dtbo/recovery/l_modem/l_ldsp/l_gdsp/pm_sys/dtb；`avbtool verify_image --image vbmeta-sign.img` 仅验证了签名结构，各 chain 分区未完整 `--follow_chain_partitions`，且内嵌公钥未锚定到已知 OEM 根。
+- 证据：`q2p_intl_avb_verify.txt`、`research/NOTES-005.md` §3。
+- 影响：AVB 自校验通过支持“包完整自洽”，不等于“DuoQin 官方发行来源”已被证明；后续如需可做 full-chain + 外部公钥来源核对。

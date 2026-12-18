@@ -14,7 +14,10 @@
 | H-010 | 设备 fts_ts 与 Hadenix focaltech_touch_V2_2 或 v3 同一实现；其一可编译后与设备符号/行为一致 | 高 | 差异符号、固件版本（FT5x46 bin）、反汇编 | 两者皆不匹配 ⇒ 需原厂驱动 | OPEN |
 | H-011 | 以设备 config 为目标、在 Hadenix 树上做最小适配（触摸映射、去除 ZTE 专属项、选设备 DTB）可离线编译出可打包内核 | 高 | P2 隔离构建 | 编译失败且根因指向 BSP 不兼容 | OPEN（下一步） |
 | H-012 | 设备运行内核（#2 Nov 7 2020）比 PAC 内核（#1 Nov 6 2020）更接近原厂 Android 9 | 低 | 比对原厂固件 | 原厂版本与 PAC 一致 | **内容层面：PAC 为原厂构建 251（2020-11-06，C-023）；#2（2020-11-07）与设备 vendor build 12117 的来源关系 UNKNOWN** |
-| H-013 | ResearchDownload 可在本机 eMMC 上按 PAC XML 重分区到 system 4GB/logo 20MB 并保留/备份 NV | 高 | 版本匹配工具离线配置/文档/日志验证；实机前不建议写 | 工具拒绝 eMMC 或无法重分区/覆盖 NV 无备份 | **UNKNOWN**：FDL2 含 eMMC 字符串，XML 有 NAND 标签与 NVBackup 块（C-025/C-026） |
+| H-013 | ResearchDownload 可在本机 eMMC 上按 PAC XML 重分区到 system 4GB/logo 20MB 并保留/备份 NV | 高 | 版本匹配工具离线配置/文档/日志验证；实机前不建议写 | 工具拒绝 eMMC 或无法重分区/覆盖 NV 无备份 | **UNKNOWN**：FDL2 含 eMMC 字符串，XML 有 NAND 标签与 NVBackup 块（C-025/C-026）；国际版 XML 的 IMEI BackupFlag 同样 use=0；两版均未实测 |
+| H-014 | 用户提供的 q2p 国际版 zip 是 s9863a1h10 的完整生产签名 Android 9 固件（build 12117，SPRD/s9863a1h10_Natv，2020-03-23），与当前设备 vendor/product、dtb/dtbo/vbmeta、l_modem 同代际 | 高 | 三层 build.prop、AVB 校验、分区尺寸、与设备哈希/展树比对 | 含 GSI/Magisk/root、指纹不一致、分区结构不符或镜像自校验失败 | **CONFIRMED（内容与设备匹配；E-005）**：三层指纹一致、user/release-keys、AVB 自校验通过、dtb/dtbo/vbmeta/l_modem 与设备逐字节相同、vendor/product 内容相同（vendor 仅用户改动）；“DuoQin 官方国际版”来源 UNKNOWN；详见 NOTES-005/C-027/C-028 |
+| H-015 | q2p 国际版包可补齐国内 PAC（build 251）缺少的 build 12117 stock boot/recovery/system/工具，且不改变 build 251 的原厂身份 | 高 | 逐组件身份/哈希/内容与设备对照 | 镜像不是 12117、组件缺失、或与设备分区/内容不符 | **CONFIRMED（静态材料层面；E-005）**：补齐 12117 stock boot/recovery（kernel 9b3e411b…）、3GB system、vendor/product、dtb/dtbo/vbmeta、ResearchDownload R23.19.3301+XML；不能补 251 组件/逐机 NV/官方来源证明；能否直刷仍是 H-013/C-026 UNKNOWN |
+| H-016 | 用户听说的“IMEI 无法识别”bug 由全量刷写该国际版时 NV/IMEI 未备份/未恢复导致 | 中 | ResearchDownload 文档/配置/受控实验；设备 NV 备份恢复演练 | 工具可靠备份恢复 NV，或 use=0 不导致 NV 丢失；或 bug 由其它原因造成 | **OPEN（风险线索，未验证）**：两版 XML 均 IMEI BackupFlag use=0；包内无逐机 l_fixnv/runtimenv；通用 VSIM NV 不能替代设备唯一 IMEI；未运行工具、未刷写、未复现；见 C-029 |
 
 ## 已否证 / 降级
 - 「nos1609/qin2pro_devicetree_recovery 是 Qin 设备树」→ 否证（C-006）。
@@ -22,3 +25,5 @@
 - 「Hadenix adaptive-ts 驱动 = Qin 触摸」→ 否证（C-016：设备无 ats_* 符号，实际 fts_ts）。
 - 「Hadenix rm67191 面板 dtsi 可直接用于 Qin」→ 否证（C-018：分辨率/时序/初始化序列不同）。
 - 「KevinXu07 BoardConfig 的 mali-g8mp2 GPU」→ 不采用（C-005 注）。
+- 「q2p 国际版包是第三方 GSI/Magisk 包」→ 现有静态扫描未见 GSI/Magisk/su 文件名，且三层为 build 12117 user/release-keys；但“DuoQin 官方国际版”仍未证明（C-027，E-005）。
+- 「l_modem 的 AVB hash 不匹配可证明国际版被篡改 / 就是 IMEI bug 原因」→ 不成立为结论：国内 PAC 与现机备份同样不匹配，原因是 UNKNOWN（C-030）。
