@@ -1,7 +1,8 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
 - 更新：2026-12-19（首次启动）
-- 当前 HEAD：见 `git log -1`（首次提交后记录）
+- 仓库：https://github.com/buddydong2008/qin2pro-kernel
+- 当前 HEAD：`4111690`（初始提交；见 `git log -1`）
 - 当前阶段：P0/P1 并行进行中；**尚无构建产物、无实机刷写、无设备实验**。
 
 ## 1. 请审计方重点核对
