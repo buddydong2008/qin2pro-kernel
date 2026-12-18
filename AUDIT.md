@@ -2,7 +2,8 @@
 
 - 更新：2026-12-19（首次启动）
 - 仓库：https://github.com/buddydong2008/qin2pro-kernel
-- 当前 HEAD：`4111690`（初始提交；见 `git log -1`）
+- 当前 HEAD：见 `git log -1`（E-002 后为 `2107157` 及 AUDIT 更新提交；初始 `4111690`）。
+- E-002（P1 离线比对）：候选 A 已浅克隆（56050 files）；与 KevinXu07 4.14.199 的 defconfig 差异为 kx 多 333 项/少 144 项；结论 INCONCLUSIVE（缺原厂 config/DTS/符号）。详见 [research/NOTES-002.md](research/NOTES-002.md)。
 - 当前阶段：P0/P1 并行进行中；**尚无构建产物、无实机刷写、无设备实验**。
 
 ## 1. 请审计方重点核对
