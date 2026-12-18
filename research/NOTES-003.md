@@ -1,5 +1,7 @@
 # NOTES-003 — E-003 实机只读取证 + 源码基线匹配（2026-12-19）
 
+> 历史记录：本文件是 E-003 当时结论，其中把 PAC 判为“第三方打包、非原厂”的部分已被 `research/NOTES-004.md` 纠正（C-014 REFUTED as stated；C-023 CONFIRMED 原厂构建 251）。保留原文以便回溯。
+
 ```text
 实验 ID / 日期 / 当前 commit: E-003 / 2026-12-19 / 主仓库 2609efa + 本文件提交
 主假设及可证伪条件: H-001 — 设备当前运行内核（4.4.147）与候选 A（Hadenix 4.4.147，ZTE SharkL3）共享 Unisoc 4.4.147 BSP 主体；若设备 config、kallsyms 文本符号、DT compatible 与 A 无显著重叠，或关键子系统实现完全不同，则反证或改写为不适用

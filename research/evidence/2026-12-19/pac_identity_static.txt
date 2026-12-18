@@ -1,0 +1,120 @@
+# E-004 PAC identity static evidence (2026-12-19)
+# Source: Pi 10.144.144.2, /home/pi/spd-tools/qin2pro/extracted (static, read-only)
+# Private originals are outside this repository; this file contains only selected metadata.
+
+[file hashes / sizes]
+# measured by sha256sum on Pi 2026-12-19; PAC full size from MANIFEST
+Qin2Pro_Ver1.1.8_by_Sillage.pac 4987432615 04c213ec764d1383580c6ec67bf6f872fccfa51bc6a6505c2476c799e32486d7
+system.img 4294967296 8c717ec134938f219b2d76087f97cf2f2d2e661ec202f3436f522892384b1fed
+vendor.img 419430400 f343757f97466c18684e59e78e73f89f1a05731e17b239b2f5471ab9f88ca849
+product.img 104857600 5a68e8f10c0b7e84637391de4986a5bd282cca650848c49d4522e00804e0d4f7
+boot.img 36700160 ee2bd8c9705755655a80f3047e216863ebd2ed3cbc999146f3c887deac7973b3
+recovery.img 41943040 c6ab4836e699a3643b4859d4095cf5bfb305d1ce7094234aa7d97d0c88ab3c8e
+dtb.img 8388608 7ef51489d48d03bbde4988775be5dc08e6306977998fb33df540ef1defd2a547
+dtbo.img 8388608 1c433334bd6e6f01b8aafe882e0592ddb2ded69e4d34748d80913807eb508c4b
+vbmeta.img 1048576 bd46dd13b0472115c2a2893d4fd2af87462a940c07736608f8205f178e25072b
+Qin2Pro_Ver1.1.8.xml 21317 2bd0d675b37b3b651b97ac1b58d7096d433ddad019629b3190fa4d15d273c508
+
+[build.prop selected fields]
+# system.img: /system/build.prop (debugfs -R 'cat /system/build.prop' system.img)
+ro.build.id=PPR1.180610.011
+ro.build.display.id=PPR1.180610.011 release-keys
+ro.build.version.release=9
+ro.build.version.sdk=28
+ro.build.version.incremental=251
+ro.build.date=Fri Nov  6 13:48:52 CST 2020
+ro.build.date.utc=1604641732
+ro.build.type=user
+ro.build.tags=release-keys
+ro.product.model=Qin 2 Pro
+ro.product.brand=Qin
+ro.product.name=s9863a1h10_Natv
+ro.product.device=s9863a1h10
+ro.product.manufacturer=DuoQin
+ro.product.hardware=s9863a1h10
+ro.build.fingerprint=Qin/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/251:user/release-keys
+ro.treble.enabled=true
+# vendor.img: /build.prop
+ro.vendor.build.date=Fri Nov 6 13:48:52 CST 2020
+ro.vendor.build.date.utc=1604641732
+ro.vendor.build.fingerprint=Qin/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/251:user/release-keys
+ro.vendor.build.security_patch=2019-03-05
+ro.product.board=sp9863a_1h10
+ro.board.platform=sp9863a
+ro.product.first_api_level=28
+ro.treble.enabled=true
+# product.img: /build.prop
+ro.product.build.date=Fri Nov 6 13:48:52 CST 2020
+ro.product.build.date.utc=1604641732
+ro.product.build.fingerprint=Qin/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/251:user/release-keys
+
+[no third-party root/GSI markers in system image listing]
+# debugfs ls /system/bin and /system/xbin filtered for su|magisk|phh|daemonsu: no matches
+
+[AVB footer fields, last 64 bytes parsed big-endian]
+# columns: image file_sizeB magic version original_image_size vbmeta_offset vbmeta_size
+system.img 4294967296 AVBf 1.0 4227117056 4294090752 2624
+vendor.img 419430400 AVBf 1.0 412729344 419282944 2112
+product.img 104857600 AVBf 1.0 103116800 104763392 2112
+boot.img 36700160 AVBf 1.0 17360896 17362944 2112
+recovery.img 41943040 AVBf 1.0 24096768 24096768 2112
+dtbo.img 8388608 AVBf 1.0 5933 8192 2112
+vbmeta.img 1048576 no AVBf footer (expected for vbmeta image itself)
+
+[PAC XML key lines (Qin2Pro_Ver1.1.8.xml)]
+2:<!--        This firmware package is organized by Sillage       -->
+3:<!--  FlashTypeID: 0, means Nor Flash;1, means Nand Flash       -->
+18:<FlashTypeID>1</FlashTypeID>
+266:<!-- size unit is MBytes -->
+278:<Partition id="logo" size="20"/>
+296:<Partition id="system" size="0x1000"/>
+302:<Partition id="userdata" size="0xFFFFFFFF"/>
+324:<Type>NAND_FDL</Type>
+576:<Type>YAFFS_IMG2</Type> (System; same type at 588 UserData, 624 Cache, 684 Vendor, 696 Product, 708 Persist)
+# XML NVBackup block contains Calibration/IMEI/LTE calibration items; IMEI BackupFlag use=0, others use=1
+
+[FDL2 storage markers (strings -n 4 fdl2.bin, exact lines)]
+eMMC
+eMMC >= 4.4 required for enhanced user data area
+Find gpt header from user partition,emmc was used
+The Emmc partition config was used
+The Emmc rpmb partition was used
+# FDL1 strings include vddemmccore, vddsdio
+
+[current device: selected props (adb -d shell getprop)]
+ro.boot.hardware=s9863a1h10
+ro.build.fingerprint=Phh/treble_arm64_bvN/phhgsi_arm64_ab:11/RD2A.211001.002/mohan10141749:userdebug/test-keys
+ro.build.version.release=11
+ro.build.version.sdk=30
+ro.build.version.incremental=eng.mohan.20211014.174946
+ro.build.version.security_patch=2021-10-01
+ro.product.first_api_level=28
+ro.product.model=Phh-Treble vanilla
+ro.product.vendor.brand=SPRD
+ro.product.vendor.device=s9863a1h10
+ro.product.vendor.manufacturer=sprd
+ro.product.vendor.model=s9863a1h10_Natv
+ro.product.vendor.name=s9863a1h10_Natv
+ro.vendor.build.date=Mon Mar 23 17:15:59 CST 2020
+ro.vendor.build.fingerprint=SPRD/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/12117:user/release-keys
+ro.vendor.build.security_patch=2019-03-05
+
+[current device: live eMMC sizes (adb -d shell su -c, 2026-12-19)]
+mmcblk0_size_sectors=120832000  (120832000 * 512 = 61865984000 bytes)
+system=3145728000  (mmcblk0p30, /proc/partitions 3072000 KiB)
+logo=3145728
+vendor=419430400
+product=104857600
+userdata=57822658048  (mmcblk0p36, /proc/partitions 56467439 KiB)
+# /proc/partitions: mmcblk0 60416000 KiB; p27 boot 35840 KiB; p28 dtb 8192 KiB; p29 dtbo 8192 KiB; p30 system 3072000 KiB; p31 cache 153600 KiB; p32 vendor 409600 KiB; p33 product 102400 KiB; p34 vbmeta 1024 KiB; p35 vbmeta_bak 1024 KiB; p36 userdata 56467439 KiB
+# device vbmeta_bak sha256 (previous round): bd46dd13b0472115c2a2893d4fd2af87462a940c07736608f8205f178e25072b = PAC vbmeta.img
+
+[reproduction commands (Pi)]
+# sudo -n /sbin/debugfs -R 'cat /system/build.prop' system.img
+# sudo -n /sbin/debugfs -R 'cat /build.prop' vendor.img
+# sudo -n /sbin/debugfs -R 'cat /build.prop' product.img
+# sha256sum system.img vendor.img product.img boot.img recovery.img dtbo.img vbmeta.img Qin2Pro_Ver1.1.8.xml
+# strings -n 4 fdl2.bin | grep -E 'eMMC|Emmc|gpt header'
+# python3: seek(-64,2) on each image, struct.unpack('>4sIIQQQ', b[:36])
+# adb -d shell getprop | grep ... ; adb -d shell su -c 'cat /sys/block/mmcblk0/size'
+# adb -d shell su -c 'blockdev --getsize64 /dev/block/platform/soc/soc:ap-ahb/20600000.sdio/by-name/<name>'

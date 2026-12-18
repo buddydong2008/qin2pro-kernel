@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-19（E-003 后）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/` 与 Pi `/home/pi/spd-tools/qin2pro/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-19（E-004 后：PAC 原厂身份静态复核）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/` 与 Pi `/home/pi/spd-tools/qin2pro/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -45,7 +45,10 @@
 ## 4. 私有二进制材料（不入公库；本机 qin2pro-local/ 与 Pi /home/pi/spd-tools/qin2pro/）
 | 材料 | 大小 (B) | SHA-256 | 说明 |
 |---|---|---|---|
-| Qin2Pro_Ver1.1.8_by_Sillage.pac | 4,987,432,615 | `04c213ec764d1383580c6ec67bf6f872fccfa51bc6a6505c2476c799e32486d7` | 第三方打包；不可整包刷（FlashTypeID=NAND、分区大小不符、NV 不同） |
+| Qin2Pro_Ver1.1.8_by_Sillage.pac | 4,987,432,615 | `04c213ec764d1383580c6ec67bf6f872fccfa51bc6a6505c2476c799e32486d7` | 内容为 Qin 2 Pro Android 9 原厂发布构建 251（2020-11-06，user/release-keys，C-023）；XML 头注释由 Sillage 整理；整包 eMMC 刷写行为未验证（C-026） |
+| extracted/system.img | 4,294,967,296 | `8c717ec134938f219b2d76087f97cf2f2d2e661ec202f3436f522892384b1fed` | ext4 原长 4,227,117,056 B + AVB footer；build.prop Android 9 build 251；超现网 system 3,145,728,000 B |
+| extracted/vendor.img | 419,430,400 | `f343757f97466c18684e59e78e73f89f1a05731e17b239b2f5471ab9f88ca849` | 原长 412,729,344 B + AVB footer；vendor build 251 Qin 指纹，board sp9863a_1h10 |
+| extracted/product.img | 104,857,600 | `5a68e8f10c0b7e84637391de4986a5bd282cca650848c49d4522e00804e0d4f7` | 原长 103,116,800 B + AVB footer；product build 251 |
 | extracted/boot.img | 36,700,160 | `ee2bd8c9705755655a80f3047e216863ebd2ed3cbc999146f3c887deac7973b3` | kernel #1 sha 2f176076...，ramdisk_size=0 |
 | extracted/recovery.img | 41,943,040 | `c6ab4836e699a3643b4859d4095cf5bfb305d1ce7094234aa7d97d0c88ab3c8e` | ramdisk 6728547 gzip sha 13adda79...，recovery_dtbo_size 5933 |
 | extracted/dtb.img | 8,388,608 | `7ef51489d48d03bbde4988775be5dc08e6306977998fb33df540ef1defd2a547` | FDT 150337 B sha 97cdb5f3... |
@@ -74,8 +77,8 @@
 ## 6. 缺失 / 待收集
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | MISSING | 仅有第三方 Sillage PAC（部分组件可参考）；原厂 boot/recovery/dtb/vbmeta 的哈希对照缺失 |
+| 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | **PRESENT（内容）** | PAC v1.1.8 解出 system/vendor/product/boot/recovery/dtb/dtbo/vbmeta 为 Qin 2 Pro build 251 原厂发布构建（C-023，E-004）；build 251 vs 设备 vendor build 12117 关系、eMMC 整包刷写/重分区/NV 行为未验证（C-026） |
 | 原厂冷启动 dmesg/串口/pstore | MISSING | 当前 /sys/fs/pstore 只有 804 B 历史尾部；dmesg 环缓冲仅 t≈13161 s 后；需用户授权后只读冷重启/串口抓取 |
-| 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机（C-014 红线） |
+| 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
 | aw87339 驱动源码 | MISSING | Hadenix 树缺失；待检索其他 SPRD 树（H-009） |
 | focaltech V2_2 vs V3 判定 | OPEN | 需差异符号/固件/反汇编 |

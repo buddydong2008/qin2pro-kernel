@@ -72,10 +72,13 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：scripts/bootimg_inspect.py 解析记录（NOTES-003 §1/§2）；文件哈希与 MANIFEST.md。
 - 反证/替代：无。影响：不能用 boot-active/boot-trim 做任何二进制比对；以 raw/small/boot 与 PAC 对比。
 
-## C-014 [OBSERVED] PAC v1.1.8（by Sillage）为第三方打包，与实机不匹配处多处；不能整包刷
-- 主张：PAC 头 CRC 0xf8bc MATCH（unpac data_crc 不一致为 32 位截断 bug，独立重算 0x5e0d MATCH）；XML FlashTypeID=1(NAND) vs 实机 eMMC；XML system 4096 MB / logo 20 MB vs 实机 system 3000 MiB / logo 3 MiB；system.img 4,227,117,056 B > 实机 system 分区 3,145,728,000 B；prodvn 为空 ext4、persist 全零；NV/IMEI 为另一号段；含 SPLoader Block id splloader 不在 XML 分区表。PAC boot kernel #1（sha `2f176076...`）与设备 boot kernel #2（`d8fd3603...`）差 122 字节。
-- 证据：本地 `qin2pro-local/Qin2Pro_HANDOVER.md`（私有，不入库）§PAC；`qin2pro-local/logs/device/uboot_log.printable.txt`；`qin2pro-local/work/dts/pac_dtb.dts` 与 dev_dtb.dts 差异。
-- 反证/替代：PAC 的 vbmeta（sha bd46dd13...）与设备 vbmeta_bak 一致、DTBO 前 5933 B 一致、boot header 字段与设备形式一致 → 可作部分组件参考，但不是可刷的原厂整包。哪个 kernel（#1 vs #2）更接近原厂 Android 9 为 UNKNOWN。
+## C-014 [REFUTED as stated / superseded by C-023] 旧判“PAC 为第三方打包固件、非原厂、只能按 NAND 处理”
+- 旧主张（E-003 时）：PAC v1.1.8（by Sillage）为第三方打包/通用固件，不是原厂整包可刷镜像；理由为文件名 by_Sillage、XML FlashTypeID=1(NAND)、XML system 4096 MB / logo 20 MB vs 实机 3000 MiB / 3 MiB、prodvn 空 ext4 / persist 全零、NV/IMEI 为另一号段。
+- 旧主张中仍成立的操作事实：PAC 头 CRC 0xf8bc MATCH（unpac 的 data_crc 不一致为其 32 位截断 bug，独立重算 0x5e0d MATCH）；现网 system 分区 3,145,728,000 B 小于 system.img 4,294,967,296 B（ext4 原长 4,227,117,056 B）；XML 声明 logo 20 MB / system 4096 MiB，与现网 3 MiB / 3000 MiB 不同；NV/IMEI 为另一号段；boot kernel #1（`2f176076...`）与设备 kernel #2（`d8fd3603...`）差 122 字节。
+- 为何“内容为第三方/非原厂”被否证：E-004 静态分析见 NOTES-004；system/vendor/product 三层 build.prop 一致为 Qin 2 Pro Android 9 build 251 user/release-keys（2020-11-06），无 su/magisk/phh 文件名；镜像均有 AVB footer；vbmeta 与设备 vbmeta_bak 完全一致；DTB/DTBO 与设备同源。by_Sillage 在 XML 注释中仅为“organized by Sillage”的整理者。
+- 仍未验证（不是“已否证原厂”的部分）：eMMC 整包写入行为、ResearchDownload 是否按 XML 重分区/自动选 eMMC 模式、NV backup 行为；现状禁止把“未验证”表述为“不能”。
+- 证据：`research/NOTES-004.md`、`research/evidence/2026-12-19/pac_identity_static.txt`。
+- 影响：之前的 PAC 定性需在 AUDIT/README/LANDMINES/HYPOTHESES 同步纠正；原厂内容可作 P0 固件参考，刷写仍需恢复链与用户授权。
 
 ## C-015 [CONFIRMED] 设备 /proc/config.gz 可读；与 Hadenix defconfig 的 enabled 集差异
 - 主张：设备 config = 3296 CONFIG 键、enabled 1192（y 1190 / m 2）、4156 行、sha256 `d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169`。相对 sprd_BY_A1_EU_Alpha_sharkl3_defconfig（enabled 1215）：设备独有 3 项（CPU_FREQ_TIMES、TOUCHSCREEN_ADAPTIVE、TOUCHSCREEN_ADAPTIVE_VENDOR_FOCALTECH），A1_EU 独有 26 项（ZTE 专属），公共 enabled 值不一致 0。相对 sprd_sharkl3_defconfig（enabled 1223）：设备独有 11、sharkl3 独有 42。
@@ -116,3 +119,22 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：设备内核 4.4.147（build #2）很可能基于与 Hadenix 同一 Unisoc 4.4.147 BSP 代际，叠加 Qin/ODM 的 DTS、config 符号改名与驱动（aw87339 等）；Hadenix 树需要适配才能作为 Qin 构建基线。
 - 反证条件：若设备符号/配置/结构体对比显示关键 BSP 接口不兼容，或构建出的内核无法复用原厂板级 DTS/驱动，则需更换基线。
 - 下一验证：P2 编译后比对 __ksymtab/vermagic/驱动符号；aw87339 来源检索。
+
+## C-023 [CONFIRMED] PAC v1.1.8 的内容是 Qin 2 Pro Android 9 原厂发布构建 251
+- 主张：PAC 解出的 system.img（4,294,967,296 B，sha `8c717ec1…`）、vendor.img（419,430,400 B，sha `f343757f…`）、product.img（104,857,600 B，sha `5a68e8f1…`）均为 Qin/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/251:user/release-keys，Android 9 / SDK 28 / user / release-keys，构建日期 2020-11-06 13:48:52 CST（utc 1604641732）；同 iOS 指纹在三层 build.prop 一致；system 无 su/magisk/phh/daemonsu 文件名；镜像带 AVB footer，vbmeta.img sha `bd46dd13…` 与设备 vbmeta_bak 一致；DTB/DTBO 同源。
+- 证据：`research/evidence/2026-12-19/pac_identity_static.txt`；`research/NOTES-004.md` §1-2；私有原件哈希见 MANIFEST。
+- 反证/替代：build.prop 可伪造；综合 AVB/vbmeta/DTB/DTBO 与设备匹配提高可信度，但尚未做 AVB RSA 链校验。影响：P0 已有原厂内容样本；P2/P3/P4 可作原厂 Android 9 对照。
+
+## C-024 [CONFIRMED] 设备为 64GB eMMC，现网分区与 PAC XML 有 system/logo 两处尺寸差
+- 主张：`/sys/block/mmcblk0/size`=120,832,000 扇区（61,865,984,000 B）；`/proc/partitions` 36 分区，p30 system=3072000 KiB（3,145,728,000 B）、p12 logo=3072 KiB（3,145,728 B）、p36 userdata=56467439 KiB（57,822,658,048 B）、p27 boot=35840 KiB、p28 dtb=8192 KiB、p29 dtbo=8192 KiB、p31 cache=153600 KiB、p32 vendor=409600 KiB、p33 product=102400 KiB、p34/35 vbmeta=1024 KiB。PAC XML 单位 MB：logo=20、system=0x1000（4096）、userdata=0xFFFFFFFF（自动）；其余分区同现网。
+- 证据：`research/evidence/2026-12-19/pac_identity_static.txt` [current device: live eMMC sizes]；本轮经 Pi `adb -d shell su -c` 实测；device_sizes 旧表 userdata 值已过时。
+- 反证/替代：未刷写；仅观测现网。影响：直接 dd/sideload 整块 system.img 到现网 p30 不成立；若用 ResearchDownload 按 XML 重分区则需另行验证。
+
+## C-025 [OBSERVED/INFERRED] PAC XML 的 NAND 标签不足以判定 eMMC 不可用；工具层行为为 UNKNOWN
+- 主张：XML 有 `FlashTypeID=1`（注释 0=Nor/1=Nand）、`NAND_FDL`、`YAFFS_IMG2` 及 `size unit is MBytes`；但 FDL2 二进制含 eMMC 代码路径字符串（`eMMC`、`eMMC >= 4.4 required for enhanced user data area`、`Find gpt header from user partition,emmc was used`、`The Emmc partition config was used`、`The Emmc rpmb partition was used`），FDL1 含 `vddemmccore`/`vddsdio`。XML 另有 `<NVBackup>`（IMEI BackupFlag use=0，部分校准 use=1）。
+- 证据：`research/evidence/2026-12-19/pac_identity_static.txt` [PAC XML key lines]/[FDL2 storage markers]；`research/evidence/2026-12-19/Qin2Pro_Ver1.1.8.xml` 原件仅私有存放（sha `2bd0d675…`）。
+- 反证/替代：FDL 含字符串 ≠ 本工具一定选 eMMC，也不证明会按 XML 重分区或备份 NV。下一验证：ResearchDownload 版本说明/离线配置/日志（无实机写入）。影响：恢复链评估不可沿用“NAND 所以不能”的断言。
+
+## C-026 [UNKNOWN] PAC eMMC 整包刷写与 NV 保留行为未验证
+- 主张：目前只能确认 PAC 内的 Android 9 镜像内容与现网硬件同源，不能确认整包在本机 eMMC 上可直接写入、是否自动重分区（当前 system 3GB→XML 4GB、logo 3MB→20MB）、是否擦除 userdata、是否保留/恢复 NV/IMEI。
+- 反证条件：版本匹配的 ResearchDownload/PAC 日志证明 eMMC 模式可用且可回退；或离线/真机受控实验验证。影响：P0 恢复链未确认；任何写入保持未授权。

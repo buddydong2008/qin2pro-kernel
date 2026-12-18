@@ -19,7 +19,7 @@
 
 ## 未验证的第三方线索
 - KevinXu07 4.14.199 移植：声称能启动 LineageOS 19.1，但 README 自述 WIP（touch fail/audio fail/相机/基带未通）。其文档与实际状态可能随时间变化。
-- 社区 PAC（v1.1.0/v1.1.6）版本与实机 build 的匹配关系未知。
+- 社区 PAC v1.1.8 内容已核为原厂构建 251（E-004）；与设备 vendor build 12117 的版本关系未知；其他 PAC 版本未核。
 
 ## 2026-12-19 E-003 新增坑（实测）
 1. **adb exec-out 二进制损坏**：`adb exec-out su -c cat /dev/block/...` 会把 0x0A 变成 0x0D0A（`boot-active.img` 36781224 B、`boot-trim.img` 36700160 B 全是假的，ramdisk 头变成 `ff 00`）。二进制取证必须 `su cp` 到 /data/local/tmp + `chmod 644` + `adb pull` + `rm`，或走 tar/q2small.tgz；`adb exec-out base64` 经 su PTY 也会截断（只得 57 B）。
@@ -31,7 +31,7 @@
 7. **KALLSYMS_ALL=n**：设备 /proc/kallsyms 只有文本符号（48809 t/T），symcmp 命中率天然偏低；未命中不能单独作为"驱动不匹配"的结论。
 8. **Hadenix ADAPTIVE=y 陷阱**：Hadenix 树中 `CONFIG_TOUCHSCREEN_ADAPTIVE=y` 编译的是 `adaptive-ts/ats_*.o`（设备无任何 ats_* 符号），而设备实际是 `fts_ts`（ZTE `focaltech_touch_V2_2/V3` 系，符号 75/239、69/256 命中）；设备 config 却只有 ADAPTIVE/VENDOR_FOCALTECH 键。直接拿设备 config 在 Hadenix 上构建会编错触摸驱动。
 9. **面板 dtsi 不可复用**：Hadenix `lcd_rm67191_mipi_fhd.dtsi` 是 1080×1920（hbp 36/hfp 169/vbp 32/vfp 32/hsync 2/vsync 4、长 init 序列、有 oled-backlight）；设备是 576×1440（hbp 25/hfp 45/vbp 50/vfp 180/hsync 14/vsync 6、init-data 10 字节、无 oled-backlight）。用设备 DTB。
-10. **PAC by Sillage 不可整包刷**：FlashTypeID=1(NAND) vs 实机 eMMC；system 4096 MB vs 3000 MiB；system.img 4,227,117,056 B 超分区；logo 20 vs 3 MiB；NV/IMEI 另一号段；prodvn 空 ext4 / persist 全零。unpac 的 data_crc 不一致是其 32 位长度截断 bug（重算 0x5e0d 匹配），不要误判 PAC 损坏。
+10. **PAC v1.1.8 身份已纠正（E-004）**：内容为 Qin 2 Pro Android 9 原厂发布构建 251（Qin 指纹，2020-11-06，system/vendor/product 一致，无 su/magisk；AVB footer，vbmeta 与设备 vbmeta_bak 相同；DTB/DTBO 同源），by_Sillage 只是 XML 整理者，不能再称“第三方非原厂”。但仍禁止据此整包直刷：现网 eMMC 64GB（mmcblk0 120,832,000 扇区），XML 分区 system 4096 MiB/logo 20 MiB vs 现网 system 3,145,728,000 B/logo 3,145,728 B（其余 33 项同）；system.img 文件 4 GiB（ext4 原始 4,227,117,056 B）> 现网 system 分区，直接 dd/写块不成立；XML 含 FlashTypeID=1/NAND_FDL/YAFFS_IMG2 与 NVBackup（IMEI use=0，部分校准 use=1），但 FDL2 含 eMMC 路径字符串（`The Emmc partition config was used` 等），工具是否自动 eMMC/按 XML 重分区/保留 NV 均 UNKNOWN（C-025/C-026）；整包写入风险含重分区、userdata 擦除、NV/IMEI 覆盖。unpac 的 data_crc 不一致是其 32 位长度截断 bug（重算 0x5e0d 匹配），不要误判 PAC 损坏。
 11. **历史日志不等于当前状态**：U-Boot 日志的 `rm67191 read id failed!`、`calc DPI_CLK_SRC failed`，pstore 的 `Internal error: : 96000010 [#1] PREEMPT SMP` 都是历史残留；当前 dmesg 环缓冲从 t≈13161 s 开始（无冷启动 probe）。
 12. **私密数据**：`qin2pro-local/Qin2Pro_HANDOVER.md`、`logs/device/{cmdline,getprop,dmesg,...}`、`device-backup/q2small.tgz` 含 IMEI/MAC/序列号/NV，禁止提交到公库。
 15. **post-commit 后台 push 有延迟（异步）**：2026-12-19 commit 5f0903a 后立即查 `.git/auto-push.log` 与远端未见更新（后台 push 未完成），随后异步 push 实际送达；期间手动 push 触发 non-fast-forward 拒绝（远端已含该提交）。处理：commit 后先 `git ls-remote origin -h refs/heads/main` 与本地 HEAD 比对，必要时显式 `git push origin main` 并复核；勾在后台上一次同 SHA 已推送时忽略拒绝。

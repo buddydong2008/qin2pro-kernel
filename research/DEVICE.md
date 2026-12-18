@@ -22,13 +22,14 @@
 | 按键 | gpio-keys：volumeup gpio 0x7c(code 0x73)、volumedown 0x4c(code 0x72)、voice ap_eic 0x0f(code 0xd5)、power pmic_eic 0x01(code 0x74) | DTBO、input_devices |
 | 模块 | sprdwl_ng、sprd_fm、sprdbt_tty（vendor 模块，Wi-Fi/BT/FM）；sprd_vibrator、tcs3430（光线/距离）、microarray_fp、leds_sprd_bltc_rgb、pvrsrvkm | /proc/modules |
 | GPU | PowerVR Rogue GE8322（pvrsrvkm，DDK 1.10.5187610 第三方文档；DT gsp "sprd,gsp-r6p0-sharkl3"） | DT、vendor 文档 |
+| 存储 | eMMC 64GB：mmcblk0 120,832,000 扇区（61,865,984,000 B）；非 NAND | /sys/block/mmcblk0/size、/proc/partitions（E-004 实测） |
 | 分区表 | 36 分区，无 A/B；by-name 路径 `/dev/block/platform/soc/soc:ap-ahb/20600000.sdio/by-name/`（完整表见 §2） | device_sizes.txt、partitions |
 | 无线 ADB | 当前 offline；USB `sys.usb.config=adb`；Pi 上另有无关设备 10.144.144.7:5555（PLK110）、10.144.144.11:5555（lineage_chime）→ 必须 `adb -d` | adb devices |
 | 设备外壳/型号串 | 序列号、IMEI、MAC 在 `qin2pro-local/Qin2Pro_HANDOVER.md` 与采集日志中，勿入公库 | — |
 
 ## 2. 实机分区表（36 分区，by-name 名称 / mmcblk0pN / 字节）
 
-完整列表（来自 device_sizes.txt / partitions 与 by-name 映射；p36 userdata 取自 /proc/partitions 56467439 扇区×512 B）：
+完整列表（来自 device_sizes.txt / partitions 与 by-name 映射；p36 userdata 取自 /proc/partitions 56467439 KiB×1024 B；2026-12-19 E-004 实测 mmcblk0 总 120,832,000 扇区 = 61,865,984,000 B，64GB eMMC）：
 ```text
 p1  prodnv          5242880     p19 gpsbd            1048576
 p2  miscdata        1048576     p20 wcnmodem        10485760
@@ -47,7 +48,7 @@ p14 l_fixnv1        2097152     p32 vendor         419430400
 p15 l_fixnv2        2097152     p33 product        104857600
 p16 l_runtimenv1    2097152     p34 vbmeta           1048576
 p17 l_runtimenv2    2097152     p35 vbmeta_bak       1048576
-p18 gpsgl           1048576     p36 userdata      28911328768
+p18 gpsgl           1048576     p36 userdata      57822658048
 ```
 根文件系统 cmdline：`root=/dev/mmcblk0p30 rootfstype=ext4 ro rootwait`。
 
@@ -91,7 +92,7 @@ p18 gpsgl           1048576     p36 userdata      28911328768
 - `device-backup/boot-active.img`/`boot-trim.img`/`dtb-active`/`dtb-trim` 由 adb exec-out 文本模式损坏，禁止作为证据（C-013）。
 
 ## 8. UNKNOWN（下一步需材料/操作）
-- 原厂 Android 9 的 boot/recovery/DTB/vbmeta/完整 PAC；当前设备 #2 与 PAC #1 内核哪个更接近原厂。
+- 原厂 Android 9 内容已确认：PAC v1.1.8 的 system/vendor/product 为 Qin 2 Pro build 251（2020-11-06，user/release-keys，C-023），含 boot/recovery/dtb/dtbo/vbmeta；但设备当前 vendor 为构建 12117（2020-03-23）、内核 #2（2020-11-07），两者版本关系未明；PAC 整包在 eMMC 现网分区下如何/能否写入（重分区、NV 备份、ResearchDownload 行为）未验证（C-025/C-026）。
 - 冷启动 probe 日志（dmesg 早期/串口/pstore）——需用户授权后只读重启或串口抓取。
 - focaltech_touch V2_2 与 V3 哪个与设备二进制一致（需差异符号/反汇编/固件版本）。
 - aw87339 驱动源码来源（Hadenix 缺失）；指纹 silead 是否在其它 SKU 使用。
