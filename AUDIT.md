@@ -1,29 +1,47 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
-- 更新：2026-12-19（首次启动）
+- 更新：2026-12-19（E-003：实机只读取证 + P1 基线匹配）
 - 仓库：https://github.com/buddydong2008/qin2pro-kernel
-- 当前 HEAD：见 `git log -1`（E-002 后为 `2107157` 及 AUDIT 更新提交；初始 `4111690`）。
-- E-002（P1 离线比对）：候选 A 已浅克隆（56050 files）；与 KevinXu07 4.14.199 的 defconfig 差异为 kx 多 333 项/少 144 项；结论 INCONCLUSIVE（缺原厂 config/DTS/符号）。详见 [research/NOTES-002.md](research/NOTES-002.md)。
-- 当前阶段：P0/P1 并行进行中；**尚无构建产物、无实机刷写、无设备实验**。
+- 当前 HEAD：见 `git log -1`（E-003 文档提交；此前 2609efa E-002 结论）。
+- 当前阶段：**P0 进行中（实机只读证据已取得，恢复链未确认）+ P1 条件性通过（候选 A 固定，需适配）**；P2 未开始；**无构建产物、无实机刷写、无设备写操作**。
 
-## 1. 请审计方重点核对
-1. 基线选择：Hadenix/android_kernel_zte_sc9863a@4.4.147（ZTE Blade V10 Vita/A1 Alpha）作为 4.4.147 工作基线是否合理？是否存在更接近 Qin 2 Pro 原厂的公开 4.4.147 源码（DuoQin/Unisoc/ODM）？
-2. KevinXu07/android_kernel_qin_qin2pro（4.14.199，Moto kernel-sprd 移植，Qin 专属 DTS/defconfig/镜像参数）能否作为设备事实来源？哪些仅可作参考、哪些需实机复核？
-3. 公开固件渠道（fatcattech.cn / listed.to 教程中的 Qin2Pro_s9863a1h10_v1.1.0.zip 等）是否与 Qin 2 Pro 匹配？版本/哈希如何核对？
-4. 分区与封装假设（boot 0x2300000 / recovery 0x2800000 / header v1 / base 0x0 / kernel_offset 0x8000 / ramdisk_offset 0x05400000 / pagesize 2048）均为第三方树声明，尚未实机确认；是否存在已知反例？
+## 1. 本轮新事实（E-003，细节见 research/NOTES-003.md）
+1. 实机经 Pi 10.144.144.2 USB `adb -d` 在线：Qin 2 Pro s9863a1h10，4.4.147 build #2（Sat Nov 7 11:19:39 CST 2020，GCC 4.9.x），GSI Android 11 + Magisk 22，bootloader 真值 unlocked/orange（cmdline）。
+2. 设备当前 boot 分区是 recovery+Magisk 修改版（raw/small/boot sha `e0a0a46c...`），非原厂；`boot-active.img`/`boot-trim.img` 为 adb exec-out 文本膨胀损坏，已弃用。
+3. /proc/config.gz 可读（3296 键，enabled 1192，sha `d5cd8a5c...`）：与 Hadenix A1_EU defconfig enabled 对称差 3/26（公共值零不一致），与 sharkl3 差 11/42。
+4. 设备运行内核符号（kallsyms，KALLSYMS_ALL=n）与 Hadenix 源码重叠：dsi 188/206、disp adf core 86/217、panel-if 27/54、fan54015 26/42、focaltech_touch_V2_2 75/239、v3 69/256、adaptive-ts 0/125。
+5. 触摸实际为 fts_ts（i2c 3-0038，input0 fts_ts）；设备 config 符号是 TOUCHSCREEN_ADAPTIVE/VENDOR_FOCALTECH，但 Hadenix 该符号构建 ats_* 而非 fts_ts ⇒ 符号映射冲突。
+6. 面板：设备 DTB lcd67191@67191 为 RM67191 576×1440 定制参数（init-data 10 字节、无 oled-backlight）；Hadenix 同名 dtsi 为 1080×1920 ⇒ 不可复用。
+7. 运行时 FDT 281377 B = dev FDT 150305 B + 131072 B 扩容 + DTBO 5933 B（entry 5869 B）合并；overlay 提供 focaltech-touchscreen@38、fan54015_chg、aw87339@59/receiver@58、sprd_backlight、gpio-keys 等。
+8. Hadenix 树缺 aw87339 音频 PA 驱动（0 命中）；设备 kallsyms 有 50 条 aw87339_* 符号与 DT overlay 节点；silead 指纹驱动在设备未加载（模块为 microarray_fp）。
+9. PAC v1.1.8 by Sillage 为第三方打包、不可整包刷（NAND XML vs eMMC、system 大小不符、NV 不同号段）；仅部分组件（vbmeta、DTBO、boot header 形式）可参考。
+10. U-Boot 日志与 pstore 仅历史残留（rm67191 read id failed、calc DPI_CLK_SRC failed、Internal error 96000010）；当前 dmesg 从 t≈13161 s 开始，无冷启动 probe。
 
-## 2. 未决主张
-见 [research/CLAIMS.md](research/CLAIMS.md)：C-001 … C-010。当前 CONFIRMED 仅限「公开仓库内容」本身；所有关于 Qin 实机/原厂内核匹配的主张均为 OBSERVED 第三方声明 / INFERRED / HYPOTHESIS / UNKNOWN。
+## 2. 请审计方重点核对
+1. **基线判定**：以 E-003 证据把 Hadenix 4.4.147 固定为工作基线（P1 条件性通过）是否成立？是否有更接近 Qin 原厂的公开 4.4.147 树（DuoQin/Unisoc/ODM）被遗漏？
+2. **触摸符号矛盾**：设备 config 的 TOUCHSCREEN_ADAPTIVE/_VENDOR_FOCALTECH 与运行内核实际 fts_ts 驱动不一致；P2 应优先改 Kconfig 映射（启用 Hadenix FTS_V2_2/V3）还是寻找 Qin 原厂 adaptive 驱动实现？V2_2 与 V3 如何用最少实验区分？
+3. **aw87339 驱动**：有哪些公开 SPRD 4.4/4.9 树可移植 aw87339（awinic,aw87339_pa）？P4 前是否可后置？
+4. **DTS 输入**：以设备 DTB 反编译文本 + DTBO overlay 作为 P2 板级输入是否恰当？设备 config 与 DTS 中未出现但 Hadenix 需要的节点如何最小化补齐？
+5. **P0 缺口**：原厂 Android 9 固件（原厂 PAC/OTA/boot/recovery）如何取得与核验？在只有第三方 PAC + 实机 Magisk recovery boot 的情况下，最小启动实验（P3）前提是否足够？
+6. **kallsyms 比对局限**：KALLSYMS_ALL=n 下 symcmp 命中率解释是否合理？是否需要反汇编/`__ksymtab` 级证据区分 V2_2/V3 与 BSP 版本？
 
-## 3. 已否证
-- C-006：`nos1609/qin2pro_devicetree_recovery` 实为 Realme RMX3231/RMX3235（C11 2021 / Narzo 50i）树，非 Qin 专属设备树（名字误导）。
-- KevinXu07 设备树 `TARGET_BOARD_PLATFORM_GPU := mali-g8mp2` 与 Unisoc PowerVR GE8322 不符（不采用，待实机确认 GPU）。
+## 3. 未决主张
+见 [research/CLAIMS.md](research/CLAIMS.md)：C-001..C-022（C-012..C-021 为本轮实机/物证 CONFIRMED/OBSERVED；C-022 为 HYPOTHESIS；H-007/H-009/H-010/H-011 OPEN）。
 
-## 4. 最小材料包（当前）
-- 本仓库：README / research/*.md / research/evidence/2026-12-19/（含 SHA256SUMS）。
-- 源码候选：见 research/BASELINE.md（URL + commit）。
-- 无镜像、无完整构建日志、无 dmesg（尚未产生）。
+## 4. 已否证 / 降级
+- C-006：nos1609/qin2pro_devicetree_recovery 实为 Realme RMX3231/RMX3235。
+- KevinXu07 BoardConfig GPU mali-g8mp2 与 PowerVR GE8322 冲突，不采用。
+- PAC v1.1.8 可整包刷 → 否证（C-014）。
+- Hadenix adaptive-ts = Qin 触摸 → 否证（C-016）。
+- Hadenix rm67191 面板 dtsi 可直接用于 Qin → 否证（C-018）。
+- boot-active/boot-trim/dtb-active/dtb-trim 作为设备备份 → 否证（exec-out 文本膨胀损坏，C-013）。
 
-## 5. 需要用户做什么
-- 连接设备并授权 adb；提供原厂固件/boot/recovery/DTB。
-- 审计方如为 GPT：待仓库建立后在本仓库 Issue 提交意见（尚未建立 Issue 流程）。
+## 5. 最小材料包（本轮）
+- 本仓库 HEAD + research/NOTES-003.md、research/DEVICE.md、research/CLAIMS.md、research/MANIFEST.md、research/HYPOTHESES.md、research/LANDMINES.md、kernel/configs/qin2pro-device-4.4.147.config、research/evidence/2026-12-19/（含 SHA256SUMS：dev_dtb/dev_dtbo/dev_runtime/pac_dtb/pac_dtbo.dts、uboot_log、pstore、sizes、modules、input_devices）。
+- 私有原件位置与哈希见 MANIFEST.md §4（不入公库，含 IMEI/MAC/serial）。
+- 无镜像产物、无构建日志（P2 未开始）。
+
+## 6. 需要用户做什么
+- 提供原厂 Android 9 固件（原厂 PAC/OTA/boot/recovery/dtb/vbmeta 任一组）。
+- 如需要冷启动 dmesg/串口日志：授权一次只读冷重启采集（默认只读规则下不擅自重启）。
+- 恢复链确认前不刷写任何分区（本机无任何写授权；AGENTS 默认只读）。

@@ -1,11 +1,27 @@
 # Qin 2 Pro 内核基线记录
-# 状态：工作基线候选已选（D-001），P1 门槛未过；尚未克隆/构建
+# 状态：P1 条件性通过（2026-12-19 E-003）；工作基线已固定并已克隆，尚未构建/启动
+# 证据：research/NOTES-003.md、research/BASELINE.md、research/CLAIMS.md（C-012..C-022）
 
 primary_candidate_repo=https://github.com/Hadenix/android_kernel_zte_sc9863a
 primary_candidate_branch=4.4.147
 primary_candidate_commit=02656cbf2b9dfde4bbfc8fe584a02e25943d2144
 primary_candidate_version=4.4.147
+primary_candidate_local_tree=C:/Users/drq-b/dsh/qin2pro-kernel-tree (shallow clone, 56050 files)
 primary_candidate_defconfigs=sprd_sharkl3_defconfig,sprd_BY_A1_EU_Alpha_sharkl3_defconfig,sprd_BY_A1_Alpha_sharkl3_defconfig,sprd_RU_D_V10_VITA_V1.1_sharkl3_defconfig,sprd_RU_D_V10_VITA_V1.3_sharkl3_defconfig
+device_target_config=kernel/configs/qin2pro-device-4.4.147.config (from device /proc/config.gz, sha256 d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169)
+device_target_dtb=research/evidence/2026-12-19/dev_dtb.dts (from device dtb.img; sha256 4584d71bed4dad1c89f70cc017eb61620b8e00247fc5f6f0a7536e69bfccafca FDT)
+device_target_dtbo=research/evidence/2026-12-19/dev_dtbo.dts (from device dtbo.img; FDT sha256 3560bb2b2db030ad36d77d4d469b6ca65d0e8b3815877539bc8596de0ec95c39)
+device_runtime_fdt=research/evidence/2026-12-19/dev_runtime.dts (from /sys/firmware/fdt; sha256 629f055a24fcfb85d28c518cef401447c7ce875f7d82148cdf13164d29157607)
+device_kernel_build=Linux version 4.4.147 (dqbldsvr2@jenkins-4) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #2 SMP PREEMPT Sat Nov 7 11:19:39 CST 2020
+device_kernel_sha256=d8fd3603e968d222fa4d557b5f95a6a36a5c9ed8db5aa07e44b32ac96a53ab39
+pac_kernel_build=Linux version 4.4.147 (dqbldsvr2@jenkins-4) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Fri Nov 6 14:02:38 CST 2020
+pac_kernel_sha256=2f176076402168ddde41a9947aad40696ae4c68b6e40c1f3e233121878b41a2a
 
 reference_device_port=https://github.com/KevinXu07/android_kernel_qin_qin2pro@55ba83c0ea43925b2b2421f24c59b80565cdfb90 (4.14.199; reference only, NOT build baseline)
 reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/android-mainline/arch/arm64/boot/dts/sprd/sc9863a.dtsi
+
+# 适配缺口（P2 待解决）：
+# 1) 触摸：设备 config TOUCHSCREEN_ADAPTIVE=y/_VENDOR_FOCALTECH=y，但实际驱动 fts_ts（ZTE focaltech_touch 系）；Hadenix 中 ADAPTIVE=y 编译 ats_*，FTS 驱动为 TOUCHSCREEN_FTS_V2_2/FTS_V3。
+# 2) aw87339 音频 PA 驱动 Hadenix 缺失（设备 kallsyms 50 条 aw87339_*，DT overlay awinic,aw87339_pa）。
+# 3) 设备 config 含 26 项 ZTE 专属 enabled 项需剔除；Hadenix 面板 dtsi（1080x1920）不可用，须用设备 DTB（576x1440）。
+# 4) 原厂 Android 9 固件/冷启动 dmesg/恢复链仍缺（P0）。

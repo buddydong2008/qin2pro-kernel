@@ -1,51 +1,81 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
+更新：2026-12-19（E-003 后）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/` 与 Pi `/home/pi/spd-tools/qin2pro/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
 |---|---|---|---|---|
 | AGENTS.md v1.0（218 行） | 用户附件（2026-12-19） | 17427 B | `f5568fa2c9a406f66f4b407435996813f6888279e45ac8528d0c9b9fb0a2e5f2` | `AGENTS.md` |
 
-## 2. 公开源证据（2026-12-19 抓取，research/evidence/2026-12-19/）
-| 文件 | 原始 URL | SHA-256 |
+## 2. 公开源证据（research/evidence/2026-12-19/）
+| 文件 | 来源 | SHA-256 |
 |---|---|---|
-| hx_Makefile | https://raw.githubusercontent.com/Hadenix/android_kernel_zte_sc9863a/4.4.147/Makefile | `665e25d62a02d4d29514d13f2cc0bb31f7bbe4e0872f35be4c163978820fda31` |
-| kx_Makefile | https://raw.githubusercontent.com/KevinXu07/android_kernel_qin_qin2pro/qin2pro-bringup/Makefile | `f47cacd7bb93e727acec52d0360dea3057877b3297ecf81169986851d80fb836` |
-| kx_README_qin.md | https://raw.githubusercontent.com/KevinXu07/android_kernel_qin_qin2pro/qin2pro-bringup/README.qin2pro.md | `8fd2d06761fafa33a6a658a2605e14f803b1889bc9eb7346f84f678390397a87` |
-| kxd_BoardConfig.mk | https://raw.githubusercontent.com/KevinXu07/android_device_qin_qin2pro/lineage-19.1/BoardConfig.mk | `d391ecaaa4733b6ee5eff0fe10ef8b70d717efaa23f2ef7c4293fae04219d831` |
-| kxd_init_rc | https://raw.githubusercontent.com/KevinXu07/android_device_qin_qin2pro/lineage-19.1/rootdir/init.s9863a1h10.rc | （见 SHA256SUMS） |
-| kxd_display.md | https://raw.githubusercontent.com/KevinXu07/android_device_qin_qin2pro/lineage-19.1/docs/display-validation.md | `69ac5ca338cf85fac2c6d99964b205965270c4549a955a9ec5ebab95ca1cc19d` |
-| kxd_conn.md | https://raw.githubusercontent.com/KevinXu07/android_device_qin_qin2pro/lineage-19.1/docs/CONNECTIVITY_AUDIT_20261009.md | `3ee7a6a378bb42b37dc220f3fba0ef7a4da95accdd5b25035e77a907b15beb85` |
-| ks_BoardConfig.mk | https://raw.githubusercontent.com/Kscope-Devices/android_device_duoqin_qin2pro/sunflowerleaf/BoardConfig.mk | `dedaac3e1fd148df9a746049987af08f59eb6ecb4d1c2300d30cdca4ebe4be32` |
-| nos_BoardConfig.mk | https://raw.githubusercontent.com/nos1609/qin2pro_devicetree_recovery/android-11/BoardConfig.mk | `07596b75d74a429b5e8ed6a4fb5eca484095e08c07b6361465a3c2d47715178e` |
-| nos_README.md | https://raw.githubusercontent.com/nos1609/qin2pro_devicetree_recovery/android-11/README.md | `9670467cb8420b385c6cf139a9dafc82a673518d14a1a96646aa41398cc723f8` |
-| hx_defconfig_A1_EU | git show HEAD:arch/arm64/configs/sprd_BY_A1_EU_Alpha_sharkl3_defconfig（Hadenix @02656cbf） | 见 SHA256SUMS |
-| hx_defconfig_sharkl3 | git show HEAD:arch/arm64/configs/sprd_sharkl3_defconfig | 见 SHA256SUMS |
-| kx_defconfig | https://raw.githubusercontent.com/KevinXu07/android_kernel_qin_qin2pro/qin2pro-bringup/arch/arm64/configs/lineage_qin2pro_defconfig | 见 SHA256SUMS |
-| kx_merged-sp9863a-1h10.dts | https://raw.githubusercontent.com/KevinXu07/android_kernel_qin_qin2pro/qin2pro-bringup/qin2pro-dtb/merged-sp9863a-1h10.dts | 见 SHA256SUMS |
+| hx_Makefile | Hadenix @02656cbf Makefile | `665e25d62a02d4d29514d13f2cc0bb31f7bbe4e0872f35be4c163978820fda31` |
+| hx_defconfig_A1_EU | git show HEAD:arch/arm64/configs/sprd_BY_A1_EU_Alpha_sharkl3_defconfig | `7a62ed9d4aa7b668fec53a6750530cca81fb03ee47e9854d3c0721b73239f635` |
+| hx_defconfig_sharkl3 | git show HEAD:arch/arm64/configs/sprd_sharkl3_defconfig | `ed1249da40330d83ab7a66b1d92f6c5505cea1ec48188c101550240b61c9c5af` |
+| kx_Makefile | KevinXu07 @55ba83c0 Makefile | `f47cacd7bb93e727acec52d0360dea3057877b3297ecf81169986851d80fb836` |
+| kx_README_qin.md | KevinXu07 README.qin2pro.md | `8fd2d06761fafa33a6a658a2605e14f803b1889bc9eb7346f84f678390397a87` |
+| kx_defconfig | KevinXu07 lineage_qin2pro_defconfig | `9aed3cad58f0fa01d9e4b77dac42a36c9b8bef90309efc1fc5fccfd98098a113` |
+| kx_merged-sp9863a-1h10.dts | KevinXu07 qin2pro-dtb | `af8d935c24096343c99af56e3a7cd0cdd4e357e50cfb05e65151b671af87b92f` |
+| kxd_BoardConfig.mk | KevinXu07 device BoardConfig.mk | `d391ecaaa4733b6ee5eff0fe10ef8b70d717efaa23f2ef7c4293fae04219d831` |
+| kxd_init_rc | KevinXu07 rootdir/init.s9863a1h10.rc | `d5a1621dd4dd478a29ec56f670257a9c94aa0b782852eba07713c83e56e26ec5` |
+| kxd_display.md | KevinXu07 docs/display-validation.md | `69ac5ca338cf85fac2c6d99964b205965270c4549a955a9ec5ebab95ca1cc19d` |
+| kxd_conn.md | KevinXu07 docs/CONNECTIVITY_AUDIT_20261009.md | `3ee7a6a378bb42b37dc220f3fba0ef7a4da95accdd5b25035e77a907b15beb85` |
+| ks_BoardConfig.mk | Kscope BoardConfig.mk | `dedaac3e1fd148df9a746049987af08f59eb6ecb4d1c2300d30cdca4ebe4be32` |
+| nos_BoardConfig.mk | nos1609 BoardConfig.mk | `07596b75d74a429b5e8ed6a4fb5eca484095e08c07b6361465a3c2d47715178e` |
+| nos_README.md | nos1609 README.md | `9670467cb8420b385c6cf139a9dafc82a673518d14a1a96646aa41398cc723f8` |
 
-完整哈希见 `research/evidence/2026-12-19/SHA256SUMS`。
+## 3. 设备只读取证（文本，已入库；来源为 qin2pro-local/logs 与 work/dts）
+| 文件（research/evidence/2026-12-19/ 或 kernel/configs/） | 来源与转换 | 大小 | SHA-256 |
+|---|---|---|---|
+| `kernel/configs/qin2pro-device-4.4.147.config` | /proc/config.gz（gzip 24515 B）解压；经 Pi adb -d + su 只读采集 | 108482 B | `d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169` |
+| dev_dtb.dts | device raw/small/dtb（SPRD 容器，FDT @0x800，150305 B sha 4584d71b...）经 Pi dtc 反编译 | 205123 B | `473c67c6b1022d5c161ccf11b9a48985cbd72875aba6fd7ddf97d6f903666b42` |
+| dev_dtbo.dts | device raw/small/dtbo（DTBO table 5933 B，entry FDT 5869 B sha 3560bb2b...）反编译 | 6421 B | `5ff3b4fcfecca5838e9b9871d557dc269260f4c6b69582a0bce2ecd7c340717d` |
+| dev_runtime.dts | /sys/firmware/fdt（281377 B sha 629f055a...，DTB+DTBO 合并）反编译；**bootargs 中 `androidboot.serialno=` 值已替换为 `<REDACTED>`（脱敏版）** | 210837 B | `c2a24bb9b6de7704aca576e6509bde80b1d03fa6fe3684c6e4ac01f279c92d7d` |
+| pac_dtb.dts | PAC extracted/dtb.img FDT（150337 B sha 97cdb5f3...）反编译 | 205152 B | `6338ba1fca56fe0a6119218484e1797f5d5ef59aa3c08928158529c8e6c181a8` |
+| pac_dtbo.dts | PAC extracted/dtbo.img（与 device 前 5933 B 相同） | 6421 B | `5ff3b4fcfecca5838e9b9871d557dc269260f4c6b69582a0bce2ecd7c340717d` |
+| uboot_log.printable.txt | raw/small/uboot_log（4194304 B，非零 31602 B，sha cee76cc3...）可打印化 | 32328 B | `6f967ea0c14990aef5b1c75af554ce98b6c43693870c0e9eec2ace89eb8936f8` |
+| pstore-console-ramoops-0.txt | /sys/fs/pstore/console-ramoops-0（只读） | 804 B | `7724d09eaa48a3e684f10d02f4e193de5fc34f4ca1da2ba2c740539bda6612ac` |
+| device_sizes.txt | device-backup/raw/small/sizes.txt（35 分区大小） | — | `d40c29403a837b513a6a8962fdd4edfb2ed32220106f98bdaee9ebf1c96e1964` |
+| device_modules.txt | /proc/modules | — | `bbef1fc12e7559dc6049a09785fd2a237097b0550664e0d4824e2d6ae69eb9ca` |
+| device_input_devices.txt | /proc/bus/input/devices | — | `7daa18566ef9a941a46e2bffad2f9f7480c3d0a53ecf174188334befdab2d762` |
 
-## 2b. 本地源码克隆（2026-12-19 已完成）
+未入库的原始只读日志（含序列号/IMEI/MAC）在 `C:/Users/drq-b/dsh/qin2pro-local/logs/device/`：cmdline、getprop、dmesg（200623 B/2374 行）、kallsyms（1906498 B/48960 行？实测 48809 t/T）、interrupts、iomem、partitions、pm_stats、sys_class、vendor_modules、runtime_fdt.bin、pstore-pmsg-ramoops-0.bin（32756 B）等。
+
+## 4. 私有二进制材料（不入公库；本机 qin2pro-local/ 与 Pi /home/pi/spd-tools/qin2pro/）
+| 材料 | 大小 (B) | SHA-256 | 说明 |
+|---|---|---|---|
+| Qin2Pro_Ver1.1.8_by_Sillage.pac | 4,987,432,615 | `04c213ec764d1383580c6ec67bf6f872fccfa51bc6a6505c2476c799e32486d7` | 第三方打包；不可整包刷（FlashTypeID=NAND、分区大小不符、NV 不同） |
+| extracted/boot.img | 36,700,160 | `ee2bd8c9705755655a80f3047e216863ebd2ed3cbc999146f3c887deac7973b3` | kernel #1 sha 2f176076...，ramdisk_size=0 |
+| extracted/recovery.img | 41,943,040 | `c6ab4836e699a3643b4859d4095cf5bfb305d1ce7094234aa7d97d0c88ab3c8e` | ramdisk 6728547 gzip sha 13adda79...，recovery_dtbo_size 5933 |
+| extracted/dtb.img | 8,388,608 | `7ef51489d48d03bbde4988775be5dc08e6306977998fb33df540ef1defd2a547` | FDT 150337 B sha 97cdb5f3... |
+| extracted/dtbo.img | 8,388,608 | `1c433334bd6e6f01b8aafe882e0592ddb2ded69e4d34748d80913807eb508c4b` | entry FDT 5869 B sha 3560bb2b... |
+| extracted/vbmeta.img | 1,048,576 | `bd46dd13b0472115c2a2893d4fd2af87462a940c07736608f8205f178e25072b` | 与设备 vbmeta_bak 一致 |
+| extracted/Qin2Pro_Ver1.1.8.xml | 21,317 | `2bd0d675b37b3b651b97ac1b58d7096d433ddad019629b3190fa4d15d273c508` | XML 36 分区 / 34 File / 29 文件 |
+| device-backup/q2small.tgz | 57,109,282 | `63ff1f08cd38c36e3b437155c366ed80c78e77c40a4f6ffd113bf84b335b52c5` | 31 分区 + sizes.txt（含 IMEI/NV，私有） |
+| raw/small/boot | 36,700,160 | `e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a` | 干净备份；kernel sha d8fd3603...；ramdisk 7202610 gzip |
+| raw/small/dtb | 8,388,608 | `6367f216993e2fb77bb9837fdfd75ef39eac6fb0cefe4fa438189bded1ec029b` | FDT 150305 B sha 4584d71b... |
+| raw/small/dtbo | 8,388,608 | `64387c31b91f80249e9594c34708f7fe562bce7bf67122f16f1547a5edfb80d2` | 前 5933 B 与 PAC 相同 |
+| /sys/firmware/fdt（拉取副本） | 281,377 | `629f055a24fcfb85d28c518cef401447c7ce875f7d82148cdf13164d29157607` | 运行时合并 FDT |
+| device-backup/raw/small/uboot_log | 4,194,304 | `cee76cc3748d731358f01a3989ffbcd21c5854d74d5b9e407d98d0e3b8fd800f` | U-Boot 日志分区 |
+| device-backup/sdcard tgz | 519,968,244 | `3bd081203cfee7e2d0d7bd4939af5a2cf9997df5184b18e850670fbf2df332e7` | /data/media/0 51 文件（私有） |
+| boot-active.img（损坏） | 36,781,224 | `6f0f72b6...` | adb exec-out 文本膨胀损坏，禁用 |
+| boot-trim.img（损坏） | 36,700,160 | `6358568e...` | 同上，禁用 |
+| dtb-active（损坏） | 8,388,836 | `2729180e...` | 禁用 |
+| dtb-trim（损坏） | 8,388,608 | `9c6d98ba...` | 禁用 |
+
+## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
-| 候选 A（Hadenix 4.4.147） | `C:/Users/drq-b/dsh/qin2pro-kernel-tree`（独立工作树，不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1） | `git ls-tree -r` 56050 | 工作树 942 MB / .git 159 MB |
+| 候选 A（Hadenix 4.4.147） | `C:/Users/drq-b/dsh/qin2pro-kernel-tree`（独立工作树，不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1） | 56050 | 工作树 942 MB / .git 159 MB |
 
-## 3. 源码仓库（未克隆）
-| 仓库 | URL | HEAD / 树 | 备注 |
-|---|---|---|---|
-| A | https://github.com/Hadenix/android_kernel_zte_sc9863a | branch 4.4.147 @ `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`；tree API truncated=false，59,936 entries | 计划克隆到 `../qin2pro-kernel-tree`（未执行） |
-| B | https://github.com/KevinXu07/android_kernel_qin_qin2pro | branch qin2pro-bringup @ `55ba83c0ea43925b2b2421f24c59b80565cdfb90`；tree 69,659 entries | 参考，不克隆为基线 |
-| B-device | https://github.com/KevinXu07/android_device_qin_qin2pro | branch lineage-19.1，tree sha `7e873e51b656a827d0b3447add76f9ffbe7749b1` | 证据快照 |
-| B-vendor | https://github.com/KevinXu07/android_vendor_qin_qin2pro | branch lineage-19.1，1,067 entries（含 .ko/.so 专有二进制） | 仅列清单，不复制二进制 |
-| Kscope | https://github.com/Kscope-Devices/android_device_duoqin_qin2pro | branch sunflowerleaf，136 entries | 证据快照 |
-| nos1609 | https://github.com/nos1609/qin2pro_devicetree_recovery | branch android-11，tree sha `7e873e51…`（误）实际 `nos` tree 读取 | 否证为 Qin 树 |
+参考仓库（未克隆）：KevinXu07 kernel（4.14.199，@55ba83c0）、KevinXu07 device/vendor（lineage-19.1）、Kscope device（sunflowerleaf）、MotorolaMobilityLLC/kernel-sprd（R-11-release-RONS）。
 
-## 4. 待收集（缺失，按优先级）
+## 6. 缺失 / 待收集
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 原厂 boot.img / recovery.img（同 build） | MISSING | 提取 config/DTS/符号/version |
-| 原厂完整 PAC（含 bootloader、dtbo、vbmeta、vendor、modem 等） | MISSING | 社区镜像线索 C-008，待下载校验 |
-| 实机只读采集包（uname/getprop/分区表/dmesg/DT） | MISSING | 运行 `scripts/capture-device.sh` |
-| 原厂冷启动串口/pstore 日志 | MISSING | — |
-| 救砖/恢复路径证据（ResearchDownload 版本、PAC 匹配） | UNKNOWN | 必须确认后才允许任何写实机 |
-| 源码树 A 本地克隆 | NOT_DONE | 下一步 |
+| 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | MISSING | 仅有第三方 Sillage PAC（部分组件可参考）；原厂 boot/recovery/dtb/vbmeta 的哈希对照缺失 |
+| 原厂冷启动 dmesg/串口/pstore | MISSING | 当前 /sys/fs/pstore 只有 804 B 历史尾部；dmesg 环缓冲仅 t≈13161 s 后；需用户授权后只读冷重启/串口抓取 |
+| 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机（C-014 红线） |
+| aw87339 驱动源码 | MISSING | Hadenix 树缺失；待检索其他 SPRD 树（H-009） |
+| focaltech V2_2 vs V3 判定 | OPEN | 需差异符号/固件/反汇编 |

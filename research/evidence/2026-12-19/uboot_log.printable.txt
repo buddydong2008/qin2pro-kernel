@@ -1,0 +1,755 @@
+
+
+U-Boot 2015.07 (Mar 24 2020 - 11:01:37 +0800)sharkl3
+
+i2c0, sprd_i2c_init() freq=100000
+1 GiB
+		regu_ldo 000000009f0703d0 (vddsim2) 2800 = 1200 +1600mv (trim=160 step=10000uv)
+last shutdown flag ANA_REG_GLB_POR_OFF_FLAG:0x2a20
+[LED] init led]sprd_sdhci_init: host version: 4
+csd register(128 bit): d0ffff32 9f5903ff ffffffe7 96400000 
+mmc_init: 0, time 133
+ (eMMC)i2c0, sprd_i2c_init() freq=100000
+serial
+serial
+serial
+fan5405init
+i2c4, sprd_i2c_init() freq=100000
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+fan54015 register charge ops!
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+######fan54015readreg reg  = 6 value =123/7b
+######fan54015readreg reg  = 6 value =124/7c
+fan54015_sw_reset
+######fan54015readreg reg  = 4 value =137/89
+######fan54015readreg reg  = 6 value =64/40
+######fan54015readreg reg  = 6 value =76/4c
+resetup safety vol
+######fan54015readreg reg  = 1 value =112/70
+######fan54015readreg reg  = 1 value =64/40
+######fan54015readreg reg  = 2 value =10/a
+######fan54015readreg reg  = 5 value =36/24
+######fan54015readreg reg  = 3 value =245/f5
+sprdchg_psc5415a_cur2reg cur=946 reg_val=2
+######fan54015readreg reg  = 1 value =192/c0
+######fan54015readreg reg  = 4 value =137/89
+eica status bat200
+eica status bat200
+[gpio keys] init!
+Hit any key to stop autoboot:  0 is_bat_low vbat_vol:3681,comp_vbat:3300
+check_reboot_mode:get raw rst_mode is 0 and sysdump_flag is 0
+hw watchdog int raw status 0x0
+is_7s_reset 0x0, systemdump 0x0
+lcd start init time:1392ms
+[sprdfb][dsi_power_domain] dsi power on
+[sprdfb][dsi_glb_enable] dsi global enable
+[sprdfb][mipi_dsi_init] escape clk div = 7
+[sprdfb][sprd_dsi_resume] dsi init OK
+[sprdfb][mipi_dphy_configure] lanes : 4
+[sprdfb][mipi_dphy_configure] freq : 979800
+[sprdfb][sprd_dphy_resume] dphy init OK
+[sprdfb][rm67191_readid] rm67191 read id failed!
+[sprdfb][sprd_panel_probe] attach panel 0x67191 success
+[sprdfb][calc_dpi_clk_src] calc DPI_CLK_SRC failed, use default
+[sprdfb][dispc_clk_init] DPU_CORE_CLK = 384000000
+[sprdfb][dispc_clk_init] DPI_CLK_SRC = 128000000
+[sprdfb][dispc_clk_update] the actual dpi_clk = 64000000
+[sprdfb][dpu_run] dpu run
+[sprdfb][sprd_dispc_resume] dispc init OK
+[sprdfb][lcd_ctrl_init] splashimage addr is 0x000000009faef760, fb size is 0xcc800
+[sprdfb][lcd_enable] start flip
+sprd backlight power on. pwm_index=0  brightness=25
+uboot consume time:1265ms, lcd init consume:302ms, backlight on time:1694ms 
+sprd_get_vboot_key(): load_buf is 0x9efffe00.
+sprd_get_vboot_key(): sechdr_offset is 0x7be10.
+sprd_get_vboot_key(): sechdr_addr is 0x9f07bc10.
+sprd_get_vboot_key(): sechdr_addr: 0x9f07bc10. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. 
+sprd_get_vboot_key(): sechdr_offset is 0x7be10, sechdr_addr->cert_offset is 0x7be70.
+cert_key
+dumpHex:32 bytes
+7728e30f50bfa5cea165f473175a0880
+3f6a8346642b5aa10913e9d9e6defef6
+
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+merge_dtbo : offset = 0x20 size=0x16ed
+no calibration mode
+uboot_set_rpmb_size: rpmb size 4194304
+is_wr_rpmb_key rpmb key not write
+uboot_is_wr_rpmb_key rpmb unwritten, call tos 
+uboot_check_rpmb_key get rpmb package, call tos to check rpmb key 
+init_log_partition_hdr(): init log partition header sucess!
+
+
+
+U-Boot 2015.07 (Mar 24 2020 - 11:01:37 +0800)sharkl3
+
+i2c0, sprd_i2c_init() freq=100000
+1 GiB
+		regu_ldo 000000009f0703d0 (vddsim2) 2800 = 1200 +1600mv (trim=160 step=10000uv)
+last shutdown flag ANA_REG_GLB_POR_OFF_FLAG:0x2a20
+[LED] init led]sprd_sdhci_init: host version: 4
+csd register(128 bit): d0ffff32 9f5903ff ffffffe7 96400000 
+mmc_init: 0, time 133
+ (eMMC)i2c0, sprd_i2c_init() freq=100000
+serial
+serial
+serial
+fan5405init
+i2c4, sprd_i2c_init() freq=100000
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+fan54015 register charge ops!
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+######fan54015readreg reg  = 6 value =123/7b
+######fan54015readreg reg  = 6 value =124/7c
+fan54015_sw_reset
+######fan54015readreg reg  = 4 value =185/b9
+######fan54015readreg reg  = 6 value =64/40
+######fan54015readreg reg  = 6 value =76/4c
+resetup safety vol
+######fan54015readreg reg  = 1 value =112/70
+######fan54015readreg reg  = 1 value =64/40
+######fan54015readreg reg  = 2 value =10/a
+######fan54015readreg reg  = 5 value =36/24
+######fan54015readreg reg  = 3 value =245/f5
+sprdchg_psc5415a_cur2reg cur=946 reg_val=2
+######fan54015readreg reg  = 1 value =192/c0
+######fan54015readreg reg  = 4 value =137/89
+eica status bat200
+eica status bat200
+[gpio keys] init!
+Hit any key to stop autoboot:  0 is_bat_low vbat_vol:4038,comp_vbat:3300
+check_reboot_mode:get raw rst_mode is 0 and sysdump_flag is 0
+hw watchdog int raw status 0x0
+is_7s_reset 0x1000, systemdump 0x0
+lcd start init time:1385ms
+[sprdfb][dsi_power_domain] dsi power on
+[sprdfb][dsi_glb_enable] dsi global enable
+[sprdfb][mipi_dsi_init] escape clk div = 7
+[sprdfb][sprd_dsi_resume] dsi init OK
+[sprdfb][mipi_dphy_configure] lanes : 4
+[sprdfb][mipi_dphy_configure] freq : 979800
+[sprdfb][sprd_dphy_resume] dphy init OK
+[sprdfb][rm67191_readid] rm67191 read id failed!
+[sprdfb][sprd_panel_probe] attach panel 0x67191 success
+[sprdfb][calc_dpi_clk_src] calc DPI_CLK_SRC failed, use default
+[sprdfb][dispc_clk_init] DPU_CORE_CLK = 384000000
+[sprdfb][dispc_clk_init] DPI_CLK_SRC = 128000000
+[sprdfb][dispc_clk_update] the actual dpi_clk = 64000000
+[sprdfb][dpu_run] dpu run
+[sprdfb][sprd_dispc_resume] dispc init OK
+[sprdfb][lcd_ctrl_init] splashimage addr is 0x000000009faef720, fb size is 0xcc800
+[sprdfb][lcd_enable] start flip
+sprd backlight power on. pwm_index=0  brightness=25
+uboot consume time:1247ms, lcd init consume:302ms, backlight on time:1687ms 
+sprd_get_vboot_key(): load_buf is 0x9efffe00.
+sprd_get_vboot_key(): sechdr_offset is 0x7be10.
+sprd_get_vboot_key(): sechdr_addr is 0x9f07bc10.
+sprd_get_vboot_key(): sechdr_addr: 0x9f07bc10. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. 
+sprd_get_vboot_key(): sechdr_offset is 0x7be10, sechdr_addr->cert_offset is 0x7be70.
+cert_key
+dumpHex:32 bytes
+7728e30f50bfa5cea165f473175a0880
+3f6a8346642b5aa10913e9d9e6defef6
+
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+merge_dtbo : offset = 0x20 size=0x16ed
+uboot_set_rpmb_size: rpmb size 4194304
+is_wr_rpmb_key rpmb key not write
+uboot_is_wr_rpmb_key rpmb unwritten, call tos 
+uboot_check_rpmb_key get rpmb package, call tos to check rpmb key 
+init_log_partition_hdr(): init log partition header sucess!
+
+
+
+U-Boot 2015.07 (Mar 24 2020 - 11:01:37 +0800)sharkl3
+
+i2c0, sprd_i2c_init() freq=100000
+1 GiB
+		regu_ldo 000000009f0703d0 (vddsim2) 2800 = 1200 +1600mv (trim=160 step=10000uv)
+last shutdown flag ANA_REG_GLB_POR_OFF_FLAG:0x2a20
+[LED] init led]sprd_sdhci_init: host version: 4
+csd register(128 bit): d0ffff32 9f5903ff ffffffe7 96400000 
+mmc_init: 0, time 133
+ (eMMC)i2c0, sprd_i2c_init() freq=100000
+serial
+serial
+serial
+fan5405init
+i2c4, sprd_i2c_init() freq=100000
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+fan54015 register charge ops!
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+######fan54015readreg reg  = 6 value =123/7b
+######fan54015readreg reg  = 6 value =124/7c
+fan54015_sw_reset
+######fan54015readreg reg  = 4 value =185/b9
+######fan54015readreg reg  = 6 value =64/40
+######fan54015readreg reg  = 6 value =76/4c
+resetup safety vol
+######fan54015readreg reg  = 1 value =112/70
+######fan54015readreg reg  = 1 value =64/40
+######fan54015readreg reg  = 2 value =10/a
+######fan54015readreg reg  = 5 value =36/24
+######fan54015readreg reg  = 3 value =245/f5
+sprdchg_psc5415a_cur2reg cur=450 reg_val=1
+######fan54015readreg reg  = 1 value =192/c0
+######fan54015readreg reg  = 4 value =137/89
+eica status bat200
+eica status bat200
+[gpio keys] init!
+Hit any key to stop autoboot:  0 is_bat_low vbat_vol:3883,comp_vbat:3300
+check_reboot_mode:get raw rst_mode is 0 and sysdump_flag is 0
+hw watchdog int raw status 0x0
+is_7s_reset 0x0, systemdump 0x0
+usb calibrate configuration timeout,16414,1413,15000
+lcd start init time:16421ms
+[sprdfb][dsi_power_domain] dsi power on
+[sprdfb][dsi_glb_enable] dsi global enable
+[sprdfb][mipi_dsi_init] escape clk div = 7
+[sprdfb][sprd_dsi_resume] dsi init OK
+[sprdfb][mipi_dphy_configure] lanes : 4
+[sprdfb][mipi_dphy_configure] freq : 979800
+[sprdfb][sprd_dphy_resume] dphy init OK
+[sprdfb][rm67191_readid] rm67191 read id failed!
+[sprdfb][sprd_panel_probe] attach panel 0x67191 success
+[sprdfb][calc_dpi_clk_src] calc DPI_CLK_SRC failed, use default
+[sprdfb][dispc_clk_init] DPU_CORE_CLK = 384000000
+[sprdfb][dispc_clk_init] DPI_CLK_SRC = 128000000
+[sprdfb][dispc_clk_update] the actual dpi_clk = 64000000
+[sprdfb][dpu_run] dpu run
+[sprdfb][sprd_dispc_resume] dispc init OK
+[sprdfb][lcd_ctrl_init] splashimage addr is 0x000000009faf2cc0, fb size is 0xcc800
+[sprdfb][lcd_enable] start flip
+sprd backlight power on. pwm_index=0  brightness=25
+uboot consume time:16287ms, lcd init consume:301ms, backlight on time:16722ms 
+sprd_get_vboot_key(): load_buf is 0x9efffe00.
+sprd_get_vboot_key(): sechdr_offset is 0x7be10.
+sprd_get_vboot_key(): sechdr_addr is 0x9f07bc10.
+sprd_get_vboot_key(): sechdr_addr: 0x9f07bc10. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. 
+sprd_get_vboot_key(): sechdr_offset is 0x7be10, sechdr_addr->cert_offset is 0x7be70.
+cert_key
+dumpHex:32 bytes
+7728e30f50bfa5cea165f473175a0880
+3f6a8346642b5aa10913e9d9e6defef6
+
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+merge_dtbo : offset = 0x20 size=0x16ed
+no calibration mode
+uboot_set_rpmb_size: rpmb size 4194304
+is_wr_rpmb_key rpmb key not write
+uboot_is_wr_rpmb_key rpmb unwritten, call tos 
+uboot_check_rpmb_key get rpmb package, call tos to check rpmb key 
+init_log_partition_hdr(): init log partition header sucess!
+
+
+
+U-Boot 2015.07 (Mar 24 2020 - 11:01:37 +0800)sharkl3
+
+i2c0, sprd_i2c_init() freq=100000
+1 GiB
+		regu_ldo 000000009f0703d0 (vddsim2) 2800 = 1200 +1600mv (trim=160 step=10000uv)
+last shutdown flag ANA_REG_GLB_POR_OFF_FLAG:0x2a20
+[LED] init led]sprd_sdhci_init: host version: 4
+csd register(128 bit): d0ffff32 9f5903ff ffffffe7 96400000 
+mmc_init: 0, time 133
+ (eMMC)i2c0, sprd_i2c_init() freq=100000
+serial
+serial
+serial
+fan5405init
+i2c4, sprd_i2c_init() freq=100000
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+fan54015 register charge ops!
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+######fan54015readreg reg  = 6 value =123/7b
+######fan54015readreg reg  = 6 value =124/7c
+fan54015_sw_reset
+######fan54015readreg reg  = 4 value =153/99
+######fan54015readreg reg  = 6 value =64/40
+######fan54015readreg reg  = 6 value =76/4c
+resetup safety vol
+######fan54015readreg reg  = 1 value =112/70
+######fan54015readreg reg  = 1 value =64/40
+######fan54015readreg reg  = 2 value =10/a
+######fan54015readreg reg  = 5 value =36/24
+eica status bat200
+[gpio keys] init!
+Hit any key to stop autoboot:  0 is_bat_low vbat_vol:4080,comp_vbat:3500
+check_reboot_mode:get raw rst_mode is 0 and sysdump_flag is 0
+hw watchdog int raw status 0x0
+is_7s_reset 0x1000, systemdump 0x0
+lcd start init time:1361ms
+[sprdfb][dsi_power_domain] dsi power on
+[sprdfb][dsi_glb_enable] dsi global enable
+[sprdfb][mipi_dsi_init] escape clk div = 7
+[sprdfb][sprd_dsi_resume] dsi init OK
+[sprdfb][mipi_dphy_configure] lanes : 4
+[sprdfb][mipi_dphy_configure] freq : 979800
+[sprdfb][sprd_dphy_resume] dphy init OK
+[sprdfb][rm67191_readid] rm67191 read id failed!
+[sprdfb][sprd_panel_probe] attach panel 0x67191 success
+[sprdfb][calc_dpi_clk_src] calc DPI_CLK_SRC failed, use default
+[sprdfb][dispc_clk_init] DPU_CORE_CLK = 384000000
+[sprdfb][dispc_clk_init] DPI_CLK_SRC = 128000000
+[sprdfb][dispc_clk_update] the actual dpi_clk = 64000000
+[sprdfb][dpu_run] dpu run
+[sprdfb][sprd_dispc_resume] dispc init OK
+[sprdfb][lcd_ctrl_init] splashimage addr is 0x000000009faef720, fb size is 0xcc800
+[sprdfb][lcd_enable] start flip
+sprd backlight power on. pwm_index=0  brightness=25
+uboot consume time:1210ms, lcd init consume:301ms, backlight on time:1662ms 
+sprd_get_vboot_key(): load_buf is 0x9efffe00.
+sprd_get_vboot_key(): sechdr_offset is 0x7be10.
+sprd_get_vboot_key(): sechdr_addr is 0x9f07bc10.
+sprd_get_vboot_key(): sechdr_addr: 0x9f07bc10. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. 
+sprd_get_vboot_key(): sechdr_offset is 0x7be10, sechdr_addr->cert_offset is 0x7be70.
+cert_key
+dumpHex:32 bytes
+7728e30f50bfa5cea165f473175a0880
+3f6a8346642b5aa10913e9d9e6defef6
+
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+merge_dtbo : offset = 0x20 size=0x16ed
+uboot_set_rpmb_size: rpmb size 4194304
+is_wr_rpmb_key rpmb key not write
+uboot_is_wr_rpmb_key rpmb unwritten, call tos 
+uboot_check_rpmb_key get rpmb package, call tos to check rpmb key 
+init_log_partition_hdr(): init log partition header sucess!
+
+
+
+U-Boot 2015.07 (Mar 24 2020 - 11:01:37 +0800)sharkl3
+
+i2c0, sprd_i2c_init() freq=100000
+1 GiB
+		regu_ldo 000000009f0703d0 (vddsim2) 2800 = 1200 +1600mv (trim=160 step=10000uv)
+last shutdown flag ANA_REG_GLB_POR_OFF_FLAG:0x2a20
+[LED] init led]sprd_sdhci_init: host version: 4
+csd register(128 bit): d0ffff32 9f5903ff ffffffe7 96400000 
+mmc_init: 0, time 133
+ (eMMC)i2c0, sprd_i2c_init() freq=100000
+serial
+serial
+serial
+fan5405init
+i2c4, sprd_i2c_init() freq=100000
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+fan54015 register charge ops!
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+######fan54015readreg reg  = 6 value =123/7b
+######fan54015readreg reg  = 6 value =124/7c
+fan54015_sw_reset
+######fan54015readreg reg  = 4 value =185/b9
+######fan54015readreg reg  = 6 value =64/40
+######fan54015readreg reg  = 6 value =76/4c
+resetup safety vol
+######fan54015readreg reg  = 1 value =112/70
+######fan54015readreg reg  = 1 value =64/40
+######fan54015readreg reg  = 2 value =10/a
+######fan54015readreg reg  = 5 value =36/24
+######fan54015readreg reg  = 3 value =245/f5
+sprdchg_psc5415a_cur2reg cur=450 reg_val=1
+######fan54015readreg reg  = 1 value =192/c0
+######fan54015readreg reg  = 4 value =137/89
+eica status bat200
+eica status bat200
+[gpio keys] init!
+Hit any key to stop autoboot:  0 is_bat_low vbat_vol:3865,comp_vbat:3300
+check_reboot_mode:get raw rst_mode is 0 and sysdump_flag is 0
+hw watchdog int raw status 0x0
+is_7s_reset 0x0, systemdump 0x0
+usb calibrate configuration timeout,16413,1412,15000
+lcd start init time:16420ms
+[sprdfb][dsi_power_domain] dsi power on
+[sprdfb][dsi_glb_enable] dsi global enable
+[sprdfb][mipi_dsi_init] escape clk div = 7
+[sprdfb][sprd_dsi_resume] dsi init OK
+[sprdfb][mipi_dphy_configure] lanes : 4
+[sprdfb][mipi_dphy_configure] freq : 979800
+[sprdfb][sprd_dphy_resume] dphy init OK
+[sprdfb][rm67191_readid] rm67191 read id failed!
+[sprdfb][sprd_panel_probe] attach panel 0x67191 success
+[sprdfb][calc_dpi_clk_src] calc DPI_CLK_SRC failed, use default
+[sprdfb][dispc_clk_init] DPU_CORE_CLK = 384000000
+[sprdfb][dispc_clk_init] DPI_CLK_SRC = 128000000
+[sprdfb][dispc_clk_update] the actual dpi_clk = 64000000
+[sprdfb][dpu_run] dpu run
+[sprdfb][sprd_dispc_resume] dispc init OK
+[sprdfb][lcd_ctrl_init] splashimage addr is 0x000000009faf2cc0, fb size is 0xcc800
+[sprdfb][lcd_enable] start flip
+sprd backlight power on. pwm_index=0  brightness=25
+uboot consume time:16291ms, lcd init consume:301ms, backlight on time:16721ms 
+sprd_get_vboot_key(): load_buf is 0x9efffe00.
+sprd_get_vboot_key(): sechdr_offset is 0x7be10.
+sprd_get_vboot_key(): sechdr_addr is 0x9f07bc10.
+sprd_get_vboot_key(): sechdr_addr: 0x9f07bc10. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. 
+sprd_get_vboot_key(): sechdr_offset is 0x7be10, sechdr_addr->cert_offset is 0x7be70.
+cert_key
+dumpHex:32 bytes
+7728e30f50bfa5cea165f473175a0880
+3f6a8346642b5aa10913e9d9e6defef6
+
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+merge_dtbo : offset = 0x20 size=0x16ed
+no calibration mode
+uboot_set_rpmb_size: rpmb size 4194304
+is_wr_rpmb_key rpmb key not write
+uboot_is_wr_rpmb_key rpmb unwritten, call tos 
+uboot_check_rpmb_key get rpmb package, call tos to check rpmb key 
+init_log_partition_hdr(): init log partition header sucess!
+
+
+
+U-Boot 2015.07 (Mar 24 2020 - 11:01:37 +0800)sharkl3
+
+i2c0, sprd_i2c_init() freq=100000
+1 GiB
+		regu_ldo 000000009f0703d0 (vddsim2) 2800 = 1200 +1600mv (trim=160 step=10000uv)
+last shutdown flag ANA_REG_GLB_POR_OFF_FLAG:0x2a20
+[LED] init led]sprd_sdhci_init: host version: 4
+csd register(128 bit): d0ffff32 9f5903ff ffffffe7 96400000 
+mmc_init: 0, time 133
+ (eMMC)i2c0, sprd_i2c_init() freq=100000
+serial
+serial
+serial
+fan5405init
+i2c4, sprd_i2c_init() freq=100000
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+fan54015 register charge ops!
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+i2c4, sprd_i2c_init() freq=100000
+######fan54015readreg reg  = 3 value =245/f5
+######fan54015readreg reg  = 6 value =123/7b
+######fan54015readreg reg  = 6 value =124/7c
+fan54015_sw_reset
+######fan54015readreg reg  = 4 value =185/b9
+######fan54015readreg reg  = 6 value =64/40
+######fan54015readreg reg  = 6 value =76/4c
+resetup safety vol
+######fan54015readreg reg  = 1 value =112/70
+######fan54015readreg reg  = 1 value =64/40
+######fan54015readreg reg  = 2 value =10/a
+######fan54015readreg reg  = 5 value =36/24
+######fan54015readreg reg  = 3 value =245/f5
+sprdchg_psc5415a_cur2reg cur=450 reg_val=1
+######fan54015readreg reg  = 1 value =192/c0
+######fan54015readreg reg  = 4 value =137/89
+eica status bat200
+eica status bat200
+[gpio keys] init!
+Hit any key to stop autoboot:  0 is_bat_low vbat_vol:3930,comp_vbat:3300
+check_reboot_mode:get raw rst_mode is 0 and sysdump_flag is 0
+hw watchdog int raw status 0x0
+is_7s_reset 0x1000, systemdump 0x0
+lcd start init time:1386ms
+[sprdfb][dsi_power_domain] dsi power on
+[sprdfb][dsi_glb_enable] dsi global enable
+[sprdfb][mipi_dsi_init] escape clk div = 7
+[sprdfb][sprd_dsi_resume] dsi init OK
+[sprdfb][mipi_dphy_configure] lanes : 4
+[sprdfb][mipi_dphy_configure] freq : 979800
+[sprdfb][sprd_dphy_resume] dphy init OK
+[sprdfb][rm67191_readid] rm67191 read id failed!
+[sprdfb][sprd_panel_probe] attach panel 0x67191 success
+[sprdfb][calc_dpi_clk_src] calc DPI_CLK_SRC failed, use default
+[sprdfb][dispc_clk_init] DPU_CORE_CLK = 384000000
+[sprdfb][dispc_clk_init] DPI_CLK_SRC = 128000000
+[sprdfb][dispc_clk_update] the actual dpi_clk = 64000000
+[sprdfb][dpu_run] dpu run
+[sprdfb][sprd_dispc_resume] dispc init OK
+[sprdfb][lcd_ctrl_init] splashimage addr is 0x000000009faef720, fb size is 0xcc800
+[sprdfb][lcd_enable] start flip
+sprd backlight power on. pwm_index=0  brightness=25
+uboot consume time:1245ms, lcd init consume:301ms, backlight on time:1687ms 
+sprd_get_vboot_key(): load_buf is 0x9efffe00.
+sprd_get_vboot_key(): sechdr_offset is 0x7be10.
+sprd_get_vboot_key(): sechdr_addr is 0x9f07bc10.
+sprd_get_vboot_key(): sechdr_addr: 0x9f07bc10. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. cert_addr: 0x9f07bc70. 
+sprd_get_vboot_key(): sechdr_offset is 0x7be10, sechdr_addr->cert_offset is 0x7be70.
+cert_key
+dumpHex:32 bytes
+7728e30f50bfa5cea165f473175a0880
+3f6a8346642b5aa10913e9d9e6defef6
+
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16382 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+ read write count:0x7 ,msg_type:0x400
+sprd_get_imgversion: rpmb read blk 16380 successful 
+invalid sprd imgversion magic 0 exp a50000a5 
+** File not found /adc.bin **
+Error!do_fs_file_read(): ** Error ext4_read_file() **
+read_adc_calibration_data: cannot read prodnv /adb.bin.
+merge_dtbo : offset = 0x20 size=0x16ed
+uboot_set_rpmb_size: rpmb size 4194304
+is_wr_rpmb_key rpmb key not write
+uboot_is_wr_rpmb_key rpmb unwritten, call tos 
+uboot_check_rpmb_key get rpmb package, call tos to check rpmb key 
+init_log_partition_hdr(): init log partition header sucess!

@@ -20,3 +20,17 @@
 ## 未验证的第三方线索
 - KevinXu07 4.14.199 移植：声称能启动 LineageOS 19.1，但 README 自述 WIP（touch fail/audio fail/相机/基带未通）。其文档与实际状态可能随时间变化。
 - 社区 PAC（v1.1.0/v1.1.6）版本与实机 build 的匹配关系未知。
+
+## 2026-12-19 E-003 新增坑（实测）
+1. **adb exec-out 二进制损坏**：`adb exec-out su -c cat /dev/block/...` 会把 0x0A 变成 0x0D0A（`boot-active.img` 36781224 B、`boot-trim.img` 36700160 B 全是假的，ramdisk 头变成 `ff 00`）。二进制取证必须 `su cp` 到 /data/local/tmp + `chmod 644` + `adb pull` + `rm`，或走 tar/q2small.tgz；`adb exec-out base64` 经 su PTY 也会截断（只得 57 B）。
+2. **adb -d**：Pi 上同时有 10.144.144.7:5555（PLK110）和 10.144.144.11:5555（lineage_chime）；Qin USB 设备无序列号，必须用 `adb -d`。
+3. **/proc/cmdline 权限**：shell (uid 2000) 读 /proc/cmdline 报 Permission denied；需 `su -c`。cmdline 含真实 androidboot.verifiedbootstate=orange / flash.locked=0，getprop 的 green/locked=1 是 Magisk 假属性。
+4. **Pi SSH**：`root@10.144.144.2` 拒绝，用 `pi`（密钥 C:/Users/drq-b/.ssh/id_ed25519）；Pi 上 python 的 PATH 是 flash-sh，某些命令（hostname 等）不存在。
+5. **Windows Python 路径**：`/c/...` 传给 Windows Python 会 FileNotFoundError；用 `C:/...` 绝对路径；需 `PYTHONIOENCODING=utf-8`（GBK 控制台会炸）。fl_bash 内嵌 python heredoc 中 `\n` 转义会被吃掉 → 复杂编辑用文件脚本或 tools.edit。
+6. **内核树 checkout/git**：Hadenix 树含 Windows 保留名 `drivers/gpu/drm/nouveau/nvkm/subdev/i2c/aux.c`，需 `git -c core.protectNTFS=false -c core.longpaths=true`；整树 `git grep` / tools.grep 超时（>30–90 s），必须限定子目录或文件名。
+7. **KALLSYMS_ALL=n**：设备 /proc/kallsyms 只有文本符号（48809 t/T），symcmp 命中率天然偏低；未命中不能单独作为"驱动不匹配"的结论。
+8. **Hadenix ADAPTIVE=y 陷阱**：Hadenix 树中 `CONFIG_TOUCHSCREEN_ADAPTIVE=y` 编译的是 `adaptive-ts/ats_*.o`（设备无任何 ats_* 符号），而设备实际是 `fts_ts`（ZTE `focaltech_touch_V2_2/V3` 系，符号 75/239、69/256 命中）；设备 config 却只有 ADAPTIVE/VENDOR_FOCALTECH 键。直接拿设备 config 在 Hadenix 上构建会编错触摸驱动。
+9. **面板 dtsi 不可复用**：Hadenix `lcd_rm67191_mipi_fhd.dtsi` 是 1080×1920（hbp 36/hfp 169/vbp 32/vfp 32/hsync 2/vsync 4、长 init 序列、有 oled-backlight）；设备是 576×1440（hbp 25/hfp 45/vbp 50/vfp 180/hsync 14/vsync 6、init-data 10 字节、无 oled-backlight）。用设备 DTB。
+10. **PAC by Sillage 不可整包刷**：FlashTypeID=1(NAND) vs 实机 eMMC；system 4096 MB vs 3000 MiB；system.img 4,227,117,056 B 超分区；logo 20 vs 3 MiB；NV/IMEI 另一号段；prodvn 空 ext4 / persist 全零。unpac 的 data_crc 不一致是其 32 位长度截断 bug（重算 0x5e0d 匹配），不要误判 PAC 损坏。
+11. **历史日志不等于当前状态**：U-Boot 日志的 `rm67191 read id failed!`、`calc DPI_CLK_SRC failed`，pstore 的 `Internal error: : 96000010 [#1] PREEMPT SMP` 都是历史残留；当前 dmesg 环缓冲从 t≈13161 s 开始（无冷启动 probe）。
+12. **私密数据**：`qin2pro-local/Qin2Pro_HANDOVER.md`、`logs/device/{cmdline,getprop,dmesg,...}`、`device-backup/q2small.tgz` 含 IMEI/MAC/序列号/NV，禁止提交到公库。

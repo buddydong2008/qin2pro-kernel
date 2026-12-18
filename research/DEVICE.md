@@ -1,41 +1,99 @@
 # DEVICE.md — Qin 2 Pro 设备身份与已知事实
 
-> 除「本机实测」外，均为第三方公开声明或历史痕迹，置信级别见 CLAIMS.md。
+> 置信级别见 CLAIMS.md（C-012 起为 2026-12-19 实机只读证据；其它为第三方公开声明）。
 
-## 1. 公开/第三方声明（未实机复核）
+## 1. 实机确认（2026-12-19，经 Pi 10.144.144.2 USB adb -d 只读采集）
+
+| 项 | 值 | 证据 |
+|---|---|---|
+| 产品 / 主板 | DuoQin Qin 2 Pro；board `s9863a1h10`（`ro.boot.hardware=s9863a1h10`）；DT model "Spreadtrum SC9863A Board"、compatible "sprd,sp9863a","sprd,sc9863a" | getprop、dev_dtb.dts、cmdline |
+| SoC / CPU | Unisoc SC9863A（SharkL3），ARM64；`/proc/cpuinfo` 8×Cortex-A53 | cpuinfo、DT |
+| 内核 | `Linux localhost 4.4.147 #2 SMP PREEMPT Sat Nov 7 11:19:39 CST 2020 armv8l`；编译器 GCC 4.9.x 20150123 (prerelease)，构建主机 `dqbldsvr2@jenkins-4`；kernel sha256 `d8fd3603e968d222fa4d557b5f95a6a36a5c9ed8db5aa07e44b32ac96a53ab39`（来自 raw/small/boot） | uname、/proc/version、bootimg_inspect |
+| 系统 | Phh Treble vanilla GSI（`Phh/treble_arm64_bvN/phhgsi_arm64_ab:11/RD2A.211001.002/...:userdebug/test-keys`），Android 11 SDK 30；Magisk 22.0（su uid 0，u:r:magisk:s0）；adb root 不切 uid | getprop、su 采集 |
+| Bootloader | 已解锁：cmdline `androidboot.verifiedbootstate=orange androidboot.flash.locked=0`（getprop 的 green/locked=1 为 Magisk 伪装） | /proc/cmdline（su） |
+| AVB | 活动 vbmeta（p34）Flags=2（verification disabled）；vbmeta_bak（p35）Flags=0，sha256 `bd46dd13b0472115c2a2893d4fd2af87462a940c07736608f8205f178e25072b` 与 PAC vbmeta 相同；system/vendor/product dm-verity 已关闭 | HANDOVER、vbmeta 检查 |
+| 当前 boot | 非原厂：boot v1 + gzip ramdisk（含 .backup/.magisk、init.recovery.s9863a1h10.rc、overlay.d/sbin/magisk*.xz）——recovery+Magisk 修改版；raw/small/boot 36700160 B sha256 `e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a` | bootimg_inspect、NOTES-003 §1 |
+| 当前内核 cmdline | 含 `lcd_id=ID67191 lcd_name=lcd_rm67191_edo_mipi_fhd lcd_base=9d654000 lcd_size=1440x576 pixel_clock=67000000`、`ltemode=lcsfb rfboard.id=0 rfhw.id=0 crystal=2 32k.less=1 androidboot.mode=apwdgreboot` | /proc/cmdline |
+| 显示 | 面板 RM67191（edo_rm67191_mipi_fhd），DT 节点 lcd67191@67191：576×1440，4 lane，24bpp，60fps，clock 979800；背光 sprd_backlight（pwm-backlight，brightness_max 0xf7）；ADF_SPRD + SPRD_GSP 栈 | dev_dtb.dts、dev_runtime.dts、config |
+| 触摸 | FocalTech `fts_ts`，i2c-3 地址 0x38（/sys/bus/i2c/devices/3-0038/driver → fts_ts），input0 name fts_ts；DT overlay compatible "focaltech,fts"（reset gpio 0x91, irq gpio 0x90, max-touch 10） | sysfs、input_devices、DTBO |
+| 充电/PMIC | fan54015（i2c4@0x6a，fairchild,fan54015_chg）；SC2721 系列（dtb 中 sc2721 节点）；config CHARGER_SC2721/FAN54015/BQ2560X、REGULATOR_SC2721/FAN53555 | config、DTBO、dts |
+| 音频 PA | aw87339（i2c5@0x59）与 aw87339_receiver（i2c5@0x58），compatible awinic,aw87339_pa/_receiver；kallsyms 50 条 aw87339_* 符号 | DTBO、kallsyms |
+| 指纹 | 运行模块 microarray_fp；DTBO 另有 spi1 Silead,silead_fp 节点但内核无 silead 符号（未加载） | modules、kallsyms、DTBO |
+| 按键 | gpio-keys：volumeup gpio 0x7c(code 0x73)、volumedown 0x4c(code 0x72)、voice ap_eic 0x0f(code 0xd5)、power pmic_eic 0x01(code 0x74) | DTBO、input_devices |
+| 模块 | sprdwl_ng、sprd_fm、sprdbt_tty（vendor 模块，Wi-Fi/BT/FM）；sprd_vibrator、tcs3430（光线/距离）、microarray_fp、leds_sprd_bltc_rgb、pvrsrvkm | /proc/modules |
+| GPU | PowerVR Rogue GE8322（pvrsrvkm，DDK 1.10.5187610 第三方文档；DT gsp "sprd,gsp-r6p0-sharkl3"） | DT、vendor 文档 |
+| 分区表 | 36 分区，无 A/B；by-name 路径 `/dev/block/platform/soc/soc:ap-ahb/20600000.sdio/by-name/`（完整表见 §2） | device_sizes.txt、partitions |
+| 无线 ADB | 当前 offline；USB `sys.usb.config=adb`；Pi 上另有无关设备 10.144.144.7:5555（PLK110）、10.144.144.11:5555（lineage_chime）→ 必须 `adb -d` | adb devices |
+| 设备外壳/型号串 | 序列号、IMEI、MAC 在 `qin2pro-local/Qin2Pro_HANDOVER.md` 与采集日志中，勿入公库 | — |
+
+## 2. 实机分区表（36 分区，by-name 名称 / mmcblk0pN / 字节）
+
+完整列表（来自 device_sizes.txt / partitions 与 by-name 映射；p36 userdata 取自 /proc/partitions 56467439 扇区×512 B）：
+```text
+p1  prodnv          5242880     p19 gpsbd            1048576
+p2  miscdata        1048576     p20 wcnmodem        10485760
+p3  recovery        41943040    p21 persist          2097152
+p4  misc            1048576     p22 l_modem         26214400
+p5  trustos         6291456     p23 l_deltanv        1048576
+p6  trustos_bak     6291456     p24 l_gdsp          10485760
+p7  sml             1048576     p25 l_ldsp          20971520
+p8  sml_bak         1048576     p26 pm_sys           1048576
+p9  uboot           1048576     p27 boot            36700160
+p10 uboot_bak       1048576     p28 dtb              8388608
+p11 uboot_log       4194304     p29 dtbo             8388608
+p12 logo            3145728     p30 system        3145728000
+p13 fbootlogo       3145728     p31 cache          157286400
+p14 l_fixnv1        2097152     p32 vendor         419430400
+p15 l_fixnv2        2097152     p33 product        104857600
+p16 l_runtimenv1    2097152     p34 vbmeta           1048576
+p17 l_runtimenv2    2097152     p35 vbmeta_bak       1048576
+p18 gpsgl           1048576     p36 userdata      28911328768
+```
+根文件系统 cmdline：`root=/dev/mmcblk0p30 rootfstype=ext4 ro rootwait`。
+
+## 3. 运行配置（/proc/config.gz，sha256 `d5cd8a5c...`，3296 键 / enabled 1192）
+
+- 触摸：`CONFIG_TOUCHSCREEN_ADAPTIVE=y`、`CONFIG_TOUCHSCREEN_ADAPTIVE_VENDOR_FOCALTECH=y`；无 FTS_V2_2/FTS_V3 键（但实际驱动 fts_ts，见 §1 与 NOTES-003 §4/§5）。
+- 显示：`ADF=y`、`ADF_SPRD=y`、`SPRD_GSP=y`、`DRM=y`、`DRM_BRIDGE=y`、`BACKLIGHT_PWM=y`、`FB_SPRD=n`；无 DRM_SPRD/DRM_MIPI_DSI。
+- 充电/电源：`CHARGER_SC2721=y`、`FAN54015=y`、`BQ2560X=y`、`REGULATOR_SC2721=y`、`FAN53555=y`。
+- 无线：`WLAN=n`、`SPRD_SIPC_SWCNBLK=y`（Wi-Fi 为 vendor 模块 sprdwl_ng）；USB_MAC 未设。
+- 音频：`SND_SOC_SPRD_R1P0V3_SC2721=y`、`VBC_R1P0V3=y`。
+- 工具/调试：`IKCONFIG=y`、`IKCONFIG_PROC=y`、`LOCALVERSION=""`、`PREEMPT=y`、`HZ=250`、`ARM64=y`、`SOC_SHARKL3=y`、`SPRD_DEEPSLEEP_SHARKL3=y`、`KALLSYMS=y`、`KALLSYMS_ALL is not set`、`MODULES=y`、`MODULE_SIG=n`。
+- 与 Hadenix 候选 A 的最接近 defconfig 为 sprd_BY_A1_EU_Alpha_sharkl3_defconfig（对称差 enabled 29 项）——不能原样当原厂配置。
+
+## 4. DTB / DTBO 硬件节点（设备本机，作为板级输入）
+
+- 基础 DTB：设备 FDT 150305 B sha `4584d71b...`（`dev_dtb.dts` 6318 行）；PAC FDT 150337 B sha `97cdb5f3...`（差异 2 处：chg-end-cur 0x50 vs 0x78、trickle-timeout 仅 PAC 有）。
+- DTBO：entry FDT 5869 B sha `3560bb2b...`（`dev_dtbo.dts` 222 行）；dev 与 PAC 相同。
+- 运行时合并 FDT：281377 B sha `629f055a...`（`dev_runtime.dts` 210837 B）。
+- 主要节点：`lcd67191@67191`（576×1440 面板）、`sprd_backlight`、`focaltech-touchscreen@38`、`fan54015_chg`、`aw87339@59`/`aw87339_receiver@58`、`aw3641@0`（flash）、`gpio-keys`、`spi-ir`（Silead,silead_fp）、`ddr_dfs`、`sprd,gsp-r6p0-sharkl3`、sc2721 系列节点、`sprd,dsi-controller`（dsi@63100000）、`sprd,dsi-phy`、audio codec 等。
+
+## 5. U-Boot / pstore（历史残留，非当前冷启动证据）
+
+- U-Boot 2015.07（Mar 24 2020）：merge_dtbo offset 0x20 size 0x16ed（5869）；`rm67191 read id failed!`；`calc DPI_CLK_SRC failed, use default`；`lcd start init time:1392ms`；`lcd init consume:302ms`；backlight on 1694ms；fan54015 i2c4 init；RPMB 4194304。
+- pstore console-ramoops-0 804 B：sysdump 开关记录 + 尾部 `Internal error: : 96000010 [#1] PREEMPT SMP`（11786.031237，无栈）。
+- 当前 dmesg 仅 t≈13161 s 之后 2374 行（200623 B），冷启动 probe 日志缺失。
+
+## 6. 第三方公开声明（未全部由本机复核，仅作线索）
+
 | 项 | 值 | 来源 |
 |---|---|---|
-| 产品名 | DuoQin 多亲 Qin 2 Pro（Qin2 Pro） | AGENTS.md §7；百度百科 |
-| SoC | Unisoc/Spreadtrum SC9863A（SharkL3），platform `sp9863a` | 第三方设备树 |
-| 主板/board | `s9863a1h10`（Kscope 写作 `sp9863a_1h10`） | Kscope BoardConfig.mk:28；KevinXu07 BoardConfig.mk:10 |
-| CPU ABI | arm64-v8a + armeabi-v7a（8×Cortex-A53，4×1.6G+4×1.2G 待核） | Kscope BoardConfig.mk:17；KevinXu07 BoardConfig.mk:18-29 |
-| Android（出厂） | 9.0（twrpdtgen 分支名 `s9863a1h10_Natv-user-9-PPR1.180610.011-307-release-keys`） | 分支名（第三方）；AGENTS.md §7 |
-| 内核（原厂） | Linux 4.4.147（uname 待实机确认） | AGENTS.md §7；KevinXu07 README 称原厂 4.4.147 recovery44 |
-| GPU | PowerVR Rogue GE8322（DDK 1.10.5187610，第三方移植文档） | KevinXu07 kx_README_qin.md；另 BoardConfig:16 误写 mali-g8mp2 不采用 |
-| 显示 | 576×1440 面板，RM67191 DSI（第三方 4.14 移植） | KevinXu07 README / display-validation.md |
-| 触摸 | FocalTech fts：tap-to-wake 节点 `.../70800000.i2c/i2c-3/3-0038/fts_gesture_mode` | Kscope BoardConfig.mk:44 |
-| RAM | 2 GB（第三方 BoardConfig 注释） | KevinXu07 BoardConfig.mk:136 |
-| 分区（第三方声明） | boot 36700160 B；recovery 41943040 B；cache 419430400 B；system 3145728000 B；userdata 10737418240 B；root=/dev/mmcblk0p30 | KevinXu07 BoardConfig.mk:76-90；kx_README_qin.md |
-| boot 封装（第三方声明） | header v1；base 0x0；kernel_offset 0x8000；ramdisk_offset 0x05400000；second_offset 0x00f00000；tags 0x100；pagesize 2048；cmdline `console=ttyS1,115200n8 buildvariant=... androidboot.selinux=enforcing` | KevinXu07 BoardConfig.mk:50-62 |
-| 模块 | pvrsrvkm.ko、sprdwl_ng.ko、sprdbt_tty.ko、sprd_fm.ko（vendor blobs） | KevinXu07 vendor 树文件列表 |
-| USB gadget | configfs，`musb-hdrc.0.auto` | KevinXu07 init rc |
-| 刷机协议/工具 | Spreadtrum PAC + ResearchDownload（社区教程） | fatcattech.cn / listed.to 教程 snippet |
+| 出厂系统 | Android 9（PPR1.180610.011 等） | twrpdtgen 分支名、社区 |
+| 分区（第三方声明） | 与实机一致：boot 36700160、recovery 41943040、system 3145728000、cache/vendor/product 等 | KevinXu07 BoardConfig.mk:76-90 |
+| boot 封装 | header v1，base 0x0，kernel_offset 0x8000，ramdisk_offset 0x05400000，second_offset 0x00f00000，tags_offset 0x100，pagesize 2048 | KevinXu07 BoardConfig（与设备 boot 解析一致） |
+| 硬件端口 | 触摸 tap-to-wake sysfs 节点 .../i2c-3/3-0038/fts_gesture_mode | Kscope BoardConfig.mk:44（已实机证实驱动名 fts_ts） |
+| GPU | PowerVR GE8322，DDK 1.10.5187610 | KevinXu07 文档（第三方） |
+| 原厂 4.4.147 recovery44 | KevinXu07 称保留原厂 recovery 通道 | kx_README_qin.md（未验证） |
 
-## 2. 本机实测（2026-12-19）
-- `adb devices -l`：仅 `10.144.144.7:5555 device product:PLK110 model:PLK110 device:OP60FFL1`。**Qin 2 Pro 未连接**。
-- 工作区无 Qin 镜像/PAC/备份文件（maxdepth 3 搜索 `*sc9863*`、`*s9863*`、`*.pac` 为空）。
+## 7. 已否证 / 不可用
+- `nos1609/qin2pro_devicetree_recovery` 实为 Realme RMX3231/RMX3235 树（C-006）。
+- KevinXu07 BoardConfig 的 `TARGET_BOARD_PLATFORM_GPU := mali-g8mp2` 与 PowerVR 冲突，不采用（C-005）。
+- `device-backup/boot-active.img`/`boot-trim.img`/`dtb-active`/`dtb-trim` 由 adb exec-out 文本模式损坏，禁止作为证据（C-013）。
 
-## 3. 历史本机痕迹（2026-11-22/28，来源未确认，非本项目记录）
-- `.dbg/qin2-et.toml`：EasyTier dev_name `qin2pro-1418`，虚拟 IP 10.144.144.9，adb 端口 5555。
-- `.dbg/adb-qin2-net.out`：`ro.build.version.release=11`、sdk=30、model 显示 `Phh-Treble vanilla`、abi arm64-v8a。
-- `.dbg/qin-id.txt`：shell uid=2000 非 root；`.dbg/qin-build-type.txt`：user；debuggable 0。
-- `.dbg/qin-magisk.txt`：Magisk 22.0；`/sbin/su -> ./magisk`（`.dbg/qin-su-paths.txt`）。
-- 推断（HYPOTHESIS）：该设备当时已解锁 BL 并刷入 GSI；当前状态 UNKNOWN。未将任何密钥/口令复制入本仓库。
-
-## 4. UNKNOWN 清单（需实机/原厂材料）
-- 精确 SKU、build 号、fingerprint、当前槽位/是否 A/B（不得由 GSI 标签推断）。
-- 当前 bootloader 锁状态、vbmeta/AVB 状态、是否仍有 Magisk/GSI。
-- 真实分区表（`ls -l /dev/block/by-name`、`/proc/partitions`、大小）。
-- 当前内核 `uname -a`、`/proc/version`、`/proc/config.gz` 是否存在、`/proc/cmdline`、dmesg。
-- 实际触摸/面板/传感器/射频等硬件型号与 DTS 内容。
-- 原厂 boot/recovery/DTB/DTBO/vbmeta 镜像与原厂 dmesg 冷启动日志。
+## 8. UNKNOWN（下一步需材料/操作）
+- 原厂 Android 9 的 boot/recovery/DTB/vbmeta/完整 PAC；当前设备 #2 与 PAC #1 内核哪个更接近原厂。
+- 冷启动 probe 日志（dmesg 早期/串口/pstore）——需用户授权后只读重启或串口抓取。
+- focaltech_touch V2_2 与 V3 哪个与设备二进制一致（需差异符号/反汇编/固件版本）。
+- aw87339 驱动源码来源（Hadenix 缺失）；指纹 silead 是否在其它 SKU 使用。
+- pstore `Internal error 96000010` 的完整调用栈与触发原因（历史残留）。
+- 刷机/救砖协议：仅知 Spreadtrum PAC 通用流程；针对本机由解锁状态经 fastboot 写 boot/dtbo 等可行性、以及 ResearchDownload 仅 eMMC/正确 XML 的恢复方案需另行确认（默认不写实机）。

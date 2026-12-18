@@ -2,15 +2,22 @@
 
 | ID | 假设 | 优先级 | 验证方法 | 反证条件 | 状态 |
 |---|---|---|---|---|---|
-| H-001 | 原厂 Qin 2 Pro 内核（4.4.147）与候选 A（ZTE SharkL3 4.4.147）共享 Unisoc 4.4.147 BSP 主体，差异集中在板级 DTS/defconfig/驱动补丁 | 高 | 原厂 boot/recovery 提取 version/config/symbol/字符串 vs A 的 System.map/配置 | A 的关键符号/驱动接口与原厂二进制不兼容或版本子级不同 | OPEN（E-002：A 已克隆；与 4.14 kx defconfig 差异 333/144 项，尚不能判定与原厂匹配） |
-| H-008 | KevinXu07 4.14.199 的 defconfig/DTS 中的硬件名（focaltech,FT5436、sprd,generic-mipi-panel、SC2703 等）可指示 Qin 2 Pro 的真实器件，但不可直接作配置输入 | 中 | 原厂 DTB/dmesg/i2c 枚举对照 | 原厂 DT compatible 与 kx DTS 不符 | OPEN |
-| H-002 | 原厂固件 PAC（社区镜像 v1.1.x）与实机 build fingerprint/分区表匹配 | 高 | 下载 → 解包 → 核对 fingerprint、分区大小、版本 | fingerprint 不一致 / 解包失败 / 来源不可信 | OPEN |
-| H-003 | 历史 `.dbg/qin*` 设备（qin2pro-1418，Android 11 GSI + Magisk 22）即本项目 Qin 2 Pro，当前可能已解锁 BL | 中 | 实机 getprop ro.product.*、ro.boot.*、ls /dev/block/by-name | 实机型号非 s9863a1h10 或状态与历史不符 | OPEN |
-| H-004 | 原厂 boot 分区 0x2300000 B、recovery 0x2800000 B，boot header v1，pagesize 2048，base 0，ramdisk_offset 0x05400000 | 中 | 实机分区表 + 原厂镜像解包 | 分区大小/header 字段不符 | OPEN |
-| H-005 | 触摸为 FocalTech fts（i2c-3 @0x38，节点 .../3-0038/fts_*） | 中 | 实机 /sys/bus/i2c/devices、/proc/bus/input/devices、dmesg | 实机为其他触控 IC/总线/地址 | OPEN |
-| H-006 | 原厂内核 config 可通过 `/proc/config.gz` 或 boot 内 IKCONFIG 恢复 | 中 | 实机检查 /proc/config.gz；boot 解包 strings 查找 IKCFG_ST | 两者皆无 ⇒ 需从原厂符号/默认 defconfig 反推 | OPEN |
-| H-007 | 候选 A 树可离线构建出 aarch64 Image（工具链 GCC 4.9/Clang 9.0.3） | 中 | P2 隔离构建 | 构建失败根因无法解释 | OPEN |
+| H-001 | 原厂 Qin 2 Pro 内核（4.4.147）与候选 A（Hadenix ZTE SharkL3 4.4.147）共享 Unisoc 4.4.147 BSP 主体，差异集中在板级 DTS/defconfig/驱动补丁 | 高 | 设备 config/符号/DT vs 候选 A | 关键符号/驱动接口不兼容或版本子级不同 | **OPEN→E-003 支持**（config 对称差 29；DSI 188/206、ADF 86/217、fan54015 26/42、focaltech 75/239 命中）；构建/启动未验证 |
+| H-002 | 社区 PAC v1.1.x 与实机 build fingerprint/分区表匹配、可整包刷 | 高 | 解包核对 | fingerprint/分区不符或来源不可信 | **REFUTED（整包）**：PAC by Sillage FlashTypeID=1(NAND) vs 实机 eMMC；system 4096 MB vs 3000 MiB；system.img 超分区；NV 不同号段；只能作部分组件参考（C-014） |
+| H-003 | 历史 `.dbg/qin*` 设备（qin2pro-1418，Android 11 GSI + Magisk 22）即本项目 Qin 2 Pro，已解锁 BL | 中 | 实机 getprop/ro.boot/cmdline | 型号或状态不符 | **CONFIRMED（当前状态）**：实机在线为 GSI Android 11 + Magisk 22 + unlocked/orange（C-012）；是否同一物理机无独立证据 |
+| H-004 | boot 分区 36700160 B、recovery 41943040 B，boot header v1、pagesize 2048、base 0、kernel_offset 0x8000、ramdisk_offset 0x05400000、tags 0x100 | 中 | 实机分区表 + 镜像解析 | 大小/字段不符 | **CONFIRMED**（C-012/C-013：raw/small/boot 解析与 sizes.txt 一致） |
+| H-005 | 触摸为 FocalTech fts（i2c-3 @0x38，节点 .../3-0038/fts_*） | 中 | sysfs/input/dmesg | 其他 IC/总线/地址 | **CONFIRMED**：driver fts_ts，0x38，input0 fts_ts（C-016） |
+| H-006 | 原厂内核 config 可通过 /proc/config.gz 或 boot 内 IKCONFIG 恢复 | 中 | 实机检查 | 两者皆无 | **CONFIRMED**：/proc/config.gz 可读（3296 键，sha d5cd8a5c...，C-015） |
+| H-007 | 候选 A 树可离线构建出 aarch64 Image（工具链 GCC 4.9/Clang 9.0.3） | 中 | P2 隔离构建 | 构建失败根因无法解释 | OPEN（未开始） |
+| H-008 | KevinXu07 4.14.199 的硬件名可指示 Qin 硬件 | 中 | 设备 DTB 对照 | DT compatible 不符 | **部分 CONFIRMED**：focaltech,fts、fan54015、RM67191 576×1440 吻合；kx 的 `sprd,generic-mipi-panel` 与 `SC2703` 与设备（sprd,dsi-controller+panel-drivers、SC2721）不符，不采用 kx 配置 |
+| H-009 | aw87339 音频 PA 驱动可从其他 SPRD 4.4/4.9 内核树取得（Hadenix 缺失） | 中 | Sourcegraph/GitHub 检索 +`awinic,aw87339_pa` / aw87339_* 符号 | 无公开源码 ⇒ 需从二进制逆向/自研 | OPEN |
+| H-010 | 设备 fts_ts 与 Hadenix focaltech_touch_V2_2 或 v3 同一实现；其一可编译后与设备符号/行为一致 | 高 | 差异符号、固件版本（FT5x46 bin）、反汇编 | 两者皆不匹配 ⇒ 需原厂驱动 | OPEN |
+| H-011 | 以设备 config 为目标、在 Hadenix 树上做最小适配（触摸映射、去除 ZTE 专属项、选设备 DTB）可离线编译出可打包内核 | 高 | P2 隔离构建 | 编译失败且根因指向 BSP 不兼容 | OPEN（下一步） |
+| H-012 | 设备运行内核（#2 Nov 7 2020）比 PAC 内核（#1 Nov 6 2020）更接近原厂 Android 9 | 低 | 获取原厂固件后比对 | 原厂版本与 PAC 一致 | UNKNOWN |
 
 ## 已否证 / 降级
 - 「nos1609/qin2pro_devicetree_recovery 是 Qin 设备树」→ 否证（C-006）。
-- 「KevinXu07 BoardConfig 的 mali-g8mp2 GPU」→ 不采用（与 PowerVR GE8322 冲突，C-005 注）。
+- 「PAC v1.1.8 可整包刷」→ 否证为整包方案（C-014）；仅组件参考。
+- 「Hadenix adaptive-ts 驱动 = Qin 触摸」→ 否证（C-016：设备无 ats_* 符号，实际 fts_ts）。
+- 「Hadenix rm67191 面板 dtsi 可直接用于 Qin」→ 否证（C-018：分辨率/时序/初始化序列不同）。
+- 「KevinXu07 BoardConfig 的 mali-g8mp2 GPU」→ 不采用（C-005 注）。

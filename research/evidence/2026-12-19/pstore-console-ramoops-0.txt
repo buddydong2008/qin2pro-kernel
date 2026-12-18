@@ -1,0 +1,11 @@
+[    0.000000] c0     0 sysdump: [sysdump_magic_setup]SYSDUMP paddr from uboot: 0x85500000
+[    0.458840] c4     1 vaddr is ffffffc005500000,paddr is 0000000085500000
+[    0.550421] c4     1 sprd_wdt_sys: sprd_wdt_probe: ANA_REG_GLB_POR_RST_MONITOR value is = 0
+[    0.558686] c4     1 sprd_wdt_sys: sprd_wdt_probe: ANA_REG_GLB_POR_RST_MONITOR value is = f0
+[   20.191525] c5   861 sprd_sysdump_write: start!!!
+[   20.196205] c5   861 sprd_sysdump_write: disable user version sysdump!!!
+[   20.202843] c5   861 sprd_set_reboot_mode: disable sysdump!
+[   20.208942] c4   861 set_sysdump_enable: get rst mode  value is = f0
+[   20.215233] c4   861 sprd_set_reboot_mode: disable sysdump!
+[   20.220820] c4   861 sprd_sysdump_write: end!!!
+[11786.031237] c0  6097 Internal error: : 96000010 [#1] PREEMPT SMP

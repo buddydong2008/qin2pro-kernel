@@ -1,25 +1,38 @@
 # BASELINE.md — 源码基线候选与评分
 
-评估日期：2026-12-19。评分维度：同产品 > 同 SoC + 同内核版本 + 同 BSP 代际 > 同 SoC 异版本 > 通用上游；另看：完整树大小、defconfig/DTS 覆盖、可构建说明、许可证。
+评估日期：2026-12-19（E-003 更新）。评分维度：同产品 > 同 SoC + 同内核版本 + 同 BSP 代际 > 同 SoC 异版本 > 通用上游。
 
 ## 候选表
 | 编号 | 仓库 | 分支 @ commit | Makefile 版本 | SoC/设备 | 树规模 | 结论 |
 |---|---|---|---|---|---|---|
-| A | Hadenix/android_kernel_zte_sc9863a | `4.4.147` @ `02656cbf2b9dfde4bbfc8fe584a02e25943d2144` | 4.4.147 | ZTE Blade V10 Vita / A1 Alpha（SharkL3/SC9863A） | 59,936 files / 1,028,238 KB | **工作基线候选**（唯一同 SoC 同 4.4.147 公开树） |
-| B | KevinXu07/android_kernel_qin_qin2pro | `qin2pro-bringup` @ `55ba83c0ea43925b2b2421f24c59b80565cdfb90` | 4.14.199 | **Qin 2 Pro（s9863a1h10）**，Moto kernel-sprd R-11-release-RONS 移植 | 69,659 files / 187,857 KB | 设备专属事实来源与参考实现；**不作 4.4.147 构建基线**（版本不同） |
-| C | MotorolaMobilityLLC/kernel-sprd | 分支 R-11-release-RONS 等 | （待核，4.14 代） | 多款 Moto 设备（Unisoc） | 3,517,992 KB | 候选 B 的上游参考 |
-| D | gxrxv1/kernel_samsung_a03-oss | `android-4.14-stable` | 4.14.x（AKC rebase） | Galaxy A03（SC9863A） | 待核 | 异版本辅助参考 |
-| E | carvs124524/m10-kernel-4.14 | 待核 | 4.14.336 | Multilaser M10 NB805（SC9863A / s9863a1h10） | 184,954 KB | 异版本辅助参考（同板号 s9863a1h10） |
-| F | android.googlesource.com/kernel/common android-mainline `arch/arm64/boot/dts/sprd/sc9863a.dtsi` | — | 主线 | SoC 描述 | — | 上游 DTS 参考，不代表整机支持 |
-| G | nos1609/qin2pro_devicetree_recovery | `android-11` | prebuilt | 实为 Realme RMX3231/RMX3235 | 11,242 KB | 否证：非 Qin 树 |
+| A | Hadenix/android_kernel_zte_sc9863a | `4.4.147` @ `02656cbf2b9dfde4bbfc8fe584a02e25943d2144` | 4.4.147 | ZTE Blade V10 Vita / A1 Alpha（SharkL3/SC9863A） | 59,936 files / 1,028,238 KB | **工作基线（已固定 commit；需 Qin 适配）** |
+| B | KevinXu07/android_kernel_qin_qin2pro | `qin2pro-bringup` @ `55ba83c0ea43925b2b2421f24c59b80565cdfb90` | 4.14.199 | Qin 2 Pro（s9863a1h10），Moto kernel-sprd R-11-release-RONS 移植 | 69,659 files | 设备事实参考；**不作 4.4.147 构建基线** |
+| C | MotorolaMobilityLLC/kernel-sprd | R-11-release-RONS 等 | 4.14 代 | 多款 Moto（Unisoc） | 3.5 GB | 候选 B 上游参考 |
+| D | gxrxv1/kernel_samsung_a03-oss | android-4.14-stable | 4.14.x | Galaxy A03（SC9863A） | 待核 | 异版本辅助参考 |
+| E | carvs124524/m10-kernel-4.14 | 待核 | 4.14.336 | Multilaser M10 NB805（SC9863A / s9863a1h10） | 184,954 KB | 异版本辅助参考 |
+| F | android.googlesource.com/kernel/common android-mainline | sc9863a.dtsi | 主线 | SoC 描述 | — | 上游 DTS 参考 |
+| G | nos1609/qin2pro_devicetree_recovery | android-11 | prebuilt | 实为 Realme RMX3231/RMX3235 | 11,242 KB | 否证（C-006） |
 
-## 选择理由（D-001）
-- A 是公开可得的唯一 4.4.147 + SharkL3（SC9863A）完整厂商树，与 AGENTS.md §7 指定的原厂内核版本一致；含多种 ZTE sharkl3 defconfig 与 `arch/arm64/boot/dts/sprd/sc9863a.dtsi`。
-- B 版本为 4.14.199，是另一条 BSP 代际的移植工程，直接合入会破坏「先重建接近原厂的 4.4.147」目标；但其 `qin2pro-dtb/merged-sp9863a-1h10.dts`、`lineage_qin2pro_defconfig`、分区/封装参数、已知硬件事实可作为对照输入。
-- 风险：A 为 ZTE 设备配置，与 Qin 原厂在 defconfig、DTS、面板/触摸/电源/摄像头驱动上必有差异；P1 门槛需以原厂 boot/recovery 的 config/DTS/符号/字符串逐项比对后才算过。
+## 基线决定（D-001）与 E-003 证据支持
+- 候选 A 固定为工作基线：Hadenix 4.4.147 @02656cbf，克隆至 `C:/Users/drq-b/dsh/qin2pro-kernel-tree`（56050 files，工作树 942 MB，.git 159 MB，--depth 1）。
+- **config**：设备 /proc/config.gz（3296 键，enabled 1192）与 A1_EU defconfig enabled 集差 3/26（对称差 29），与 sharkl3 差 11/42；公共 enabled 项值零不一致 ⇒ 同代 BSP 的强证据，但触摸配置符号体系不同（必须适配）。
+- **符号**：设备运行内核 kallsyms 文本符号命中：dsi 188/206、disp adf core 86/217、panel-if 27/54、fan54015 26/42、focaltech_touch_V2_2 75/239、v3 69/256、adaptive-ts 0/125（KALLSYMS_ALL=n，未命中含大量数据符号）。详见 NOTES-003 §5。
+- **DTB**：设备 DTB/DTBO 提供了全部板级节点（RM67191 576×1440、fts_ts@0x38、fan54015、aw87339、sprd_backlight、gpio-keys 等）；Hadenix 同名面板 dtsi 为 1080×1920，不可复用 ⇒ 板级 DTS 以设备 DTB 为源。
+- **适配缺口**：
+  1. 触摸：设备 config `TOUCHSCREEN_ADAPTIVE=y` + `_VENDOR_FOCALTECH=y` 但实际驱动是 `fts_ts`（ZTE focaltech_touch 系）；Hadenix 中 ADAPTIVE=y 构建的是 ats_*，FTS_V2_2/V3 为独立 Kconfig。需决定 Qin 原厂符号语义或启用 FTS 驱动并验证。
+  2. aw87339 音频 PA 驱动：Hadenix 0 命中，设备 kallsyms 50 条 aw87339_* + DT overlay 节点 awinic,aw87339_pa。需从其他 SPRD 4.4/4.9 树移植（H-009）。
+  3. 设备 config 中的 ZTE 专属项（26 项 enabled）不适用于 Qin；以设备 config 为目标而非 Hadenix defconfig。
+  4. 设备当前 boot 是第三方 recovery+Magisk 镜像，非原厂；原厂 Android 9 镜像/冷启动日志仍缺。
 
-## 待做比对（P1 门槛）
-1. 克隆 A（shallow，固定 commit）→ 提取 `sprd_sharkl3_defconfig` / `sprd_BY_A1_EU_Alpha_sharkl3_defconfig` 与 B 的 `lineage_qin2pro_defconfig` 的 diff 摘要。
-2. 从原厂 boot/recovery 提取：内核 version 字符串、IKCONFIG（若有）、DTB/DTBO、`__ksymtab`/符号、驱动字符串（`fts_`、`rm67191`、`fan54015`、`sprdwl_ng` 等）。
-3. 比对 A 的 DTS 与 B 的 `merged-sp9863a-1h10.dts`（仅作对照，不直接采用）。
-4. 记录每个差异的采用/不采用理由，写入 NOTES-002+。
+## P1 门槛判定（2026-12-19）
+- 选择有证据支持的基线：是（D-001，候选 A）。
+- 固定 commit：是（`02656cbf2b9dfde4bbfc8fe584a02e25943d2144`）。
+- 明确未知和替代路线：是（见上"适配缺口"与 HYPOTHESES）。
+- **判定：P1 门槛通过（条件性）** —— 基线固定、证据归档；构建可编译性（H-007）与启动未验证，进入 P2 后若构建暴露出 BSP 级不兼容再回退复查候选。
+- 替代路线：若无原厂 4.4.147 源码可用，继续寻找 Qin/Doov/ODM 同代 SPRD 4.4.147 树；aw87339/触摸驱动可从其他 SPRD 树移植；4.14.199 移植树仅作参考。
+
+## 待做比对（P1 剩余）
+1. focaltech V2_2 vs V3 差异符号/版本串与设备二进制（反汇编/固件版本）核对。
+2. 设备内核二进制（raw/small/boot kernel）`__ksymtab`/vermagic/字符串级对照（需 vmlinux/System.map 生成后）。
+3. aw87339 驱动来源检索（Sourcegraph/GitHub）。
+4. 原厂 Android 9 固件获取（当前仅有第三方 Sillage PAC）。

@@ -2,36 +2,42 @@
 
 > 工程规范：[AGENTS.md](AGENTS.md)（v1.0，原件 sha256 `f5568fa2c9a406f66f4b407435996813f6888279e45ac8528d0c9b9fb0a2e5f2`，218 行，未改动）。
 > 本文件 = 项目现状 / 目标 / 入口 / 下一步；每次实质进展同步更新。
-> 仓库：https://github.com/buddydong2008/qin2pro-kernel （main）。提交规范：研究/文档在 main；内核实验改动走独立工作分支。
-> 证据基线提交：`75233bf`（E-002：克隆候选 A 工作树、defconfig 比对、P1 发现）。首次提交 `4111690`；后续见 `git log`。
+> 仓库：https://github.com/buddydong2008/qin2pro-kernel （main）。研究/文档在 main；内核实验改动走独立工作分支。
+> 最近更新：2026-12-19 E-003（实机只读取证 + P1 基线匹配）。证据：research/NOTES-003.md。
 
-## 当前阶段（2026-12-19 首次启动）
+## 当前阶段（2026-12-19 E-003 后）
 
 | 阶段 | 状态 | 摘要 |
 |---|---|---|
-| P0 材料与恢复链 | **进行中** | 公开固件渠道已定位（第三方镜像，未下载/未校验）；实机当前未连接本机 adb；恢复链未确认 |
-| P1 源码寻访与基线评分 | **进行中** | 4 个候选已取证评分；工作基线候选 = Hadenix 4.4.147 已克隆至 `../qin2pro-kernel-tree`（56050 files）；E-002 完成 defconfig 比对（见 research/NOTES-002.md）；P1 门槛未过（缺原厂 config/DTS/符号对照） |
-| P2 可重复构建 | 未开始 | 待 P1 门槛 |
-| P3 最小启动 | 未开始 | 禁止在未授权与无恢复链时写实机 |
-| P4 子系统恢复 | 未开始 | — |
+| P0 材料与恢复链 | **进行中** | 实机只读采集完成（经 Pi USB adb -d）：uname 4.4.147 #2、/proc/config.gz、DTB/DTBO/runtime FDT、kallsyms、分区表、pstore、U-Boot log。拿到第三方 PAC v1.1.8（不可整包刷）与 q2small 备份。**原厂 Android 9 固件、冷启动 dmesg、恢复链确认仍缺**；无写实机授权 |
+| P1 源码寻访与基线评分 | **条件性通过** | 基线固定：Hadenix 4.4.147 @02656cbf（`C:/Users/drq-b/dsh/qin2pro-kernel-tree`，56050 files）。E-003 证据：config 与 A1_EU enabled 差 3/26；符号命中 DSI 188/206、ADF 86/217、fan54015 26/42、focaltech 75/239；adaptive-ts 0/125。适配缺口：触摸符号映射、aw87339 缺失、设备 DTB 需作板级源、ZTE 专属项剔除。见 research/BASELINE.md |
+| P2 可重复构建 | 未开始（下一步） | 目标：以设备 config + 候选 A 树做首次隔离构建；先解决触摸配置映射与 DTS 选择 |
+| P3 最小启动 | 未开始 | 需用户授权与恢复链确认；禁止在无授权与无恢复链时写实机 |
+| P4 子系统恢复 | 未开始 | 已知缺口：aw87339 音频 PA 驱动（H-009） |
 | P5 集成交付 | 未开始 | — |
 
 ## 目录
-- `research/`：DEVICE / CLAIMS / BASELINE / MANIFEST / HYPOTHESES / NOTES-001 / LANDMINES / evidence/
-- `kernel/`：BASE.txt、configs/、patches/（巨型源码树放独立目录 `../qin2pro-kernel-tree`，尚未克隆）
-- `device/`、`scripts/`、`logs/`、`tests/`、`artifacts/`、`handoff/`
+- `research/`：DEVICE / CLAIMS（C-001..C-022）/ BASELINE / MANIFEST / HYPOTHESES（H-001..H-012）/ NOTES-001..003 / LANDMINES / evidence/2026-12-19/（含 SHA256SUMS）
+- `kernel/`：BASE.txt、configs/qin2pro-device-4.4.147.config、patches/（空）
+- `scripts/`：bootimg_inspect.py、capture-device.sh、diff_configs.py、config_diff.py、symcmp.py
 - `AUDIT.md`：独立审计入口（本仓库根）
+- 本地私有材料（不入库）：`C:/Users/drq-b/dsh/qin2pro-local/`（PAC 提取物、q2small 备份、设备日志、work/dts）；Pi `/home/pi/spd-tools/qin2pro/`
 
 ## 开工记录（预算 / 权限 / 限制）
-- 时间、算力、API 预算：用户未指定 ⇒ 按低成本离线预研推进。本轮 GitHub API 约 30 次（token 限额 5000/h，剩余 4975）。
-- 权限：本机文件读写、公网只读检索。**无实机写/重启/解锁授权**。VM los-b1 仅按全局规则经 `prewarm-build.sh` 使用（本轮未用）。
-- 访问限制：本机 adb（2026-12-19）仅见 `10.144.144.7:5555 product:PLK110`；无 Qin 2 Pro 在线。
-- 历史本机痕迹：`.dbg/qin*`（2026-11-22/28，非本项目生成）显示设备 `qin2pro-1418`（EasyTier 10.144.144.9）曾运行 Phh-Treble GSI Android 11 + Magisk 22.0 —— 未复核，仅作线索。
+- 时间、算力、API 预算：用户未指定 ⇒ 按低成本离线预研推进。
+- 权限：本机文件读写、公网只读检索；Pi 10.144.144.2 SSH（pi）、USB adb -d 只读（含 su 只读采集）。**无实机写/重启/解锁授权**（本轮仅只读采集，未重启、未写任何分区）。
+- 访问限制：Qin USB 无序列号必须 `adb -d`；Pi 上另有 10.144.144.7:5555（PLK110）、10.144.144.11:5555（lineage_chime）无关设备。
+- 构建环境：尚未使用 VM los-b1；P2 若需编译按全局规则走 `cloud-idle/project-build.sh --project qin2pro -- ...`（隔离目录 `/home/drq-b/projects/qin2pro/{src,out}`）。本地 Windows 无内核交叉工具链（待确认）。
 
 ## 下一步（最小动作）
-1. 用户侧（P0）：连接 Qin 2 Pro 并保持 adb 授权 → 运行 `scripts/capture-device.sh`（只读）；提供原厂 boot/recovery/DTB（或 PAC 镜像）。
-2. Agent 侧（P1）：克隆 Hadenix 4.4.147 固定 commit 到 `../qin2pro-kernel-tree`；与 KevinXu07 4.14 移植树的 Qin DTS/defconfig 做结构化差异表；拿到原厂镜像后提取 config/DTS/符号做对照。
-3. 满足 P1 门槛后进入 P2（隔离目录 + 固定工具链构建）。
+1. **Agent（P2 准备，无需实机）**：
+   - 解决触摸配置冲突：对比 Hadenix focaltech V2_2/V3 与设备 fts_ts 符号/接口，确定构建配置（H-010/H-011）；
+   - 检索 aw87339 驱动源码（H-009）；
+   - 以设备 config 为目标（kernel/configs/qin2pro-device-4.4.147.config）在隔离工作副本中准备 config 适配：touch 映射、去掉 ZTE 专属项/不存在的符号；
+   - 设备 DTB/DTS 整理为可编译板级输入（以 dev_dtb.dts 为源，DTBO 保持 overlay 或按构建方式决定）；
+   - 选定工具链（设备内核为 gcc 4.9.x 20150123；候选 A 描述为 Clang 9.0.3）并做首次离线构建、记录完整日志与产物哈希。
+2. **用户（P0）**：提供原厂 Android 9 固件（原厂 PAC/OTA 或 boot/recovery/dtb/vbmeta）；如需冷启动 dmesg/pstore，授权一次只读冷重启采集。
+3. **风险红线**：恢复链确认前不刷写实机；boot-active/boot-trim 损坏备份禁用。
 
 ## 构建入口
-未建立（P2 门槛后固定命令与工具链版本）。
+未建立（P2 产出门槛后固定命令与工具链版本）。
