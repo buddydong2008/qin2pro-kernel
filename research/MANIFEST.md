@@ -251,6 +251,21 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - 原始输入（不入公库）：`qin2pro-local/work/intl-boot/kernel` sha `9b3e411b…`、`boot_pac/kernel` sha `2f176076…`；`stock_12117_vmlinux.elf`（19,019,574 B，vmlinux-to-elf 1.4.0 恢复 37,679 symbols，base `0xffffff8008080000`，kallsyms_names 偏移 `0xa5c700`）；Pi `/home/pi/qin-re/stock_12117_vmlinux.nm` 37,678 行；原始 dis 在 `qin2pro-local/work/e010_cmp/`（6 个 .dis）。
 - 边界：仅自选三区间静态指令比较 + 默认表 rodata 相等；未运行、未启动、未刷写；12117/251 其余区域未逐一比对（2933 个 4K 页不同）。
 
+## 4h. E-012（2026-12-19，P3 候选 boot 镜像静态封装；仅静态，未刷写/未重启）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `scripts/pack_bootimg_qin_full.py` | 5,591 | `39db39ecc55dcbbf9cef2aa12d009dc8a902b5e6741520bb7fa870554930b7dc` | 保留模板 ramdisk/recovery_dtbo，仅替换 kernel、重算 boot v1 偏移并去除嵌入 vbmeta/AVB footer |
+| `research/NOTES-012.md` | 6,935 | `66595cf4886f7db0360672105f2ab8688e388e24db115d037714e1b0d05c5dc3` | E-012 实验记录（PASS 仅静态封装；启动 NOT_RUN） |
+| `handoff/P3-REQUEST.md` | 4,573 | `c6b68b40e4d3f3ffd82393ac0ea80f295a9c9dce3697d8077367a352e70b0da8` | P3 授权请求与恢复链确认（未授权前不写/不重启） |
+| `e012_device_boot_readonly.txt` | 1,871 | `fab99237…` | 设备 boot 只读拉取、旧备份损坏、header/footer/vbmeta 观测 |
+| `e012_boot_candidate_pack.txt` | 923 | `cc5129c9…` | 打包脚本输出 |
+| `e012_boot_candidate_inspect.txt` | 1,110 | `f52411ca…` | bootimg_inspect 解析 |
+| `e012_hashes.txt` | 577 | `d0ac4765…` | 相关镜像哈希清单 |
+
+- 设备当前 boot 备份（不入公库）：`C:/Users/drq-b/dsh/qin2pro-local/device-backup/boot-current-readonly.img` 36,700,160 B sha256 `e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a`（Pi `/home/pi/spd-tools/qin2pro/device-backup/` 同备份）；旧 `boot-active.img`/`boot-trim.img` 损坏弃用（C-013/C-048）。
+- E-012 候选（私有，不入公库）：`qin2pro-local/E-012/boot/boot-qin2pro-e012-e010kernel-unsigned.img` 36,700,160 B sha256 `109eb4b1a476ac53430189279e7a488b88ec3685531d74e630342936edc51c00`；kernel=E-010 Image `a9e0c502…`；ramdisk sha `05a40aad…` 与 recovery_dtbo sha `67523e7b…` 保持；无 AVB footer/vbmeta。
+- 边界：仅静态封装；未刷写、未重启、未启动；恢复链与用户授权未确认（`handoff/P3-REQUEST.md`）。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
@@ -268,5 +283,5 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
 | aw87339 驱动源码 | PARTIAL（E-010 已重建构建） | 按 stock 251 反汇编重写主驱动、新增 receiver 实例与 SPRD board hook（E-010），构建 0 warning、符号齐全（C-044/C-045）；设备 5-0059/5-0058 sysfs 匹配（C-042）；`/vendor/firmware` 无 aw87339 文件；运行时/音频/I2C/固件加载 NOT_TESTED（H-020 静态确认；H-021 OPEN） |
 | focaltech V2_2 vs V3 判定 | RESOLVED（V3；静态/构建，E-008） | kallsyms V3-only 符号（fts_crc16_calc_host/fts_ft8006p_*）+ bringup vmlinux 符号一致；运行时 probe/IRQ/坐标未测（H-010/C-039） |
-| boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer；stock header id 6ac71db7… 算法未知）；需签名材料/恢复链确认与授权实机验证（C-040） |
+| boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer；stock header id 6ac71db7… 算法未知）；E-012 以当前 boot 模板封装 P3 候选（sha `109eb4b1…`，去除嵌入 vbmeta/AVB footer，stock header id 保留）；需恢复链确认与用户授权实机验证（C-040/C-049） |
 | P3 最小启动/实机测试授权 | BLOCKED | 无写/重启/解锁授权；需用户明确授权与恢复链确认；当前无线 ADB 已持久化，E-008 未操作设备 |

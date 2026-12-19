@@ -1,0 +1,32 @@
+path: ../qin2pro-local/E-012/boot/boot-qin2pro-e012-e010kernel-unsigned.img
+size: 36700160
+page_size: 2048
+header_version: 1
+os_version_raw: 0x12000133
+os_version: 0.2.51
+kernel_size: 17304800
+kernel_addr: 0x8000
+ramdisk_size: 7202610
+ramdisk_addr: 0x5400000
+second_size: 0
+second_addr: 0xf00000
+tags_addr: 0x100
+name: 
+cmdline: console=ttyS1,115200n8 buildvariant=user
+extra_cmdline: 
+id: 1d93e6c3f180ee34a0b420b7c5f1706a5c5203dd000000000000000000000000
+recovery_dtbo_size: 5933
+recovery_dtbo_offset: 24510464
+header_size: 1648
+header_end: 1648
+kernel_off: 2048
+ramdisk_off: 17307648
+second_off: 24510464
+recovery_dtbo_off: 24510464
+end_off: 24516608
+kernel_sha256: a9e0c502ec498bd22e6a38dd216e1fc95cf93b3bd7a67416ac1debbf333e9c1d
+kernel_sig: raw/unknown first16: 10000014000000000000080000000000
+ramdisk_sha256: 05a40aad12ed4fb2ed78f01b66453e408d6550418578b3ab66dd4fb697b14160
+ramdisk_sig: gzip first16: 1f8b0800000000000203bcbd097c1455
+recovery_dtbo_sha256: 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af sig: raw/unknown
+bytes_after_page0_header: 36698512

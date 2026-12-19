@@ -1,0 +1,5 @@
+e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a  ../qin2pro-local/device-backup/boot-current-readonly.img
+109eb4b1a476ac53430189279e7a488b88ec3685531d74e630342936edc51c00  ../qin2pro-local/E-012/boot/boot-qin2pro-e012-e010kernel-unsigned.img
+a9e0c502ec498bd22e6a38dd216e1fc95cf93b3bd7a67416ac1debbf333e9c1d  ../qin2pro-local/E-010/artifacts/Image
+52bd46269ef9a60484dfa15c5cf6efcb2b819ba2dd39da19a797a4ecdbb64800  ../qin2pro-local/E-010/artifacts/Image.gz
+04d688911968b8d242e6eeda06e4d5dcf02f0d2142e6f70be8ddf747c9026b74  ../qin2pro-local/E-008/artifacts/Image

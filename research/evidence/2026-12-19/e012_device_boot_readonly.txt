@@ -1,0 +1,11 @@
+E-012 device boot partition read-only probe (2026-12-19)
+Method: Pi ssh -> adb -s <redacted>:5555 shell su -c; no writes to device; binary read via base64 stream.
+blockdev --getsize64 /dev/block/by-name/boot = 36700160
+sha256sum /dev/block/by-name/boot = e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a
+dd if=/dev/block/by-name/boot bs=1 skip=17360896 count=4 | base64 = H4sIAA==  (gzip magic 1f 8b 08 00)
+Local decoded boot-current-readonly.img: size 36700160 sha256 e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a
+Saved at C:/Users/drq-b/dsh/qin2pro-local/device-backup/boot-current-readonly.img and /home/pi/spd-tools/qin2pro/device-backup/boot-current-readonly.img (sha256 verified on Pi).
+Current boot header: kernel_size 17357464 sha256 d8fd3603e968d222fa4d557b5f95a6a36a5c9ed8db5aa07e44b32ac96a53ab39; ramdisk_size 7202610 sha256 05a40aad12ed4fb2ed78f01b66453e408d6550418578b3ab66dd4fb697b14160; recovery_dtbo_size 5933 sha256 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af; cmdline console=ttyS1,115200n8 buildvariant=user; header v1/page 2048; footer AVBf at len-64 (original_image_size 24569856, vbmeta_offset 24571904, vbmeta_size 2112).
+Active vbmeta backup (Pi vbmeta-active.img): flags=2 (verification disabled), rollback_index_location=0; bootloader cmdline state previously observed orange / flash.locked=0.
+Old backups unusable: boot-active.img 36781224 B sha256 6f0f72b6d69029a5f34759fb3131781dc750cea02246ec048290a176ba30c032, ramdisk@17360896 starts ff00000000000000 (not gzip); boot-trim.img 36700160 B sha256 6358568eb01325ec00fa9595b3c54abd28df34be58e923b4e0cd665f677000b9, same invalid ramdisk prefix.
+Ramdisk entries observed in current boot (gzip decompressed, 14300620 B): .backup/.magisk, .backup/init, overlay.d/sbin/magisk32.xz, overlay.d/sbin/magisk64.xz, init, init.rc (Magisk-patched).

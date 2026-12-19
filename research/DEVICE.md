@@ -89,7 +89,7 @@ p18 gpsgl           1048576     p36 userdata      57822658048
 ## 7. 已否证 / 不可用
 - `nos1609/qin2pro_devicetree_recovery` 实为 Realme RMX3231/RMX3235 树（C-006）。
 - KevinXu07 BoardConfig 的 `TARGET_BOARD_PLATFORM_GPU := mali-g8mp2` 与 PowerVR 冲突，不采用（C-005）。
-- `device-backup/boot-active.img`/`boot-trim.img`/`dtb-active`/`dtb-trim` 由 adb exec-out 文本模式损坏，禁止作为证据（C-013）。
+- `device-backup/boot-active.img`/`boot-trim.img`/`dtb-active`/`dtb-trim` 由 adb exec-out 文本模式损坏，禁止作为证据（C-013）；2026-12-19 E-012 已改用 base64 流式只读重拉当前 boot 为 `boot-current-readonly.img`（sha `e0a0a46c…`，见 §10），旧文件仍禁用。
 
 ## 8. UNKNOWN（下一步需材料/操作）
 - 原厂 Android 9 内容已确认两套：PAC v1.1.8 为 Qin 2 Pro build 251（2020-11-06，user/release-keys，C-023）；q2p 国际版包为 SPRD build 12117（2020-03-23，user/release-keys，C-027），后者与设备当前 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（C-028）。两者是不同构建，不能混用；设备当前内核 #2（2020-11-07）与两套原厂 kernel 的关系未明；整套包在 eMMC 现网分区下如何/能否写入（重分区、NV 备份、ResearchDownload 行为）未验证（C-025/C-026）。
@@ -97,7 +97,7 @@ p18 gpsgl           1048576     p36 userdata      57822658048
 - focaltech_touch V2_2 与 V3 哪个与设备二进制一致（需差异符号/反汇编/固件版本）。
 - aw87339 驱动源码来源（Hadenix 缺失）；指纹 silead 是否在其它 SKU 使用。
 - pstore `Internal error 96000010` 的完整调用栈与触发原因（历史残留）。
-- 刷机/救砖协议：仅知 Spreadtrum PAC 通用流程；针对本机由解锁状态经 fastboot 写 boot/dtbo 等可行性、以及 ResearchDownload 仅 eMMC/正确 XML 的恢复方案需另行确认（默认不写实机）。
+- 刷机/救砖协议：仅知 Spreadtrum PAC 通用流程；针对本机由解锁状态经 fastboot 写 boot/dtbo 等可行性、以及 ResearchDownload 仅 eMMC/正确 XML 的恢复方案需另行确认（默认不写实机）。E-012 后恢复链仍未确认，P3 写 boot 请求见 `handoff/P3-REQUEST.md`；未写、未重启。
 
 ## 9. E-005：q2p 国际版固件包（build 12117）与设备匹配（2026-12-19）
 - 私有包：Pi `/home/pi/spd-tools/q2p国际版系统.zip`（1,473,412,138 B，sha `5390e279…`），含 `q2p/s9863a1h10_Natv-user-gms_SHARKL3_9863A_9.pac`（3,551,458,525 B，sha `f3ad3d4e…`）、ResearchDownload R23.19.3301、SPRD_NPI_USBDriver_1.4；解包在 `/home/pi/spd-tools/q2p-intl/`。
@@ -105,3 +105,9 @@ p18 gpsgl           1048576     p36 userdata      57822658048
 - 与现机：dtb `6367f216…`、dtbo `64387c31…`、vbmeta `bd46dd13…`、l_modem `92ca9bd8…` 与设备只读备份逐字节相同；设备 vendor/product build.prop 与包内一致。展树：product 内容相同；vendor 仅设备侧修改 `fstab.s9863a1h10`（`encryptable=aes-256-xts` vs 原厂 `fileencryption=aes-256-xts`，2024-06 改动）并多 3 个用户文件（去 Data 加密挂载 zip、test.txt、v2rayNG apk）。⇒ 当前 vendor 层是 build 12117 stock、非国内 build 251。
 - 风险线索（未验证）：两版 XML 的 IMEI 项均为 `BackupFlag use=0`，校准项 use=1；包内无逐机 l_fixnv/l_runtimenv，只有通用 VSIM NV。仅靠包不能恢复设备唯一 IMEI；整包写入的 NV/IMEI 行为 UNKNOWN，未运行工具、未刷写。
 - 已知异常：l_modem 的 AVB hash 描述符不匹配在国际版、国内 PAC、现机备份三处共有（签名结构通过），不能当作国际版独有篡改或 IMEI bug 归因（C-030）。
+
+## 10. E-012：当前 boot 只读备份与 P3 候选静态封装（2026-12-19）
+- 当前 boot：经 Pi ssh → 无线 adb → `su -c` 只读读取 `/dev/block/by-name/boot`，设备端 `blockdev --getsize64`=36,700,160，`sha256sum`=`e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a`；以 `base64` 流式拉取（50,221,274 B）并在本地解码为 `boot-current-readonly.img`（36,700,160 B，sha 一致；与既有 raw/small/boot 哈希一致），副本在本地 `device-backup/` 与 Pi `/home/pi/spd-tools/qin2pro/device-backup/`。
+- Header/载荷：boot v1/page 2048/header 1648；kernel_size 17,357,464（inner sha `d8fd3603…`，banner 4.4.147 #2 Sat Nov 7 11:19:39 CST 2020）；ramdisk_size 7,202,610（sha `05a40aad…`，gzip 有效，解压 14,300,620 B，含 Magisk 文件）；recovery_dtbo_size 5,933（sha `67523e7b…`）；cmdline `console=ttyS1,115200n8 buildvariant=user`；末尾 64 B AVBf footer（original_image_size 24,569,856、vbmeta_offset 24,571,904、vbmeta_size 2,112）。active vbmeta 备份 flags=2（verification disabled），bootloader 曾观测 unlocked/orange；unsigned boot 是否被接受 UNKNOWN。
+- E-012 P3 候选（仅 boot，私有）：`qin2pro-local/E-012/boot/boot-qin2pro-e012-e010kernel-unsigned.img`，36,700,160 B，sha256 `109eb4b1a476ac53430189279e7a488b88ec3685531d74e630342936edc51c00`；仅替换 kernel 为 E-010 Image（17,304,800 B，sha `a9e0c502…`），重算 ramdisk/recovery_dtbo 偏移（17,307,648 / 24,510,464），保留 ramdisk 与 recovery_dtbo 哈希，去除嵌入 vbmeta/AVB footer，保留 stock header id；未刷写/未重启/未启动（C-048/C-049、H-023）。
+- 恢复链：fastboot/下载模式可用性、仅写 boot 的回退方式、ResearchDownload NV/IMEI 行为均未确认；等待用户回复 `handoff/P3-REQUEST.md`（A/B/C）；当前无写/重启授权。

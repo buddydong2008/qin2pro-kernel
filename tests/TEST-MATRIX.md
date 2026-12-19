@@ -1,6 +1,6 @@
 # TEST-MATRIX.md — 测试矩阵
 
-状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）。
+状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）。
 
 | 项 | 判据 | 状态 |
 |---|---|---|
@@ -13,12 +13,13 @@
 | Qin overlay DTBO 语义对照 | 与设备 dev_dtbo.fdt real_diffs=0 | PASS（E-008：32 nodes/5 phandles/84 props/real_diffs=0；runtime 差异为 bootloader 动态数据；C-038） |
 | FTS V3 bringup 配置构建 | 关闭 adaptive、ZTE_TOUCHSCREEN+FTS_V3+firmware_default；V3-only 符号出现 | PASS（静态/构建；E-008：exit 0、0 warning、fts_crc16_calc_host/fts_ft8006p_* 有、ats_probe 无；运行时 NOT_TESTED；C-039） |
 | unsigned boot.img 静态封装 | 模板 header v1/page 2048/1648；仅 kernel_size 变；载荷一致；无 AVB footer | PASS（静态；E-008：36,700,160 B sha 20a3b350…；stock id 保留，AVB 签名/启动 NOT_TESTED；C-040） |
+| P3 候选 boot.img（当前 boot 模板 + E-010 Image） | 保留当前 ramdisk/recovery_dtbo，仅替换 kernel、重算 v1 偏移并去除 AVB footer；静态解析自洽 | PASS（静态；E-012：36,700,160 B sha `109eb4b1…`，kernel `a9e0c502…`，ramdisk `05a40aad…`/dtbo `67523e7b…` 保持；C-049/H-023 静态，运行时 OPEN） |
 | aw87339 音频 PA 主驱动 | 源码/符号/DT 节点匹配并可编译 | PASS（构建/静态；E-009：MTK 4.14 v1.3.2 候选入树，GCC 4.9 0 warning，Image 5da4d8bc…，主驱动符号全套；设备 5-0059 已绑定 aw87339_pa；运行时/固件 NOT_TESTED；C-041/C-042） |
 | aw87339 副驱动/board hook（静态重建） | 按 stock 反汇编还原 receiver 与 board hook，构建符号齐全且配置不漂移 | PASS（构建/静态；E-010：Image 17,304,800 B sha `a9e0c502…`，0 warning；receiver 5 函数/双 ready flag/双 initcall/hook 符号存在；config 与 E-009 一致；C-044/C-045） |
 | stock 12117/251 AW87339+hook 反汇编对照 | 三区间指令级语义等价，默认表/关键字符串一致 | PASS（静态；E-011：main 1773/receiver 1757/hook 699 条，归一化差异 0；默认表 sha `49e77ed8…`；C-047/H-022） |
 | aw87339 音频运行时（P4） | 实机 probe/GPIO/I2C/固件加载/扬声器与听筒实际通路 | NOT_TESTED（E-010 仅静态反汇编+构建；/vendor/firmware 无 aw87339 文件；H-021 OPEN） |
 | 原厂/设备/实验 IKCONFIG 对照 | 三处配置文本一致 | PASS（E-007：PAC 251、国际版 12117、设备 /proc/config.gz 文本 sha `d5cd8a5c…` 一致；gzip `aaec4b21…`） |
-| 自编内核启动（P3） | 自编译 Image + 原厂 ramdisk/DTB 启动，dmesg/ADB 可取 | NOT_TESTED |
+| 自编内核启动（P3） | 自编译 Image + 当前 ramdisk/DTB 启动，dmesg/ADB 可取 | NOT_TESTED（E-012 候选已备；恢复链与用户授权未确认，见 handoff/P3-REQUEST.md） |
 | 存储/分区/USB/ADB | 挂载、读写、ADB 重连 | NOT_TESTED |
 | 显示/背光/触摸/按键 | 实际输出、坐标、重复输入 | NOT_TESTED |
 | Wi-Fi/蓝牙/音频/传感器/基带/摄像头 | 实际数据通路 | NOT_TESTED |
