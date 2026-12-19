@@ -1,0 +1,46 @@
+E-018 static key / dis_avb inventory (2026-12-20)
+Scope: offline read-only analysis only; no device write, fastboot, reboot, or flash.
+
+[1] User-provided sign.pem
+- source: C:/Users/drq-b/.dsh/attachments/v1/files/6a/6a224754880a57ab9cbd308267cd157d94cf05a1c8cb851aec4090e045d24121/sign.pem (read-only copy)
+- local private copy (not committed): C:/Users/drq-b/dsh/qin2pro-local/keys/sign.pem
+- size 3243 B; sha256 6a224754880a57ab9cbd308267cd157d94cf05a1c8cb851aec4090e045d24121
+- PEM header: -----BEGIN RSA PRIVATE KEY----- (contents not printed)
+- type RSAPrivateKey; RSA 4096 bit; e=65537; unencrypted
+- AVB public key blob length 1032 B; AVB pubkey sha256 7728e30f50bfa5cea165f473175a08803f6a8346642b5aa10913e9d9e6defef6
+- Compared with AOSP external/avb test/data/testkey_rsa4096.pem downloaded from
+  https://android.googlesource.com/platform/external/avb/+/refs/heads/main/test/data/testkey_rsa4096.pem
+  downloaded file size 3243 B; sha256 6a224754880a57ab9cbd308267cd157d94cf05a1c8cb851aec4090e045d24121 (byte-identical to sign.pem).
+- sign.pem matches active vbmeta top-level pubkey 7728e30f... (also PAC top-level); it does NOT match boot/recovery chain pubkey 64ed81bb5bb60c5bfe48bd941727d9d936f3513a3b56808ac875092af5a581be.
+- AOSP testkey_rsa2048.pem AVB pubkey sha256: 22de3994532196f61c039e90260d78a93a4c57362c7e789be928036e80b77c8c
+- AOSP testkey_rsa8192.pem AVB pubkey sha256: e15e2365469ce672a91d02cc8d9c2f29b787481e574d3b56ac774153d7ced614
+- AOSP build security certs tested (no match to 64ed81bb): platform ec89a334..., shared b73b0be0..., media 05b41893..., bluetooth 16cf038c..., networkstack 044bf2c0..., sdk_sandbox 1bbf8e31..., nfc 5875ecfe..., verity f1b00f9e...
+
+[2] Active vbmeta chain public keys (local C:/Users/drq-b/dsh/qin2pro-local/work/vbmeta-pull.img; sha256 2c4b45615599a39ed1a3a5bdac9c139e3514653e62baa7e86bc06719640c4aff)
+- vbmeta: flags=2, algorithm SHA256_RSA4096, top-level pubkey_sha256 7728e30f50bfa5cea165f473175a08803f6a8346642b5aa10913e9d9e6defef6
+- chain boot rollback_loc=1 pubkey_sha256 64ed81bb5bb60c5bfe48bd941727d9d936f3513a3b56808ac875092af5a581be
+- chain recovery rollback_loc=2 pubkey_sha256 64ed81bb5bb60c5bfe48bd941727d9d936f3513a3b56808ac875092af5a581be
+- other chain descriptors: system 754a54e3..., vendor db43fce3..., product 31d44f8f..., dtbo eb0619c3..., l_modem/l_ldsp/l_gdsp/pm_sys c1694a13..., dtb eb0619c3...
+
+[3] dis_avb toolchain on Pi (read-only source/artifact inspection)
+- /usr/local/bin/spd_dump: ELF 64-bit aarch64, 134008 B, BuildID[sha1]=430d33929fda41b37dc5e7493bec9edb920fef04, stripped (TomKing062 spreadtrum_flash fork).
+- help: 'dis_avb: Disables Android Verified Boot (AVB) via CVE.'; 'dis_avb_ex sml_or_teecfg tos: Disables AVB externally by patching partition images.'
+- source copy: /home/pi/spd-tools/spreadtrum_flash-main; spd_dump.c:1627 dis_avb handler, :1631 dis_avb_ex handler; common.c:2702 dis_avb(), :2810 bsp_cve_2img(), :2883 dis_avb_with_cve().
+- dis_avb mechanism (source): locate TrustOS string '### enter avb_slot_verify. ###' and its xref; scan wrapper for mov epilogue; patch instruction at patch_pos to 0x52800000 (mov w0,#0) and write tos-noavb.
+- bsp_cve_2img mechanism (source): merge patched tos into signed sml_or_teecfg at payload start and adjust sys_img_header mImgSize / sprd signed header payload_offset and cert_offset; outputs tos-noavb-bsp-bypassed. The online dis_avb_with_cve writes that image to trustos partition (not sml).
+- Caveat: dis_avb_ex calls bsp_chsize() on input sml_or_teecfg in place (observed 0xdf04 = 57092 B); always copy input, never run on original extracted/backup.
+
+[4] Pi artifacts (not flashed, not validated on device)
+- offline-test: sml.bin 57092 B sha b9cc7eb31ef2853ef86998c0679814e1d806e6389d08c2109490de73643e739a;
+  tos.bin 1238916 B sha 978fb038a15ce0a852ac385c11f86f316a6424322f3c10256de1419debc37276; tos-noavb 1238916 B sha 5385b11e47f6ad4d8d365344299beeb4982ac0235280ea9944ace29481ab4e96;
+  tos-noavb-bsp-bypassed 1294836 B sha af8215b640cb5b89555e3f6ee0a572c4292210b0f7a714e32dc113082d655800.
+- avb-active-test (from active device trustos+sml): tos-noavb 6291456 B sha 8970178f78c0e241d094285589d4057c8e2f7e23996c386a246ddabb80ceac51;
+  tos-noavb-bsp-bypassed 1294836 B sha 56b674856cdf8f5be2978663ca8bdf3440b70497dd1f90a85529bf1a27de22e4;
+  dis.log: chsize bsp image: 0xdf04; avb marker at 0x3b860, xref at 0x27920, function 0x277f4-0x28220; detected mov at 0x27a04; patch mov at 0x27a04.
+- device active partition backups (Pi /home/pi/spd-tools/qin2pro/device-backup/raw/small): trustos 6291456 B sha 7ca8619ffec2c7647c0afd7c584c9aba122a9af87bcddf056acc07c0900fc80b; sml sha 19632ab0ca67da856c28d60d359b18cc550beb90f2564f8d114f0c9c626084af; recovery sha 44d3c87c245a04acf5528f095657b840ad9b10bb364be457ef2cb821d55f107e; boot sha e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta sha 2c4b45615599a39ed1a3a5bdac9c139e3514653e62baa7e86bc06719640c4aff.
+
+[5] Conclusions / limits
+- sign.pem is a real RSA private key and byte-identical to the public AOSP AVB test key testkey_rsa4096.pem; it can sign top-level vbmeta (and its chain descriptors) but not recovery matching the current 64ed81bb recovery chain descriptor.
+- Recovery-only signing compatible with the current active vbmeta requires the private key matching 64ed81bb; it was not found in the inspected local/Pi key directories.
+- Alternatives requiring extra authorization: (a) re-sign top-level vbmeta with updated recovery chain descriptor + new recovery image (requires writing vbmeta as well as recovery); (b) flash dis_avb trustos output (requires writing trustos; exploit-based and untested on this device).
+- No device write/flash/reboot was performed; dis_avb toolchain is ready offline but not device-validated.

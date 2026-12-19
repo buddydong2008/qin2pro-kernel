@@ -1,6 +1,6 @@
 # TEST-MATRIX.md — 测试矩阵
 
-状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）；2026-12-19 E-013 更新补丁 clean replay 与确定性构建（构建/静态，runtime NOT_TESTED）；2026-12-19 E-014 更新跨 O build-id 单变量实验；2026-12-19 E-015 更新 boot header id 静态重算（未刷写/未启动）；2026-12-19 E-016 更新设备 built-in 符号 oracle 与 FTS/AW87339/SPIDEV 缺口（静态，runtime NOT_TESTED）；2026-12-19 E-017 更新 AW87339 链式固件回调构建/静态验证（runtime NOT_TESTED）。
+状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）；2026-12-19 E-013 更新补丁 clean replay 与确定性构建（构建/静态，runtime NOT_TESTED）；2026-12-19 E-014 更新跨 O build-id 单变量实验；2026-12-19 E-015 更新 boot header id 静态重算（未刷写/未启动）；2026-12-19 E-016 更新设备 built-in 符号 oracle 与 FTS/AW87339/SPIDEV 缺口（静态，runtime NOT_TESTED）；2026-12-19 E-017 更新 AW87339 链式固件回调构建/静态验证（runtime NOT_TESTED）；2026-12-20 E-018 更新 recovery-only 签名/AVB 恢复链阻塞（静态，未写设备/未重启）。
 
 | 项 | 判据 | 状态 |
 |---|---|---|
@@ -29,5 +29,6 @@
 | 显示/背光/触摸/按键 | 实际输出、坐标、重复输入 | NOT_TESTED |
 | Wi-Fi/蓝牙/音频/传感器/基带/摄像头 | 实际数据通路 | NOT_TESTED |
 | 休眠/唤醒/温控稳定性 | 多轮真实 suspend/resume | NOT_TESTED |
+| recovery-only 签名/AVB 恢复链（E-018） | 仅写 recovery 且现 vbmeta 不变时，recovery 需匹配 recovery chain 公钥 64ed81bb…；否则需用户选择 vbmeta+recovery 重签或 trustos dis_avb | BLOCKED（sign.pem = AOSP testkey_rsa4096，仅匹配顶层 vbmeta 7728e30f…，不匹配 recovery chain 64ed81bb…；未找到对应私钥；dis_avb 工具链就绪未实机验证；未写设备/未重启；C-059/C-060/H-029） |
 
 风险：在恢复链确认且用户明确授权前，不进行任何实机写操作（见 AGENTS.md §0/§3）。

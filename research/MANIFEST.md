@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-19（E-016 后：设备 built-in 文本符号 36,869 与 stock 12117 nm 完全相等（双向差集 0）；候选 E-010 缺 220/多 3,056；FTS 完整符号集不一致（82/155/common 56/missing 26/extra 99，H-010 降级）；0003 删 AW87339 三 cfg_loaded 回调；SPIDEV 12 符号与 config 矛盾；仅离线静态。此前 E-009：AW87339 v1.3.2 主驱动候选入树构建 0 warning、设备双驱动 sysfs 只读观测、stock board hook/receiver 字符串线索；E-008/E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-20（E-018：sign.pem = AOSP testkey_rsa4096（仅匹配顶层 vbmeta 7728e30f…，不匹配 recovery chain 64ed81bb…）；dis_avb 工具链在 Pi 就绪但未实机验证；未写设备/未重启。此前记录：2026-12-19 E-016 后：设备 built-in 文本符号 36,869 与 stock 12117 nm 完全相等（双向差集 0）；候选 E-010 缺 220/多 3,056；FTS 完整符号集不一致（82/155/common 56/missing 26/extra 99，H-010 降级）；0003 删 AW87339 三 cfg_loaded 回调；SPIDEV 12 符号与 config 矛盾；仅离线静态。此前 E-009：AW87339 v1.3.2 主驱动候选入树构建 0 warning、设备双驱动 sysfs 只读观测、stock board hook/receiver 字符串线索；E-008/E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -337,6 +337,17 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - 产物（大文件不入公库；VM `/home/drq-b/projects/qin2pro/out/E-017/` 保留）：Image 17,304,800 B sha `a0310ac0b680c3837c71b59f836645fa56bfc256aacae4aee0e5adbc141aab9f`；Image.gz 6,999,620 B sha `d228186140e20fc136d66e6635a68197f407b211d57aaa57d58b7df216cc63b4`；vmlinux 191,822,080 B sha `d416ab8bc1c78bca309ecbeabaafba7e5d27e5030b140d0dc64ac064afd59d13`；leds-sprd-bltc-rgb.ko sha `26bf7fe5cc39a62a6446c18a58eb2863d4884089c26a0b8a31d2bb87aeb78661`；sprd_vibrator.ko sha `baca6d7e1fcbacfd0994518b63682c4a109ae257be2738eb5af1f08301e0884a`；vermagic `4.4.147 SMP preempt mod_unload modversions aarch64`。
 - 符号/边界：vmlinux 含 main+receiver 共 8 个 `aw87339_{kspk,drcv,abrcv,rcvspk}_cfg_loaded` 与 4 个 `aw87339_*.bin` 固件名；仅构建/静态/符号；未加载模块、未运行、未启动、未刷写/重启/未重封 P3 boot（当前候选仍是 E-015/E-010）；stock 额外全局 BSS 写（`0xffffff80091c39f0`=1）候选未复刻、rcvspk NULL 日志近似等局限见 NOTES-017/e017_stock_callback_notes.txt。本地证据归档 `qin2pro-local/work/e017-evidence.tgz` sha `1390b5c28e814b3cb3a280ed6e80f263d2cb63ae70f155dbf367ef6c797a044a`；试下载大 Image 超时、未保存本地 Image。
 
+
+## 4n. E-018（2026-12-20，sign.pem 密钥归属与 dis_avb 工具链静态盘点；仅离线只读）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-018.md` | 6,804 | `ecb0ad6a3b62cdfb5490b5d92da834c81f17b5238a532da99ea97bdee772126b` | E-018 实验记录（H-029 FAIL；sign.pem = AOSP testkey_rsa4096；recovery-only 签名阻塞；dis_avb 工具链只读盘点；未写设备/未重启） |
+| `research/evidence/2026-12-20/e018_key_disavb_inventory.txt` | 5,762 | `1b6de4599733ce423429efc309d5a1e5fe0ec741360d997ebdb3bc8e2d12b276` | 密钥 AVB 哈希、chain 公钥列表、AOSP testkey 比对、dis_avb 源码/产物/未刷入状态 |
+| `research/evidence/2026-12-20/SHA256SUMS` | 96 | `2f2d97772e95ccf5a9470c67965fafe1938768da080fe6bb17cabe7236da5b7c` | 新目录清单（e018 文件）；待 `sha256sum -c` 校验 |
+- 私有材料（不入公库）：`C:/Users/drq-b/dsh/qin2pro-local/keys/sign.pem`（与 AOSP testkey 相同，sha `6a224754…`；不打印、不提交）、`qin2pro-local/work/avb_testkeys/testkey_rsa4096.pem`（下载件）、`qin2pro-local/work/vbmeta-pull.img`（active vbmeta 只读副本，sha `2c4b4561…`）。
+- Pi 上 dis_avb 源码 `/home/pi/spd-tools/spreadtrum_flash-main/{spd_dump.c,common.c}`、工具 `/usr/local/bin/spd_dump`（ELF aarch64，134,008 B，BuildID `430d3392…`）、未刷入产物 `avb-active-test/{tos-noavb,tos-noavb-bsp-bypassed}` 与 `offline-test/{tos-noavb,tos-noavb-bsp-bypassed}`；均未验证、未刷入。
+- 边界：仅静态计算/只读源码，未运行 dis_avb、未写 recovery/boot/vbmeta/trustos、未重启/进 fastboot；用户 m04627 仅授权写 recovery 做内核调试，明确不得使用无签名版本（除非经 dis_avb 处理）。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
@@ -357,3 +368,4 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 设备 built-in 符号覆盖差距 | OPEN（静态线索，E-016） | stock 12117 nm==设备 built-in（36,869）；E-010 缺 220（20 clone-suffix + 200 base-absent：FTS 26/MIR3DA 56/STK 65/SPIDEV 12/IR 9/F2FS 6/NSA 4/HEADSET 4/I2C 4/AW87339 3/VMA 2/未分类 9）/多 3,056；设备 spidev_* 12 与 config `SPI_SPIDEV=n` 矛盾；分组启发式，需源码/反汇编/运行时（C-053..C-056） |
 | boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer）；E-015 已确认 stock header id 遵循 AOSP mkbootimg 公式并对 E-015 重算（`6946c6ef…`，E-012 `109eb4b1…` 为前身、仅 id 20 B 不同，去嵌入 vbmeta/AVB footer）；bootloader 接受性仍 UNKNOWN；需恢复链确认与用户授权实机验证（C-040/C-049/C-052） |
 | P3 最小启动/实机测试授权 | BLOCKED | 无写/重启/解锁授权；需用户明确授权与恢复链确认；当前无线 ADB 已持久化，E-008 未操作设备 |
+| recovery-only 签名路径（E-018） | BLOCKED（待用户选路/提供 key） | sign.pem = AOSP testkey_rsa4096 仅匹配顶层 vbmeta；recovery chain 需 64ed81bb 私钥，或 vbmeta+recovery 重签，或 trustos dis_avb 旁路（均需用户选择/授权）；未写设备/未重启 |
