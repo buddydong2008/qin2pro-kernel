@@ -34,3 +34,9 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # 2) aw87339 音频 PA 驱动 Hadenix 缺失（设备 kallsyms 50 条 aw87339_*，DT overlay awinic,aw87339_pa）。
 # 3) 设备 config 含 26 项 ZTE 专属 enabled 项需剔除；Hadenix 面板 dtsi（1080x1920）不可用，须用设备 DTB（576x1440）。
 # 4) 原厂 Android 9 固件/冷启动 dmesg/恢复链仍缺（P0）。
+
+# E-017（2026-12-19）AW87339 链式固件回调恢复（仅静态/构建）：
+# patch_series=0001..0004 clean apply（Hadenix 02656cbf），GCC 4.9 BUILD_RC=0 WARNINGS=0 ERRORS=0；resolved config 109,130 B sha 2758461e… 同 E-013
+# Image=17,304,800 B sha a0310ac0b680c3837c71b59f836645fa56bfc256aacae4aee0e5adbc141aab9f；Image.gz=6,999,620 B sha d228186140e20fc136d66e6635a68197f407b211d57aaa57d58b7df216cc63b4
+# vmlinux=191,822,080 B sha d416ab8bc1c78bca309ecbeabaafba7e5d27e5030b140d0dc64ac064afd59d13；模块 leds 26bf7fe5… / vibrator baca6d7e…
+# 证据=research/NOTES-017.md、logs/E-017/、research/evidence/2026-12-19/e017_*；runtime NOT_TESTED；未重封 P3 boot

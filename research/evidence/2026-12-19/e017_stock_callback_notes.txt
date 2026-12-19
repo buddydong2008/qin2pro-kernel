@@ -1,0 +1,34 @@
+E-017 stock AW87339 callback-chain static notes (stock build 12117)
+Input: qin2pro-local/work/e010_cmp/stock_12117_main.dis
+  sha256 8b9b865770e04711cc9ea04ce629d12cf2a3726ee1ac49ddd3b0381404c91269
+Input: qin2pro-local/work/e010_cmp/stock_12117_vmlinux.nm
+  sha256 468eec660518a4925be2f99380ea66cf556d925d50241b87d077ecc621d608f2
+These are static observations from saved disassembly; no device access and no runtime test.
+
+1. Main instance (symbols in stock_12117_main.dis):
+   set_update                      0xffffff800854eb9c
+   aw87339_kspk_cfg_loaded         0xffffff800854ec70
+   aw87339_drcv_cfg_loaded         0xffffff800854eec0
+   aw87339_abrcv_cfg_loaded        0xffffff800854f128
+   aw87339_rcvspk_cfg_loaded       0xffffff800854f428
+   In set_update (disassembly lines 180-233), the code clears the four per-instance flag bytes at offsets #14/#15/#16/#17, then calls
+     request_firmware_nowait(NULL, 1 /*FW_ACTION_HOTPLUG*/, "aw87339_kspk.bin", &aw->i2c_client->dev, gfp=0x240c0 /*GFP_KERNEL*/, NULL, aw87339_kspk_cfg_loaded)
+   (the call at 0x854ebd8-0x854ec68 passes callback 0x854ec70; failure is printed).
+   kspk callback (0x854ec70-0x854eebc):
+     - NULL firmware: print failed, release_firmware(NULL), request next "aw87339_drcv.bin" with callback 0x854eec0, clear next flag #15 if the request fails.
+     - kmalloc failure: release firmware, print error, return (does not request next stage).
+     - success: alloc container size+4, copy bytes, release_firmware, set flag #14, print payload bytes, request "aw87339_drcv.bin" (callback 0x854eec0).
+   drcv (0x854eec0) and abrcv (0x854f128) follow the same pattern and chain to abrcv and rcvspk respectively (request failure clears the next stage flag: #16 then #17).
+   rcvspk (0x854f428-0x854f5dc):
+     - NULL firmware: print failed, release_firmware(NULL), return (no next request).
+     - success: store container, set flag #17, then at 0x854f4d4-0x854f4d8 write a global int 1 at 0xffffff80091c39f0 (base 0xffffff80091c39c8 + 40); the nm file has no symbol name mapping for that BSS address, so its meaning is UNKNOWN.
+
+2. Receiver instance (mirror symbols):
+   set_update     0xffffff8008550788; kspk 0x855085c; drcv 0x8550aa4; abrcv 0x8550d04; rcvspk 0x8551634.
+
+3. E-017 implementation comparison (source-level, not instruction-level):
+   kernel/patches/0004-aw87339-restore-chained-firmware-loading.patch adds one helper and four callbacks to both aw87339_audio.c and aw87339_audio_receiver.c.
+   - Both NULL-firmware and alloc-failure/continue-chain branches above are implemented by helper aw87339_fw_store(); request failure clears the next flag.
+   - Not replicated: the extra global-int write at 0xffffff80091c39f0 after rcvspk success; exact stock printk formatting; and rcvspk NULL currently prints "all fw update complete" in candidate while stock only returns.
+   - E-017 vmlinux.nm contains all 8 callback symbols (4 main + 4 receiver) and 4 firmware-name strings; config is identical to E-013.
+   - Runtime behavior, firmware availability, probe/audio path and any effect of the unreplicated global write are NOT_TESTED.

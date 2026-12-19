@@ -1,0 +1,4 @@
+aw87339_abrcv.bin
+aw87339_drcv.bin
+aw87339_kspk.bin
+aw87339_rcvspk.bin

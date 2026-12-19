@@ -1,0 +1,47 @@
+E-017 build summary — AW87339 chained firmware callback restoration
+Date: 2026-12-19
+Project: qin2pro-kernel; VM: los-b1 (project qin2pro)
+
+Source tree: /home/drq-b/projects/qin2pro/clean-e017 (detached git worktree)
+Baseline: Hadenix/android_kernel_zte_sc9863a 4.4.147 @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+Applied patches (in order, all git apply clean):
+  0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch
+  0002-sound-soc-codecs-add-aw87339-driver.patch
+  0003-e010-aw87339-receiver-and-board-hook.patch
+  0004-aw87339-restore-chained-firmware-loading.patch
+     sha256 e0a5a3ec9b7d791d71449859a5a587bf3bbb08e79d02e4b337d9774c92aadcd9
+
+Build environment:
+  ARCH=arm64; CROSS_COMPILE=$PROJECT_ROOT/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android-
+  KBUILD_BUILD_TIMESTAMP="2026-12-19 00:00:00 UTC"; KBUILD_BUILD_USER=builder; KBUILD_BUILD_HOST=qin2pro-build; KBUILD_BUILD_VERSION=1
+  LOCALVERSION=; make O=/home/drq-b/projects/qin2pro/out/e017-clean qin2pro_aw87339_defconfig; make ... olddefconfig; make ... -j$(nproc) Image modules
+  gzip -n -9 -c arch/arm64/boot/Image > Image.gz
+
+Result: BUILD_RC=0 WARNINGS=0 ERRORS=0
+Kernel release: 4.4.147
+Resolved config: /home/drq-b/projects/qin2pro/out/E-017/resolved.config
+  sha256 2758461ee250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e (identical to E-013; config-vs-e013.diff is 0 bytes)
+
+Artifacts (large files retained on VM, not committed):
+  Image     17,304,800 B sha256 a0310ac0b680c3837c71b59f836645fa56bfc256aacae4aee0e5adbc141aab9f
+  Image.gz   6,999,620 B sha256 d228186140e20fc136d66e6635a68197f407b211d57aaa57d58b7df216cc63b4
+  vmlinux  191,822,080 B sha256 d416ab8bc1c78bca309ecbeabaafba7e5d27e5030b140d0dc64ac064afd59d13
+  leds-sprd-bltc-rgb.ko sha256 26bf7fe5cc39a62a6446c18a58eb2863d4884089c26a0b8a31d2bb87aeb78661
+  sprd_vibrator.ko     sha256 baca6d7e1fcbacfd0994518b63682c4a109ae257be2738eb5af1f08301e0884a
+  vermagic (both modules): 4.4.147 SMP preempt mod_unload modversions aarch64
+
+CALLBACK_SYMBOLS=8 (main and receiver instances):
+  ffffff80087cb78c t aw87339_abrcv_cfg_loaded
+  ffffff80087ccea4 t aw87339_abrcv_cfg_loaded
+  ffffff80087cba98 t aw87339_drcv_cfg_loaded
+  ffffff80087cd794 t aw87339_drcv_cfg_loaded
+  ffffff80087cb978 t aw87339_kspk_cfg_loaded
+  ffffff80087cd674 t aw87339_kspk_cfg_loaded
+  ffffff80087cb8ac t aw87339_rcvspk_cfg_loaded
+  ffffff80087cd5a8 t aw87339_rcvspk_cfg_loaded
+
+FIRMWARE_NAMES=4: aw87339_abrcv.bin, aw87339_drcv.bin, aw87339_kspk.bin, aw87339_rcvspk.bin
+Build log: logs/E-017/build.log (3006 lines; aw87339_audio.c at 784, aw87339_audio_receiver.c at 795; vmlinux at 2986; modules at 3004-3005; grep warning:/error: = 0)
+
+Boundary: build/static/symbol evidence only. No module loaded, no boot, no device write, no firmware runtime test.
+Evidence archive: qin2pro-local/work/e017-evidence.tgz sha256 1390b5c28e814b3cb3a280ed6e80f263d2cb63ae70f155dbf367ef6c797a044a

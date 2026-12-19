@@ -1,0 +1,1 @@
+e0a5a3ec9b7d791d71449859a5a587bf3bbb08e79d02e4b337d9774c92aadcd9  /home/drq-b/projects/qin2pro/patches-e017/0004-aw87339-restore-chained-firmware-loading.patch

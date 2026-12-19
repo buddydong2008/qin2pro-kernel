@@ -324,6 +324,19 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - 关键结果：设备 all text unique 39,131（built-in 36,869，module 2,262）；stock 12117 36,869，==设备 built-in（双向差集 0）；候选 39,705，缺 220（clone 20 + base-absent 200：FTS 26/MIR3DA 56/STK 65/SPIDEV 12/IR 9/F2FS 6/NSA 4/HEADSET 4/I2C 4/AW87339 3/VMA 2/未分类 9）/多 3,056。
 - 边界：仅文本符号名集合与源码行号，不含地址/大小/调用图/数据；未构建、未运行、未刷写/重启；分组启发式，不是功能或运行时结论。
 
+## 4m. E-017（2026-12-19，AW87339 四阶段固件回调链恢复；仅构建/静态，未运行/未刷写）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-017.md` | 10,125 | `b3fd831656cade0ee1daf7fd478639efcda4d8b3078e0b3d18f9d8f4ce145662` | E-017 实验记录（clean replay + GCC 4.9 构建 PASS；8 回调/4 固件名；未复刻差异；runtime NOT_TESTED） |
+| `kernel/patches/0004-aw87339-restore-chained-firmware-loading.patch` | 10,683 | `e0a5a3ec9b7d791d71449859a5a587bf3bbb08e79d02e4b337d9774c92aadcd9` | LF-only 补丁（338 行）；恢复 main+receiver kspk→drcv→abrcv→rcvspk 固件回调链 |
+| `research/evidence/2026-12-19/e017_build_summary.txt` | 2,912 | `0a3103756f525ccdbfae6f834fa42abd7ce6dbf17a1d82b0857817f34dcdfcfc` | 构建环境/补丁/命令/退出码/产物哈希/8 符号/4 固件名/边界 |
+| `research/evidence/2026-12-19/e017_stock_callback_notes.txt` | 3,112 | `70b8552c83fb7fc426696d1e535a297fab3dd12762e7a3b51212ee0e67cf11b6` | stock 12117 main/receiver 回调反汇编静态笔记与未复刻差异 |
+| `logs/E-017/SHA256SUMS` | 1,319 | `9d0b64e499232806d224a08203258c1e1f034fb024d20c0aa4b489f76776ea48` | logs/E-017/ 16 文件（15 构建证据 + README）清单；本地 `sha256sum -c` 16/16 OK |
+
+- 构建输入/环境：`clean-e017` 工作树（Hadenix `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`）+ `0001→0002→0003→0004` 全部 APPLIED；`clean-e017` 与 `out/e017-clean` 在 VM los-b1 `/home/drq-b/projects/qin2pro/`；`BUILD_RC=0`、`WARNINGS=0`、`ERRORS=0`；resolved config 109,130 B sha `2758461ee250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e` 与 E-013 相同（`config-vs-e013.diff` 0 B）。
+- 产物（大文件不入公库；VM `/home/drq-b/projects/qin2pro/out/E-017/` 保留）：Image 17,304,800 B sha `a0310ac0b680c3837c71b59f836645fa56bfc256aacae4aee0e5adbc141aab9f`；Image.gz 6,999,620 B sha `d228186140e20fc136d66e6635a68197f407b211d57aaa57d58b7df216cc63b4`；vmlinux 191,822,080 B sha `d416ab8bc1c78bca309ecbeabaafba7e5d27e5030b140d0dc64ac064afd59d13`；leds-sprd-bltc-rgb.ko sha `26bf7fe5cc39a62a6446c18a58eb2863d4884089c26a0b8a31d2bb87aeb78661`；sprd_vibrator.ko sha `baca6d7e1fcbacfd0994518b63682c4a109ae257be2738eb5af1f08301e0884a`；vermagic `4.4.147 SMP preempt mod_unload modversions aarch64`。
+- 符号/边界：vmlinux 含 main+receiver 共 8 个 `aw87339_{kspk,drcv,abrcv,rcvspk}_cfg_loaded` 与 4 个 `aw87339_*.bin` 固件名；仅构建/静态/符号；未加载模块、未运行、未启动、未刷写/重启/未重封 P3 boot（当前候选仍是 E-015/E-010）；stock 额外全局 BSS 写（`0xffffff80091c39f0`=1）候选未复刻、rcvspk NULL 日志近似等局限见 NOTES-017/e017_stock_callback_notes.txt。本地证据归档 `qin2pro-local/work/e017-evidence.tgz` sha `1390b5c28e814b3cb3a280ed6e80f263d2cb63ae70f155dbf367ef6c797a044a`；试下载大 Image 超时、未保存本地 Image。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
@@ -339,7 +352,7 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | **PRESENT（内容，两套构建）** | ① PAC v1.1.8：Qin 2 Pro build 251（C-023，E-004）；② q2p 国际版包：SPRD build 12117（C-027，E-005），与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（C-028）。两套构建不同，不能混用；整包 eMMC 刷写/重分区/NV 行为未验证（C-026/C-029）；“DuoQin 官方国际版”来源未证明 |
 | 原厂冷启动 dmesg/串口/pstore | MISSING | 当前 /sys/fs/pstore 只有 804 B 历史尾部；dmesg 环缓冲仅 t≈13161 s 后；需用户授权后只读冷重启/串口抓取 |
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
-| aw87339 驱动源码 | PARTIAL（E-010 已重建构建） | 按 stock 251 反汇编重写主驱动、新增 receiver 实例与 SPRD board hook（E-010），构建 0 warning、符号齐全（C-044/C-045）；设备 5-0059/5-0058 sysfs 匹配（C-042）；`/vendor/firmware` 无 aw87339 文件；E-016：0003 删除 0002 的 aw87339_abrcv/drcv/rcvspk_cfg_loaded 三个 firmware override 回调（stock/设备有、候选缺，C-055）；运行时/音频/I2C/固件加载 NOT_TESTED（H-020 静态确认；H-021 OPEN） |
+| aw87339 驱动源码 | PARTIAL（E-010 已重建构建；E-017 补回调链） | 按 stock 251 反汇编重写主驱动、新增 receiver 实例与 SPRD board hook（E-010），构建 0 warning、符号齐全（C-044/C-045）；设备 5-0059/5-0058 sysfs 匹配（C-042）；`/vendor/firmware` 无 aw87339 文件；E-016：0003 删除 0002 的 aw87339_abrcv/drcv/rcvspk_cfg_loaded 三个 firmware override 回调（stock/设备有、候选缺，C-055）；E-017：新增 0004 恢复 main+receiver 四阶段回调链，GCC 4.9 构建 0 warning/0 error、8 回调/4 固件名齐全（C-057/C-058；H-028），仍未复刻 stock 全局 BSS 写/日志细节；运行时/音频/I2C/固件加载 NOT_TESTED（H-020 静态确认；H-021 运行时 OPEN） |
 | focaltech FTS 实现/符号覆盖 | PARTIAL/不一致（E-016 修订） | 双方共有 V3-only 特征符号（fts_crc16_calc_host/fts_ft8006p_*），但设备 fts_* 82 vs 候选 155（common 56、missing 26、extra 99），缺 fts_ts_interrupt/fts_i2c_*/fts_gesture_*/部分 fts_fwupg_*；stock 为含 FT8006P 代码的不同/更老实现，H-010 降级 INCONCLUSIVE/PARTIAL；运行时 probe/IRQ/坐标未测（C-039/C-054） |
 | 设备 built-in 符号覆盖差距 | OPEN（静态线索，E-016） | stock 12117 nm==设备 built-in（36,869）；E-010 缺 220（20 clone-suffix + 200 base-absent：FTS 26/MIR3DA 56/STK 65/SPIDEV 12/IR 9/F2FS 6/NSA 4/HEADSET 4/I2C 4/AW87339 3/VMA 2/未分类 9）/多 3,056；设备 spidev_* 12 与 config `SPI_SPIDEV=n` 矛盾；分组启发式，需源码/反汇编/运行时（C-053..C-056） |
 | boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer）；E-015 已确认 stock header id 遵循 AOSP mkbootimg 公式并对 E-015 重算（`6946c6ef…`，E-012 `109eb4b1…` 为前身、仅 id 20 B 不同，去嵌入 vbmeta/AVB footer）；bootloader 接受性仍 UNKNOWN；需恢复链确认与用户授权实机验证（C-040/C-049/C-052） |

@@ -1,0 +1,9 @@
+# logs/E-017 — E-017 AW87339 四阶段固件回调链恢复构建日志
+
+来源：VM los-b1 `/home/drq-b/projects/qin2pro/out/E-017/`（小文件归档到本地 `qin2pro-local/work/e017-evidence/` 与 `qin2pro-local/work/e017-evidence.tgz`）。
+
+- 构建源：clean worktree `/home/drq-b/projects/qin2pro/clean-e017`，基线 Hadenix `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`，依次应用 `kernel/patches/0001..0004`（0004 = `0004-aw87339-restore-chained-firmware-loading.patch`，sha256 `e0a5a3ec9b7d791d71449859a5a587bf3bbb08e79d02e4b337d9774c92aadcd9`）。
+- 构建命令：`make O=/home/drq-b/projects/qin2pro/out/e017-clean LOCALVERSION= qin2pro_aw87339_defconfig`、`olddefconfig`、`make ... -j$(nproc) Image modules`；固定环境 `KBUILD_BUILD_TIMESTAMP=2026-12-19 00:00:00 UTC`、`KBUILD_BUILD_USER=builder`、`KBUILD_BUILD_HOST=qin2pro-build`、`KBUILD_BUILD_VERSION=1`、`ARCH=arm64`、`CROSS_COMPILE=.../aarch64-linux-android-`；`gzip -n -9`。
+- 结果：`BUILD_RC=0`、`WARNINGS=0`、`ERRORS=0`；`CALLBACK_SYMBOLS=8`（main+receiver 各 4）；`FIRMWARE_NAMES=4`；kernel release `4.4.147`；`config-vs-e013.diff` 0 B，`resolved.config` sha256 `2758461ee250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e`（与 E-013 相同）。
+- 产物（大文件不入公库）：Image 17,304,800 B sha256 `a0310ac0b680c3837c71b59f836645fa56bfc256aacae4aee0e5adbc141aab9f`；Image.gz 6,999,620 B sha256 `d228186140e20fc136d66e6635a68197f407b211d57aaa57d58b7df216cc63b4`；vmlinux 191,822,080 B sha256 `d416ab8bc1c78bca309ecbeabaafba7e5d27e5030b140d0dc64ac064afd59d13`；模块 `leds-sprd-bltc-rgb.ko` sha256 `26bf7fe5cc39a62a6446c18a58eb2863d4884089c26a0b8a31d2bb87aeb78661`、`sprd_vibrator.ko` sha256 `baca6d7e1fcbacfd0994518b63682c4a109ae257be2738eb5af1f08301e0884a`。
+- 边界：仅构建/静态/符号检查，未加载模块、未运行、未启动、未刷写/重启设备；运行时与固件加载 NOT_TESTED。证据摘要见 `research/evidence/2026-12-19/e017_build_summary.txt`、`e017_stock_callback_notes.txt` 与 `research/NOTES-017.md`。

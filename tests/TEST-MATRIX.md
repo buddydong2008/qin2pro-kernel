@@ -1,6 +1,6 @@
 # TEST-MATRIX.md — 测试矩阵
 
-状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）；2026-12-19 E-013 更新补丁 clean replay 与确定性构建（构建/静态，runtime NOT_TESTED）；2026-12-19 E-014 更新跨 O build-id 单变量实验；2026-12-19 E-015 更新 boot header id 静态重算（未刷写/未启动）；2026-12-19 E-016 更新设备 built-in 符号 oracle 与 FTS/AW87339/SPIDEV 缺口（静态，runtime NOT_TESTED）。
+状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）；2026-12-19 E-013 更新补丁 clean replay 与确定性构建（构建/静态，runtime NOT_TESTED）；2026-12-19 E-014 更新跨 O build-id 单变量实验；2026-12-19 E-015 更新 boot header id 静态重算（未刷写/未启动）；2026-12-19 E-016 更新设备 built-in 符号 oracle 与 FTS/AW87339/SPIDEV 缺口（静态，runtime NOT_TESTED）；2026-12-19 E-017 更新 AW87339 链式固件回调构建/静态验证（runtime NOT_TESTED）。
 
 | 项 | 判据 | 状态 |
 |---|---|---|
@@ -21,7 +21,8 @@
 | aw87339 音频 PA 主驱动 | 源码/符号/DT 节点匹配并可编译 | PASS（构建/静态；E-009：MTK 4.14 v1.3.2 候选入树，GCC 4.9 0 warning，Image 5da4d8bc…，主驱动符号全套；设备 5-0059 已绑定 aw87339_pa；运行时/固件 NOT_TESTED；C-041/C-042） |
 | aw87339 副驱动/board hook（静态重建） | 按 stock 反汇编还原 receiver 与 board hook，构建符号齐全且配置不漂移 | PASS（构建/静态；E-010：Image 17,304,800 B sha `a9e0c502…`，0 warning；receiver 5 函数/双 ready flag/双 initcall/hook 符号存在；config 与 E-009 一致；C-044/C-045） |
 | stock 12117/251 AW87339+hook 反汇编对照 | 三区间指令级语义等价，默认表/关键字符串一致 | PASS（静态；E-011：main 1773/receiver 1757/hook 699 条，归一化差异 0；默认表 sha `49e77ed8…`；C-047/H-022） |
-| aw87339 音频运行时（P4） | 实机 probe/GPIO/I2C/固件加载/扬声器与听筒实际通路 | NOT_TESTED（E-010 仅静态反汇编+构建；/vendor/firmware 无 aw87339 文件；E-016 发现 0003 删除 0002 的 aw87339_abrcv/drcv/rcvspk_cfg_loaded 三个 firmware override 回调，stock/设备符号含而候选缺；H-021 OPEN，C-055） |
+| AW87339 链式固件回调（E-017） | 恢复 stock 的 rcvspk/abrcv/drcv 三回调与固件名路径，build 0 warning，符号齐全 | PASS（构建/静态；E-017：clean replay 0001..0004，Image 17,304,800 B sha `a0310ac0…`、Image.gz `d2281861…`；8 个 aw87339_*_cfg_loaded 符号+4 固件名；C-057/C-058/H-028；runtime NOT_TESTED） |
+| aw87339 音频运行时（P4） | 实机 probe/GPIO/I2C/固件加载/扬声器与听筒实际通路 | NOT_TESTED（E-017 已恢复 0002 的 aw87339_abrcv/drcv/rcvspk_cfg_loaded 回调并构建；仍无实机运行；H-021 runtime OPEN） |
 | 原厂/设备/实验 IKCONFIG 对照 | 三处配置文本一致 | PASS（E-007：PAC 251、国际版 12117、设备 /proc/config.gz 文本 sha `d5cd8a5c…` 一致；gzip `aaec4b21…`） |
 | 自编内核启动（P3） | 自编译 Image + 当前 ramdisk/DTB 启动，dmesg/ADB 可取 | NOT_TESTED（E-015 候选已备，E-012 为前身；恢复链与用户授权未确认，见 handoff/P3-REQUEST.md） |
 | 存储/分区/USB/ADB | 挂载、读写、ADB 重连 | NOT_TESTED |

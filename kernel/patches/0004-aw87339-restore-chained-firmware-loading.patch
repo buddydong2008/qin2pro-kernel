@@ -1,0 +1,338 @@
+diff --git a/sound/soc/codecs/aw87339_audio.c b/sound/soc/codecs/aw87339_audio.c
+--- a/sound/soc/codecs/aw87339_audio.c
++++ b/sound/soc/codecs/aw87339_audio.c
+@@ -32,6 +32,9 @@
+ static struct aw87339_container *aw87339_rcvspk_cnt;
+ 
+ static const char *aw87339_kspk_name = "aw87339_kspk.bin";
++static const char *aw87339_drcv_name = "aw87339_drcv.bin";
++static const char *aw87339_abrcv_name = "aw87339_abrcv.bin";
++static const char *aw87339_rcvspk_name = "aw87339_rcvspk.bin";
+ 
+ bool aw87339_pa_ready;
+ 
+@@ -256,37 +259,123 @@
+ 	return 0;
+ }
+ 
+-static void aw87339_kspk_cfg_loaded(const struct firmware *cont,
+-				    void *context)
++static void aw87339_kspk_cfg_loaded(const struct firmware *cont, void *context);
++static void aw87339_drcv_cfg_loaded(const struct firmware *cont, void *context);
++static void aw87339_abrcv_cfg_loaded(const struct firmware *cont, void *context);
++static void aw87339_rcvspk_cfg_loaded(const struct firmware *cont, void *context);
++
++static int aw87339_fw_store(const char *name, const struct firmware *cont,
++			    struct aw87339_container **storage,
++			    unsigned char *update_flag)
+ {
+-	struct aw87339 *aw = context;
++	struct aw87339_container *cfg;
++	int i;
+ 
+ 	if (!cont) {
+-		pr_err("%s: failed to read %s\n", __func__, aw87339_kspk_name);
+-		return;
++		pr_err("%s: failed to read %s\n", __func__, name);
++		release_firmware(cont);
++		return 1;
+ 	}
+-	pr_info("%s: loaded %s - size: %zu\n", __func__, aw87339_kspk_name,
+-		cont->size);
++	pr_info("%s: loaded %s - size: %zu\n", __func__, name, cont->size);
++	for (i = 0; i < cont->size; i++)
++		pr_info("%s: %s[%d] = 0x%02x\n", __func__, name, i,
++			cont->data[i]);
+ 
+-	if (aw87339_kspk_cnt) {
+-		kfree(aw87339_kspk_cnt);
+-		aw87339_kspk_cnt = NULL;
+-	}
+-	aw87339_kspk_cnt = kzalloc(cont->size + sizeof(int), GFP_KERNEL);
+-	if (!aw87339_kspk_cnt) {
++	cfg = kzalloc(cont->size + sizeof(int), GFP_KERNEL);
++	if (!cfg) {
+ 		release_firmware(cont);
+ 		pr_err("%s: Error allocating memory\n", __func__);
+-		return;
++		return 0;
+ 	}
+-	aw87339_kspk_cnt->len = cont->size;
+-	memcpy(aw87339_kspk_cnt->data, cont->data, cont->size);
++	cfg->len = cont->size;
++	memcpy(cfg->data, cont->data, cont->size);
+ 	release_firmware(cont);
+-	if (aw)
+-		aw->kspk_cfg_update_flag = 1;
++	*storage = cfg;
++	*update_flag = 1;
++	return 1;
++}
+ 
+-	pr_info("%s: fw update complete\n", __func__);
++static void aw87339_kspk_cfg_loaded(const struct firmware *cont, void *context)
++{
++	struct aw87339 *aw = aw87339;
++	int ret;
++
++	pr_info("%s enter\n", __func__);
++	if (!aw)
++		return;
++	if (!aw87339_fw_store(aw87339_kspk_name, cont, &aw87339_kspk_cnt,
++			      &aw->kspk_cfg_update_flag))
++		return;
++	ret = request_firmware_nowait(NULL, FW_ACTION_HOTPLUG,
++				      aw87339_drcv_name,
++				      &aw->i2c_client->dev, GFP_KERNEL, NULL,
++				      aw87339_drcv_cfg_loaded);
++	if (ret) {
++		pr_err("%s: request_firmware_nowait failed with read %s.\n",
++		       __func__, aw87339_drcv_name);
++		if (aw87339)
++			aw87339->drcv_cfg_update_flag = 0;
++	}
+ }
+ 
++static void aw87339_drcv_cfg_loaded(const struct firmware *cont, void *context)
++{
++	struct aw87339 *aw = aw87339;
++	int ret;
++
++	pr_info("%s enter\n", __func__);
++	if (!aw)
++		return;
++	if (!aw87339_fw_store(aw87339_drcv_name, cont, &aw87339_drcv_cnt,
++			      &aw->drcv_cfg_update_flag))
++		return;
++	ret = request_firmware_nowait(NULL, FW_ACTION_HOTPLUG,
++				      aw87339_abrcv_name,
++				      &aw->i2c_client->dev, GFP_KERNEL, NULL,
++				      aw87339_abrcv_cfg_loaded);
++	if (ret) {
++		pr_err("%s: request_firmware_nowait failed with read %s.\n",
++		       __func__, aw87339_abrcv_name);
++		if (aw87339)
++			aw87339->abrcv_cfg_update_flag = 0;
++	}
++}
++
++static void aw87339_abrcv_cfg_loaded(const struct firmware *cont, void *context)
++{
++	struct aw87339 *aw = aw87339;
++	int ret;
++
++	pr_info("%s enter\n", __func__);
++	if (!aw)
++		return;
++	if (!aw87339_fw_store(aw87339_abrcv_name, cont, &aw87339_abrcv_cnt,
++			      &aw->abrcv_cfg_update_flag))
++		return;
++	ret = request_firmware_nowait(NULL, FW_ACTION_HOTPLUG,
++				      aw87339_rcvspk_name,
++				      &aw->i2c_client->dev, GFP_KERNEL, NULL,
++				      aw87339_rcvspk_cfg_loaded);
++	if (ret) {
++		pr_err("%s: request_firmware_nowait failed with read %s.\n",
++		       __func__, aw87339_rcvspk_name);
++		if (aw87339)
++			aw87339->rcvspk_cfg_update_flag = 0;
++	}
++}
++
++static void aw87339_rcvspk_cfg_loaded(const struct firmware *cont, void *context)
++{
++	struct aw87339 *aw = aw87339;
++
++	pr_info("%s enter\n", __func__);
++	if (!aw)
++		return;
++	if (aw87339_fw_store(aw87339_rcvspk_name, cont, &aw87339_rcvspk_cnt,
++			     &aw->rcvspk_cfg_update_flag))
++		pr_info("%s: all fw update complete\n", __func__);
++}
++
+ static ssize_t aw87339_get_reg(struct device *dev,
+ 			       struct device_attribute *attr, char *buf)
+ {
+@@ -364,10 +453,10 @@
+ 		aw87339->drcv_cfg_update_flag = 0;
+ 		aw87339->abrcv_cfg_update_flag = 0;
+ 		aw87339->rcvspk_cfg_update_flag = 0;
+-		ret = request_firmware_nowait(THIS_MODULE, FW_ACTION_HOTPLUG,
++		ret = request_firmware_nowait(NULL, FW_ACTION_HOTPLUG,
+ 					      aw87339_kspk_name,
+ 					      &aw87339->i2c_client->dev,
+-					      GFP_KERNEL, aw87339,
++					      GFP_KERNEL, NULL,
+ 					      aw87339_kspk_cfg_loaded);
+ 		if (ret)
+ 			pr_err("%s: request_firmware_nowait failed with read %s.\n",
+diff --git a/sound/soc/codecs/aw87339_audio_receiver.c b/sound/soc/codecs/aw87339_audio_receiver.c
+--- a/sound/soc/codecs/aw87339_audio_receiver.c
++++ b/sound/soc/codecs/aw87339_audio_receiver.c
+@@ -32,6 +32,9 @@
+ static struct aw87339_container *aw87339_rcvspk_cnt;
+ 
+ static const char *aw87339_kspk_name = "aw87339_kspk.bin";
++static const char *aw87339_drcv_name = "aw87339_drcv.bin";
++static const char *aw87339_abrcv_name = "aw87339_abrcv.bin";
++static const char *aw87339_rcvspk_name = "aw87339_rcvspk.bin";
+ 
+ bool aw87339_pa_receiver_ready;
+ 
+@@ -222,37 +225,123 @@
+ 	return 0;
+ }
+ 
+-static void aw87339_kspk_cfg_loaded(const struct firmware *cont,
+-				    void *context)
++static void aw87339_kspk_cfg_loaded(const struct firmware *cont, void *context);
++static void aw87339_drcv_cfg_loaded(const struct firmware *cont, void *context);
++static void aw87339_abrcv_cfg_loaded(const struct firmware *cont, void *context);
++static void aw87339_rcvspk_cfg_loaded(const struct firmware *cont, void *context);
++
++static int aw87339_fw_store(const char *name, const struct firmware *cont,
++			    struct aw87339_container **storage,
++			    unsigned char *update_flag)
+ {
+-	struct aw87339 *aw = context;
++	struct aw87339_container *cfg;
++	int i;
+ 
+ 	if (!cont) {
+-		pr_err("%s: failed to read %s\n", __func__, aw87339_kspk_name);
+-		return;
++		pr_err("%s: failed to read %s\n", __func__, name);
++		release_firmware(cont);
++		return 1;
+ 	}
+-	pr_info("%s: loaded %s - size: %zu\n", __func__, aw87339_kspk_name,
+-		cont->size);
++	pr_info("%s: loaded %s - size: %zu\n", __func__, name, cont->size);
++	for (i = 0; i < cont->size; i++)
++		pr_info("%s: %s[%d] = 0x%02x\n", __func__, name, i,
++			cont->data[i]);
+ 
+-	if (aw87339_kspk_cnt) {
+-		kfree(aw87339_kspk_cnt);
+-		aw87339_kspk_cnt = NULL;
+-	}
+-	aw87339_kspk_cnt = kzalloc(cont->size + sizeof(int), GFP_KERNEL);
+-	if (!aw87339_kspk_cnt) {
++	cfg = kzalloc(cont->size + sizeof(int), GFP_KERNEL);
++	if (!cfg) {
+ 		release_firmware(cont);
+ 		pr_err("%s: Error allocating memory\n", __func__);
+-		return;
++		return 0;
+ 	}
+-	aw87339_kspk_cnt->len = cont->size;
+-	memcpy(aw87339_kspk_cnt->data, cont->data, cont->size);
++	cfg->len = cont->size;
++	memcpy(cfg->data, cont->data, cont->size);
+ 	release_firmware(cont);
+-	if (aw)
+-		aw->kspk_cfg_update_flag = 1;
++	*storage = cfg;
++	*update_flag = 1;
++	return 1;
++}
+ 
+-	pr_info("%s: fw update complete\n", __func__);
++static void aw87339_kspk_cfg_loaded(const struct firmware *cont, void *context)
++{
++	struct aw87339 *aw = aw87339;
++	int ret;
++
++	pr_info("%s enter\n", __func__);
++	if (!aw)
++		return;
++	if (!aw87339_fw_store(aw87339_kspk_name, cont, &aw87339_kspk_cnt,
++			      &aw->kspk_cfg_update_flag))
++		return;
++	ret = request_firmware_nowait(NULL, FW_ACTION_HOTPLUG,
++				      aw87339_drcv_name,
++				      &aw->i2c_client->dev, GFP_KERNEL, NULL,
++				      aw87339_drcv_cfg_loaded);
++	if (ret) {
++		pr_err("%s: request_firmware_nowait failed with read %s.\n",
++		       __func__, aw87339_drcv_name);
++		if (aw87339)
++			aw87339->drcv_cfg_update_flag = 0;
++	}
+ }
+ 
++static void aw87339_drcv_cfg_loaded(const struct firmware *cont, void *context)
++{
++	struct aw87339 *aw = aw87339;
++	int ret;
++
++	pr_info("%s enter\n", __func__);
++	if (!aw)
++		return;
++	if (!aw87339_fw_store(aw87339_drcv_name, cont, &aw87339_drcv_cnt,
++			      &aw->drcv_cfg_update_flag))
++		return;
++	ret = request_firmware_nowait(NULL, FW_ACTION_HOTPLUG,
++				      aw87339_abrcv_name,
++				      &aw->i2c_client->dev, GFP_KERNEL, NULL,
++				      aw87339_abrcv_cfg_loaded);
++	if (ret) {
++		pr_err("%s: request_firmware_nowait failed with read %s.\n",
++		       __func__, aw87339_abrcv_name);
++		if (aw87339)
++			aw87339->abrcv_cfg_update_flag = 0;
++	}
++}
++
++static void aw87339_abrcv_cfg_loaded(const struct firmware *cont, void *context)
++{
++	struct aw87339 *aw = aw87339;
++	int ret;
++
++	pr_info("%s enter\n", __func__);
++	if (!aw)
++		return;
++	if (!aw87339_fw_store(aw87339_abrcv_name, cont, &aw87339_abrcv_cnt,
++			      &aw->abrcv_cfg_update_flag))
++		return;
++	ret = request_firmware_nowait(NULL, FW_ACTION_HOTPLUG,
++				      aw87339_rcvspk_name,
++				      &aw->i2c_client->dev, GFP_KERNEL, NULL,
++				      aw87339_rcvspk_cfg_loaded);
++	if (ret) {
++		pr_err("%s: request_firmware_nowait failed with read %s.\n",
++		       __func__, aw87339_rcvspk_name);
++		if (aw87339)
++			aw87339->rcvspk_cfg_update_flag = 0;
++	}
++}
++
++static void aw87339_rcvspk_cfg_loaded(const struct firmware *cont, void *context)
++{
++	struct aw87339 *aw = aw87339;
++
++	pr_info("%s enter\n", __func__);
++	if (!aw)
++		return;
++	if (aw87339_fw_store(aw87339_rcvspk_name, cont, &aw87339_rcvspk_cnt,
++			     &aw->rcvspk_cfg_update_flag))
++		pr_info("%s: all fw update complete\n", __func__);
++}
++
+ static ssize_t aw87339_get_reg(struct device *dev,
+ 			       struct device_attribute *attr, char *buf)
+ {
+@@ -330,10 +419,10 @@
+ 		aw87339->drcv_cfg_update_flag = 0;
+ 		aw87339->abrcv_cfg_update_flag = 0;
+ 		aw87339->rcvspk_cfg_update_flag = 0;
+-		ret = request_firmware_nowait(THIS_MODULE, FW_ACTION_HOTPLUG,
++		ret = request_firmware_nowait(NULL, FW_ACTION_HOTPLUG,
+ 					      aw87339_kspk_name,
+ 					      &aw87339->i2c_client->dev,
+-					      GFP_KERNEL, aw87339,
++					      GFP_KERNEL, NULL,
+ 					      aw87339_kspk_cfg_loaded);
+ 		if (ret)
+ 			pr_err("%s: request_firmware_nowait failed with read %s.\n",
