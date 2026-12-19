@@ -1,0 +1,4 @@
+A=C:\Users\drq-b\dsh\qin2pro-local\work\dts\dev_dtb.fdt: nodes=653 phandles=467
+B=C:\Users\drq-b\dsh\qin2pro-local\work\dts\qin_native.dtb: nodes=653 phandles=467
+common_nodes=653 only_A=0 only_B=0 skipped_A=1 skipped_B=1
+props_compared=3421 real_diffs=0 phandle_only_diffs=4

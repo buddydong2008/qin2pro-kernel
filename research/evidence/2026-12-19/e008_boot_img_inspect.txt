@@ -1,0 +1,32 @@
+---BOOTIMG_INSPECT
+path: C:\Users\drq-b\dsh\qin2pro-local\E-008\boot\boot-qin2pro-e008-unsigned.img
+size: 36700160
+page_size: 2048
+header_version: 1
+os_version_raw: 0x12000133
+os_version: 0.2.51
+kernel_size: 17287520
+kernel_addr: 0x8000
+ramdisk_size: 0
+ramdisk_addr: 0x5400000
+second_size: 0
+second_addr: 0xf00000
+tags_addr: 0x100
+name: 
+cmdline: console=ttyS1,115200n8 buildvariant=user
+extra_cmdline: 
+id: 6ac71db763eda771d3dc664ff3839d6b88cd6d9d000000000000000000000000
+recovery_dtbo_size: 0
+recovery_dtbo_offset: 0
+header_size: 1648
+header_end: 1648
+kernel_off: 2048
+ramdisk_off: 17291264
+second_off: 17291264
+recovery_dtbo_off: 17291264
+end_off: 17291264
+kernel_sha256: 04d688911968b8d242e6eeda06e4d5dcf02f0d2142e6f70be8ddf747c9026b74
+kernel_sig: raw/unknown first16: 10000014000000000000080000000000
+ramdisk_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ramdisk_sig: raw/unknown first16: 
+bytes_after_page0_header: 36698512

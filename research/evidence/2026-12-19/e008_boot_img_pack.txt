@@ -1,0 +1,12 @@
+template_size: 36700160
+template_sha256: ee2bd8c9705755655a80f3047e216863ebd2ed3cbc999146f3c887deac7973b3
+kernel_size: 17287520
+kernel_sha256: 04d688911968b8d242e6eeda06e4d5dcf02f0d2142e6f70be8ddf747c9026b74
+out_size: 36700160
+out_sha256: 20a3b350aaf89cdcf347daff6c9e01dac3c6e7e0a876201a36b7350a07c62d3c
+header_size: 1648 page_size: 2048 header_version: 1
+ramdisk_size: 0 second_size: 0 recovery_dtbo_size: 0
+payload_sha256_matches: True
+avb_footer_present: False
+header_diff_offsets: [8, 9, 10]
+header_other_fields_identical: True

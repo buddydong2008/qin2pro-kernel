@@ -1,0 +1,23 @@
+E-008 build/static summary (2026-12-19)
+project_base_commit: 70f60ff30f328144025656887207b711cf4a3d77 (E-007; E-008 changes committed separately)
+source: Hadenix android_kernel_zte_sc9863a 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+vm: los-b1 (Ubuntu 22.04 x86_64, 8 vCPU, 31 GiB), via cloud-idle/project-build.sh --project qin2pro
+toolchain: LineageOS AOSP GCC 4.9 commit 5e030eafe024784a73cdf47e6936ac0dbfc763dc; gcc 4.9.x 20150123 (prerelease); GNU Make 4.3
+config_defconfig: kernel/configs/qin2pro_bringup_defconfig (stock copy + 8 touch-related lines changed; adaptive off; ZTE_TOUCHSCREEN=y; TS_FIRMWARE=firmware_default; FTS_V2_2=n; FTS_V3=y; FTS_DIRECTORY=focaltech_touch)
+config_resolved: logs/E-008/qin2pro_bringup_resolved.config entries=3313 enabled=1193 (stock 3296/1192); value mismatch CONFIG_TOUCHSCREEN_ADAPTIVE y->n; only-new-enabled include ZTE_TOUCHSCREEN, FTS_V3, SECURITY_SELINUX_POLICYPROC (olddefconfig)
+dts_native: device/dts/sp9863a-1h10-qin2pro-native.dts sha256 cb3f07c6a6e446f0dfdfc2a8aac50235c004b39a75090947badbcea83505d525
+dts_overlay: device/dts/sp9863a-1h10-qin2pro-overlay.dts sha256 aebe9fe4ccfc247c7854bcfba5121e0be0117173b8f0390b196e5f6b9a740624
+patch: kernel/patches/0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch sha256 1a0191a34658a29b577c9050926a31a1ec1f20ecc8349bc2c4f23487d1cc9d2c (git apply --check --reverse rc=0)
+dtb_build: make O=$PROJECT_OUT/build-gcc49 -j8 ARCH=arm64 CROSS_COMPILE=$TC LOCALVERSION= sprd/sp9863a-1h10-qin2pro-native.dtb -> qin_native.dtb 150305 B sha256 570e2add5cb3804ad09cbd3b8711e6b2f0a2b54d6d299b9361c66a0e556bb2d0
+dtbo_build: cpp+dtc -@ -b 0 -> qin_overlay.dtbo 5869 B sha256 6704c44d8025a902cc114d7b71b8a5933a05dfd1ed811f0cdab7e470d97b0ca2; fdtoverlay -> qin_merged.dtb 153901 B sha256 7a82b573c0108436ffae79bb23dcc2beeedc3a28199cad30adff1f0736308334 (FDTOVERLAY_OK)
+semantic_diff_native: dev_dtb.fdt vs qin_native.dtb nodes 653/653 phandles 467/467 props_compared 3421 real_diffs=0 phandle_only_diffs=4
+semantic_diff_overlay: dev_dtbo.fdt vs qin_overlay.dtbo nodes 32/32 phandles 5/5 props_compared 84 real_diffs=0
+semantic_diff_runtime: runtime_fdt vs qin_merged.dtb nodes 674 vs 668; only_A 7 dynamic /scproc@f000 children; only_B /reserved-memory/iq-mem@98100000; real_diffs 10 (chosen bootargs/initrd; memory reg 0x7ffc0000 vs 0x80000000; scproc cells/ranges/reg/iram) -> bootloader dynamic
+kernel_build: make O=$BD ARCH=arm64 CROSS_COMPILE=$TC LOCALVERSION= qin2pro_bringup_defconfig; olddefconfig; make ... -j8 Image modules -> MAKE_IMAGE_MODULES_RC=0; make Image.gz -> MAKE_IMAGEGZ_RC=0; WARN_COUNT=0 ERROR_COUNT=0
+artifacts: Image 17287520 B sha256 04d688911968b8d242e6eeda06e4d5dcf02f0d2142e6f70be8ddf747c9026b74; Image.gz 6991795 B sha256 ca31058ffd8ccb0a2167799a81974afccf9e8a646403830649b98f9c2e63a5a0; leds-sprd-bltc-rgb.ko 266240 B sha256 f8b81dcde9460785a30d1ceb09cfa18944166f61d68cbdcdd6040307987e1b6b; sprd_vibrator.ko 234168 B sha256 4ff29dc76fec491e04494a91ecca0bcd929d30aadb3076f771dc9467cc6918e8
+vmlinux_symbols (VM touch-symbols.txt): fts_crc16_calc_host, fts_ft8006p_get_hlic_ver, fts_ft8006p_upgrade_mode present; ats_probe absent
+image_check: ARM64 magic ARMd; text_offset 524288; header_image_size 19329024; flags 10; linux_version 4.4.147 (<user>@los-b1) gcc 4.9.x 20150123 (prerelease) #1 SMP PREEMPT Sat Dec 19 07:07:27 UTC 2026; ikcfg_text_sha256 2784187ea52882bfb7cd593371ae24572fe43e75664c14efec3d32fd46625610; ikcfg_gzip_sha256 960392220aedaddcc13f95b996465519f71b1967a0cf0c970f693377563fb3c2; ikcfg_text_bytes 109105
+boot_pack: template stock domestic PAC boot.img 36700160 B sha256 ee2bd8c9705755655a80f3047e216863ebd2ed3cbc999146f3c887deac7973b3; output boot-qin2pro-e008-unsigned.img 36700160 B sha256 20a3b350aaf89cdcf347daff6c9e01dac3c6e7e0a876201a36b7350a07c62d3c; header v1 page2048 header_size1648; header_diff_offsets [8,9,10] (kernel_size 17357464->17287520); payload_sha256_matches=True; ramdisk/second/recovery_dtbo=0; avb_footer_present=False; avb_inspect kind None
+boot_pack_unknown: stock boot header id=6ac71db763eda771d3dc664ff3839d6b88cd6d9d000... does not match sha1(kernel) or tried sha1/sha256 conventions; vendor id algorithm UNKNOWN; packer preserves stock id; bootloader id/AVB acceptance untested
+device_operations: none (no write, no flash, no reboot, no device access)
+status: PASS (build/static only); boot/touch runtime/audio/AVB signature NOT_TESTED

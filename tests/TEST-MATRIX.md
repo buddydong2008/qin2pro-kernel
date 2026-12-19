@@ -1,14 +1,19 @@
 # TEST-MATRIX.md — 测试矩阵
 
-状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项（仍无实机写/启动授权）。
+状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项（仍无实机写/启动授权）。
 
 | 项 | 判据 | 状态 |
 |---|---|---|
 | 原厂对照启动 | 原厂 boot 冷启动到 Android 且 adb/串口可取证 | NOT_TESTED |
-| 候选 A 可重复构建 | 固定工具链 + O= 独立目录产出 Image/DTB/模块，哈希记录 | INCONCLUSIVE（E-007：Image+2 模块 PASS 并记录哈希/日志；设备 DTB/DTBO 与 boot 未构建） |
+| 候选 A 可重复构建 | 固定工具链 + O= 独立目录产出 Image/DTB/模块，哈希记录 | PASS（构建/静态；E-007 Image+2 模块 + E-008 Qin DTB/DTBO、bringup Image+2 模块、unsigned boot.img；启动 NOT_TESTED） |
 | GCC 4.9 离线构建（Image+2 模块） | exit 0、0 warning、release=4.4.147、vermagic 匹配 | PASS（仅构建；启动 NOT_TESTED） |
 | GCC 11.4 构建对照 | 同树同配置可构建 | FAIL（-Werror=array-bounds/stringop-overflow；归因工具链过新，未采用） |
-| Image 静态核验 | arm64 magic、version、IKCONFIG 与 build .config 一致 | PASS（E-007：magic ARMd@0x38、release 4.4.147、嵌入 config 与 .config 相同、0 warning） |
+| Image 静态核验 | arm64 magic、version、IKCONFIG 与 build .config 一致 | PASS（E-007 及 E-008：magic ARMd@0x38、release 4.4.147、嵌入 config 与 .config 相同、0 warning） |
+| Qin native DTB 语义对照 | 与设备 dev_dtb.fdt real_diffs=0（忽略 phandle 编号） | PASS（E-008：653 nodes/467 phandles/3421 props/real_diffs=0；4 phandle-only；C-037） |
+| Qin overlay DTBO 语义对照 | 与设备 dev_dtbo.fdt real_diffs=0 | PASS（E-008：32 nodes/5 phandles/84 props/real_diffs=0；runtime 差异为 bootloader 动态数据；C-038） |
+| FTS V3 bringup 配置构建 | 关闭 adaptive、ZTE_TOUCHSCREEN+FTS_V3+firmware_default；V3-only 符号出现 | PASS（静态/构建；E-008：exit 0、0 warning、fts_crc16_calc_host/fts_ft8006p_* 有、ats_probe 无；运行时 NOT_TESTED；C-039） |
+| unsigned boot.img 静态封装 | 模板 header v1/page 2048/1648；仅 kernel_size 变；载荷一致；无 AVB footer | PASS（静态；E-008：36,700,160 B sha 20a3b350…；stock id 保留，AVB 签名/启动 NOT_TESTED；C-040） |
+| aw87339 音频 PA | 源码/符号/DT 节点匹配并可编译 | BLOCKED（Hadenix 无源码；设备 kallsyms 50 条符号与 DT 两节点；H-009） |
 | 原厂/设备/实验 IKCONFIG 对照 | 三处配置文本一致 | PASS（E-007：PAC 251、国际版 12117、设备 /proc/config.gz 文本 sha `d5cd8a5c…` 一致；gzip `aaec4b21…`） |
 | 自编内核启动（P3） | 自编译 Image + 原厂 ramdisk/DTB 启动，dmesg/ADB 可取 | NOT_TESTED |
 | 存储/分区/USB/ADB | 挂载、读写、ADB 重连 | NOT_TESTED |

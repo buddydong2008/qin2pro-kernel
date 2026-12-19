@@ -1,0 +1,2 @@
+---AVB_INSPECT
+=== C:\Users\drq-b\dsh\qin2pro-local\E-008\boot\boot-qin2pro-e008-unsigned.img size 36700160 kind None

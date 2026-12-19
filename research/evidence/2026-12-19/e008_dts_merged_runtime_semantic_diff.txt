@@ -1,0 +1,48 @@
+A=C:\Users\drq-b\dsh\qin2pro-local\logs\device\runtime_fdt.bin: nodes=674 phandles=471
+B=C:\Users\drq-b\dsh\qin2pro-local\work\dts\qin_merged.dtb: nodes=668 phandles=472
+common_nodes=667 only_A=7 only_B=1 skipped_A=1 skipped_B=1
+
+== ONLY_A ==
+  /scproc@f000/cpcmdline@27d0000  status=<none>
+  /scproc@f000/deltanv@600000  status=<none>
+  /scproc@f000/fixnv@4420000  status=<none>
+  /scproc@f000/gdsp@20000  status=<none>
+  /scproc@f000/ldsp@8c0000  status=<none>
+  /scproc@f000/modem@2800000  status=<none>
+  /scproc@f000/runnv@4520000  status=<none>
+
+== ONLY_B ==
+  /reserved-memory/iq-mem@98100000  status=<none>
+props_compared=3496 real_diffs=10 phandle_only_diffs=4
+
+== REAL DIFFS ==
+[value] /chosen : bootargs
+  A: strings='earlycon=sprd_serial,0x70100000,115200n8 console=ttyS1,115200n8 loglevel=1 init=/init root=/dev/mmcblk0p30 rootfstype=ext4 ro rootwait androidboot.hardware=s9863a1h10 androidboot.dtbo_idx=0 swiotlb=1 lcd_id=ID67191 lcd_name=lcd_rm67191_edo_mipi_fhd lcd_base=9d654000 lcd_size=1440x576 pixel_clock=67000000  sysdump_magic=85500000 modem=shutdown androidboot.mode=apwdgreboot ltemode=lcsfb rfboard.id=0 rfhw.id=0 crystal=2 32k.less=1  androidboot.verifiedbootstate=orange androidboot.flash.locked=0  androidboot.serialno=<REDACTED>
+  B: strings='earlycon=sprd_serial,0x70100000,115200n8 console=ttyS1,115200n8 loglevel=1 init=/init root=/dev/mmcblk0p30 rootfstype=ext4 ro rootwait androidboot.hardware=s9863a1h10 androidboot.dtbo_idx=0 swiotlb=1'
+[only_A] /chosen : linux,initrd-end
+  A: cells=[0x0 0x85bde732] dec=[0 2243815218]
+  B: <missing>
+[only_A] /chosen : linux,initrd-start
+  A: cells=[0x0 0x85500000] dec=[0 2236612608]
+  B: <missing>
+[value] /memory@80000000 : reg
+  A: cells=[0x0 0x80000000 0x0 0x7ffc0000] dec=[0 2147483648 0 2147221504]
+  B: cells=[0x0 0x80000000 0x0 0x80000000] dec=[0 2147483648 0 2147483648]
+[only_A] /scproc@f000 : #address-cells
+  A: cells=[0x1] dec=[1]
+  B: <missing>
+[only_A] /scproc@f000 : #size-cells
+  A: cells=[0x1] dec=[1]
+  B: <missing>
+[only_A] /scproc@f000 : ranges
+  A: cells=[0x2800000 0x0 0x8be00000 0xf00000 0x27d0000 0x0 0x8bdd0000 0x800 0x600000 0x0 0x89c00000 0x100000 0x4420000 0x0 0x8da20000 0x100000 0x4520000 0x0 0x8db20000 0x120000 0x20000 0x0 0x89620000 0x5e0000 ...+4 cells] dec=[41943040 0 2346713088 15728640 41746432 0 2346516480 2048 6291456 0 2311061504 1048576 71434240 0 2376204288 1048576 ...]
+  B: <missing>
+[value] /scproc@f000 : reg
+  A: cells=[0x0 0xf000 0x0 0x1000 0x0 0x89600000 0x0 0x5850000 0x0 0x8dcd72cc 0x0 0x400] dec=[0 61440 0 4096 0 2304770048 0 92602368 0 2379051724 0 1024]
+  B: cells=[0x0 0xf000 0x0 0x1000] dec=[0 61440 0 4096]
+[only_A] /scproc@f000 : sprd,iram-data
+  A: cells=[0xee110f10 0xe3c00005 0xe3c00a01 0xf57ff04f 0xee010f10 0xf57ff06f 0xee110f30 0xe3800802 0xe3800801 0xe3c00902 0xee010f30 0xf57ff04f 0xe3a00000 0xee070f15 0xee0f0f15 0xee060f12 0xf57ff06f 0xe3a01102 0xee061f11 0xe3a0103d 0xee061f51 0xe3a01fc2 0xee061f91 0xe3a01001 ...+25 cells] dec=[3994095376 3821010949 3821013505 4118802511 3993046800 4118802543 3994095408 3816818690 3816818689 3821013250 3993046832 4118802511 3818913792 3993440021 3993964309 3993374482 ...]
+  B: <missing>
+[only_A] /scproc@f000 : sprd,iram-dsize
+  A: cells=[0x31] dec=[49]
+  B: <missing>

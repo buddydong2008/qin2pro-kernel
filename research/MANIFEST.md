@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-19（E-007 后：云端 VM 用 GCC 4.9 首次成功构建 arm64 Image + 2 个 in-tree 模块；E-006 的 AVB/ResearchDownload 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-19（E-008 后：Qin 板级 DTS/DTBO 语义 0 diff、FTS V3 bringup 构建、unsigned boot.img 静态封装；E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -159,11 +159,48 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 
 注：E-007 仅构建 raw Image + 2 模块，未构建 boot.img/recovery.img/DTB/DTBO，未改内核源码，未刷写/启动/操作设备；Image 内 UTS_VERSION 含构建时间/用户/主机（公开证据已脱敏），逐字节复现需固定 KBUILD_BUILD_TIMESTAMP/USER/HOST（未做）。
 
+## 4d. E-008 构建/静态证据与产物（2026-12-19；仅构建/静态，未启动/未刷写）
+- 源/环境：Hadenix 4.4.147 @02656cbf；los-b1 源树 `/home/drq-b/projects/qin2pro/src`、输出 `out/build-gcc49`（native DTB）与 `out/build-bringup`（bringup 内核）、E-008 中间产物 `out/E-008/`；工具链同 §4c（GCC 4.9.x 20150123 prerelease / GNU Make 4.3 / 8 vCPU）。
+- 源码/配置（项目仓库入库）：
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---|---|---|
+| `device/dts/sp9863a-1h10-qin2pro-native.dts` | 23,308 | `cb3f07c6a6e446f0dfdfc2a8aac50235c004b39a75090947badbcea83505d525` | 设备 DT 语义重建 native 源 |
+| `device/dts/sp9863a-1h10-qin2pro-overlay.dts` | 4,243 | `aebe9fe4ccfc247c7854bcfba5121e0be0117173b8f0390b196e5f6b9a740624` | 设备 DTBO 语义重建 overlay 源 |
+| `kernel/configs/qin2pro_bringup_defconfig` | — | `ad9655cc42eb0a96cac54322ce28400e852f53cd72ea6771bef54ba6119ae916` | stock config + 触摸 8 行改动（adaptive off / ZTE_TOUCHSCREEN / FTS_V3 / firmware_default） |
+| `kernel/patches/0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch` | — | `1a0191a34658a29b577c9050926a31a1ec1f20ecc8349bc2c4f23487d1cc9d2c` | 5222 行；含 sprd/Makefile、sharkl3.dtsi(pwms→pwm@40260000)、两份 DTS、bringup defconfig；树内 reverse check rc=0 |
+| `scripts/dts_diff.py` | — | `395133a19e06281a823f2cd34ff4aa42ff2e9de47aabc37572d8a7b3911f159a` | FDT 语义差分（忽略 phandle 数值重编号） |
+| `scripts/pack_bootimg_qin.py` | — | `6c196cae983f01229e72a8064e11c1dd6142d00e8fe8f7ed366540c3a47bcfd7` | stock header v1 静态封装 unsigned boot.img（仅改 kernel_size） |
+| `research/NOTES-008.md` | — | `a5b29f41223873d1bfc37d7203e92b3b3fe23de58eed35f820b72ccbcb9d6e0b` | E-008 实验记录 |
+| `logs/E-008/SHA256SUMS` | — | `c295093680e18383503283948835143a6b5fa19eba9f296613de2c58c66df845` | logs/E-008 清单（SHA256SUMS.qin 记录 VM 上 DTB/DTBO/merged 哈希） |
+
+- 入库证据文本（`research/evidence/2026-12-19/`，sha256 已追加到同目录 `SHA256SUMS`；`sha256sum -c` 全部 OK）：
+| 文件 | 内容 | 大小 (B) | SHA-256 |
+|---|---|---|---|
+| `e008_build_summary.txt` | E-008 构建/静态摘要（环境/命令/哈希/语义差分/boot 包装/局限） | — | `6c077c24e84f9b55377e609a9429e3ba751bb1dd7c4257a6203a2920978c3109` |
+| `e008_build_env.txt` | GCC/Make/nproc | 80 | `fbeadf694112c98e0797d3d249f79d9679557f95855deb9005e2c0c2278b290a` |
+| `e008_config_diff.txt` | stock vs bringup resolved 配置差（3296/1192 → 3313/1193） | 1099 | `b20f3a995971a33a96fb74c5fb6b35ce9ce86af76a93964037b56682469bd37f` |
+| `e008_config_touch.txt` | 构建后触摸配置 grep | 224 | `84e1ee2782b8731dc2b05178fde43a60006d0a842b906a42f86fa60df2a0c0c2` |
+| `e008_defconfig_change.txt` | stock→bringup defconfig 8 行 diff | 905 | `1abf9577c1aa327e5d31a390a553c1bf44a070bb8af9e63edd64537896dc15fe` |
+| `e008_dts_native_semantic_diff.txt` | dev_dtb vs qin_native（653 nodes/653、467 phandles、3421 props、real_diffs=0、4 phandle-only） | 280 | `ae5a24f36db62e36c945bfd3afb2c5e361613aa57edb92e01f8201a787c0d388` |
+| `e008_dts_overlay_semantic_diff.txt` | dev_dtbo vs qin_overlay（32 nodes、5 phandles、84 props、real_diffs=0） | 274 | `d80ba7f21f5446be132f47844b35e41bd9cdc74005e95ba819635f49a17d623d` |
+| `e008_dts_merged_runtime_semantic_diff.txt` | runtime FDT vs qin_merged（nodes 674 vs 668；only_A 7 scproc 子节点、only_B iq-mem；real_diffs=10；serialno 已脱敏） | 3301 | `583cf475e3e90829d4489814d5fb840686bb9fc722380e0a1cdf996a19a5048c` |
+| `e008_image_sha256.txt` | Image/Image.gz/模块哈希与大小 | 273 | `f7a0cbff56b60fe65f1518b44fbbca7b644daf450ff0fecda95c7601dbc1e489` |
+| `e008_modules_sha256.txt` | 两模块 sha256 | 295 | `a60711846645baf90c99ff854c2c7101bf5520990b54a1ed2753c78b84b9b8ac` |
+| `e008_kernel_image_check.txt` | Image ARM64 header/version/IKCONFIG 静态核验（已脱敏 `<user>`） | 586 | `32db4cff12d084fbd4f36a20060ece0d5cbd4375750cd7d3fa0d9217e4f4ccfd` |
+| `e008_boot_img_pack.txt` | boot 打包结果：模板/内核/输出哈希、header diff offsets [8,9,10]、payload 匹配、无 AVB footer | 544 | `7d60d6793e5b32d96870975c8f14392ac37390db7b5832eef173de45d4894c0a` |
+| `e008_boot_img_inspect.txt` | bootimg_inspect 静态解析（36,700,160 B、kernel_size 17,287,520、ramdisk 0、id 6ac71db7…） | 988 | `4be1b58a9bcbbee04e12f11564464e49c57c9a9829f403663f25f511f6c8adaa` |
+| `e008_boot_img_avb_inspect.txt` | avbtool 检查 kind None（无 AVB footer） | 119 | `222fbd6d03e12f7af9a8a0e8637bb426a14fbc78bf2fd362fb9e625526b52107` |
+
+- 入库日志：`logs/E-008/` 含 12 个日志/配置/哈希来源文件（`build-bringup.log` 119,987 B、`build-imagegz.log`、`build-qin-native.log`、`defconfig.log`、`olddefconfig.log`、`config-touch.txt`、`build-bringup-env.txt`、`image-sha.txt`、`modules-sha.txt`、`fdtoverlay.log`、`SHA256SUMS.qin`、`qin2pro_bringup_resolved.config`）与 `SHA256SUMS`；`sha256sum -c logs/E-008/SHA256SUMS` 通过。已删除旧的 Hadenix `dtc-*.err` 警告日志以免混淆。
+- 私有产物（不入公库；`C:/Users/drq-b/dsh/qin2pro-local/E-008/`）：`artifacts/Image` 17,287,520 B `04d68891…`、`artifacts/Image.gz` 6,991,795 B `ca31058f…`、`artifacts/sprd_vibrator.ko` 234,168 B `4ff29dc7…`、`artifacts/leds-sprd-bltc-rgb.ko` 266,240 B `f8b81dcd…`、`boot/boot-qin2pro-e008-unsigned.img` 36,700,160 B `20a3b350…`；`config/` 中含内嵌 config 副本（sha `2784187e…`）。
+- VM 产物：`$PROJECT_OUT/E-008/{qin_native.dtb,qin_overlay.dtbo,qin_merged.dtb}`（sha 570e2add…/6704c44d…/7a82b573…，见 `logs/E-008/SHA256SUMS.qin`）、`build-gcc49` 与 `build-bringup` 输出目录、`touch-symbols.txt`。
+- 注意：`e008_boot_img_*` 为私有 unsigned 镜像的静态证据，非可刷签名镜像；AVB/签名与 bootloader 接受条件 UNKNOWN。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
 | 候选 A（Hadenix 4.4.147） | `C:/Users/drq-b/dsh/qin2pro-kernel-tree`（独立工作树，不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1） | 56050 | 工作树 942 MB / .git 159 MB |
-| 候选 A 云端构建工作树 | VM los-b1 `/home/drq-b/projects/qin2pro/src`（不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1） | — | 936M；仅新增未跟踪 `arch/arm64/configs/qin2pro_stock_defconfig` |
+| 候选 A 云端构建工作树 | VM los-b1 `/home/drq-b/projects/qin2pro/src`（不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1）+ E-008 工作改动 | — | 936M；未跟踪 `qin2pro_stock_defconfig`/`qin2pro_bringup_defconfig`/Qin board DTS；E-008 改动 `sprd/Makefile`、`sprd/sharkl3.dtsi`（pwms 修正）；对应补丁见 §4d |
 | 工具链（云端） | VM los-b1 `/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9` | LineageOS commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc` | — | 74M；两包装脚本首行改 `#!/usr/bin/python3` |
 
 参考仓库（未克隆）：KevinXu07 kernel（4.14.199，@55ba83c0）、KevinXu07 device/vendor（lineage-19.1）、Kscope device（sunflowerleaf）、MotorolaMobilityLLC/kernel-sprd（R-11-release-RONS）。
@@ -174,5 +211,7 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | **PRESENT（内容，两套构建）** | ① PAC v1.1.8：Qin 2 Pro build 251（C-023，E-004）；② q2p 国际版包：SPRD build 12117（C-027，E-005），与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（C-028）。两套构建不同，不能混用；整包 eMMC 刷写/重分区/NV 行为未验证（C-026/C-029）；“DuoQin 官方国际版”来源未证明 |
 | 原厂冷启动 dmesg/串口/pstore | MISSING | 当前 /sys/fs/pstore 只有 804 B 历史尾部；dmesg 环缓冲仅 t≈13161 s 后；需用户授权后只读冷重启/串口抓取 |
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
-| aw87339 驱动源码 | MISSING | Hadenix 树缺失；待检索其他 SPRD 树（H-009） |
-| focaltech V2_2 vs V3 判定 | OPEN | 需差异符号/固件/反汇编 |
+| aw87339 驱动源码 | MISSING | Hadenix 树缺失；E-008 静态确认设备 kallsyms 50 条 aw87339_* 符号与 DT 两节点；待检索其他 SPRD 树（H-009），P4 前必需 |
+| focaltech V2_2 vs V3 判定 | RESOLVED（V3；静态/构建，E-008） | kallsyms V3-only 符号（fts_crc16_calc_host/fts_ft8006p_*）+ bringup vmlinux 符号一致；运行时 probe/IRQ/坐标未测（H-010/C-039） |
+| boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer；stock header id 6ac71db7… 算法未知）；需签名材料/恢复链确认与授权实机验证（C-040） |
+| P3 最小启动/实机测试授权 | BLOCKED | 无写/重启/解锁授权；需用户明确授权与恢复链确认；当前无线 ADB 已持久化，E-008 未操作设备 |

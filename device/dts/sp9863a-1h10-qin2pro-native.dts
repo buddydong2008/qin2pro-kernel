@@ -1,0 +1,818 @@
+/*
+ * Spreadtrum sharkl3 board DTS file
+ *
+ * Copyright (C) 2017, Spreadtrum Communications Inc.
+ *
+ * This file is licensed under a dual GPLv2 or X11 license.
+ */
+/dts-v1/;
+
+#include "sc9863a.dtsi"
+#include "sp9863a-common.dtsi"
+#include "sc9863a-wcn.dtsi"
+
+/ {
+	model = "Spreadtrum SC9863A Board";
+
+	compatible = "sprd,sp9863a", "sprd,sc9863a";
+
+	sprd,sc-id = <9863 1 0x20000>;
+
+	aliases {
+		serial0 = &uart0;
+		serial1 = &uart1;
+	};
+
+	memory: memory@80000000 {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x0 0x80000000>;
+	};
+
+	chosen {
+		stdout-path = &uart1;
+		bootargs = "earlycon=sprd_serial,0x70100000,115200n8 console=ttyS1,115200n8 loglevel=1 init=/init root=/dev/mmcblk0p30 rootfstype=ext4 ro rootwait androidboot.hardware=s9863a1h10 androidboot.dtbo_idx=0 swiotlb=1";
+	};
+
+	ipi: interrupt-controller {
+		compatible = "android,CustomIPI";
+		#interrupt-cells = <1>;
+		interrupt-controller;
+	};
+
+	trusty {
+		compatible = "android,trusty-smc-v1";
+
+		irq {
+			compatible = "android,trusty-irq-v1";
+			interrupt-templates = <&ipi 0>,
+						<&gic 1 GIC_PPI 0>,
+						<&gic 1 GIC_SPI 0>;
+			interrupt-ranges = < 0  15 0>,
+						<16  31 1>,
+						<32 223 2>;
+		};
+
+		virtio {
+			compatible = "android,trusty-virtio-v1";
+		};
+
+		log {
+			compatible = "android,trusty-log-v1";
+		};
+	};
+
+	sprd-sysdump {
+		memory-region = <&memory>;
+		memory-region-re = <&cp_reserved>, <&smem_reserved>,
+				   <&scproc_pubpm>, <&gnss_reserved>,
+				   <&wcn_reserved>;
+		memory-region-se = <&tos_reserved>, <&sml_reserved>;
+	};
+
+	sprd_map_user {
+		compatible = "sprd,sprd_map_user";
+	};
+
+	ion {
+		compatible = "sprd,ion";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		heap@0 {
+			reg = <0>;
+			label = "system";
+			type = <0>;
+		};
+
+		heap@3 {
+			reg = <3>;
+			label = "carveout_fb";
+			type = <2>;
+			memory-region = <&fb_reserved>;
+		};
+
+		heap@4 {
+			reg = <4>;
+			label = "carveout_camera";
+			type = <2>;
+			memory-region = <&camera_reserved>;
+		};
+	};
+
+	sprd-iq {
+		compatible = "sprd,iq";
+		sprd,region = <&iq_reserved>;
+		sprd,mapping-offs = <0x0>;
+	};
+
+	sprd-wlan {
+		compatible = "sprd,sp9863a";
+	};
+};
+
+&dispc0 {
+	status = "okay";
+};
+
+&dsi0 {
+	status = "okay";
+};
+
+&dphy0 {
+	status = "okay";
+};
+
+&pwms {
+	status = "okay";
+};
+
+&dcam {
+	status = "okay";
+};
+
+&iommu_dcam {
+	status = "okay";
+};
+
+&isp {
+	status = "okay";
+};
+
+&iommu_isp {
+	status = "okay";
+};
+
+&vsp {
+	status = "okay";
+};
+
+&iommu_vsp {
+	status = "okay";
+};
+
+&jpg {
+	status = "okay";
+};
+
+&iommu_jpg {
+	status = "okay";
+};
+
+&cpp {
+	status = "okay";
+};
+
+&iommu_cpp {
+	status = "okay";
+};
+
+&iommu_dispc {
+	status = "okay";
+};
+
+&csi0 {
+	status = "okay";
+};
+
+&csi1 {
+	status = "okay";
+};
+
+&csi2 {
+	status = "okay";
+};
+
+&i2c0 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	sensor_main: sensor-main@20 {
+		compatible = "sprd,sensor-main";
+		reg = <0x20>;
+		clock-names = "clk_src","sensor_eb",
+			"clk_96m","clk_76m8",
+			"clk_48m","clk_26m";
+		clocks = <&clk_sensor0>, <&clk_mckg_gates 5>,
+			<&clk_twpll_96m>,<&clk_twpll_76m8>,
+			<&clk_twpll_48m>,<&ext_26m>;
+		vddio-supply = <&vddcamio>;
+		vddcama-supply = <&vddcama>;
+		vddcamd-supply = <&vddcamd>;
+		vddcammot-supply = <&vddcammot>;
+		reset-gpios = <&ap_gpio 44 0>;
+		power-down-gpios = <&ap_gpio 46 0>;
+		host = "dcam0";
+		port {
+			sensor_main_0: endpoint {
+				remote-endpoint = <&phy1_out>;
+			};
+		};
+	};
+};
+
+&i2c1 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	sensor_sub: sensor-sub@20 {
+		compatible = "sprd,sensor-sub";
+		reg = <0x20>;
+		clock-names = "clk_src","sensor_eb",
+			"clk_96m","clk_76m8",
+			"clk_48m","clk_26m";
+		clocks = <&clk_sensor1>, <&clk_mckg_gates 6>,
+			<&clk_twpll_96m>,<&clk_twpll_76m8>,
+			<&clk_twpll_48m>,<&ext_26m>;
+		vddio-supply = <&vddcamio>;
+		vddcama-supply = <&vddcama>;
+		vddcamd-supply = <&vddcamd>;
+		vddcammot-supply = <&vddcammot>;
+		reset-gpios = <&ap_gpio 41 0>;
+		power-down-gpios = <&ap_gpio 40 0>;
+		host = "dcam0";
+		port {
+			sensor_sub_0: endpoint {
+				remote-endpoint = <&phy0_s_out>;
+			};
+		};
+	};
+
+	sensor_main2: sensor-main2@6C {
+		compatible = "sprd,sensor-main2";
+		reg = <0x6C>;
+		clock-names = "clk_src","sensor_eb",
+			"clk_96m","clk_76m8",
+			"clk_48m","clk_26m";
+		clocks = <&clk_sensor1>, <&clk_mckg_gates 6>,
+			<&clk_twpll_96m>,<&clk_twpll_76m8>,
+			<&clk_twpll_48m>,<&ext_26m>;
+		vddio-supply = <&vddcamio>;
+		vddcama-supply = <&vddcama>;
+		vddcamd-supply = <&vddcamd>;
+		vddcammot-supply = <&vddcammot>;
+		/*avdd-gpios=<&ap_gpio 140 0>;*/
+		/*dvdd-gpios=<&ap_gpio 62 0>;*/
+		reset-gpios = <&ap_gpio 45 0>;
+		power-down-gpios = <&ap_gpio 47 0>;
+		host = "dcam1";
+		port {
+			sensor_main_2: endpoint {
+				remote-endpoint = <&phy0_m_out>;
+			};
+		};
+	};
+
+	sensor_sub2: sensor-sub2@2a {
+		compatible = "sprd,sensor-sub2";
+		reg = <0x2a>;
+		clock-names = "clk_src","sensor_eb",
+			"clk_96m","clk_76m8",
+			"clk_48m","clk_26m";
+		clocks = <&clk_sensor1>, <&clk_mckg_gates 6>,
+			<&clk_twpll_96m>,<&clk_twpll_76m8>,
+			<&clk_twpll_48m>,<&ext_26m>;
+		vddio-supply = <&vddcamio>;
+		vddcama-supply = <&vddcama>;
+		vddcamd-supply = <&vddcamd>;
+		vddcammot-supply = <&vddcammot>;
+		/*avdd-gpios=<&ap_gpio 140 0>;*/
+		reset-gpios = <&ap_gpio 45 0>;
+		power-down-gpios = <&ap_gpio 40 0>;
+		host = "dcam2";
+		port {
+			sensor_sub_2: endpoint {
+				remote-endpoint = <&phy0_s_out_sub2>;
+			};
+		};
+	};
+
+};
+
+&i2c4 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	ams_tcs3430: tcs3430@39 {
+		compatible = "ams,tcs3430";
+		reg = <0x39>;
+		als_name = "ams_als";
+		persist = <0>;
+		als_time_ms = <100>;
+		als_gain = <64>;
+		int_config = <0>;
+		als_can_wake = <1>;
+		interrupt-parent = <&ap_gpio>;
+		interrupts = <133 IRQ_TYPE_LEVEL_LOW>;
+	};
+
+	flash_ic: flash-ic@63 {
+		compatible = "sprd,flash-ocp8137";
+		reg = <0x63>;
+		sprd,flash-ic = <8137>;
+		sprd,torch = <1>;
+		sprd,preflash = <1>;
+		sprd,highlight = <1>;
+		sprd,torch-level = <128>;
+		sprd,preflash-level = <128>;
+		sprd,highlight-level = <128>;
+		sprd,lvfm-enable = <1>;
+		flash-torch-en-gpios = <&ap_gpio 88 0>;
+		flash-chip-en-gpios = <&ap_gpio 89 0>;
+		flash-en-gpios = <&ap_gpio 76 0>;
+		flash-sync-gpios = <&ap_gpio 141 0>;
+	};
+};
+
+&i2c7 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	fan53555_dcdc: regulator@60 {
+		compatible = "fcs,fan53555";
+		reg = <0x60>;
+		regulator-name = "fan53555";
+		regulator-min-microvolt = <603000>;
+		regulator-max-microvolt = <1411000>;
+		regulator-ramp-delay = <64000>;
+		regulator-always-on;
+		fcs,suspend-voltage-selector = <1>;
+	};
+
+	/*virtual i2c device for cpu hw dvfs*/
+	cpufreqhw@61 {
+		compatible = "sprd,cpufreqhw-regulator-sharkl3";
+		reg = <0x61>;
+	};
+};
+
+&spi0 {
+	/*used for fingerprint sensor*/
+	status = "okay";
+};
+
+&mipi_csi_phy1 {
+	status = "okay";
+	sprd,phyid = <1>;
+	sprd,csi = <&csi0>;
+	status = "okay";
+	port {
+		phy1_out: endpoint {
+			remote-enpoint = <&sensor_main_0>;
+		};
+	};
+};
+
+&mipi_csi_phy0_m {
+	status = "okay";
+	sprd,phyid = <3>;
+	sprd,csi = <&csi1>;
+	status = "okay";
+	port {
+		phy0_m_out: endpoint {
+			remote-enpoint = <&sensor_main_2>;
+		};
+	};
+};
+
+&mipi_csi_phy0_s {
+	status = "okay";
+	sprd,phyid = <4>;
+	sprd,csi = <&csi0>;
+	status = "okay";
+	port {
+		phy0_s_out: endpoint {
+			remote-enpoint = <&sensor_sub_0>;
+		};
+	};
+};
+
+&mipi_csi_phy0_s1 {
+	status = "okay";
+	sprd,phyid = <4>;
+	sprd,csi = <&csi2>;
+	status = "okay";
+	port {
+		phy0_s_out_sub2: endpoint {
+			remote-enpoint = <&sensor_sub_2>;
+		};
+	};
+};
+
+&mipi_csi_phy2 {
+	status = "okay";
+	sprd,phyid = <2>;
+	sprd,csi = <&csi2>;
+	status = "okay";
+	port {
+		phy2_out: endpoint {
+			remote-enpoint = <&sensor_sub_2>;
+		};
+	};
+};
+
+&hsphy {
+	vdd-supply = <&vddusb33>;
+};
+
+&usb {
+	sprd,cable-detection-method = "typec";
+	sprd,vbus-gpios = <&pmic_eic 0 0>;
+};
+
+&pmic_typec {
+	status = "okay";
+};
+
+&battery {
+	battery-adapt-support = <0>;
+	battery-adapt-fun = <0>;
+	adp-cdp-cur = <1200>;
+	adp-dcp-cur = <1200>;
+	adp-sdp-cur = <550>;
+	adp-unknown-cur = <550>;
+	chg-end-vol = <4350>;
+	chg-end-vol-check = <4330>;
+	chg-bat-safety-vol = <4430>;
+	rechg-vol = <4270>;
+	rsense-real = <200>;
+	rint = <320>;
+	cnom = <2780>;
+	chg-polling-time = <10>;
+	ocv-tab-vol = <4360 4249 4189 4133 4081 4034 3991
+			3953 3910 3866 3836 3813 3795 3782
+			3774 3765 3750 3726 3687 3658 3400>;
+	ocv-tab-cap = <100  95   90   85   80   75   70
+			65   60   55   50   45   40   35
+			30   25   20   15   10   5    0>;
+};
+
+&pmic_fgu {
+	ocv-type = <1>;
+};
+
+&sdio0 {
+	 cd-gpios = <&ap_eic_async 9 1>;
+};
+
+&dmc_mpu {
+	status = "okay";
+	sprd,panic;
+};
+
+&sprd_cpufreqhw {
+	sprd,vtune-step-fast-core00 = <0x0>;
+	sprd,vtune-step-val-core00 = <0x8>;
+	sprd,vtune-step-fast-core01 = <0x0>;
+	sprd,vtune-step-val-core01 = <0x3ff>;
+	sprd,vtune-vld-bit-core01 = <0x3f>;
+	sprd,vtune-vld-bit-core00 = <0x3ff>;
+	/*chnl0-[3:0],chnl0-[7:4],chnl2-[11:8]*/
+	sprd,chnl-in-i2c = <0x000>;
+	/*chnl_0-core1-i2c,chnl_1_2-core0-adi*/
+	sprd,chnl-core-map = <0x01>;
+	/*vddarm0 chnl0 at DCDC_5355_VOL0*/
+	sprd,chnl0-dcdc-index = <0x02>;
+	/*vddarm1 chnl1 at DCDC_2731_VOL0*/
+	sprd,chnl1-dcdc-index = <0x00>;
+	/*vddarm1 chnl2 at DCDC_2731_VOL0*/
+	sprd,chnl2-dcdc-index = <0x00>;
+	sprd,hold-val-core00 = <50>;
+	sprd,pause-val-core00 = <5>;
+	sprd,to-val-core00 = <800>;
+	sprd,stable-val-core00 = <5>;
+	sprd,hold-val-core01 = <25>;
+	sprd,pause-val-core01 = <20>;
+	sprd,to-val-core01 = <800>;
+	sprd,stable-val-core01 = <25>;
+};
+
+/*
+ * E-008 Qin 2 Pro (s9863a1h10) board overrides.
+ * All values are taken from the device runtime DTB evidence;
+ * see qin2pro-kernel/research/NOTES-008.md.
+ */
+&battery {
+	battery-adapt-support = <1>;
+	battery-adapt-fun = <1>;
+	adp-cdp-cur = <1000>;
+	adp-dcp-cur = <1000>;
+	adp-unknown-cur = <1000>;
+	adp-unknown-cur-limit = <1000>;
+	alm-vol = <3501>;
+	chg-end-cur = <80>;
+	chg-end-vol = <4400>;
+	chg-end-vol-check = <4380>;
+	rechg-vol = <4330>;
+	rint = <281>;
+	rint-weike = <158>;
+	rsense-real = <198>;
+	cnom = <2130>;
+	temp-support = <1>;
+	temp-tab-val = <1204 1095 986 879 775 678 590 511 440 378
+			325 278 238 204 175 150 129 111>;
+	jeita-cccv-tab = <4400 4400 4400 4400 4400 4400>;
+	ocv-tab-vol = <4361 4296 4238 4182 4129 4078 4030 3980 3939 3889
+		      3853 3827 3807 3790 3776 3761 3741 3717 3687 3677 3400>;
+	ocv-tab-vol-weike = <4360 4305 4248 4191 4138 4085 4038 3992 3951 3893
+			    3859 3834 3814 3795 3780 3759 3741 3717 3690 3677 3400>;
+	battery-id-gpio = <&ap_gpio 17 0>;
+};
+
+&lcd_rm67191_mipi_fhd {
+	power-on-sequence = <0x83 1 5 0x32 1 5 0x32 0 5 0x32 1 20>;
+	power-off-sequence = <0x83 1 5 0x32 1 5>;
+	init-data = [13 78 00 01 11 13 0a 00 01 29];
+	sleep-in = [13 0a 00 01 28 13 78 00 01 10 39 00 00 03 41 5a 0e
+		     23 00 00 02 80 70 39 00 00 03 41 00 2f];
+	/delete-node/ oled-backlight;
+
+	display-timings {
+		clock-frequency = <979800>;
+		hactive = <576>;
+		vactive = <1440>;
+		hback-porch = <25>;
+		hfront-porch = <45>;
+		vback-porch = <50>;
+		vfront-porch = <180>;
+		hsync-len = <14>;
+		vsync-len = <6>;
+	};
+};
+
+&lcd_ili9881c_mipi_skyworth_hd {
+	esd-timeout = <1000>;
+	height-mm = <121>;
+	power-on-sequence = <
+		0x3e 0x1 0x5 0x4 0x1 0x5 0x5 0x1 0x5
+		0x32 0x1 0x5 0x32 0x0 0x5 0x32 0x1 0x14
+	>;
+	power-off-sequence = <
+		0x32 0x0 0x14 0x5 0x0 0x5
+		0x4 0x0 0x5 0x3e 0x0 0x5
+	>;
+	init-data = [
+		39 00 00 04 ff 98 81 03 23 00 00 02 01 00 23 00
+		00 02 02 00 23 00 00 02 03 53 23 00 00 02 04 53
+		23 00 00 02 05 13 23 00 00 02 06 04 23 00 00 02
+		07 02 23 00 00 02 08 02 23 00 00 02 09 00 23 00
+		00 02 0a 00 23 00 00 02 0b 00 23 00 00 02 0c 00
+		23 00 00 02 0d 00 23 00 00 02 0e 00 23 00 00 02
+		0f 00 23 00 00 02 10 00 23 00 00 02 11 00 23 00
+		00 02 12 00 23 00 00 02 13 00 23 00 00 02 14 00
+		23 00 00 02 15 00 23 00 00 02 16 00 23 00 00 02
+		17 00 23 00 00 02 18 00 23 00 00 02 19 00 23 00
+		00 02 1a 00 23 00 00 02 1b 00 23 00 00 02 1c 00
+		23 00 00 02 1d 00 23 00 00 02 1e c0 23 00 00 02
+		1f 80 23 00 00 02 20 02 23 00 00 02 21 09 23 00
+		00 02 22 00 23 00 00 02 23 00 23 00 00 02 24 00
+		23 00 00 02 25 00 23 00 00 02 26 00 23 00 00 02
+		27 00 23 00 00 02 28 55 23 00 00 02 29 03 23 00
+		00 02 2a 00 23 00 00 02 2b 00 23 00 00 02 2c 00
+		23 00 00 02 2d 00 23 00 00 02 2e 00 23 00 00 02
+		2f 00 23 00 00 02 30 00 23 00 00 02 31 00 23 00
+		00 02 32 00 23 00 00 02 33 00 23 00 00 02 34 03
+		23 00 00 02 35 00 23 00 00 02 36 05 23 00 00 02
+		37 00 23 00 00 02 38 3c 23 00 00 02 39 00 23 00
+		00 02 3a 00 23 00 00 02 3b 00 23 00 00 02 3c 00
+		23 00 00 02 3d 00 23 00 00 02 3e 00 23 00 00 02
+		3f 00 23 00 00 02 40 00 23 00 00 02 41 00 23 00
+		00 02 42 00 23 00 00 02 43 00 23 00 00 02 44 00
+		23 00 00 02 50 01 23 00 00 02 51 23 23 00 00 02
+		52 45 23 00 00 02 53 67 23 00 00 02 54 89 23 00
+		00 02 55 ab 23 00 00 02 56 01 23 00 00 02 57 23
+		23 00 00 02 58 45 23 00 00 02 59 67 23 00 00 02
+		5a 89 23 00 00 02 5b ab 23 00 00 02 5c cd 23 00
+		00 02 5d ef 23 00 00 02 5e 01 23 00 00 02 5f 02
+		23 00 00 02 60 02 23 00 00 02 61 0a 23 00 00 02
+		62 08 23 00 00 02 63 14 23 00 00 02 64 15 23 00
+		00 02 65 0c 23 00 00 02 66 0d 23 00 00 02 67 0e
+		23 00 00 02 68 0f 23 00 00 02 69 10 23 00 00 02
+		6a 11 23 00 00 02 6b 06 23 00 00 02 6c 02 23 00
+		00 02 6d 02 23 00 00 02 6e 02 23 00 00 02 6f 02
+		23 00 00 02 70 02 23 00 00 02 71 02 23 00 00 02
+		72 00 23 00 00 02 73 02 23 00 00 02 74 02 23 00
+		00 02 75 02 23 00 00 02 76 02 23 00 00 02 77 0a
+		23 00 00 02 78 06 23 00 00 02 79 14 23 00 00 02
+		7a 15 23 00 00 02 7b 0f 23 00 00 02 7c 0e 23 00
+		00 02 7d 0d 23 00 00 02 7e 0c 23 00 00 02 7f 11
+		23 00 00 02 80 10 23 00 00 02 81 08 23 00 00 02
+		82 02 23 00 00 02 83 02 23 00 00 02 84 02 23 00
+		00 02 85 02 23 00 00 02 86 02 23 00 00 02 87 02
+		23 00 00 02 88 02 23 00 00 02 89 02 23 00 00 02
+		8a 02 39 00 00 04 ff 98 81 04 23 00 00 02 00 82
+		23 00 00 02 6c 15 23 00 00 02 6e 2f 23 00 00 02
+		6f 35 23 00 00 02 3a 92 23 00 00 02 8d 1f 23 00
+		00 02 87 ba 23 00 00 02 26 76 23 00 00 02 b2 d1
+		23 00 00 02 88 0b 23 00 00 02 33 14 23 00 00 02
+		35 1f 23 00 00 02 38 01 23 00 00 02 39 00 23 00
+		00 02 7a 0f 23 00 00 02 b5 06 23 00 00 02 31 75
+		23 00 00 02 3b 98 39 00 00 04 ff 98 81 01 23 00
+		00 02 22 0a 23 00 00 02 31 00 23 00 00 02 53 63
+		23 00 00 02 55 6e 23 00 00 02 50 e1 23 00 00 02
+		51 dd 23 00 00 02 60 28 23 00 00 02 61 00 23 00
+		00 02 62 10 23 00 00 02 63 00 23 00 00 02 70 51
+		23 00 00 02 71 01 23 00 00 02 2e 04 23 00 00 02
+		2f 80 23 00 00 02 a0 00 23 00 00 02 a1 14 23 00
+		00 02 a2 24 23 00 00 02 a3 16 23 00 00 02 a4 1b
+		23 00 00 02 a5 2e 23 00 00 02 a6 22 23 00 00 02
+		a7 23 23 00 00 02 a8 7e 23 00 00 02 a9 1b 23 00
+		00 02 aa 27 23 00 00 02 ab 65 23 00 00 02 ac 1a
+		23 00 00 02 ad 19 23 00 00 02 ae 4e 23 00 00 02
+		af 22 23 00 00 02 b0 29 23 00 00 02 b1 4a 23 00
+		00 02 b2 5b 23 00 00 02 b3 33 23 00 00 02 c0 00
+		23 00 00 02 c1 14 23 00 00 02 c2 23 23 00 00 02
+		c3 16 23 00 00 02 c4 1a 23 00 00 02 c5 2e 23 00
+		00 02 c6 22 23 00 00 02 c7 23 23 00 00 02 c8 7e
+		23 00 00 02 c9 1b 23 00 00 02 ca 27 23 00 00 02
+		cb 64 23 00 00 02 cc 1a 23 00 00 02 cd 19 23 00
+		00 02 ce 4e 23 00 00 02 cf 22 23 00 00 02 d0 29
+		23 00 00 02 d1 4a 23 00 00 02 d2 5b 23 00 00 02
+		d3 33 39 00 00 04 ff 98 81 02 23 00 00 02 06 20
+		23 00 00 02 07 00 39 00 00 04 ff 98 81 00 39 00
+		00 03 68 04 00 39 00 00 03 51 00 00 23 00 00 02
+		53 24 23 00 00 02 55 01 39 00 00 03 5e 00 10 23
+		00 00 02 35 00 13 78 00 01 11 13 14 00 01 29
+	];
+	/delete-property/ zte,lcd-backlight-register-bit-length;
+	/delete-property/ zte,lcd-cabc-default-value;
+	/delete-property/ zte,lcd-cabc-high-command;
+	/delete-property/ zte,lcd-cabc-low-command;
+	/delete-property/ zte,lcd-cabc-medium-command;
+	/delete-property/ zte,lcd-cabc-off-command;
+	/delete-property/ zte,lcd-init-code-version;
+	/delete-property/ zte,lcm_backlight_curve_mode;
+	oled-backlight {
+		default-brightness = <25>;
+		max-level = <255>;
+		brightness-levels = [
+		39 14 00 03 51 00 00 39 00 00 03 51 00 10 39 00
+		00 03 51 00 20 39 00 00 03 51 00 30 39 00 00 03
+		51 00 40 39 00 00 03 51 00 50 39 00 00 03 51 00
+		60 39 00 00 03 51 00 70 39 00 00 03 51 00 80 39
+		00 00 03 51 00 90 39 00 00 03 51 00 a0 39 00 00
+		03 51 00 b0 39 00 00 03 51 00 c0 39 00 00 03 51
+		00 d0 39 00 00 03 51 00 e0 39 00 00 03 51 00 f0
+		39 00 00 03 51 01 00 39 00 00 03 51 01 10 39 00
+		00 03 51 01 20 39 00 00 03 51 01 30 39 00 00 03
+		51 01 40 39 00 00 03 51 01 50 39 00 00 03 51 01
+		60 39 00 00 03 51 01 70 39 00 00 03 51 01 80 39
+		00 00 03 51 01 90 39 00 00 03 51 01 a0 39 00 00
+		03 51 01 b0 39 00 00 03 51 01 c0 39 00 00 03 51
+		01 d0 39 00 00 03 51 01 e0 39 00 00 03 51 01 f0
+		39 00 00 03 51 02 00 39 00 00 03 51 02 10 39 00
+		00 03 51 02 20 39 00 00 03 51 02 30 39 00 00 03
+		51 02 40 39 00 00 03 51 02 50 39 00 00 03 51 02
+		60 39 00 00 03 51 02 70 39 00 00 03 51 02 80 39
+		00 00 03 51 02 90 39 00 00 03 51 02 a0 39 00 00
+		03 51 02 b0 39 00 00 03 51 02 c0 39 00 00 03 51
+		02 d0 39 00 00 03 51 02 e0 39 00 00 03 51 02 f0
+		39 00 00 03 51 03 00 39 00 00 03 51 03 10 39 00
+		00 03 51 03 20 39 00 00 03 51 03 30 39 00 00 03
+		51 03 40 39 00 00 03 51 03 50 39 00 00 03 51 03
+		60 39 00 00 03 51 03 70 39 00 00 03 51 03 80 39
+		00 00 03 51 03 90 39 00 00 03 51 03 a0 39 00 00
+		03 51 03 b0 39 00 00 03 51 03 c0 39 00 00 03 51
+		03 d0 39 00 00 03 51 03 e0 39 00 00 03 51 03 f0
+		39 00 00 03 51 04 00 39 00 00 03 51 04 10 39 00
+		00 03 51 04 20 39 00 00 03 51 04 30 39 00 00 03
+		51 04 40 39 00 00 03 51 04 50 39 00 00 03 51 04
+		60 39 00 00 03 51 04 70 39 00 00 03 51 04 80 39
+		00 00 03 51 04 90 39 00 00 03 51 04 a0 39 00 00
+		03 51 04 b0 39 00 00 03 51 04 c0 39 00 00 03 51
+		04 d0 39 00 00 03 51 04 e0 39 00 00 03 51 04 f0
+		39 00 00 03 51 05 00 39 00 00 03 51 05 10 39 00
+		00 03 51 05 20 39 00 00 03 51 05 30 39 00 00 03
+		51 05 40 39 00 00 03 51 05 50 39 00 00 03 51 05
+		60 39 00 00 03 51 05 70 39 00 00 03 51 05 80 39
+		00 00 03 51 05 90 39 00 00 03 51 05 a0 39 00 00
+		03 51 05 b0 39 00 00 03 51 05 c0 39 00 00 03 51
+		05 d0 39 00 00 03 51 05 e0 39 00 00 03 51 05 f0
+		39 00 00 03 51 06 00 39 00 00 03 51 06 10 39 00
+		00 03 51 06 20 39 00 00 03 51 06 30 39 00 00 03
+		51 06 40 39 00 00 03 51 06 50 39 00 00 03 51 06
+		60 39 00 00 03 51 06 70 39 00 00 03 51 06 80 39
+		00 00 03 51 06 90 39 00 00 03 51 06 a0 39 00 00
+		03 51 06 b0 39 00 00 03 51 06 c0 39 00 00 03 51
+		06 d0 39 00 00 03 51 06 e0 39 00 00 03 51 06 f0
+		39 00 00 03 51 07 00 39 00 00 03 51 07 10 39 00
+		00 03 51 07 20 39 00 00 03 51 07 30 39 00 00 03
+		51 07 40 39 00 00 03 51 07 50 39 00 00 03 51 07
+		60 39 00 00 03 51 07 70 39 00 00 03 51 07 80 39
+		00 00 03 51 07 90 39 00 00 03 51 07 a0 39 00 00
+		03 51 07 b0 39 00 00 03 51 07 c0 39 00 00 03 51
+		07 d0 39 00 00 03 51 07 e0 39 00 00 03 51 07 f0
+		39 00 00 03 51 08 00 39 00 00 03 51 08 10 39 00
+		00 03 51 08 20 39 00 00 03 51 08 30 39 00 00 03
+		51 08 40 39 00 00 03 51 08 50 39 00 00 03 51 08
+		60 39 00 00 03 51 08 70 39 00 00 03 51 08 80 39
+		00 00 03 51 08 90 39 00 00 03 51 08 a0 39 00 00
+		03 51 08 b0 39 00 00 03 51 08 c0 39 00 00 03 51
+		08 d0 39 00 00 03 51 08 e0 39 00 00 03 51 08 f0
+		39 00 00 03 51 09 00 39 00 00 03 51 09 10 39 00
+		00 03 51 09 20 39 00 00 03 51 09 30 39 00 00 03
+		51 09 40 39 00 00 03 51 09 50 39 00 00 03 51 09
+		60 39 00 00 03 51 09 70 39 00 00 03 51 09 80 39
+		00 00 03 51 09 90 39 00 00 03 51 09 a0 39 00 00
+		03 51 09 b0 39 00 00 03 51 09 c0 39 00 00 03 51
+		09 d0 39 00 00 03 51 09 e0 39 00 00 03 51 09 f0
+		39 00 00 03 51 0a 00 39 00 00 03 51 0a 10 39 00
+		00 03 51 0a 20 39 00 00 03 51 0a 30 39 00 00 03
+		51 0a 40 39 00 00 03 51 0a 50 39 00 00 03 51 0a
+		60 39 00 00 03 51 0a 70 39 00 00 03 51 0a 80 39
+		00 00 03 51 0a 90 39 00 00 03 51 0a a0 39 00 00
+		03 51 0a b0 39 00 00 03 51 0a c0 39 00 00 03 51
+		0a d0 39 00 00 03 51 0a e0 39 00 00 03 51 0a f0
+		39 00 00 03 51 0b 00 39 00 00 03 51 0b 10 39 00
+		00 03 51 0b 20 39 00 00 03 51 0b 30 39 00 00 03
+		51 0b 40 39 00 00 03 51 0b 50 39 00 00 03 51 0b
+		60 39 00 00 03 51 0b 70 39 00 00 03 51 0b 80 39
+		00 00 03 51 0b 90 39 00 00 03 51 0b a0 39 00 00
+		03 51 0b b0 39 00 00 03 51 0b c0 39 00 00 03 51
+		0b d0 39 00 00 03 51 0b e0 39 00 00 03 51 0b f0
+		39 00 00 03 51 0c 00 39 00 00 03 51 0c 10 39 00
+		00 03 51 0c 20 39 00 00 03 51 0c 30 39 00 00 03
+		51 0c 40 39 00 00 03 51 0c 50 39 00 00 03 51 0c
+		60 39 00 00 03 51 0c 70 39 00 00 03 51 0c 80 39
+		00 00 03 51 0c 90 39 00 00 03 51 0c a0 39 00 00
+		03 51 0c b0 39 00 00 03 51 0c c0 39 00 00 03 51
+		0c d0 39 00 00 03 51 0c e0 39 00 00 03 51 0c f0
+		39 00 00 03 51 0d 00 39 00 00 03 51 0d 10 39 00
+		00 03 51 0d 20 39 00 00 03 51 0d 30 39 00 00 03
+		51 0d 40 39 00 00 03 51 0d 50 39 00 00 03 51 0d
+		60 39 00 00 03 51 0d 70 39 00 00 03 51 0d 80 39
+		00 00 03 51 0d 90 39 00 00 03 51 0d a0 39 00 00
+		03 51 0d b0 39 00 00 03 51 0d c0 39 00 00 03 51
+		0d d0 39 00 00 03 51 0d e0 39 00 00 03 51 0d f0
+		39 00 00 03 51 0e 00 39 00 00 03 51 0e 10 39 00
+		00 03 51 0e 20 39 00 00 03 51 0e 30 39 00 00 03
+		51 0e 40 39 00 00 03 51 0e 50 39 00 00 03 51 0e
+		60 39 00 00 03 51 0e 70 39 00 00 03 51 0e 80 39
+		00 00 03 51 0e 90 39 00 00 03 51 0e a0 39 00 00
+		03 51 0e b0 39 00 00 03 51 0e c0 39 00 00 03 51
+		0e d0 39 00 00 03 51 0e e0 39 00 00 03 51 0e f0
+		39 00 00 03 51 0f 00 39 00 00 03 51 0f 10 39 00
+		00 03 51 0f 20 39 00 00 03 51 0f 30 39 00 00 03
+		51 0f 40 39 00 00 03 51 0f 50 39 00 00 03 51 0f
+		60 39 00 00 03 51 0f 70 39 00 00 03 51 0f 80 39
+		00 00 03 51 0f 90 39 00 00 03 51 0f a0 39 00 00
+		03 51 0f b0 39 00 00 03 51 0f c0 39 00 00 03 51
+		0f d0 39 00 00 03 51 0f e0 39 00 00 03 51 0f f0
+		];
+	};
+};
+
+&sensor_main2 {
+	dvdd-gpios = <&ap_gpio 62 0>;
+};
+
+&ams_tcs3430 {
+	status = "disabled";
+};
+
+&flash_ic {
+	status = "disabled";
+};
+
+&spi1 {
+	dmas = <&ap_dma 13 &ap_dma 14>;
+};
+
+&csi2 {
+	interrupts = <0 156 4 0 157 4>;
+};
+
+&sound_vbc_r1p0v3_sprd_codec {
+	status = "okay";
+	sprd-audio-card,widgets = "Headphone", "inter HP PA";
+	sprd-audio-card,routing =
+		"HPMIC", "HP Mic Jack",
+		"MIC", "Mic Jack",
+		"AUXMIC", "Aux Mic Jack",
+		"inter HP PA", "HP PA",
+		"Ext Spk", "HP PA",
+		"Ext Spk1", "HP PA",
+		"Ext Ear", "HP PA",
+		"inter Ear PA", "EAR",
+		"DMIC", "DMic Jack",
+		"DMIC1", "DMic1 Jack",
+		"Aud input", "AD Clk",
+		"Aud input1", "AD Clk",
+		"Aud input", "Digital ADCL Switch",
+		"Aud input", "Digital ADCR Switch",
+		"Aud input1", "Digital ADC1L Switch",
+		"Aud input1", "Digital ADC1R Switch";
+	sprd,spk-ext-pa-info = <0 0 5 0 0 0 5 0 2 2 5 2>;
+	sprd,spk-ext-pa-gpio = <&ap_gpio 15 0 &ap_gpio 16 0 &ap_gpio 16 0>;
+	sprd,spk-ext-pa-names = "ext_spk_r", "ext_spk_l", "rcv_ctrl";
+};
+
+&sprd_headset {
+	status = "okay";
+	jack-type = <1>;
+	gpios = <&pmic_eic 3 0>, <&pmic_eic 8 0>,
+		<&pmic_eic 12 0>, <&pmic_eic 5 0>,
+		<&pmic_eic 13 0>, <&ap_gpio 85 1>;
+	gpio-dbnc-intervals = <10 100 100 250 100>;
+	gpio-names = "button", "detect_l", "detect_h", "detect_mic",
+		     "detect_all", "switch";
+};

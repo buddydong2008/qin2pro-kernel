@@ -1,0 +1,2 @@
+4ff29dc76fec491e04494a91ecca0bcd929d30aadb3076f771dc9467cc6918e8  /home/drq-b/projects/qin2pro/out/build-bringup/drivers/soc/sprd/sprd_vibrator.ko
+f8b81dcde9460785a30d1ceb09cfa18944166f61d68cbdcdd6040307987e1b6b  /home/drq-b/projects/qin2pro/out/build-bringup/drivers/leds/leds-sprd-bltc-rgb.ko

@@ -1,0 +1,19 @@
+make[1]: Entering directory '/home/drq-b/projects/qin2pro/out/build-bringup'
+  CHK     include/config/kernel.release
+  GEN     ./Makefile
+  CHK     include/generated/uapi/linux/version.h
+  CHK     include/generated/utsrelease.h
+  Using /home/drq-b/projects/qin2pro/src as source for kernel
+  CHK     scripts/mod/devicetable-offsets.h
+  CHK     include/generated/timeconst.h
+  CHK     include/generated/bounds.h
+  CHK     include/generated/asm-offsets.h
+  CALL    /home/drq-b/projects/qin2pro/src/scripts/checksyscalls.sh
+make[2]: 'include/generated/vdso-offsets.h' is up to date.
+  CHK     include/generated/compile.h
+  CHK     kernel/config_data.h
+   text	   data	    bss	    dec	    hex	filename
+16124309	1150344	2010980	19285633	1264681	vmlinux
+0xe76c9f7d	module_layout	vmlinux	EXPORT_SYMBOL
+  GZIP    arch/arm64/boot/Image.gz
+make[1]: Leaving directory '/home/drq-b/projects/qin2pro/out/build-bringup'

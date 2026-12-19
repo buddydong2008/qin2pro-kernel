@@ -1,0 +1,4 @@
+A=C:\Users\drq-b\dsh\qin2pro-local\work\dts\dev_dtbo.fdt: nodes=32 phandles=5
+B=C:\Users\drq-b\dsh\qin2pro-local\work\dts\qin_overlay.dtbo: nodes=32 phandles=5
+common_nodes=32 only_A=0 only_B=0 skipped_A=6 skipped_B=6
+props_compared=84 real_diffs=0 phandle_only_diffs=0

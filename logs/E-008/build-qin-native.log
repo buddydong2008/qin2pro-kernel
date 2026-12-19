@@ -1,0 +1,4 @@
+make[1]: Entering directory '/home/drq-b/projects/qin2pro/out/build-gcc49'
+  CHK     scripts/mod/devicetable-offsets.h
+  DTC     arch/arm64/boot/dts/sprd/sp9863a-1h10-qin2pro-native.dtb
+make[1]: Leaving directory '/home/drq-b/projects/qin2pro/out/build-gcc49'
