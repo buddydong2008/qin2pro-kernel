@@ -1,0 +1,46 @@
+# E-011: stock 251 vs stock 12117 AW87339/hook function equivalence (static)
+# Date: 2026-12-19
+# Generated from local objdump listings in qin2pro-local/work/e010_cmp (not committed).
+
+[kernels]
+method: vmlinux-to-elf 1.4.0, kallsyms recovery; then aarch64-linux-gnu-objdump -d on recovered ELF
+stock_251_kernel_sha256=2f176076402168ddde41a9947aad40696ae4c68b6e40c1f3e233121878b41a2a
+stock_12117_kernel_sha256=9b3e411b5f2ffeac44c3dc0b6d8f27593742c6df6bbf6834a2b9491bd4b0ddfb
+elf_base=0xffffff8008080000 (both)
+kallsyms_names_file_offset=0x00a5c700 (both)
+symbols_recovered=37679 (both)
+
+[key_symbols_identical_addresses]
+aw87339_audio_kspk=0xffffff800854f8c8
+aw87339_audio_drcv=0xffffff800854f984
+aw87339_audio_abrcv=0xffffff800854fb64
+aw87339_audio_rcvspk=0xffffff800854fd44
+aw87339_audio_off=0xffffff800854ff24
+aw87339_i2c_probe_main=0xffffff800855026c
+aw87339_audio_kspk_receiver=0xffffff8008551300
+aw87339_audio_drcv_receiver=0xffffff80085513bc
+aw87339_audio_abrcv_receiver=0xffffff8008551a84
+aw87339_audio_rcvspk_receiver=0xffffff8008551c64
+aw87339_audio_off_receiver=0xffffff80085518f0
+aw87339_i2c_probe_receiver=0xffffff8008550f64
+select_mode_store=0xffffff80087b6b34
+hook_spk_aw87xx=0xffffff80087b6c4c
+hook_rcv_switch_ctrl=0xffffff80087b6e00
+sprd_asoc_card_parse_ext_hook=0xffffff80087b6f1c
+
+[instruction_comparison]
+main_range=0xffffff800854e918..0xffffff80085504cc (1773 instructions both; after masking adrp/add data-pointer immediates and branch targets: 0 mismatches)
+receiver_range=0xffffff80085504cc..0xffffff8008552040 (1757 instructions both; normalized mismatches: 0)
+hook_range=0xffffff80087b6900..0xffffff80087b73ec (699 instructions both; normalized mismatches: 0)
+examples_of_raw_differences: only adrp/add rodata/data pointer immediates (e.g. 251 add x20,x1,#0x918 vs 12117 add x20,x1,#0x888), call targets identical
+normalize_script=scripts/norm_disasm_diff.py
+
+[rodata_tables]
+default_tables_va=0xffffff8008a1f970..0xffffff8008a1fa50
+sha256_251=49e77ed83af59a4a8e965002790db65a9e4b7324c0630f5d0d7b1e759c5b4b73
+sha256_12117=49e77ed83af59a4a8e965002790db65a9e4b7324c0630f5d0d7b1e759c5b4b73
+identical=true (kspk 39 0e a3 06 05 10 09 52 06 08 96; drcv 39 0a ab 06 05 00 0f 52 09 08 97; abrcv 39 0a af 06 05 00 0f 52 09 08 97; rcvspk 39 0e b3 06 05 00 07 52 06 08 96)
+
+[boundary]
+Static instruction-level comparison only; no runtime test, no source provenance proof; E-010 code was reconstructed from stock 251 (this shows same instruction-level logic in 12117).
+12117 main/receiver/hook function bodies differ only by relocated data/rodata pointer immediates; all call/branch targets and control flow match.

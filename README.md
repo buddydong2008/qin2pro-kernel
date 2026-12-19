@@ -3,24 +3,24 @@
 > 工程规范：[AGENTS.md](AGENTS.md)（v1.0，原件 sha256 `f5568fa2c9a406f66f4b407435996813f6888279e45ac8528d0c9b9fb0a2e5f2`，218 行，未改动）。
 > 本文件 = 项目现状 / 目标 / 入口 / 下一步；每次实质进展同步更新。
 > 仓库：https://github.com/buddydong2008/qin2pro-kernel （main）。研究/文档在 main；内核实验改动走独立工作分支。
-> 最近更新：2026-12-19 E-010（按 stock 251 反汇编还原 AW87339 主/副驱动与 SPRD board hook 并构建：GCC 4.9、0 warning、Image 17,304,800 B sha `a9e0c502…`；仅构建/静态，未运行/未启动/未刷写）。此前 E-008 完成 Qin 板级 DTS/DTBO 语义重建、FTS V3 bringup 构建与 unsigned boot.img 静态封装；E-009 完成 AW87339 主驱动候选构建与设备双驱动 sysfs 只读观测。证据：research/NOTES-010.md、research/evidence/2026-12-19/e010_*、logs/E-010/；此前笔记见 research/NOTES-009.md、NOTES-008.md。
+> 最近更新：2026-12-19 E-011（stock 12117 与 251 的 AW87339 主/副驱动与 SPRD board hook 函数级反汇编对照：main 1773、receiver 1757、hook 699 条指令归一化差异 0，默认表 sha `49e77ed8…` 相同；仅静态，未运行/未启动/未刷写）。此前 E-010 按 stock 251 反汇编还原主/副驱动与 board hook 并构建（Image 17,304,800 B sha `a9e0c502…`）；E-008 完成 Qin 板级 DTS/DTBO 与 FTS V3 构建、unsigned boot.img 静态封装；E-009 完成 AW87339 主驱动候选构建与设备双驱动 sysfs 只读观测。证据：research/NOTES-011.md、research/evidence/2026-12-19/e011_*；此前见 research/NOTES-010.md、e010_*、logs/E-010/、NOTES-009.md、NOTES-008.md。
 
-## 当前阶段（2026-12-19 E-010 后）
+## 当前阶段（2026-12-19 E-011 后）
 
 | 阶段 | 状态 | 摘要 |
 |---|---|---|
 | P0 材料与恢复链 | **进行中** | 实机只读采集完成（曾通过 Pi USB `adb -d`）：uname 4.4.147 #2、/proc/config.gz、DTB/DTBO/runtime FDT、kallsyms、分区表、pstore、U-Boot log；2026-12-19 已修复 Pi 的无线 ADB（ASUS Wi-Fi 重连后 0% loss，USB 线可拔下；具体地址与设备标识不入库）。原厂 Android 9 内容两套：① PAC v1.1.8 = Qin build 251（2020-11-06，system 4GB，E-004）；② q2p 国际版包 = SPRD build 12117（2020-03-23，system 3GB，E-005），与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（vendor 仅用户改动）。E-006：两包 11/11 chain 公钥与子镜像内嵌公钥一致；full-chain 在 l_modem 因 digest mismatch 中止，OEM 根未锚定；包内 ResearchDownload.ini 保存 Repartition=1/EraseAll=0/SaveToLocalFlag=0，XML IMEI BackupFlag use=0，exe 警告未备份 IMEI 将被擦除，eMMC/重分区字串存在；运行/反汇编未验证。两套构建不能混用，整包写入/重分区/NV 行为未确认；IMEI 风险未证实；恢复链、冷启动 dmesg 仍缺；无写实机授权 |
 | P1 源码寻访与基线评分 | **条件性通过** | 基线固定：Hadenix 4.4.147 @02656cbf（`C:/Users/drq-b/dsh/qin2pro-kernel-tree`，56050 files）。E-003 证据：config 与 A1_EU enabled 差 3/26；符号命中 DSI 188/206、ADF 86/217、fan54015 26/42、focaltech 75/239；adaptive-ts 0/125。E-007 补充：设备 /proc/config.gz 与两版原厂 boot 内嵌 IKCONFIG 完全一致（C-034，sha `d5cd8a5c…`）。适配缺口：触摸符号映射、aw87339 缺失、设备 DTB 需作板级源、ZTE 专属项剔除。见 research/BASELINE.md |
-| P2 可重复构建 | **进行中（构建/静态主要项通过，待审计；未启动）** | 在 E-007 可构造 Image+2 模块、E-008 Qin DTS/DTBO 语义 0 diff + FTS V3 构建 + unsigned boot.img、E-009 AW87339 主驱动候选（Image `5da4d8bc…`）基础上，E-010 按 stock 251 反汇编重写主驱动、新增 `aw87339_pa_receiver` 实例并还原 SPRD board hook（`select_mode_store`/`hook_spk_aw87xx`/`hook_rcv_switch_ctrl` 直接调用 AW87339，ready=0 走 GPIO 55 fallback），并在 `sprd-headset-sc2721.c` 导出 `sprd_headset_get_status()`；GCC 4.9 `BUILD_RC=0`、0 warning/error，Image 17,304,800 B sha `a9e0c502…`、Image.gz 6,997,906 B sha `52bd4626…`，resolved config 与 E-009 完全一致（3314/1194）；vmlinux 双驱动符号、双 initcall、hook 与 getter 均在，无 `ats_probe`。**未运行/未启动/未刷写；运行时/12117 函数级对照未做**。 |
+| P2 可重复构建 | **进行中（构建/静态主要项通过，待审计；未启动）** | 在 E-007 可构造 Image+2 模块、E-008 Qin DTS/DTBO 语义 0 diff + FTS V3 构建 + unsigned boot.img、E-009 AW87339 主驱动候选（Image `5da4d8bc…`）基础上，E-010 按 stock 251 反汇编重写主驱动、新增 `aw87339_pa_receiver` 实例并还原 SPRD board hook（`select_mode_store`/`hook_spk_aw87xx`/`hook_rcv_switch_ctrl` 直接调用 AW87339，ready=0 走 GPIO 55 fallback），并在 `sprd-headset-sc2721.c` 导出 `sprd_headset_get_status()`；GCC 4.9 `BUILD_RC=0`、0 warning/error，Image 17,304,800 B sha `a9e0c502…`、Image.gz 6,997,906 B sha `52bd4626…`，resolved config 与 E-009 完全一致（3314/1194）；vmlinux 双驱动符号、双 initcall、hook 与 getter 均在，无 `ats_probe`。**未运行/未启动/未刷写；E-011 已完成 12117 与 251 函数级指令等价静态对照（main 1773/receiver 1757/hook 699 条归一化差异 0）**。 |
 | P3 最小启动 | 未开始 | 需用户明确授权与恢复链确认；禁止在无授权/无恢复链时写实机/重启。现机无线 ADB 已持久化（重启后可用），E-010 未操作设备 |
-| P4 子系统恢复 | 预研（无实机写） | E-010 已按 stock 251 反汇编静态重建主/副驱动与 board hook 并构建（H-020 静态确认；H-021 部分支持/OPEN）；运行时音频/I2C/GPIO/缺固件行为、12117 函数级对照与触摸运行时验证均 NOT_TESTED；仍需 P3 启动与授权后 P4 实测 |
+| P4 子系统恢复 | 预研（无实机写） | E-010 已按 stock 251 反汇编静态重建主/副驱动与 board hook 并构建（H-020 静态确认；H-021 部分支持/OPEN）；运行时音频/I2C/GPIO/缺固件行为与触摸运行时验证均 NOT_TESTED；12117 函数级对照已静态完成（E-011，H-022）；仍需 P3 启动与授权后 P4 实测 |
 | P5 集成交付 | 未开始 | — |
 
 ## 目录
-- `research/`：DEVICE / CLAIMS（C-001..C-046）/ BASELINE / MANIFEST / HYPOTHESES（H-001..H-021）/ NOTES-001..010 / LANDMINES / evidence/2026-12-19/（含 SHA256SUMS、e007_*、e008_*、e009_*、e010_*）
+- `research/`：DEVICE / CLAIMS（C-001..C-047）/ BASELINE / MANIFEST / HYPOTHESES（H-001..H-022）/ NOTES-001..011 / LANDMINES / evidence/2026-12-19/（含 SHA256SUMS、e007_*、e008_*、e009_*、e010_*、e011_*）
 - `device/dts/`：sp9863a-1h10-qin2pro-native.dts、sp9863a-1h10-qin2pro-overlay.dts（设备 DT 语义重建源）
 - `kernel/`：BASE.txt、configs/qin2pro-device-4.4.147.config、configs/qin2pro_stock_defconfig（与设备 config 同哈希）、configs/qin2pro_bringup_defconfig（FTS V3 bringup）、configs/qin2pro_aw87339_defconfig（+AW87339）、patches/0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch、patches/0002-sound-soc-codecs-add-aw87339-driver.patch、patches/0003-e010-aw87339-receiver-and-board-hook.patch
-- `scripts/`：bootimg_inspect.py、capture-device.sh、diff_configs.py、config_diff.py、symcmp.py、avb_inspect.py、avb_chain_check.py、kernel_image_check.py、dts_diff.py（FDT 语义差分）、pack_bootimg_qin.py（stock header 静态封装 unsigned boot.img）
+- `scripts/`：bootimg_inspect.py、capture-device.sh、diff_configs.py、config_diff.py、symcmp.py、avb_inspect.py、avb_chain_check.py、kernel_image_check.py、dts_diff.py（FDT 语义差分）、pack_bootimg_qin.py（stock header 静态封装 unsigned boot.img）、norm_disasm_diff.py（反汇编归一化比较）
 - `logs/E-007/`、`logs/E-008/`、`logs/E-009/`、`logs/E-010/`：脱敏构建日志/配置差异/工具链记录（完整命令与哈希见 MANIFEST §4c/§4d/§4e/§4f）
 - `AUDIT.md`：独立审计入口（本仓库根）
 - 本地私有材料（不入库）：`C:/Users/drq-b/dsh/qin2pro-local/`（PAC 提取物、q2small 备份、设备日志、work/dts、E-007/artifacts、E-008/{artifacts,config,boot}、E-009/{artifacts,logs}、E-010/{artifacts,logs}）；Pi `/home/pi/spd-tools/qin2pro/`、`/home/pi/spd-tools/q2p-intl/`（q2p 国际版解包）、`/home/pi/spd-tools/q2p国际版系统.zip`
@@ -35,7 +35,7 @@
 1. **Agent（P2/P4 离线推进，无需实机）**：
    - E-010 已入库：read `research/NOTES-010.md`、`logs/E-010/`、`research/evidence/2026-12-19/e010_*`、`kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch`；
    - 审计方核对 E-010：stock 251 反汇编还原的 main/receiver probe、两种 ready flag、hook 映射/GPIO fallback、headset 状态 getter、`set_update` 固件请求与缺固件边界；更新 AUDIT.md；
-   - 继续 12117 与 251 的函数级反汇编对照（目前 12117 仅 strings 一致）；核对 stock 剩余 hook/DT 属性与板级音频调用链；
+   - E-011 已入库：read `research/NOTES-011.md`、`research/evidence/2026-12-19/e011_stock_12117_vs_251.txt`、`scripts/norm_disasm_diff.py`；12117 与 251 三区间指令等价，仅 rodata/data 重定位差异；核对 stock 剩余 hook/DT 属性与板级音频调用链；
    - 触摸运行时验证（H-010）：需 P3/P4 授权后验证 probe/IRQ/坐标/fwupgrade；当前仅静态/构建证据；
    - boot.img 签名/AVB 边界（stock id 算法 UNKNOWN、unsigned 无 footer）与 P3 最小启动方案（待恢复链确认与用户授权）；**不刷写**。
 2. **用户（P0/P3）**：当前无需设备操作；Qin 无线 ADB 已持久化（重启后 TCP 5555 可用）。P3 最小启动前需确认恢复链（原厂 boot/recovery 可回退、PAC 工具与 NV 保全）并给出明确写/重启授权；现有设备 NV 备份请勿删除（IMEI 风险线索）。

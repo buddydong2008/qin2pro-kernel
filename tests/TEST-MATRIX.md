@@ -1,6 +1,6 @@
 # TEST-MATRIX.md — 测试矩阵
 
-状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建（仍无实机写/启动授权）。
+状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）。
 
 | 项 | 判据 | 状态 |
 |---|---|---|
@@ -15,6 +15,7 @@
 | unsigned boot.img 静态封装 | 模板 header v1/page 2048/1648；仅 kernel_size 变；载荷一致；无 AVB footer | PASS（静态；E-008：36,700,160 B sha 20a3b350…；stock id 保留，AVB 签名/启动 NOT_TESTED；C-040） |
 | aw87339 音频 PA 主驱动 | 源码/符号/DT 节点匹配并可编译 | PASS（构建/静态；E-009：MTK 4.14 v1.3.2 候选入树，GCC 4.9 0 warning，Image 5da4d8bc…，主驱动符号全套；设备 5-0059 已绑定 aw87339_pa；运行时/固件 NOT_TESTED；C-041/C-042） |
 | aw87339 副驱动/board hook（静态重建） | 按 stock 反汇编还原 receiver 与 board hook，构建符号齐全且配置不漂移 | PASS（构建/静态；E-010：Image 17,304,800 B sha `a9e0c502…`，0 warning；receiver 5 函数/双 ready flag/双 initcall/hook 符号存在；config 与 E-009 一致；C-044/C-045） |
+| stock 12117/251 AW87339+hook 反汇编对照 | 三区间指令级语义等价，默认表/关键字符串一致 | PASS（静态；E-011：main 1773/receiver 1757/hook 699 条，归一化差异 0；默认表 sha `49e77ed8…`；C-047/H-022） |
 | aw87339 音频运行时（P4） | 实机 probe/GPIO/I2C/固件加载/扬声器与听筒实际通路 | NOT_TESTED（E-010 仅静态反汇编+构建；/vendor/firmware 无 aw87339 文件；H-021 OPEN） |
 | 原厂/设备/实验 IKCONFIG 对照 | 三处配置文本一致 | PASS（E-007：PAC 251、国际版 12117、设备 /proc/config.gz 文本 sha `d5cd8a5c…` 一致；gzip `aaec4b21…`） |
 | 自编内核启动（P3） | 自编译 Image + 原厂 ramdisk/DTB 启动，dmesg/ADB 可取 | NOT_TESTED |

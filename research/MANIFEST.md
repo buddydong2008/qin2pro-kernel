@@ -239,7 +239,17 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - 入库日志：`logs/E-010/` 11 文件 + SHA256SUMS：`build-env.txt` cc9209db…、`build-image-final.log` bce381c7…、`build-image.log` b4f78961…、`build-localversion.log` 98b3a65a…、`build-modules.log` db186f7e…、`defconfig.log` 7ec947a6…、`kernel-release.txt` 9dc2bc9a…、`key-symbols.txt` edc2fe4c…、`modules-list.txt` 2669806e…、`olddefconfig.log` a32f1053…、`qin2pro_e010_resolved.config` 2758461e…。
 - 私有产物（不入公库；`C:/Users/drq-b/dsh/qin2pro-local/E-010/`）：`artifacts/Image` 17,304,800 B `a9e0c502…`、`artifacts/Image.gz` 6,997,906 B `52bd4626…`、`artifacts/leds-sprd-bltc-rgb.ko` `8d60495a…`、`artifacts/sprd_vibrator.ko` `f0bf5abe…`；`E-010/E-010/` 为 VM `/tmp/qin_e010_out.tgz`（sha `64e6c902…`）解包；VM `/home/drq-b/projects/qin2pro/out/E-010/` 与 `build-e010`。
 - 源码修改（2026-12-19 内核树，未提交）：`sound/soc/codecs/aw87339_audio.c`（581 行，sha `58befcec…`）、`aw87339_audio.h`（100 行，sha `ccdb2a88…`）、`aw87339_audio_receiver.c`（547 行，sha `86c26dbc…`）、`sprd-asoc-card-utils-hook.c`（433 行，sha `442ed377…`）、`sprd-headset-sc2721.c`（2647 行，sha `7444a437…`）、`Kconfig`/`Makefile`。
-- 边界：静态反汇编（仅 stock 251）+ 构建/符号 + 配置一致；未运行、未启动、未刷写、未测音频/GPIO/I2C/固件；12117 未函数级反汇编。
+- 边界：静态反汇编（仅 stock 251）+ 构建/符号 + 配置一致；未运行、未启动、未刷写、未测音频/GPIO/I2C/固件；12117 函数级对照见 E-011 §4g（静态指令等价）。
+
+## 4g. E-011（2026-12-19，stock 12117 vs 251 AW87339/hook 函数级反汇编对照；仅静态）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-011.md` | 6,317 | `e971bcc374d05a75386daf57334ac7323eda4bd2ae3560ae478705f4d06c0d7e` | E-011 实验记录（PASS 静态指令级等价；runtime NOT_TESTED） |
+| `research/evidence/2026-12-19/e011_stock_12117_vs_251.txt` | — | `1f8219b98a56d28db99a1520fbe4bf5c9eb3f42abd189abfa98032400895d5d0` | 12117 符号恢复 + 三区间归一化比较结果 + 默认表哈希（evidence SHA256SUMS 已更新） |
+| `scripts/norm_disasm_diff.py` | — | `7a8d99b19bdab46baf5bc163a52938a60bcba8bf939e40055457f3fb32235005` | 归一化比较脚本（屏蔽数据指针/分支地址，输出 mismatch 计数） |
+
+- 原始输入（不入公库）：`qin2pro-local/work/intl-boot/kernel` sha `9b3e411b…`、`boot_pac/kernel` sha `2f176076…`；`stock_12117_vmlinux.elf`（19,019,574 B，vmlinux-to-elf 1.4.0 恢复 37,679 symbols，base `0xffffff8008080000`，kallsyms_names 偏移 `0xa5c700`）；Pi `/home/pi/qin-re/stock_12117_vmlinux.nm` 37,678 行；原始 dis 在 `qin2pro-local/work/e010_cmp/`（6 个 .dis）。
+- 边界：仅自选三区间静态指令比较 + 默认表 rodata 相等；未运行、未启动、未刷写；12117/251 其余区域未逐一比对（2933 个 4K 页不同）。
 
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
