@@ -212,3 +212,18 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：`research/evidence/2026-12-19/e008_boot_img_pack.txt`、`e008_boot_img_inspect.txt`、`e008_boot_img_avb_inspect.txt`、`scripts/pack_bootimg_qin.py`、`research/NOTES-008.md` §3；私有产物 `qin2pro-local/E-008/boot/boot-qin2pro-e008-unsigned.img`（不入库）。
 - 反证/局限：stock header id 不等于试算的 sha1(kernel) 等常见约定，vendor 算法 UNKNOWN，打包器保留 stock id；输出无 AVB footer，不能通过 stock vbmeta 验证；bootloader 是否接受 unsigned header/固定 id、能否启动均未验证；未刷写/未重启实机。
 - 反证/影响：本轮未做逐行编译级证明该符号不影响运行时，但其为唯一 enabled 配置差异，后续若出现 SELinux policy 相关异常需优先对照；构建采用原厂 config 拷贝（`kernel/configs/qin2pro_stock_defconfig`，与设备 config 同 sha `d5cd8a5c…`）。
+
+## C-041 [CONFIRMED（仅构建/静态）] AW87339 v1.3.2 主驱动候选在 4.4.147 树上构建通过，配置仅新增 SND_SOC_AW87339=y
+- 主张：将 MTK 4.14 公开源 AWINIC AW87339 v1.3.2 驱动（兼容 `awinic,aw87339_pa`）加入 Hadenix 4.4.147 树，以 `qin2pro_aw87339_defconfig`（bringup + `CONFIG_SND_SOC_AW87339=y`）构建：exit 0、0 warning/error；Image 17,288,160 B sha256 `5da4d8bcd42053009bbfb7587396ecb7129c766fa06719c21d21ead59b7957e1`、Image.gz 6,995,915 B sha256 `81f726a1662adbab533a905294527d4b3287dbfb4579e90bddc62438974c1fbb`；resolved 配置 3314 项/1194 enabled，比 E-008 bringup（3313/1193）仅新增 `CONFIG_SND_SOC_AW87339=y`；符号表含候选主驱动全部 `aw87339_*` 函数，不含 `*_receiver`。
+- 证据：`kernel/patches/0002-sound-soc-codecs-add-aw87339-driver.patch`、`kernel/configs/qin2pro_aw87339_defconfig`、`logs/E-009/qin2pro_aw87339_resolved.config`、`logs/E-009/kernel-symbols.txt`、`research/evidence/2026-12-19/e009_build_summary.txt`、`e009_image_check.txt`、`e009_config_diff.txt`、`research/NOTES-009.md`。
+- 反证/局限：仅构建/静态；未运行、未验证 probe/音频/固件加载；设备 /vendor/firmware 无 aw87339 文件，缺固件回退行为 NOT_TESTED；代码风格/ABI 依赖以及 MTK 固件路径在 SPRD 运行时兼容性 UNKNOWN。
+
+## C-042 [OBSERVED] 设备 i2c 5-0059/5-0058 分别绑定 aw87339_pa 与 aw87339_pa_receiver，双驱动已 probe 且 sysfs 属性与候选一致
+- 主张：设备只读 sysfs 显示 5-0059 驱动 `aw87339_pa`、5-0058 驱动 `aw87339_pa_receiver`；两者属性集 driver/hwen/modalias/mode/name/of_node/power/reg/subsystem/uevent/update；hwen=0，reg 0x00..0x0a 均 0xfb；`/sys/kernel/extpa/select_mode`=0；`/vendor/firmware` 无 aw87339 文件，dmesg grep aw87339 空。
+- 证据：`research/evidence/2026-12-19/e009_device_aw87339_sysfs.txt`、`research/evidence/2026-12-19/e009_kernel_symbols.txt`（设备 kallsyms 摘录）、`research/NOTES-009.md` §2。
+- 反证/局限：只读观测，不代表音频功能正常；设备当前内核为原厂 4.4.147（vendored build 12117）；无法从 sysfs 判断驱动二进制是内置还是模块，也不证明候选驱动可运行。
+
+## C-043 [OBSERVED] 原厂 251/12117 内核含 SPRD board AW87339 hook/receiver 字符串；公开源精确检索未找到 receiver/board hook 实现
+- 主张：国内 PAC `boot_pac/kernel`（sha `2f176076…`）与国际版 `intl-boot/kernel`（sha `9b3e411b…`）均含 52 条 AW87339/extpa 字符串，包括 `[ASoC:BOARD] select_mode=%d headset_status=%d left_pa_status=%d`、`aw87339_l/r spk on/off`、`aw87339 id=%d spk_on=%d`、`aw87339_l receiver on/off` 与 `aw87339_audio_*_receiver`；设备 kallsyms 有 `sprd_asoc_ext_hook_register/unregister`、`sprd_asoc_card_parse_ext_hook`、`hook_spk_aw87xx`、`board_ext_hook.part.5`。GitHub/Sourcegraph 对 `aw87339_pa_receiver`、`aw87339_audio_*_receiver`、`aw87339_l receiver on`、`left_pa_status` 等精确检索 0 命中；Hadenix 4.4.147 `sprd-asoc-card-utils-hook.c` 仅 GPIO 脉冲 `hook_spk_aw87xx`，不含直接 AW87339 调用。
+- 证据：`research/evidence/2026-12-19/e009_stock_aw87339_strings.txt`、`research/NOTES-009.md` §3/§4、`research/LANDMINES.md` 第 44–48 条。
+- 反证/局限：仅 strings 与公开检索，未反汇编 stock 函数调用点、未确认 stock 是否使用其他未公开源码；H-020/H-021 仍 OPEN，不写成已证实运行时缺陷。

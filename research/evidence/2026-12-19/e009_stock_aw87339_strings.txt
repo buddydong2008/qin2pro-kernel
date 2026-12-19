@@ -1,0 +1,60 @@
+# AW87339/extpa strings in original kernel binaries (ASCII scan)
+# method: local binaries, printable ASCII runs >=4 bytes matched with /aw87339|awinic|extpa|select_mode|hwen|aw87xx/i
+domestic_build251_sha256: 2f176076402168ddde41a9947aad40696ae4c68b6e40c1f3e233121878b41a2a
+intl_build12117_sha256: 9b3e411b5f2ffeac44c3dc0b6d8f27593742c6df6bbf6834a2b9491bd4b0ddfb
+domestic_unique=52 intl_unique=52 common=52
+sets_identical=true
+
+
+%s: aw87339_read_chipid failed ret=%d
+3%s: aw87339 chipid=0x%x
+3%s: aw87339 chipid=0x%x error
+6%s: aw87339 chipid=0x%x
+6%s: aw87339 chipid=0x%x error
+6[ASoC:BOARD] aw87339 id=%d spk_on=%d
+6[ASoC:BOARD] aw87339_l receiver off
+6[ASoC:BOARD] aw87339_l receiver on
+6[ASoC:BOARD] aw87339_l spk off
+6[ASoC:BOARD] aw87339_l spk on 
+6[ASoC:BOARD] aw87339_r spk off
+6[ASoC:BOARD] aw87339_r spk on
+6[ASoC:BOARD] select_mode=%d headset_status=%d left_pa_status=%d
+Taw87339
+Taw87339_
+Taw87339_au
+Taw87339_h
+Taw87339_hw
+Taw87339_ksp
+Taw87339_rcvsp
+aw87339_abrcv.bin
+aw87339_abrcv_cfg_loaded
+aw87339_audio_drcv_receiver
+aw87339_audio_kspk_receiver
+aw87339_audio_off_receiver
+aw87339_drcv.bin
+aw87339_drcv_cfg_loaded
+aw87339_hw_off
+aw87339_hw_on
+aw87339_hw_reset
+aw87339_i2c_probe
+aw87339_kspk.bin
+aw87339_kspk_cfg_loaded
+aw87339_pa
+aw87339_pa_exit
+aw87339_pa_init
+aw87339_pa_receiver
+aw87339_parse_dt
+aw87339_rcvspk.bin
+aw87339_rcvspk_cfg_loaded
+aw87339_read_chipid
+aw87339_rst
+aw87339_set_update
+aw87xx
+awinic,aw87339_pa
+awinic,aw87339_pa_receiver
+extpa
+hook_spk_aw87xx
+hwen
+hwen: %d
+select_mode
+select_mode_store

@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-19（E-008 后：Qin 板级 DTS/DTBO 语义 0 diff、FTS V3 bringup 构建、unsigned boot.img 静态封装；E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-19（E-009 后：AW87339 v1.3.2 主驱动候选入树构建 0 warning、设备双驱动 sysfs 只读观测、stock board hook/receiver 字符串线索；E-008/E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -196,11 +196,34 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - VM 产物：`$PROJECT_OUT/E-008/{qin_native.dtb,qin_overlay.dtbo,qin_merged.dtb}`（sha 570e2add…/6704c44d…/7a82b573…，见 `logs/E-008/SHA256SUMS.qin`）、`build-gcc49` 与 `build-bringup` 输出目录、`touch-symbols.txt`。
 - 注意：`e008_boot_img_*` 为私有 unsigned 镜像的静态证据，非可刷签名镜像；AVB/签名与 bootloader 接受条件 UNKNOWN。
 
+## 4e. E-009（2026-12-19，AW87339 驱动候选构建与设备只读观测）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---|---|---|
+| `kernel/configs/qin2pro_aw87339_defconfig` | — | `8a8a4a621b246b4fdd70b1cb7600f6730e3438973290e93be3cb4460125a1ce5` | qin2pro_bringup_defconfig + `CONFIG_SND_SOC_AW87339=y` |
+| `kernel/patches/0002-sound-soc-codecs-add-aw87339-driver.patch` | 143,175 | `cbc50e772fa9ff9635139f518db0df722ec600927d617b5f10801154b75eae4e` | 5321 行；候选 Kconfig/Makefile/aw87339_audio.c/.h + defconfig；树内 reverse check rc=0 |
+| `research/NOTES-009.md` | 11,333 | `79ba2afc3989ee81f37b4a2b56401932e0721e19df6bc3c46372750ae4afb809` | E-009 实验记录（PASS 构建/静态；运行时 NOT_TESTED） |
+| `logs/E-009/SHA256SUMS` | — | `fb24564d2cee517e8ae0a3f6c8f549363bf6afa3210ef2afd341ada28aa391e9` | logs/E-009 11 文件清单（sha256sum -c OK） |
+
+- 候选源（公开）：Hadenix/kernel_umidigi_f2_mt6771_4.14 branch 4.14 commit `59170190293b7f56a81723edeb9357c232e809de`，`sound/soc/codecs/aw87339_audio.c` blob `b3712d887fde284ad0a03104f844998e9b1799d2`；下载件 sha `c802faea91635ea30be7500497dca6434fe67f107c3b2a0310a90d9d5a05517e`（23,823 B，v1.3.2，GPLv2，compatible `awinic,aw87339_pa`）；header `aw87339_audio.h` sha `ec938e60a9e801ac67e2f0dfbcabfa47b5bedfc98570e92388d0462e4cfcaf77`（3,800 B）。原文未入库，补丁中以 diff 形式归档；来源 URL：https://github.com/Hadenix/kernel_umidigi_f2_mt6771_4.14/blob/4.14/sound/soc/codecs/aw87339_audio.c 。
+- 证据文本（`research/evidence/2026-12-19/`，已追加至同目录 SHA256SUMS；该 SHA256SUMS sha `ff8ad047…`，sha256sum -c OK）：
+| 文件 | 内容 | 大小 (B) | SHA-256 |
+|---|---|---|---|
+| `e009_build_summary.txt` | E-009 构建/静态摘要 | — | `fbda72a10e8f25805208b4315dbfb426c07f96808c0f74a02a51948786ecebeb` |
+| `e009_config_diff.txt` | bringup vs aw87339 resolved 配置差（仅新增 AW87339） | — | `b5c6e7996c543bf5250fad784c76cd6a6cd806fd63a0e253b41d0cf36e6b6aa2` |
+| `e009_device_aw87339_sysfs.txt` | 设备 5-0059/5-0058 只读 sysfs 观测 | — | `a3bb3eb46dbb36b83d562e252ab5de0cb5e8b4bd3f3f640e71ba359e5900cc07` |
+| `e009_image_check.txt` | Image ARM64 header/version/IKCONFIG 静态核验 | — | `9b9cab97944d9207fa63aac262e09c5e9d9dced55c3849b07e08ec50234cd6bb` |
+| `e009_kernel_symbols.txt` | E-009 vmlinux AW87339/FTS 符号检查（43 行） | — | `e7f3e2aae18ffa365deebfa63851aa10c583f8478c7045a833604bb8f8093e3a` |
+| `e009_stock_aw87339_strings.txt` | 原厂 251/12117 内核 AW87339/extpa 字符串（52 条）与公开检索零命中记录 | — | `0ac274fffab0491bb1e7ab357ca60c3aa4d9d5d766e7232ee6748e4dee66c982` |
+
+- 入库日志：`logs/E-009/` 含 11 文件 + SHA256SUMS：`build-aw87339.log` 5b736634…、`build-env.txt` 0b8eef89…、`build-imagegz.log` ce0a0ded…、`config-key.txt` b3ccabc1…、`defconfig.log` 94be22b2…、`image-sha.txt` 3ca6b3fd…、`imagegz-sha.txt` 163f64f2…、`kernel-symbols.txt` e7f3e2aa…、`olddefconfig.log` 63b3f323…、`qin2pro_aw87339_resolved.config` 2758461e…、`rc.txt` 7888f35c…。
+- 私有产物（不入公库；`C:/Users/drq-b/dsh/qin2pro-local/E-009/`）：`artifacts/Image` 17,288,160 B `5da4d8bc…`、`artifacts/Image.gz` 6,995,915 B `81f726a1…`；VM 产物 `/home/drq-b/projects/qin2pro/out/E-009/` 与 `build-aw87339`。
+- 边界：E-009 仅构建/静态与只读 sysfs；未启动、未刷写、未测音频/固件加载。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
 | 候选 A（Hadenix 4.4.147） | `C:/Users/drq-b/dsh/qin2pro-kernel-tree`（独立工作树，不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1） | 56050 | 工作树 942 MB / .git 159 MB |
-| 候选 A 云端构建工作树 | VM los-b1 `/home/drq-b/projects/qin2pro/src`（不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1）+ E-008 工作改动 | — | 936M；未跟踪 `qin2pro_stock_defconfig`/`qin2pro_bringup_defconfig`/Qin board DTS；E-008 改动 `sprd/Makefile`、`sprd/sharkl3.dtsi`（pwms 修正）；对应补丁见 §4d |
+| 候选 A 云端构建工作树 | VM los-b1 `/home/drq-b/projects/qin2pro/src`（不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1）+ E-008 工作改动 | — | 936M；未跟踪 `qin2pro_stock_defconfig`/`qin2pro_bringup_defconfig`/Qin board DTS；E-008 改动 `sprd/Makefile`、`sprd/sharkl3.dtsi`（pwms 修正）；对应补丁见 §4d；E-009 在同一源树加入 aw87339_audio.c/.h、Kconfig/Makefile 与 qin2pro_aw87339_defconfig（补丁 §4e） |
 | 工具链（云端） | VM los-b1 `/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9` | LineageOS commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc` | — | 74M；两包装脚本首行改 `#!/usr/bin/python3` |
 
 参考仓库（未克隆）：KevinXu07 kernel（4.14.199，@55ba83c0）、KevinXu07 device/vendor（lineage-19.1）、Kscope device（sunflowerleaf）、MotorolaMobilityLLC/kernel-sprd（R-11-release-RONS）。
@@ -211,7 +234,7 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | **PRESENT（内容，两套构建）** | ① PAC v1.1.8：Qin 2 Pro build 251（C-023，E-004）；② q2p 国际版包：SPRD build 12117（C-027，E-005），与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（C-028）。两套构建不同，不能混用；整包 eMMC 刷写/重分区/NV 行为未验证（C-026/C-029）；“DuoQin 官方国际版”来源未证明 |
 | 原厂冷启动 dmesg/串口/pstore | MISSING | 当前 /sys/fs/pstore 只有 804 B 历史尾部；dmesg 环缓冲仅 t≈13161 s 后；需用户授权后只读冷重启/串口抓取 |
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
-| aw87339 驱动源码 | MISSING | Hadenix 树缺失；E-008 静态确认设备 kallsyms 50 条 aw87339_* 符号与 DT 两节点；待检索其他 SPRD 树（H-009），P4 前必需 |
+| aw87339 驱动源码 | PARTIAL（E-009） | 主驱动候选：MTK 4.14 Hadenix aw87339_audio.c v1.3.2（compatible awinic,aw87339_pa）已编译入树，设备 5-0059 sysfs 匹配（C-041/C-042）；设备 5-0058 `aw87339_pa_receiver` 与 SPRD board hook（`[ASoC:BOARD]`、`aw87339_audio_*_receiver`）公开源未找到，待反汇编/源码（H-020/H-021）；/vendor/firmware 无 aw87339 文件，运行时未测 |
 | focaltech V2_2 vs V3 判定 | RESOLVED（V3；静态/构建，E-008） | kallsyms V3-only 符号（fts_crc16_calc_host/fts_ft8006p_*）+ bringup vmlinux 符号一致；运行时 probe/IRQ/坐标未测（H-010/C-039） |
 | boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer；stock header id 6ac71db7… 算法未知）；需签名材料/恢复链确认与授权实机验证（C-040） |
 | P3 最小启动/实机测试授权 | BLOCKED | 无写/重启/解锁授权；需用户明确授权与恢复链确认；当前无线 ADB 已持久化，E-008 未操作设备 |

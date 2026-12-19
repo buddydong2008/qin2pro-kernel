@@ -1,0 +1,13 @@
+bytes: 17288160
+sha256: 5da4d8bcd42053009bbfb7587396ecb7129c766fa06719c21d21ead59b7957e1
+arm64_magic_hex: 41524d64
+arm64_magic_ok: True
+text_offset: 524288
+header_image_size: 19329024
+flags: 10
+linux_version: Linux version 4.4.147 (<user>@los-b1) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Sat Dec 19 08:22:47 UTC 2026
+ikcfg_start: 9766656
+ikcfg_end: 9791345
+ikcfg_text_sha256: 2758461ee250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e
+ikcfg_gzip_sha256: dc28a82974451f7dc4e697cc46a65548ad9a91e2c71dbaef519052ff129ac885
+ikcfg_text_bytes: 109130

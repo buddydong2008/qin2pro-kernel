@@ -1,0 +1,69 @@
+# Read-only AW87339 sysfs snapshot on Qin 2 Pro (2026-12-19)
+# transport: Pi -> adb -s <QIN_WIRELESS_ADB> shell; values read via su -c (root).
+# No writes, no probe/bind/unbind, no reboot.
+
+### /sys/kernel/extpa/select_mode
+0
+
+### /sys/bus/i2c/devices/5-0059/driver
+../../../../../../../bus/i2c/drivers/aw87339_pa
+### /sys/bus/i2c/devices/5-0059/name
+aw87339_pa
+### /sys/bus/i2c/devices/5-0059 attributes
+driver hwen modalias mode name of_node power reg subsystem uevent update
+### 5-0059/hwen
+hwen: 0
+### 5-0059/update
+(empty)
+### 5-0059/mode (read shows available mode help, not current mode)
+0: off mode
+1: kspk mode
+2: drcv mode
+3: abrcv mode
+4: rcvspk mode
+### 5-0059/reg
+reg:0x00=0xfb
+reg:0x01=0xfb
+reg:0x02=0xfb
+reg:0x03=0xfb
+reg:0x04=0xfb
+reg:0x05=0xfb
+reg:0x06=0xfb
+reg:0x07=0xfb
+reg:0x08=0xfb
+reg:0x09=0xfb
+reg:0x0a=0xfb
+
+### /sys/bus/i2c/devices/5-0058/driver
+../../../../../../../bus/i2c/drivers/aw87339_pa_receiver
+### /sys/bus/i2c/devices/5-0058/name
+aw87339_pa_receiver
+### /sys/bus/i2c/devices/5-0058 attributes
+driver hwen modalias mode name of_node power reg subsystem uevent update
+### 5-0058/hwen
+hwen: 0
+### 5-0058/update
+(empty)
+### 5-0058/mode (read shows available mode help, not current mode)
+0: off mode
+1: kspk mode
+2: drcv mode
+3: abrcv mode
+4: rcvspk mode
+### 5-0058/reg
+reg:0x00=0xfb
+reg:0x01=0xfb
+reg:0x02=0xfb
+reg:0x03=0xfb
+reg:0x04=0xfb
+reg:0x05=0xfb
+reg:0x06=0xfb
+reg:0x07=0xfb
+reg:0x08=0xfb
+reg:0x09=0xfb
+reg:0x0a=0xfb
+
+### /vendor/firmware aw87339 files
+NO_AW87339_FIRMWARE
+### dmesg grep aw87339
+(no matching lines)

@@ -1,0 +1,6 @@
+date=2026-12-19T08:20:12Z
+host=los-b1
+pwd=/home/drq-b/projects/qin2pro/src
+nproc=8
+make=GNU Make 4.3
+gcc=real-aarch64-linux-android-gcc (GCC) 4.9.x 20150123 (prerelease)

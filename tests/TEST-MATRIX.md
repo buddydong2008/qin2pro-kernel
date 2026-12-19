@@ -1,6 +1,6 @@
 # TEST-MATRIX.md — 测试矩阵
 
-状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项（仍无实机写/启动授权）。
+状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测（仍无实机写/启动授权）。
 
 | 项 | 判据 | 状态 |
 |---|---|---|
@@ -13,7 +13,8 @@
 | Qin overlay DTBO 语义对照 | 与设备 dev_dtbo.fdt real_diffs=0 | PASS（E-008：32 nodes/5 phandles/84 props/real_diffs=0；runtime 差异为 bootloader 动态数据；C-038） |
 | FTS V3 bringup 配置构建 | 关闭 adaptive、ZTE_TOUCHSCREEN+FTS_V3+firmware_default；V3-only 符号出现 | PASS（静态/构建；E-008：exit 0、0 warning、fts_crc16_calc_host/fts_ft8006p_* 有、ats_probe 无；运行时 NOT_TESTED；C-039） |
 | unsigned boot.img 静态封装 | 模板 header v1/page 2048/1648；仅 kernel_size 变；载荷一致；无 AVB footer | PASS（静态；E-008：36,700,160 B sha 20a3b350…；stock id 保留，AVB 签名/启动 NOT_TESTED；C-040） |
-| aw87339 音频 PA | 源码/符号/DT 节点匹配并可编译 | BLOCKED（Hadenix 无源码；设备 kallsyms 50 条符号与 DT 两节点；H-009） |
+| aw87339 音频 PA 主驱动 | 源码/符号/DT 节点匹配并可编译 | PASS（构建/静态；E-009：MTK 4.14 v1.3.2 候选入树，GCC 4.9 0 warning，Image 5da4d8bc…，主驱动符号全套；设备 5-0059 已绑定 aw87339_pa；运行时/固件 NOT_TESTED；C-041/C-042） |
+| aw87339 副驱动/board hook | receiver 驱动与 SPRD board hook 可取得/重建并验证音频路径 | NOT_TESTED（E-009：设备 5-0058 绑定 aw87339_pa_receiver，stock 内核含 board hook 日志与 receiver 符号；公开源 0 命中，未反汇编；H-020/H-021） |
 | 原厂/设备/实验 IKCONFIG 对照 | 三处配置文本一致 | PASS（E-007：PAC 251、国际版 12117、设备 /proc/config.gz 文本 sha `d5cd8a5c…` 一致；gzip `aaec4b21…`） |
 | 自编内核启动（P3） | 自编译 Image + 原厂 ramdisk/DTB 启动，dmesg/ADB 可取 | NOT_TESTED |
 | 存储/分区/USB/ADB | 挂载、读写、ADB 重连 | NOT_TESTED |

@@ -1,9 +1,9 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
-- 更新：2026-12-19（E-008：Qin2Pro 板级 DTS/DTBO 与设备原厂 DT 语义差分 0；FTS V3 bringup 配置构建 Image+2 模块 0 warning；unsigned boot.img 静态封装；E-007/E-006/E-005/E-004 结论保持）
+- 更新：2026-12-19（E-009：AW87339 v1.3.2 主驱动候选入树构建 0 warning；设备双驱动 sysfs 只读观测；原厂 board hook/receiver 字符串线索；E-008/E-007/E-006/E-005/E-004 结论保持）
 - 仓库：https://github.com/buddydong2008/qin2pro-kernel
-- 当前 HEAD：见 `git log -1`（E-008 提交；此前 70f60ff E-007、52d92be E-006、87971db E-005、51c465c E-004）。
-- 当前阶段：**P0 进行中（实机只读证据已取得；两套原厂 Android 9 内容经静态确认：国内 PAC build 251 + q2p 国际版 build 12117；E-006 已完成 AVB 链公钥比对与 ResearchDownload 静态分析：链内公钥 11/11 匹配、full-chain 止于 l_modem，工具配置/字串显示重分区+IMEI 备份风险组合但运行行为未确认；eMMC 整包写入/恢复链/NV 行为未确认）+ P1 条件性通过（候选 A 固定，需适配；E-008 完成 Qin DTS/DTBO 语义重建）+ P2 进行中（E-007 首次构建，E-008 完成 Qin DTS/DTBO、FTS V3 bringup 构建、unsigned boot.img 静态封装；均为构建/静态，未启动/未刷写）**；**有构建产物与日志（不入公库的大文件/私有产物见 MANIFEST）；无实机刷写、无设备写操作、未重启**。Qin 无线 ADB 已持久化（重启后可用，具体地址不入库）；当前未进行实机写入，无写授权。
+- 当前 HEAD：见 `git log -1`（E-009 提交；上一提交 `d1b6db6d9cebc4c0351a82369b03a108c1536be4` 为 E-008；此前 70f60ff E-007、52d92be E-006、87971db E-005、51c465c E-004）。
+- 当前阶段：**P0 进行中（实机只读证据已取得；两套原厂 Android 9 内容经静态确认：国内 PAC build 251 + q2p 国际版 build 12117；E-006 已完成 AVB 链公钥比对与 ResearchDownload 静态分析：链内公钥 11/11 匹配、full-chain 止于 l_modem，工具配置/字串显示重分区+IMEI 备份风险组合但运行行为未确认；eMMC 整包写入/恢复链/NV 行为未确认）+ P1 条件性通过（候选 A 固定，需适配；E-008 完成 Qin DTS/DTBO 语义重建）+ P2 进行中（E-007 首次构建，E-008 完成 Qin DTS/DTBO、FTS V3 bringup 构建、unsigned boot.img 静态封装；均为构建/静态，未启动/未刷写；E-009 构建 AW87339 主驱动候选，仍为构建/静态）**；**有构建产物与日志（不入公库的大文件/私有产物见 MANIFEST）；无实机刷写、无设备写操作、未重启**。Qin 无线 ADB 已持久化（重启后可用，具体地址不入库）；当前未进行实机写入，无写授权。
 
 ## 1. 本轮新事实（E-003，细节见 research/NOTES-003.md）
 1. 实机经 Pi 10.144.144.2 USB `adb -d` 在线：Qin 2 Pro s9863a1h10，4.4.147 build #2（Sat Nov 7 11:19:39 CST 2020，GCC 4.9.x），GSI Android 11 + Magisk 22，bootloader 真值 unlocked/orange（cmdline）。
@@ -54,10 +54,16 @@
 - **boot.img 静态封装**：模板 stock 国内 PAC `extracted/boot.img`（36,700,160 B，sha `ee2bd8c9…`；header v1/page 2048/header_size 1648；kernel raw ARM64 Image，非 gzip；ramdisk/second/recovery_dtbo=0；尾部 AVB footer）。`scripts/pack_bootimg_qin.py` 仅替换 kernel 并改 offset 8 的 `kernel_size`（17,357,464→17,287,520），输出 `boot-qin2pro-e008-unsigned.img` 36,700,160 B sha `20a3b350…`：header diff 仅 offset [8,9,10]、载荷哈希与 Image 相同、尾部 64 B 全零、avbtool kind None（无 AVB footer）。**异常**：stock header id `6ac71db7…` 不等于试算 sha1(kernel) 等约定，vendor id 算法 UNKNOWN，打包器保留 stock id；输出 unsigned，不能用 stock vbmeta 验证，bootloader 是否接受未测。
 - **边界**：全部构建/静态证据；无设备操作、无刷写/重启；未验证启动、触摸 probe/IRQ/坐标、aw87339、AVB 签名。P2 门槛待审计，P3/P4 NOT_TESTED。
 
+## 1f. E-009：AW87339 主驱动候选构建、设备双驱动观测与板级 hook 线索（详情见 research/NOTES-009.md；证据 e009_*、logs/E-009/）
+- **候选驱动**：目前唯一公开的同函数族源为 MTK 4.14 的 AWINIC AW87339 v1.3.2 驱动（Hadenix/kernel_umidigi_f2_mt6771_4.14@5917019，blob b3712d88…，compatible `awinic,aw87339_pa`）；设备主驱动 `aw87339_pa`（i2c 5-0059）的 kallsyms 函数集和 sysfs 属性集（hwen/reg/update/mode）与候选对应。将其加入 4.4.147 树并新增 `qin2pro_aw87339_defconfig`（bringup 配置 + `CONFIG_SND_SOC_AW87339=y`），GCC 4.9 构建 exit 0、0 warning；Image 17,288,160 B sha `5da4d8bc…`、Image.gz 6,995,915 B sha `81f726a1…`；resolved 配置 3314 项/1194 enabled，仅新增 AW87339 一项；符号含主驱动全套，不含 `_receiver` 函数。
+- **设备只读观测（不改设备）**：i2c 5-0059 绑定 `aw87339_pa`，5-0058 绑定 `aw87339_pa_receiver`；两者 hwen=0、reg 0x00..0x0a 均 0xfb；`/sys/kernel/extpa/select_mode`=0；`/vendor/firmware` 无 aw87339 文件，dmesg grep aw87339 为空。设备 stock kallsyms 同时含主/副两套函数，且原厂内核（国内 build 251 与国际版 build 12117）strings 均含 52 条 AW87339/extpa 相关串，包括 `[ASoC:BOARD] select_mode=%d headset_status=%d left_pa_status=%d`、`aw87339_l/r spk on/off`、`aw87339_l receiver on/off` 与 `aw87339_audio_*_receiver`；Hadenix 4.4.147 源码中的 `sprd-asoc-card-utils-hook.c` 仅有 GPIO 脉冲 `hook_spk_aw87xx`，不含这些调用与日志。
+- **公开源检索**：GitHub 精确代码搜索与 Sourcegraph 对 `aw87339_pa_receiver`、`aw87339_audio_off_receiver`、`aw87339_l receiver on`、`left_pa_status` 等均 0 命中（检索式与 URL 见 NOTES-009 §检索记录）。
+- **边界**：仅构建/静态与只读 sysfs；未运行候选驱动、未测音频、未反汇编 stock 函数调用点、未启动/未刷写；/vendor/firmware 缺固件时行为 NOT_TESTED（H-020/H-021 OPEN）。
+
 ## 2. 请审计方重点核对
 1. **基线判定**：以 E-003 证据把 Hadenix 4.4.147 固定为工作基线（P1 条件性通过）是否成立？是否有更接近 Qin 原厂的公开 4.4.147 树（DuoQin/Unisoc/ODM）被遗漏？
 2. **触摸符号矛盾（E-008 已给静态结论）**：设备原厂 config 的 TOUCHSCREEN_ADAPTIVE/_VENDOR_FOCALTECH 与运行内核实际 fts_ts 驱动不一致；E-008 依据 kallsyms V3-only 符号（fts_crc16_calc_host/fts_ft8006p_*）与 bringup vmlinux 符号判为 Hadenix focaltech_touch_v3，关闭 adaptive。请核对该判定是否成立、是否仍需反汇编/固件版本证据；运行时 probe/IRQ/坐标验证留待 P3/P4。
-3. **aw87339 驱动**：有哪些公开 SPRD 4.4/4.9 树可移植 aw87339（awinic,aw87339_pa）？P4 前是否可后置？
+3. **aw87339 驱动**：设备 `aw87339_pa` 与 `aw87339_pa_receiver` 两节点/两套 kallsyms 符号/双 sysfs 属性集已观测；候选 `Hadenix/kernel_umidigi_f2_mt6771_4.14@5917019:aw87339_audio.c` 与设备主驱动符号/属性集完全匹配（E-009 构建通过）；receiver 版与 SPRD 板级 hook（`[ASoC:BOARD]` 日志、`board_ext_hook`、`select_mode`、`hook_spk_aw87xx`）是否可从 stock 内核反汇编补齐，或存在可复用公开 SPRD 源码？设备 `/vendor/firmware` 无 aw87339 firmware 文件，运行时行为如何（H-020/H-021）？
 4. **DTS 输入（E-008 已落地）**：已按设备 DTB/DTBO 建立独立 Qin native/overlay DTS（不改 Hadenix 设备值），base/overlay 语义差分 0；请核对该输入是否可接受为 P2 板级输入、覆盖范围/补丁是否最小、runtime 动态差异解释是否恰当。
 5. **P0 缺口**：原厂 Android 9 固件（原厂 PAC/OTA/boot/recovery）如何取得与核验？在只有第三方 PAC + 实机 Magisk recovery boot 的情况下，最小启动实验（P3）前提是否足够？
 6. **kallsyms 比对局限**：KALLSYMS_ALL=n 下 symcmp 命中率解释是否合理？是否需要反汇编/`__ksymtab` 级证据区分 V2_2/V3 与 BSP 版本？
@@ -69,9 +75,11 @@
 12. **E-006 ResearchDownload 静态证据**：INI `Repartition=1`/`EraseAll=0`/`SaveToLocalFlag=0`、XML IMEI use=0、exe 警告字串是否足以提高“整包刷写擦除 IMEI”风险？还缺哪条最小证据可闭合（反汇编调用点、官方文档、受控机实验）？
 13. **E-007 构建与下一步**：E-007 以原厂 config 拷贝在 Hadenix 树上构建成功，olddefconfig 唯一 enabled 增量 `CONFIG_SECURITY_SELINUX_POLICYPROC=y`（原厂无此符号），此增量对后续启动/SELinux 是否应在本阶段关闭？GCC 4.9 预编译包装脚本仅改 shebang 是否可接受为固定工具链记录？E-008 已完成设备 DTB/DTBO 的独立 Qin DTS/overlay 重建、FTS V3 静态/构建判定与 unsigned boot.img 封装（见 1e 与第14条），请一并核对。
 14. **E-008 板级适配/触摸/boot 封装**：DTS 覆盖值是否全部来自设备（尤其 battery/lcd67191/lcd98814/sound/headset/aw3641 等）、pwms 修正到 `pwm@40260000` 是否合理？FTS V3-only 符号与 bringup 配置是否足以在静态层判定 V3（运行时仍需实测）？`kernel_size` 唯一 header 差异、无 AVB footer 的 unsigned boot.img 静态封装是否可接受为 P2 产物？stock header id `6ac71db7…`（不等于 sha1(kernel) 等）应如何解释，是否需要进一步分析 vendor boot header id 约定后才考虑 P3？
+15. **E-009 证据边界**：AW87339 候选驱动只完成编译与静态符号检查，未在设备运行；将设备 5-0059/5-0058 sysfs 已有驱动视为“原厂功能正常”之前需先确认是否加载的是原厂内核模块/内置；stock 内核 strings 定位到 board hook 字符串但未反汇编调用点，是否足以断言“仅补驱动不能恢复音频”请审计（当前表述为 H-020/H-021 待验证，不写已证实缺陷）。
 
 ## 3. 未决主张
 见 [research/CLAIMS.md](research/CLAIMS.md)：C-001..C-040（C-014 改为 REFUTED as stated；C-037 Qin DTB 语义 0 diff CONFIRMED；C-038 Qin overlay 语义 0 diff CONFIRMED；C-039 FTS V3 bringup 构建 CONFIRMED（静态）；C-040 unsigned boot.img 静态封装 CONFIRMED（静态）；C-023 国内 PAC 原厂构建 251 CONFIRMED；C-024 64GB eMMC 现网分区 CONFIRMED；C-025/C-026 工具 eMMC/重分区/NV 行为 UNKNOWN；C-027 q2p 国际版=build 12117 内容 CONFIRMED；C-028 设备 vendor/product 与 12117 一致 CONFIRMED；C-029 IMEI/NV 风险 UNKNOWN；C-030 l_modem hash mismatch 三处共有；C-031 完整 AVB 链 INCONCLUSIVE（OEM 根 UNKNOWN）；C-032 两包 11/11 chain 公钥匹配 CONFIRMED；C-033 ResearchDownload 静态配置/字串显示重分区+IMEI 风险组合，IMEI 因果 UNKNOWN；C-034 三处 IKCONFIG 完全一致 CONFIRMED；C-035 候选 A GCC 4.9 构建 Image+2 模块 CONFIRMED（仅构建/静态）；C-036 olddefconfig 唯一 enabled 增量 POLICYPROC OBSERVED；H-007 CONFIRMED（构建层面）；H-010 CONFIRMED（V3，静态/构建）；H-017/H-018 CONFIRMED（静态）；H-009/H-011/H-013/H-016 OPEN）。
+- E-009 更新：C-041..C-043；H-009 保持 OPEN（公开 MTK 4.14 主驱动候选编译通过，receiver/board hook 仍缺）；H-019..H-021 见 HYPOTHESES。
 
 ## 4. 已否证 / 降级
 - C-006：nos1609/qin2pro_devicetree_recovery 实为 Realme RMX3231/RMX3235。
@@ -89,11 +97,12 @@
 - 本仓库 HEAD + research/NOTES-003.md..research/NOTES-008.md、research/DEVICE.md、research/CLAIMS.md、research/MANIFEST.md、research/HYPOTHESES.md、research/LANDMINES.md、kernel/configs/qin2pro-device-4.4.147.config、kernel/configs/qin2pro_stock_defconfig、kernel/configs/qin2pro_bringup_defconfig、kernel/patches/0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch、device/dts/（两份 Qin DTS）、scripts/（含 avb_inspect.py、avb_chain_check.py、kernel_image_check.py、dts_diff.py、pack_bootimg_qin.py）、logs/E-007/ 与 logs/E-008/（脱敏构建日志/配置 diff/工具链记录）、research/evidence/2026-12-19/（含 SHA256SUMS 与新增 e008_*；此前 e007_*、 dev_*.dts、uboot_log、pstore、sizes、modules、input_devices、pac_identity_static.txt、q2p_intl_*、avb_chain_*、chain_*_verify.log、rd_* 保持）。
 - E-007 私有产物：本机 `qin2pro-local/E-007/artifacts/{Image,Image.gz,leds-sprd-bltc-rgb.ko,sprd_vibrator.ko}` 与 `E-007/config/{build-gcc49.config,embedded.config,compile.h}`（哈希见 MANIFEST §4c；不入公库）；云端源树/工具链/输出在 VM `/home/drq-b/projects/qin2pro/`。
 - E-008 私有产物：本机 `qin2pro-local/E-008/{artifacts,config,boot}`（Image、Image.gz、两模块、unsigned boot.img；哈希见 MANIFEST §4d）；VM `/home/drq-b/projects/qin2pro/out/E-008/` 与 `build-bringup`；公库不含二进制。
+- E-009 新增：`kernel/patches/0002-sound-soc-codecs-add-aw87339-driver.patch`、`kernel/configs/qin2pro_aw87339_defconfig`、`logs/E-009/`、`e009_*`、`NOTES-009.md`；私有产物 `qin2pro-local/E-009/{artifacts,logs}`（Image/Image.gz；哈希见 MANIFEST §4e）；VM `/home/drq-b/projects/qin2pro/out/E-009/` 与 `build-aw87339`。
 - E-004/E-005 私有原件的 SHA-256 见 MANIFEST.md §4/§4a（PAC、system/vendor/product/boot/recovery/dtb/dtbo/vbmeta/XML；q2p 国际版 ZIP/PAC/镜像；原件不入公库）。
 - 私有原件位置与哈希见 MANIFEST.md §4（不入公库，含 IMEI/MAC/serial）。
 - 已有 E-007/E-008 构建日志、Image/模块、Qin DTB/DTBO 与 unsigned boot.img 静态封装证据；尚无 recovery.img/签名 boot.img/启动日志。
 
 ## 6. 需要用户做什么
 - 原厂 Android 9 固件内容已具备两套（PAC build 251 E-004；q2p 国际版 build 12117 E-005）；无需再索取固件，但“DuoQin 官方国际版”来源证明与 ResearchDownload NV 行为如审计方有线索请指出。
-- 当前无需用户设备操作：Qin 2 Pro 无线 ADB 已持久化（重启后 TCP 5555 可用）；E-008 未操作设备。如后续需要冷启动 dmesg/串口日志或 P3 实机测试，需用户明确授权（默认只读规则下不擅自重启/写入）。
-- 恢复链确认前不刷写任何分区（本机无任何写授权；AGENTS 默认只读）；尤其 IMEI/NV 保全方案未验证前不整包刷写。P2 云构建已获用户授权并已使用（Windows gcloud，johnsmith 账号，E-007/E-008 成功）；P3 实机启动需用户明确授权与恢复链确认。
+- 当前无需用户设备操作：Qin 2 Pro 无线 ADB 已持久化（重启后 TCP 5555 可用）；E-009 仅只读 sysfs 查询、未操作设备。如后续需要冷启动 dmesg/串口日志或 P3 实机测试，需用户明确授权（默认只读规则下不擅自重启/写入）。
+- 恢复链确认前不刷写任何分区（本机无任何写授权；AGENTS 默认只读）；尤其 IMEI/NV 保全方案未验证前不整包刷写。P2 云构建已获用户授权并已使用（Windows gcloud，johnsmith 账号，E-007/E-008/E-009 成功）；P3 实机启动需用户明确授权与恢复链确认。

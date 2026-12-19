@@ -1,0 +1,6 @@
+A=logs/E-008/qin2pro_bringup_resolved.config: entries=3313 enabled=1193
+B=qin2pro_aw87339_resolved.config: entries=3314 enabled=1194
+both value-mismatch: 0
+only in A (enabled in A: 0): 0
+only in B (enabled in B: 1): 1
+  CONFIG_SND_SOC_AW87339=y
