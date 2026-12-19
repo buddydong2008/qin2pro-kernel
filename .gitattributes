@@ -1,0 +1,9 @@
+# E-013: keep patch series byte-exact LF across checkouts (Windows core.autocrlf=true
+# would otherwise convert patch text to CRLF in the working tree and break git apply).
+kernel/patches/*.patch -text
+
+# Build/device scripts and source DTS stay LF on all platforms.
+scripts/*.sh text eol=lf
+scripts/*.py text eol=lf
+device/dts/*.dts text eol=lf
+device/dts/*.dtsi text eol=lf

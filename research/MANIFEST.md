@@ -269,7 +269,8 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 ## 4i. E-013（2026-12-19，补丁 LF 化、clean baseline 重放与确定性构建；仅构建/静态）
 | 文件 | 大小 (B) | SHA-256 | 说明 |
 |---|---:|---|---|
-| `research/NOTES-013.md` | 11,280 | `f812b55674931d94145b8937ad205871960bd0bfd280cb3b20f29cfa20eb6fa6` | E-013 实验记录（clean replay PASS；同 O 路径逐字节复现；跨 O 仅 20 B build-id 差异；runtime NOT_TESTED） |
+| `research/NOTES-013.md` | 11,594 | `cab959f4703965f6006a0a528e84c371ea5c0a94bd19950c31dabad8042e3c9b` | E-013 实验记录（clean replay PASS；同 O 路径逐字节复现；跨 O 仅 20 B build-id 差异；runtime NOT_TESTED） |
+| `.gitattributes` | 376 | `af9adc024a157d5c7d23328e10ffe776b825895ae5ff27f7c003a4d8a8f3a5bf` | 行尾保护：`kernel/patches/*.patch -text`，scripts 与 device/dts 设 `eol=lf` |
 | `kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch` | 57,878 | `94c7e13761a374291ac50dd78352b17ab7230afab7d64f3f9dbbcba9b486ccdc` | LF-only 2,111 行；clean baseline 0001→0002→0003 全部干净应用（E-013） |
 | `logs/E-013/SHA256SUMS` | — | 见该文件 | logs/E-013/ 27 文件清单（跨 O 构建/同路径构建日志/配置/哈希/符号） |
 

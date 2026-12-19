@@ -14,6 +14,7 @@
 ## 唯一因果变量 / 哈希相同范围
 - 补丁 0003 由混合 CRLF diff 重新生成为 LF-only 补丁（`git diff` 通过临时 index，源=baseline+0001+0002 的 LF 状态，目标=规范化 LF 的 E-010 树），并归档回 `kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch`。
 - 0001/0002 未改；其余构建环境、配置、工具链与 E-010 相同（新增固定 `KBUILD_BUILD_*` 与 `gzip -n -9` 以验证可复现性）。
+- 行尾保护：仓库新增 `.gitattributes`，设置 `kernel/patches/*.patch -text`（防止 Windows `core.autocrlf=true` 检出时把补丁转成 CRLF）、`scripts/*.sh/*.py` 与 `device/dts/*.dts/*.dtsi` 为 `text eol=lf`；提交 blob 与工作树补丁均 0 CRLF，`git check-attr` 显示 `text: unset`。
 - 规范化 LF 源码哈希：hook.c `9eb7237043db5150f72821507837accff0c684b9ac431535d3e5de78a8af9ce0`；headset.c `15f6053c490dd5139cde37043e29467f3ed37a1f6480fa15006fe7b9d7ec8233`；aw87339_audio.c `58befcec…`、aw87339_audio.h `ccdb2a88…`、aw87339_audio_receiver.c `86c26dbc…` 不变。
 - 补丁归档（`kernel/patches/`）：0001 5,222 行/142,632 B/sha `1a0191a34658a29b577c9050926a31a1ec1f20ecc8349bc2c4f23487d1cc9d2c`；0002 5,321 行/143,175 B/sha `cbc50e772fa9ff9635139f518db0df722ec600927d617b5f10801154b75eae4e`；0003 2,111 行/57,878 B/sha `94c7e13761a374291ac50dd78352b17ab7230afab7d64f3f9dbbcba9b486ccdc`（全 LF）。
 
