@@ -1,0 +1,11 @@
+--- prop.default.orig	2026-12-20 02:55:28.688036754 +0800
++++ prop.default.new	2026-12-20 02:55:28.848561292 +0800
+@@ -103,7 +103,7 @@
+ ro.adb.secure=0
+ ro.boot.avb_version=1.0
+ ro.boot.vbmeta.avb_version=1.0
+-sys.usb.config=mtp
++sys.usb.config=adb
+ 
+ #
+ # ADDITIONAL_BUILD_PROPERTIES

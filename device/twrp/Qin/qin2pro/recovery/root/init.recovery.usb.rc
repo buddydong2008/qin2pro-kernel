@@ -1,0 +1,46 @@
+# Qin 2 Pro recovery USB gadget configuration (ConfigFS).
+#
+# The stock 4.4.147 kernel for s9863a1h10 has CONFIG_USB_CONFIGFS=y and no
+# legacy CONFIG_USB_ANDROID/CONFIG_USB_G_ANDROID.  The SDK 28 init.usb.rc that
+# shipped in the original recovery ramdisk only drives
+# /sys/class/android_usb/android0, so the gadget is never created.  This file
+# follows the ConfigFS sequence from the stock Android 9 vendor init
+# (init.s9863a1h10.usb.rc) and the configfs ADB pattern used by other
+# SC9863A devices, restricted to ADB-only recovery operation.
+#
+# /dev/usb-ffs/adb is mounted by init.rc's "on fs" trigger before this file's
+# property actions run.  adbd is started here explicitly when sys.usb.config
+# becomes adb; the UDC is bound only after adbd reports sys.usb.ffs.ready=1.
+
+on init
+    mount configfs none /config
+    mkdir /config/usb_gadget/g1 0770 shell shell
+    write /config/usb_gadget/g1/idVendor 0x18d1
+    write /config/usb_gadget/g1/idProduct 0x4EE7
+    write /config/usb_gadget/g1/bcdDevice 0x0404
+    write /config/usb_gadget/g1/bDeviceClass 0
+    mkdir /config/usb_gadget/g1/strings/0x409 0770 shell shell
+    write /config/usb_gadget/g1/strings/0x409/serialnumber qin2pro
+    write /config/usb_gadget/g1/strings/0x409/manufacturer "Qin"
+    write /config/usb_gadget/g1/strings/0x409/product "Qin 2 Pro Recovery"
+    mkdir /config/usb_gadget/g1/configs/b.1 0770 shell shell
+    mkdir /config/usb_gadget/g1/configs/b.1/strings/0x409 0770 shell shell
+    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "adb"
+    write /config/usb_gadget/g1/configs/b.1/MaxPower 500
+    write /config/usb_gadget/g1/configs/b.1/bmAttributes 0xc0
+    mkdir /config/usb_gadget/g1/functions/ffs.adb 0770 shell shell
+    setprop sys.usb.mode normal
+
+on boot
+    setprop sys.usb.controller musb-hdrc.0.auto
+    setprop sys.usb.configfs 1
+    setprop sys.usb.config adb
+
+on property:sys.usb.config=adb && property:sys.usb.configfs=1
+    start adbd
+
+on property:sys.usb.ffs.ready=1 && property:sys.usb.config=adb && property:sys.usb.configfs=1
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
+    write /config/usb_gadget/g1/UDC musb-hdrc.0.auto
+    setprop sys.usb.state adb

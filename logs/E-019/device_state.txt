@@ -1,0 +1,10 @@
+2026-12-19T18:57:28Z
+lsusb:
+NO_SPRD_OR_GOOGLE_USB
+fastboot devices:
+ping:
+PING_FAIL
+adb devices:
+List of devices attached
+10.144.144.7:5555      device product:PLK110 model:PLK110 device:OP60FFL1 transport_id:13
+

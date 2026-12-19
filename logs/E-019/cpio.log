@@ -1,0 +1,5 @@
+Loading cpio: [ramdisk.cpio]
+Extracting entry [init.recovery.usb.rc] to [init.recovery.usb.rc]
+Extracting entry [prop.default] to [prop.default]
+Extracting entry [sbin/adbd] to [sbin_adbd]
+Dumping cpio: [ramdisk.cpio]

@@ -1,0 +1,64 @@
+E-019 USB root-cause static evidence (2026-12-20, read-only)
+
+Inputs:
+- Current Qin 2 Pro recovery backup: /home/pi/spd-tools/qin2pro/device-backup/raw/small/recovery
+  size 41943040 B sha256 44d3c87c245a04acf5528f095657b840ad9b10bb364be457ef2cb821d55f107e
+- Unpacked ramdisk files on Pi: /home/pi/qin_twrp_check/ (init.rc, init.recovery.usb.rc, init.s9863a1h10.usb.rc)
+- Device config: kernel/configs/qin2pro-device-4.4.147.config (sha256 d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169)
+
+== kernel config (grep line numbers) ==
+kernel/configs/qin2pro-device-4.4.147.config:2528:CONFIG_USB_MUSB_HDRC=y
+kernel/configs/qin2pro-device-4.4.147.config:2531:CONFIG_USB_MUSB_DUAL_ROLE=y
+kernel/configs/qin2pro-device-4.4.147.config:2536:CONFIG_USB_MUSB_SPRD=y
+kernel/configs/qin2pro-device-4.4.147.config:2651:CONFIG_USB_GADGET=y
+kernel/configs/qin2pro-device-4.4.147.config:2685:CONFIG_USB_F_FS=y
+kernel/configs/qin2pro-device-4.4.147.config:2688:CONFIG_USB_F_MTP=y
+kernel/configs/qin2pro-device-4.4.147.config:2693:CONFIG_USB_CONFIGFS=y
+kernel/configs/qin2pro-device-4.4.147.config:2704:CONFIG_USB_CONFIGFS_F_FS=y
+kernel/configs/qin2pro-device-4.4.147.config:2705:CONFIG_USB_CONFIGFS_F_MTP=y
+kernel/configs/qin2pro-device-4.4.147.config:2706:CONFIG_USB_CONFIGFS_F_PTP=y
+grep for CONFIG_USB_ANDROID / CONFIG_USB_G_ANDROID in the same config: no matches.
+
+== current TWRP init.rc (extracted) ==
+4:import /init.recovery.usb.rc
+52:    mkdir /dev/usb-ffs 0770 shell shell
+53:    mkdir /dev/usb-ffs/adb 0770 shell shell
+54:    mount functionfs adb /dev/usb-ffs/adb uid=2000,gid=2000
+109:service adbd /sbin/adbd --root_seclabel=u:r:su:s0 --device_banner=recovery
+116:    #write /sys/class/android_usb/android0/enable 1
+122:    write /sys/class/android_usb/android0/enable 0
+124:    write /sys/class/android_usb/android0/enable 1
+
+== current TWRP init.recovery.usb.rc (old legacy file, 5646 B) ==
+7:    chown system system /sys/class/android_usb/android0/f_mass_storage/lun/file
+8:    chmod 0660 /sys/class/android_usb/android0/f_mass_storage/lun/file
+9:    chown system system /sys/class/android_usb/android0/f_rndis/ethaddr
+10:    chmod 0660 /sys/class/android_usb/android0/f_rndis/ethaddr
+15:service adbd /system/bin/adbd --root_seclabel=u:r:su:s0
+22:    setprop sys.usb.configfs 0
+34:on property:sys.usb.config=adb && property:sys.usb.configfs=0
+35:    write /sys/class/android_usb/android0/enable 0
+36:    write /sys/class/android_usb/android0/idVendor 18d1
+37:    write /sys/class/android_usb/android0/idProduct 4EE7
+38:    write /sys/class/android_usb/android0/functions ${sys.usb.config}
+39:    write /sys/class/android_usb/android0/enable 1
+40:    start adbd
+
+== stock Android 9 vendor USB init (init.s9863a1h10.usb.rc from q2p intl vendor) ==
+19:    mkdir /config/usb_gadget/g1/functions/ffs.adb 0770 shell shell
+21:    mkdir /dev/usb-ffs/adb 0770 shell shell
+22:    mount functionfs adb /dev/usb-ffs/adb uid=2000,gid=2000
+47:on property:sys.usb.ffs.ready=1 && property:sys.usb.config=adb && property:sys.usb.configfs=1
+63:    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
+90:on property:sys.usb.ffs.ready=1 && property:sys.usb.config=mtp,adb && property:sys.usb.configfs=1
+404:    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
+409:    start adbd
+
+== UDC name evidence ==
+- Device getprop (local private log C:/Users/drq-b/dsh/qin2pro-local/logs/device/getprop):
+  [sys.usb.controller]: [musb-hdrc.0.auto].
+- Hadenix qin tree drivers/usb/musb/musb_sprd.c:1090-1091: pinfo.name="musb-hdrc"; pinfo.id=PLATFORM_DEVID_AUTO.
+- Hadenix qin tree drivers/base/platform.c:327-338: PLATFORM_DEVID_AUTO device name uses "%s.%d.auto".
+
+== interpretation (static only) ==
+The TWRP init files drive the removed legacy android_usb driver; the stock 4.4.147 kernel has CONFIG_USB_CONFIGFS=y and no CONFIG_USB_ANDROID/CONFIG_USB_G_ANDROID, so the gadget is never created. Runtime USB behavior is NOT_TESTED in E-019.

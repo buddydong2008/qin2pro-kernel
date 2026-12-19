@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-20（E-018：sign.pem = AOSP testkey_rsa4096（仅匹配顶层 vbmeta 7728e30f…，不匹配 recovery chain 64ed81bb…）；dis_avb 工具链在 Pi 就绪但未实机验证；未写设备/未重启。此前记录：2026-12-19 E-016 后：设备 built-in 文本符号 36,869 与 stock 12117 nm 完全相等（双向差集 0）；候选 E-010 缺 220/多 3,056；FTS 完整符号集不一致（82/155/common 56/missing 26/extra 99，H-010 降级）；0003 删 AW87339 三 cfg_loaded 回调；SPIDEV 12 符号与 config 矛盾；仅离线静态。此前 E-009：AW87339 v1.3.2 主驱动候选入树构建 0 warning、设备双驱动 sysfs 只读观测、stock board hook/receiver 字符串线索；E-008/E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-20（E-019：公开 TWRP 设备树溯源 + ConfigFS USB 修复 overlay/静态 unsigned 候选 `dd55fa68…`，未刷写/未重启、runtime NOT_TESTED；此前 E-018：sign.pem = AOSP testkey_rsa4096（仅匹配顶层 vbmeta 7728e30f…，不匹配 recovery chain 64ed81bb…）；dis_avb 工具链在 Pi 就绪但未实机验证；未写设备/未重启。此前记录：2026-12-19 E-016 后：设备 built-in 文本符号 36,869 与 stock 12117 nm 完全相等（双向差集 0）；候选 E-010 缺 220/多 3,056；FTS 完整符号集不一致（82/155/common 56/missing 26/extra 99，H-010 降级）；0003 删 AW87339 三 cfg_loaded 回调；SPIDEV 12 符号与 config 矛盾；仅离线静态。此前 E-009：AW87339 v1.3.2 主驱动候选入树构建 0 warning、设备双驱动 sysfs 只读观测、stock board hook/receiver 字符串线索；E-008/E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -348,6 +348,22 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - Pi 上 dis_avb 源码 `/home/pi/spd-tools/spreadtrum_flash-main/{spd_dump.c,common.c}`、工具 `/usr/local/bin/spd_dump`（ELF aarch64，134,008 B，BuildID `430d3392…`）、未刷入产物 `avb-active-test/{tos-noavb,tos-noavb-bsp-bypassed}` 与 `offline-test/{tos-noavb,tos-noavb-bsp-bypassed}`；均未验证、未刷入。
 - 边界：仅静态计算/只读源码，未运行 dis_avb、未写 recovery/boot/vbmeta/trustos、未重启/进 fastboot；用户 m04627 仅授权写 recovery 做内核调试，明确不得使用无签名版本（除非经 dis_avb 处理）。
 
+## 4o. E-019（2026-12-20，TWRP 设备树重建与 ConfigFS USB 静态候选；仅静态）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-019.md` | 12,811 | `8dce2d072395074d631cea9df0d991f55be8dbaae956f756741d2b2916cfe4a1` | E-019 实验记录（来源、USB 根因、候选、边界） |
+| `device/twrp/Qin/qin2pro/recovery/root/init.recovery.usb.rc` | 2,275 | `4b0391ba0c794d6544c36852520402895f8ae23970c849ca37d47192676639f1` | 新 ConfigFS ADB init（46 行，g1/ffs.adb，ffs.ready 后绑定 UDC） |
+| `device/twrp/README.md` | 2,585 | `0e7fe3e36787639508dee79dce32c1fbd77b2bdc9a6bc47174dd1a63512b542d` | overlay 来源/组装方式/USB 修复/边界 |
+| `scripts/pack_bootimg_qin_full.py` | 6,902 | `6fbd4b267adbcfd4f9712f37c17ba126b542176aa6126a2dc9299568ee936526` | 新增 `--ramdisk` 支持（E-019） |
+| `research/evidence/2026-12-20/e019_usb_root_cause.txt` | 3,962 | `bcfecb9f5c2e6366cc8983d56de9222b0ce402e05e716b4d29f5deb6627357db` | legacy init / ConfigFS-only kernel / UDC 根因静态证据 |
+| `research/evidence/2026-12-20/e019_twrp_device_tree_sources.txt` | 3,871 | `16cd63c300259f5bdc8345768b7c16dba976c38ca6c85e95d25f18290d27380c` | 公开设备树来源/二进制哈希/fstab 匹配证据 |
+| `research/evidence/2026-12-20/e019_candidate_build.txt` | 4,169 | `7fefafc6a8019fe526839b09aef3c3e578efc800b5ea077e85fe508fa9af2370` | 候选封装/解包静态证据 |
+| `research/evidence/2026-12-20/SHA256SUMS` | 476 | `ba25df5862bf8dfbfcf2eec096109920c58eb6b45457eb64bc6f0944cd49829d` | E-018/E-019 证据清单（5 项；`sha256sum -c` 通过） |
+| `logs/E-019/SHA256SUMS` | 659 | `fe97462dac21b3304e819fc5884ec22781bec424e833c41342f1639801d70cea` | logs/E-019/ 8 文件清单；`sha256sum -c` 通过 |
+
+- 私有候选（不入公库）：`C:/Users/drq-b/dsh/qin2pro-local/E-019/recovery/recovery-qin2pro-e019-twrpconfigfs-unsigned.img`，41,943,040 B sha256 `dd55fa68632ec2914327a6a2612b9ef0c1d1fbb09c9ab6aecbd10516e76bbb09`；模板为当前 TWRP recovery（sha `44d3c87c…`），kernel `d33c86fa…`/dtbo `67523e7b…` 保留，ramdisk gzip 13,908,212 B；Pi `/home/pi/qin_twrp_e019/` 同名副本。
+- 边界：候选 unsigned、无 AVB footer；静态解包 INIT_MATCH/PROP_MATCH；未刷写/未重启/未采 TWRP 运行时日志；设备 2026-12-19 18:57 UTC 经 Pi 不在线。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
@@ -369,3 +385,4 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer）；E-015 已确认 stock header id 遵循 AOSP mkbootimg 公式并对 E-015 重算（`6946c6ef…`，E-012 `109eb4b1…` 为前身、仅 id 20 B 不同，去嵌入 vbmeta/AVB footer）；bootloader 接受性仍 UNKNOWN；需恢复链确认与用户授权实机验证（C-040/C-049/C-052） |
 | P3 最小启动/实机测试授权 | BLOCKED | 无写/重启/解锁授权；需用户明确授权与恢复链确认；当前无线 ADB 已持久化，E-008 未操作设备 |
 | recovery-only 签名路径（E-018） | BLOCKED（待用户选路/提供 key） | sign.pem = AOSP testkey_rsa4096 仅匹配顶层 vbmeta；recovery chain 需 64ed81bb 私钥，或 vbmeta+recovery 重签，或 trustos dis_avb 旁路（均需用户选择/授权）；未写设备/未重启 |
+| TWRP USB 修复（E-019） | 静态候选待实机/签名路径 | 设备树溯源 C-062；USB 根因 legacy init vs ConfigFS-only 内核（C-063/H-030）；新 overlay init + unsigned 候选 `dd55fa68…`（41,943,040 B，无 AVB footer）；未刷写/未重启，设备当前不在线 |

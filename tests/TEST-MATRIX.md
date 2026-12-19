@@ -31,4 +31,7 @@
 | 休眠/唤醒/温控稳定性 | 多轮真实 suspend/resume | NOT_TESTED |
 | recovery-only 签名/AVB 恢复链（E-018） | 仅写 recovery 且现 vbmeta 不变时，recovery 需匹配 recovery chain 公钥 64ed81bb…；否则需用户选择 vbmeta+recovery 重签或 trustos dis_avb | BLOCKED（sign.pem = AOSP testkey_rsa4096，仅匹配顶层 vbmeta 7728e30f…，不匹配 recovery chain 64ed81bb…；未找到对应私钥；dis_avb 工具链就绪未实机验证；未写设备/未重启；C-059/C-060/H-029） |
 
+| TWRP 设备树溯源（E-019） | 当前 recovery kernel/dtbo/fstab 与公开 Qin/qin2pro 树匹配，文本 overlay 可组装 | PASS（静态；kernel/dtbo 逐字节相同、fstab 仅 CRLF/空白差异；C-062） |
+| TWRP ConfigFS USB 修复（E-019） | 新 init 创建 configfs gadget/ffs.adb，ffs.ready 后绑定 UDC `musb-hdrc.0.auto`；候选静态解包一致 | PASS（静态候选）；NOT_TESTED（实机 USB/ADB；unsigned 无 AVB footer，不能直接刷；设备不在线；C-063/H-030） |
+
 风险：在恢复链确认且用户明确授权前，不进行任何实机写操作（见 AGENTS.md §0/§3）。

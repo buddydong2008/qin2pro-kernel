@@ -1,0 +1,83 @@
+E-019 TWRP USB ConfigFS candidate — static build and verification evidence (2026-12-20)
+
+Inputs:
+- Template recovery: current Qin 2 Pro TWRP backup 44d3c87c245a04acf5528f095657b840ad9b10bb364be457ef2cb821d55f107e (41,943,040 B)
+- Kernel bytes preserved: d33c86fad5cb1f025fdbd3a120adc5abf1227aac5779666c068f6d8542b761d4
+- recovery_dtbo preserved: 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af
+- Modified ramdisk entries: recovery/root/init.recovery.usb.rc (new ConfigFS) and prop.default sys.usb.config mtp -> adb
+- Modified cpio sha256: d854cd9a5cc2dd2cccac17c7e67bbbfb52d502e18d5dc69795d5fb80f2000905 (39,361,516 B)
+- Recompressed ramdisk gzip: 13,908,212 B; gzip -dc sha256 matches modified cpio
+
+== pack_bootimg_qin_full.py output ==
+template: 41943040 44d3c87c245a04acf5528f095657b840ad9b10bb364be457ef2cb821d55f107e
+template_kernel_size: 17357464 new_kernel_size: 17357464
+template_ramdisk_size: 13941488 new_ramdisk_size: 13908212 template_second_size: 0 template_recovery_dtbo_size: 5933
+old_ramdisk_off: 17360896 old_dtbo_off: 31303680 old_end: 31309824
+new_ramdisk_off: 17360896 new_second_off: 31270912 new_dtbo_off: 31270912 new_end: 31277056
+kernel_sha256: d33c86fad5cb1f025fdbd3a120adc5abf1227aac5779666c068f6d8542b761d4
+ramdisk_sha256: a37b1d3440b385360d12c749e8eb386a2fd151f4a0f8f9613cca02903e2db55a ramdisk_preserved: True
+recovery_dtbo_sha256: 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af recovery_dtbo_preserved: True
+out_size: 41943040 out_sha256: dd55fa68632ec2914327a6a2612b9ef0c1d1fbb09c9ab6aecbd10516e76bbb09
+template_id: 2be2d4c8362566a5f0d5a5b9c3b45186efe4f670000000000000000000000000
+new_header_id: 59a6d555c96e4b5f2e3e1be4c4ea91d07ab2594b000000000000000000000000
+avb_magic_after_end: False
+avb_footer_present: False
+header_diff_offsets: [16, 17, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 1637]
+header_other_fields_identical: True
+
+== candidate unpack / extract verification (magiskboot) ==
+== candidate unpack ==
+Parsing boot image: [candidate.img]
+HEADER_VER      [1]
+KERNEL_SZ       [17357464]
+RAMDISK_SZ      [13908212]
+SECOND_SZ       [0]
+RECOV_DTBO_SZ   [5933]
+OS_VERSION      [16.1.0]
+OS_PATCH_LEVEL  [2025-12]
+PAGESIZE        [2048]
+NAME            []
+CMDLINE         [console=ttyS1,115200n8 buildvariant=user buildvariant=eng]
+CHECKSUM        [59a6d555c96e4b5f2e3e1be4c4ea91d07ab2594b000000000000000000000000]
+KERNEL_FMT      [raw]
+RAMDISK_FMT     [gzip]
+== cpio extract ==
+Loading cpio: [ramdisk.cpio]
+Extracting entry [init.recovery.usb.rc] to [init.recovery.usb.rc]
+Extracting entry [prop.default] to [prop.default]
+Extracting entry [sbin/adbd] to [sbin_adbd]
+Dumping cpio: [ramdisk.cpio]
+== sha256 ==
+dd55fa68632ec2914327a6a2612b9ef0c1d1fbb09c9ab6aecbd10516e76bbb09  candidate.img
+d33c86fad5cb1f025fdbd3a120adc5abf1227aac5779666c068f6d8542b761d4  kernel
+d854cd9a5cc2dd2cccac17c7e67bbbfb52d502e18d5dc69795d5fb80f2000905  ramdisk.cpio
+67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af  recovery_dtbo
+4b0391ba0c794d6544c36852520402895f8ae23970c849ca37d47192676639f1  init.recovery.usb.rc
+50cfcbfcb370363d1395c4d3e5ec5888b582fab9ea5423cb81896b3d6a002d3c  prop.default
+5ca7ba262d3b7a7a0c7477dfd6e9803fcf1f216b9c4d7222f498ef4e5625ea69  sbin_adbd
+== comparisons ==
+INIT_MATCH
+PROP_MATCH
+47:persist.sys.usb.config=adb
+106:sys.usb.config=adb
+== footer tail ==
+ 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+*
+
+== device state at 2026-12-19T18:57:28Z (Pi) ==
+2026-12-19T18:57:28Z
+lsusb:
+NO_SPRD_OR_GOOGLE_USB
+fastboot devices:
+ping:
+PING_FAIL
+adb devices:
+List of devices attached
+10.144.144.7:5555      device product:PLK110 model:PLK110 device:OP60FFL1 transport_id:13
+
+
+== Local copy of candidate (private, not in public repo) ==
+C:/Users/drq-b/dsh/qin2pro-local/E-019/recovery/recovery-qin2pro-e019-twrpconfigfs-unsigned.img
+41,943,040 B sha256 dd55fa68632ec2914327a6a2612b9ef0c1d1fbb09c9ab6aecbd10516e76bbb09
+
+AVB status: candidate has no AVB footer (footer bytes zero); not flashable under current 64ed81bb recovery chain without plan B vbmeta+recovery re-signing. No device write/reboot/flash was performed in E-019.

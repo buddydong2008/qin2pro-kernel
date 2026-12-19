@@ -1,0 +1,37 @@
+== candidate unpack ==
+Parsing boot image: [candidate.img]
+HEADER_VER      [1]
+KERNEL_SZ       [17357464]
+RAMDISK_SZ      [13908212]
+SECOND_SZ       [0]
+RECOV_DTBO_SZ   [5933]
+OS_VERSION      [16.1.0]
+OS_PATCH_LEVEL  [2025-12]
+PAGESIZE        [2048]
+NAME            []
+CMDLINE         [console=ttyS1,115200n8 buildvariant=user buildvariant=eng]
+CHECKSUM        [59a6d555c96e4b5f2e3e1be4c4ea91d07ab2594b000000000000000000000000]
+KERNEL_FMT      [raw]
+RAMDISK_FMT     [gzip]
+== cpio extract ==
+Loading cpio: [ramdisk.cpio]
+Extracting entry [init.recovery.usb.rc] to [init.recovery.usb.rc]
+Extracting entry [prop.default] to [prop.default]
+Extracting entry [sbin/adbd] to [sbin_adbd]
+Dumping cpio: [ramdisk.cpio]
+== sha256 ==
+dd55fa68632ec2914327a6a2612b9ef0c1d1fbb09c9ab6aecbd10516e76bbb09  candidate.img
+d33c86fad5cb1f025fdbd3a120adc5abf1227aac5779666c068f6d8542b761d4  kernel
+d854cd9a5cc2dd2cccac17c7e67bbbfb52d502e18d5dc69795d5fb80f2000905  ramdisk.cpio
+67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af  recovery_dtbo
+4b0391ba0c794d6544c36852520402895f8ae23970c849ca37d47192676639f1  init.recovery.usb.rc
+50cfcbfcb370363d1395c4d3e5ec5888b582fab9ea5423cb81896b3d6a002d3c  prop.default
+5ca7ba262d3b7a7a0c7477dfd6e9803fcf1f216b9c4d7222f498ef4e5625ea69  sbin_adbd
+== comparisons ==
+INIT_MATCH
+PROP_MATCH
+47:persist.sys.usb.config=adb
+106:sys.usb.config=adb
+== footer tail ==
+ 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+*

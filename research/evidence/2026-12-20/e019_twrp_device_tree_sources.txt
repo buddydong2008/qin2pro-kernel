@@ -1,0 +1,51 @@
+E-019 TWRP device tree provenance evidence (2026-12-20)
+
+Upstream repository: https://github.com/depesh1977/Xiaomi-Qin-2
+Upstream commit: 5365714a2194757ef29e0d7323f73803dab2deec (2021-01-25 23:57:55 +0300, 'Update recovery.fstab')
+Local private clone: C:/Users/drq-b/dsh/qin2pro-local/refs/Xiaomi-Qin-2
+Author history: 6b13736 Initial commit; 17ab73f Update README; 8c6ae41 Add files via upload; 5365714 Update recovery.fstab
+Device-specific path in upstream: Qin/qin2pro (22 files in total, including prebuilt binaries).
+
+== Matching current TWRP recovery (byte-identical) ==
+Upstream prebuilt/zImage sha256 d33c86fad5cb1f025fdbd3a120adc5abf1227aac5779666c068f6d8542b761d4
+  == current TWRP unpacked kernel sha256 (same)
+Upstream prebuilt/dtbo sha256 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af
+  == current TWRP unpacked recovery_dtbo sha256 (same)
+Upstream prebuilt/recovery.fstab sha256 dda4be09914abaf798810222871e885118edf667066160571ca5eab1a3d26e31
+Current TWRP ramdisk etc/recovery.fstab sha256 1fa53ceb8af674e47ae131f1263575a5422294629c2f142b18e6e4d32bd050d4
+  (partition entries match; differences limited to CRLF and spaces on /system, /system_image lines)
+Current TWRP ramdisk prop fingerprint: Qin/omni_qin2pro/qin2pro:16.1.0/PQ3B.190801.002/test01251715:eng/test-keys
+Current TWRP ramdisk prop build.date: Mon Jan 25 17:15:46 MSK 2021 (UTC 1611584146).
+
+== Text files copied into qin2pro-kernel/device/twrp/Qin/qin2pro (normalized LF) ==
+e9275fafc6c137165f7db670e8ed535ec7d446ac8c5a86a5d1604bcd3ec546ba  Android.mk
+d0036bbea5b7746dcf866c82162b6946806a01b3336f063330829e689f018aed  AndroidProducts.mk
+38b1aefa088e672483bd826d0b4181d9e086397287e384b37427fea9795bc13a  BoardConfig.mk
+8d7385a2c00aa7b7d973cdea10072f460043bd9813e28cbc588c354c950bd237  omni.dependencies
+596314966e96feeb4b5dd81c1b6184f64fa5dacfb127d6174ebdea8f97425a9b  omni_qin2pro.mk
+c79c3289bea69ef5036becae861d555b278d1b6bcfd090e35884030d20bedc02  prebuilt/recovery.fstab
+2354c3b89eff34ad7e244af98e1ccc5876f099b33fb1f05c261c22b54b586876  recovery/root/init.recovery.SC9863A.rc
+4b0391ba0c794d6544c36852520402895f8ae23970c849ca37d47192676639f1  recovery/root/init.recovery.usb.rc (new ConfigFS file, not upstream content)
+07968c207a4010579810743cf0dc15fe8857844a8590221a94098d5801b82bce  recovery/root/sbin/load_modules.sh
+92979ec1ebb9c6fbf9872fec82f1b84de2c3e532d4e586f1afc0c854509eeb7c  recovery/root/ueventd.SC9863A.rc
+93083e76877db3f4a9a29eedfc77cbd7cde68ae8f325c70cbb99540ab84c4389  recovery/root/ueventd.rc
+8286655f853c49d8483f363a6a577d28a5fe166bfee0f19c2df407c6887f6fd0  recovery/root/vendor/compatibility_matrix.xml
+3381617600e70af061131ca0bed6cedc8282df64430833c441106ed25659f31f  recovery/root/vendor/manifest.xml
+268293d4b0416c507d9ff0db31776fe3732c66e4b60cd5c6cafbbdac991360f6  system.prop (sys.usb.config changed mtp -> adb)
+68fb42ef3295883e0b292fbf71fa45e967badc54e2d45ca069e3f091a758c6f7  vendorsetup.sh
+
+== Proprietary upstream binaries intentionally NOT copied into public repo ==
+prebuilt/zImage, prebuilt/dtbo, recovery/root/sbin/sprd_vibrator.ko,
+recovery/root/vendor/lib64/hw/android.hardware.gatekeeper@1.0-impl.so,
+recovery/root/vendor/lib64/hw/android.hardware.keymaster@3.0-impl.so,
+recovery/root/vendor/lib64/hw/keystore.sp9863a.so,
+recovery/root/vendor/lib64/libkeymaster3device.so
+
+== Ramdisk presence check (windows/upstream recovery/root auto-copy) ==
+Current recovery ramdisk contains ueventd.rc, ueventd.SC9863A.rc, vendor/manifest.xml,
+vendor/compatibility_matrix.xml, sbin/load_modules.sh, init.recovery.SC9863A.rc.
+These are upstream Qin/qin2pro recovery/root files, supporting that TWRP build copies
+device tree recovery/root into the ramdisk. sprd_vibrator.ko is not present in the current ramdisk.
+
+== Current recovery orig file in repo? ==
+No prebuilt binary is committed; recovery images/candidates stay in private qin2pro-local/.
