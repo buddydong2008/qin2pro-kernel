@@ -1,6 +1,6 @@
 # BASELINE.md — 源码基线候选与评分
 
-评估日期：2026-12-19（E-007 更新）。评分维度：同产品 > 同 SoC + 同内核版本 + 同 BSP 代际 > 同 SoC 异版本 > 通用上游。
+评估日期：2026-12-19（E-010 更新）。评分维度：同产品 > 同 SoC + 同内核版本 + 同 BSP 代际 > 同 SoC 异版本 > 通用上游。
 
 ## 候选表
 | 编号 | 仓库 | 分支 @ commit | Makefile 版本 | SoC/设备 | 树规模 | 结论 |
@@ -17,6 +17,8 @@
 - 候选 A 固定为工作基线：Hadenix 4.4.147 @02656cbf，克隆至 `C:/Users/drq-b/dsh/qin2pro-kernel-tree`（56050 files，工作树 942 MB，.git 159 MB，--depth 1）。
 - **E-007 首次云端构建（2026-12-19）**：在云 VM los-b1（Ubuntu 22.04 x86_64，经 `cloud-idle/project-build.sh --project qin2pro`，gcloud 账号 johnsmith02439xxxx@gmail.com）用 LineageOS AOSP GCC 4.9.x 20150123 预编译工具链（commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc`；包装脚本仅 shebang 改 python3）构建：以 `kernel/configs/qin2pro_stock_defconfig`（= 设备/两版原厂 boot IKCONFIG，sha `d5cd8a5c…`）为输入；`olddefconfig` 后唯一 enabled 增量为 `CONFIG_SECURITY_SELINUX_POLICYPROC=y`；`make O=... LOCALVERSION= -j$(nproc) Image` 与 `modules` 退出码 0、0 warning；Image 17,080,928 B sha `0f83a898…`（release `4.4.147`，内嵌 config 与 `.config` 一致），模块 `leds-sprd-bltc-rgb.ko` sha `7ee91716…`、`sprd_vibrator.ko` sha `df1900ff…`，vermagic `4.4.147 SMP preempt mod_unload modversions aarch64`。Ubuntu GCC 11.4.0 首次失败（-Werror=array-bounds/stringop-overflow），归因为新编译器告警。E-007 仅证明可编译+静态自洽，未启动、未刷写、未编译 DTB/boot.img（NOTES-007）。
 - **config**：设备 /proc/config.gz（3296 键，enabled 1192）与 A1_EU defconfig enabled 集差 3/26（对称差 29），与 sharkl3 差 11/42；公共 enabled 项值零不一致 ⇒ 同代 BSP 的强证据，但触摸配置符号体系不同（必须适配）。
+- **E-008**：Qin 板级 DTS/DTBO 语义重建（native 653 nodes / overlay 32 nodes 与设备 DTB/DTBO 0 diff）；FTS V3 bringup defconfig + GCC 4.9 构建 0 warning；unsigned boot.img 静态封装（仅 kernel 替换，无 AVB footer）。
+- **E-009/E-010**：AW87339 主驱动候选（MTK 4.14 v1.3.2）先入树构建（E-009），再按 stock 251 反汇编还原主/副驱动与 SPRD board hook（main/receiver 独立实例与 ready flag、headset_status=`sprd_hdst`+856、hook id0→主驱动/id1→receiver、4 组默认表、set_update 直调 request_firmware_nowait）；E-010 GCC 4.9 构建 0 warning，Image sha `a9e0c502…`，config 与 E-009 一致。仅静态/构建，未运行、未启动、未刷写；12117 未做函数级反汇编对照（C-044/C-045/C-046）。
 - **符号**：设备运行内核 kallsyms 文本符号命中：dsi 188/206、disp adf core 86/217、panel-if 27/54、fan54015 26/42、focaltech_touch_V2_2 75/239、v3 69/256、adaptive-ts 0/125（KALLSYMS_ALL=n，未命中含大量数据符号）。详见 NOTES-003 §5。
 - **DTB**：设备 DTB/DTBO 提供了全部板级节点（RM67191 576×1440、fts_ts@0x38、fan54015、aw87339、sprd_backlight、gpio-keys 等）；Hadenix 同名面板 dtsi 为 1080×1920，不可复用 ⇒ 板级 DTS 以设备 DTB 为源。
 - **适配缺口**：
@@ -35,6 +37,6 @@
 ## 待做比对（P1 剩余）
 1. focaltech V2_2 vs V3 差异符号/版本串与设备二进制（反汇编/固件版本）核对。
 2. 设备内核二进制（raw/small/boot kernel）`__ksymtab`/vermagic/字符串级对照（需 vmlinux/System.map 生成后）。
-3. aw87339 驱动来源检索（Sourcegraph/GitHub）。
+3. ~~aw87339 驱动公开源检索~~ → E-009 找到公开 MTK 4.14 主驱动候选并构建，E-010 按 stock 251 反汇编重建副驱动与 board hook 并构建；余下：12117 函数级反汇编对照、运行时/音频验证（H-021 OPEN）、Silead 指纹核验（原厂实际加载 microarray_fp）。
 4. ~~原厂 Android 9 固件获取~~ → E-004 已确认国内 PAC=build 251；E-005 补充 q2p 国际版=build 12117（C-027），与现机 vendor 层同代际（C-028）；余下为两包 eMMC 整包刷写/重分区/NV 行为验证（C-025/C-026/C-029）与冷启动日志采集。国际版顶链 AVB 未 full-follow、IMEI 风险未验证（C-031/H-016）。
 5. ~~首次可编译性（H-007）~~ → E-007 已确认 GCC 4.9 可构建 Image+2 模块（仅构建/静态；C-035）；余下：设备 DTS/DTBO 可编译化、触摸映射（H-010）、aw87339（H-009）、boot.img 静态封装，以及启动验证（P3 需授权/恢复链）。

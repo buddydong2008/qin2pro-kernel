@@ -3,43 +3,43 @@
 > 工程规范：[AGENTS.md](AGENTS.md)（v1.0，原件 sha256 `f5568fa2c9a406f66f4b407435996813f6888279e45ac8528d0c9b9fb0a2e5f2`，218 行，未改动）。
 > 本文件 = 项目现状 / 目标 / 入口 / 下一步；每次实质进展同步更新。
 > 仓库：https://github.com/buddydong2008/qin2pro-kernel （main）。研究/文档在 main；内核实验改动走独立工作分支。
-> 最近更新：2026-12-19 E-009（AW87339 v1.3.2 主驱动候选入树构建 0 warning；设备双驱动 sysfs 只读观测；原厂 board hook/receiver 字符串线索；未启动/未刷写）。此前 E-008 完成 Qin 板级 DTS/DTBO 语义重建、FTS V3 bringup 构建与 unsigned boot.img 静态封装。证据：research/NOTES-009.md、research/evidence/2026-12-19/e009_*、logs/E-009/；此前 e008_*/logs/E-008/。
+> 最近更新：2026-12-19 E-010（按 stock 251 反汇编还原 AW87339 主/副驱动与 SPRD board hook 并构建：GCC 4.9、0 warning、Image 17,304,800 B sha `a9e0c502…`；仅构建/静态，未运行/未启动/未刷写）。此前 E-008 完成 Qin 板级 DTS/DTBO 语义重建、FTS V3 bringup 构建与 unsigned boot.img 静态封装；E-009 完成 AW87339 主驱动候选构建与设备双驱动 sysfs 只读观测。证据：research/NOTES-010.md、research/evidence/2026-12-19/e010_*、logs/E-010/；此前笔记见 research/NOTES-009.md、NOTES-008.md。
 
-## 当前阶段（2026-12-19 E-008 后）
+## 当前阶段（2026-12-19 E-010 后）
 
 | 阶段 | 状态 | 摘要 |
 |---|---|---|
 | P0 材料与恢复链 | **进行中** | 实机只读采集完成（曾通过 Pi USB `adb -d`）：uname 4.4.147 #2、/proc/config.gz、DTB/DTBO/runtime FDT、kallsyms、分区表、pstore、U-Boot log；2026-12-19 已修复 Pi 的无线 ADB（ASUS Wi-Fi 重连后 0% loss，USB 线可拔下；具体地址与设备标识不入库）。原厂 Android 9 内容两套：① PAC v1.1.8 = Qin build 251（2020-11-06，system 4GB，E-004）；② q2p 国际版包 = SPRD build 12117（2020-03-23，system 3GB，E-005），与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（vendor 仅用户改动）。E-006：两包 11/11 chain 公钥与子镜像内嵌公钥一致；full-chain 在 l_modem 因 digest mismatch 中止，OEM 根未锚定；包内 ResearchDownload.ini 保存 Repartition=1/EraseAll=0/SaveToLocalFlag=0，XML IMEI BackupFlag use=0，exe 警告未备份 IMEI 将被擦除，eMMC/重分区字串存在；运行/反汇编未验证。两套构建不能混用，整包写入/重分区/NV 行为未确认；IMEI 风险未证实；恢复链、冷启动 dmesg 仍缺；无写实机授权 |
 | P1 源码寻访与基线评分 | **条件性通过** | 基线固定：Hadenix 4.4.147 @02656cbf（`C:/Users/drq-b/dsh/qin2pro-kernel-tree`，56050 files）。E-003 证据：config 与 A1_EU enabled 差 3/26；符号命中 DSI 188/206、ADF 86/217、fan54015 26/42、focaltech 75/239；adaptive-ts 0/125。E-007 补充：设备 /proc/config.gz 与两版原厂 boot 内嵌 IKCONFIG 完全一致（C-034，sha `d5cd8a5c…`）。适配缺口：触摸符号映射、aw87339 缺失、设备 DTB 需作板级源、ZTE 专属项剔除。见 research/BASELINE.md |
-| P2 可重复构建 | **进行中（构建/静态主要项通过，待审计；未启动）** | E-007：AOSP GCC 4.9 首次构建 stock config Image 17,080,928 B sha `0f83a898…`+2 模块，0 warning；olddefconfig 唯一 enabled 增量 `CONFIG_SECURITY_SELINUX_POLICYPROC=y`；原厂/设备三处 IKCONFIG 一致。E-008：新增独立 Qin 板级源 `device/dts/sp9863a-1h10-qin2pro-{native,overlay}.dts` 与补丁 `kernel/patches/0001-…`；base DTB/DTBO 与设备原厂 DT 语义 real_diffs=0（native 653 nodes/3421 props；overlay 32 nodes/84 props），runtime 差异全为 bootloader 动态数据；`kernel/configs/qin2pro_bringup_defconfig` 关闭 adaptive、启用 ZTE_TOUCHSCREEN+FTS_V3+firmware_default，构建 exit 0、0 warning，Image 17,287,520 B sha `04d68891…`、Image.gz `ca31058f…`、模块 `f8b81dcd…`/`4ff29dc7…`，vmlinux 含 `fts_crc16_calc_host`/`fts_ft8006p_*` 等 V3-only 符号；unsigned boot.img（stock 模板 36,700,160 B，仅 kernel_size 变化，无 AVB footer）sha `20a3b350…`。**未启动/未刷写；bootloader 是否接受 unsigned/id 约定、触摸运行时均未验证**。E-009：AW87339 v1.3.2 主驱动候选入树，`qin2pro_aw87339_defconfig`（仅新增 `CONFIG_SND_SOC_AW87339=y`）构建 exit 0、0 warning，Image 17,288,160 B sha `5da4d8bc…`、Image.gz `81f726a1…`，符号含主驱动全套但不含 `_receiver`；设备两驱动已 probe/sysfs 绑定，原厂内核含 SPRD board hook 与 receiver 字符串但公开源未找到（运行时 NOT_TESTED） |
-| P3 最小启动 | 未开始 | 需用户明确授权与恢复链确认；禁止在无授权/无恢复链时写实机/重启。现机无线 ADB 已持久化（重启后可用），E-008 未操作设备 |
-| P4 子系统恢复 | 预研（无实机写） | aw87339 主驱动候选已构建（E-009，H-019），但设备副驱动 `aw87339_pa_receiver` 与 SPRD board hook（`[ASoC:BOARD]`、`hook_spk_aw87xx`、`select_mode`）公开源未找到（H-020/H-021）；触摸运行时验证（H-010 已静态/构建确认 V3，未实测） |
+| P2 可重复构建 | **进行中（构建/静态主要项通过，待审计；未启动）** | 在 E-007 可构造 Image+2 模块、E-008 Qin DTS/DTBO 语义 0 diff + FTS V3 构建 + unsigned boot.img、E-009 AW87339 主驱动候选（Image `5da4d8bc…`）基础上，E-010 按 stock 251 反汇编重写主驱动、新增 `aw87339_pa_receiver` 实例并还原 SPRD board hook（`select_mode_store`/`hook_spk_aw87xx`/`hook_rcv_switch_ctrl` 直接调用 AW87339，ready=0 走 GPIO 55 fallback），并在 `sprd-headset-sc2721.c` 导出 `sprd_headset_get_status()`；GCC 4.9 `BUILD_RC=0`、0 warning/error，Image 17,304,800 B sha `a9e0c502…`、Image.gz 6,997,906 B sha `52bd4626…`，resolved config 与 E-009 完全一致（3314/1194）；vmlinux 双驱动符号、双 initcall、hook 与 getter 均在，无 `ats_probe`。**未运行/未启动/未刷写；运行时/12117 函数级对照未做**。 |
+| P3 最小启动 | 未开始 | 需用户明确授权与恢复链确认；禁止在无授权/无恢复链时写实机/重启。现机无线 ADB 已持久化（重启后可用），E-010 未操作设备 |
+| P4 子系统恢复 | 预研（无实机写） | E-010 已按 stock 251 反汇编静态重建主/副驱动与 board hook 并构建（H-020 静态确认；H-021 部分支持/OPEN）；运行时音频/I2C/GPIO/缺固件行为、12117 函数级对照与触摸运行时验证均 NOT_TESTED；仍需 P3 启动与授权后 P4 实测 |
 | P5 集成交付 | 未开始 | — |
 
 ## 目录
-- `research/`：DEVICE / CLAIMS（C-001..C-043）/ BASELINE / MANIFEST / HYPOTHESES（H-001..H-021）/ NOTES-001..009 / LANDMINES / evidence/2026-12-19/（含 SHA256SUMS、e007_*、e008_*、e009_*）
+- `research/`：DEVICE / CLAIMS（C-001..C-046）/ BASELINE / MANIFEST / HYPOTHESES（H-001..H-021）/ NOTES-001..010 / LANDMINES / evidence/2026-12-19/（含 SHA256SUMS、e007_*、e008_*、e009_*、e010_*）
 - `device/dts/`：sp9863a-1h10-qin2pro-native.dts、sp9863a-1h10-qin2pro-overlay.dts（设备 DT 语义重建源）
-- `kernel/`：BASE.txt、configs/qin2pro-device-4.4.147.config、configs/qin2pro_stock_defconfig（与设备 config 同哈希）、configs/qin2pro_bringup_defconfig（FTS V3 bringup）、configs/qin2pro_aw87339_defconfig（+AW87339 主驱动）、patches/0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch、patches/0002-sound-soc-codecs-add-aw87339-driver.patch
+- `kernel/`：BASE.txt、configs/qin2pro-device-4.4.147.config、configs/qin2pro_stock_defconfig（与设备 config 同哈希）、configs/qin2pro_bringup_defconfig（FTS V3 bringup）、configs/qin2pro_aw87339_defconfig（+AW87339）、patches/0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch、patches/0002-sound-soc-codecs-add-aw87339-driver.patch、patches/0003-e010-aw87339-receiver-and-board-hook.patch
 - `scripts/`：bootimg_inspect.py、capture-device.sh、diff_configs.py、config_diff.py、symcmp.py、avb_inspect.py、avb_chain_check.py、kernel_image_check.py、dts_diff.py（FDT 语义差分）、pack_bootimg_qin.py（stock header 静态封装 unsigned boot.img）
-- `logs/E-007/`、`logs/E-008/`、`logs/E-009/`：脱敏构建日志/配置差异/工具链记录（完整命令与哈希见 MANIFEST §4c/§4d/§4e）
+- `logs/E-007/`、`logs/E-008/`、`logs/E-009/`、`logs/E-010/`：脱敏构建日志/配置差异/工具链记录（完整命令与哈希见 MANIFEST §4c/§4d/§4e/§4f）
 - `AUDIT.md`：独立审计入口（本仓库根）
-- 本地私有材料（不入库）：`C:/Users/drq-b/dsh/qin2pro-local/`（PAC 提取物、q2small 备份、设备日志、work/dts、E-007/artifacts、E-008/{artifacts,config,boot}、E-009/{artifacts,logs}）；Pi `/home/pi/spd-tools/qin2pro/`、`/home/pi/spd-tools/q2p-intl/`（q2p 国际版解包）、`/home/pi/spd-tools/q2p国际版系统.zip`
+- 本地私有材料（不入库）：`C:/Users/drq-b/dsh/qin2pro-local/`（PAC 提取物、q2small 备份、设备日志、work/dts、E-007/artifacts、E-008/{artifacts,config,boot}、E-009/{artifacts,logs}、E-010/{artifacts,logs}）；Pi `/home/pi/spd-tools/qin2pro/`、`/home/pi/spd-tools/q2p-intl/`（q2p 国际版解包）、`/home/pi/spd-tools/q2p国际版系统.zip`
 
 ## 开工记录（预算 / 权限 / 限制）
-- 时间、算力、API 预算：用户未指定 ⇒ 按低成本离线预研推进；E-007/E-008 云端构建使用用户 2026-12-19 授权的 johnsmith gcloud 账号、项目 cloud-engine-4999、VM los-b1（8 vCPU/31GiB，经 project-build.sh 自动 hold/release）。
-- 权限：本机文件读写、公网只读检索；Pi 10.144.144.2 SSH（pi）、只读 adb（USB 或无线，su 只读采集）；Windows gcloud 云构建授权已使用（johnsmith 账号）。**无实机写/重启/解锁授权**（E-008 仅本地 DTS/补丁、云端构建+静态解析与本地打包，未重启、未写任何分区、未操作设备）。
+- 时间、算力、API 预算：用户未指定 ⇒ 按低成本离线预研推进；E-007/E-008/E-009/E-010 云端构建使用用户 2026-12-19 授权的 johnsmith gcloud 账号、项目 cloud-engine-4999、VM los-b1（8 vCPU/31GiB，经 project-build.sh 自动 hold/release）。
+- 权限：本机文件读写、公网只读检索；Pi 10.144.144.2 SSH（pi）、只读 adb（USB 或无线，su 只读采集）；Windows gcloud 云构建授权已使用（johnsmith 账号）。**无实机写/重启/解锁授权**（E-010 仅本地源码编辑/反汇编+云端构建，未重启、未写任何分区、未操作设备）。
 - 访问限制：Qin USB 无序列号时须 `adb -d`；Pi 上另有 10.144.144.7:5555（PLK110）、10.144.144.11:5555（lineage_chime）无关设备；无线 ADB 修复过程保留在会话记录，口令不写入仓库。
-- 构建环境：los-b1 源树 `/home/drq-b/projects/qin2pro/src`（含 E-008 未提交板级改动/defconfig 与 E-009 AW87339 改动）、输出 `/home/drq-b/projects/qin2pro/out/build-gcc49`（DTB）、`out/build-bringup`（bringup 内核）与 `out/build-aw87339`（AW87339 内核）、E-008/E-009 中间产物 `out/E-008/`、`out/E-009/`、工具链 `/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9`；VM /home/drq-b 持久，/mnt/b 停机即丢；本地 Windows 未安装内核交叉工具链，构建一律走云端 wrapper（详见 cloud-idle/README.md §11）。
+- 构建环境：los-b1 源树 `/home/drq-b/projects/qin2pro/src`（含 E-008 板级改动/defconfig、E-009 AW87339 候选与 E-010 主/副驱动+board hook 改动）、输出 `/home/drq-b/projects/qin2pro/out/build-gcc49`（DTB）、`out/build-bringup`（bringup 内核）、`out/build-aw87339`（E-009）与 `out/build-e010`（E-010）、E-008/E-009/E-010 中间产物 `out/E-008/`、`out/E-009/`、`out/E-010/`、工具链 `/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9`；VM /home/drq-b 持久，/mnt/b 停机即丢；本地 Windows 未安装内核交叉工具链，构建一律走云端 wrapper（详见 cloud-idle/README.md §11）。
 
 ## 下一步（最小动作）
 1. **Agent（P2/P4 离线推进，无需实机）**：
-   - E-009 已入库：read `research/NOTES-009.md`、`logs/E-009/`、`research/evidence/2026-12-19/e009_*`、`kernel/patches/0002-…`；
-   - 审计方核对 E-009：AW87339 候选（MTK 4.14 主驱动）与设备 sysfs 匹配的证据边界、缺固件运行行为、receiver/board hook 缺口；更新 AUDIT.md；
-   - 处理 `aw87339_pa_receiver` 与 SPRD board hook：公开源检索已零命中，下一步从 stock 内核（国内 251 与国际版 12117 内核）反汇编/符号定位 `[ASoC:BOARD]` 日志、`board_ext_hook`、`hook_spk_aw87xx`、`select_mode`，或寻找未公开 SPRD 源码；在确认接口前不盲目改音频路径；
+   - E-010 已入库：read `research/NOTES-010.md`、`logs/E-010/`、`research/evidence/2026-12-19/e010_*`、`kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch`；
+   - 审计方核对 E-010：stock 251 反汇编还原的 main/receiver probe、两种 ready flag、hook 映射/GPIO fallback、headset 状态 getter、`set_update` 固件请求与缺固件边界；更新 AUDIT.md；
+   - 继续 12117 与 251 的函数级反汇编对照（目前 12117 仅 strings 一致）；核对 stock 剩余 hook/DT 属性与板级音频调用链；
    - 触摸运行时验证（H-010）：需 P3/P4 授权后验证 probe/IRQ/坐标/fwupgrade；当前仅静态/构建证据；
    - boot.img 签名/AVB 边界（stock id 算法 UNKNOWN、unsigned 无 footer）与 P3 最小启动方案（待恢复链确认与用户授权）；**不刷写**。
 2. **用户（P0/P3）**：当前无需设备操作；Qin 无线 ADB 已持久化（重启后 TCP 5555 可用）。P3 最小启动前需确认恢复链（原厂 boot/recovery 可回退、PAC 工具与 NV 保全）并给出明确写/重启授权；现有设备 NV 备份请勿删除（IMEI 风险线索）。
-3. **风险红线**：恢复链确认前不刷写实机；bootloader/分区表/射频/NV/preloader/super/userdata 等关键区域不写；boot-active/boot-trim 损坏备份禁用；不得把 E-007/E-008 构建/静态封装成功当成内核可启动或可被 stock AVB 验证。
+3. **风险红线**：恢复链确认前不刷写实机；bootloader/分区表/射频/NV/preloader/super/userdata 等关键区域不写；boot-active/boot-trim 损坏备份禁用；不得把 E-007/E-008/E-010 构建/静态封装成功当成内核可启动、音频已恢复或可被 stock AVB 验证。
 
 ## 构建入口（E-007 固定流程，仅构建层面）
 ```bash
@@ -95,3 +95,21 @@ make O=$BD ARCH=arm64 CROSS_COMPILE=$CROSS_COMPILE LOCALVERSION= -j$(nproc) Imag
 make O=$BD ARCH=arm64 CROSS_COMPILE=$CROSS_COMPILE LOCALVERSION= -j$(nproc) Image.gz
 ```
 - E-009 产物哈希与证据见 `research/NOTES-009.md`、`research/evidence/2026-12-19/e009_*`；**主驱动候选仅构建/静态验证，receiver/board hook 与运行时音频 NOT_TESTED；未启动/未刷写**。
+
+### E-010 AW87339 主/副驱动与 board hook 还原构建（已实测，仅构建/静态）
+```bash
+# 源树改动（相对 E-009 增量，本地树补丁 kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch）：
+#   sound/soc/codecs/{aw87339_audio.c,aw87339_audio.h,aw87339_audio_receiver.c,Kconfig,Makefile}
+#   sound/soc/sprd/sprd-asoc-card-utils-hook.c
+#   sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c（新增 sprd_headset_get_status 导出）
+# 配置复用 kernel/configs/qin2pro_aw87339_defconfig（CONFIG_SND_SOC_AW87339=y，无新增配置键）
+cd /home/drq-b/projects/qin2pro/src
+export ARCH=arm64
+export CROSS_COMPILE=/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android-
+BD=/home/drq-b/projects/qin2pro/out/build-e010
+make O=$BD ARCH=arm64 CROSS_COMPILE=$CROSS_COMPILE LOCALVERSION= qin2pro_aw87339_defconfig
+make O=$BD ARCH=arm64 CROSS_COMPILE=$CROSS_COMPILE olddefconfig
+make O=$BD ARCH=arm64 CROSS_COMPILE=$CROSS_COMPILE LOCALVERSION= -j$(nproc) Image modules
+make O=$BD ARCH=arm64 CROSS_COMPILE=$CROSS_COMPILE LOCALVERSION= -j$(nproc) Image.gz
+```
+- E-010 产物哈希与证据见 `research/NOTES-010.md`、`research/evidence/2026-12-19/e010_*`；Image 17,304,800 B sha `a9e0c502…`、Image.gz `52bd4626…`；**仅按 stock 251 反汇编静态还原 + 构建/符号验证，运行时音频/I2C/GPIO/固件与启动均 NOT_TESTED；未刷写**。

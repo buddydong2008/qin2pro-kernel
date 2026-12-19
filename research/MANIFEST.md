@@ -219,6 +219,28 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - 私有产物（不入公库；`C:/Users/drq-b/dsh/qin2pro-local/E-009/`）：`artifacts/Image` 17,288,160 B `5da4d8bc…`、`artifacts/Image.gz` 6,995,915 B `81f726a1…`；VM 产物 `/home/drq-b/projects/qin2pro/out/E-009/` 与 `build-aw87339`。
 - 边界：E-009 仅构建/静态与只读 sysfs；未启动、未刷写、未测音频/固件加载。
 
+## 4f. E-010（2026-12-19，AW87339 主/副驱动与 board hook 还原 + 构建；仅构建/静态）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch` | 310,906 | `f21202a3e225744accd204c9bd307921fe5161e46cf03f00a468e996cedeb503` | 11,081 行；E-009→E-010 增量 7 文件（Kconfig/Makefile/主驱动/头/receiver/hook/headset getter）；树内 reverse check rc=0；应用顺序 Hadenix→0001→0002→0003 |
+| `research/NOTES-010.md` | 13,806 | `5b965f50f7944580e5afe528842c81bd784a5052ee7aad15c0f656c28877dcc1` | E-010 实验记录（PASS 静态/构建；runtime NOT_TESTED） |
+| `logs/E-010/SHA256SUMS` | — | `d4af18971a8d2011af12b067977b1a75001e5ed61bc4b09adc17cd3d5b8c3790` | logs/E-010 11 文件清单（sha256sum -c OK） |
+| `research/evidence/2026-12-19/SHA256SUMS` | — | `88a360c7247bd58da057ac74235379ff3f75992bce55513a25d421892bb30a82` | 已追加 e010_* 5 文件（sha256sum -c OK） |
+
+- 证据文本（`research/evidence/2026-12-19/`）：
+| 文件 | 内容 | 大小 (B) | SHA-256 |
+|---|---|---:|---|
+| `e010_build_summary.txt` | E-010 构建/静态摘要 | 3,052 | `cf97fe01ffa211c5bbee6940e490a8f61643942c0510a42a0c4cde56f90e774f` |
+| `e010_config_diff.txt` | E-009 vs E-010 resolved 配置差（完全一致） | 231 | `9941554aa7466758b628f1524c46e84762a1386001b9f9da0c8474f794b053ee` |
+| `e010_image_check.txt` | E-010 Image ARM64 header/version/IKCONFIG 核验 | 665 | `2ee336b09d4d4fa4224f6e6c0354d51b1bdec9b5fb61f486e51889ff96046a60` |
+| `e010_kernel_symbols.txt` | E-010 vmlinux 关键符号检查（137 行） | 5,978 | `edc2fe4c2add1bead009aca9d8f32d9f080b6d25033e5a20a47a0aad3ba0d931` |
+| `e010_stock_hook_disasm.txt` | stock 251 hook 符号化反汇编切片 | 12,518 | `8f87e18ba1db3b63fa9897b77be87488189a0a61388e491bbd6344d367e79827` |
+
+- 入库日志：`logs/E-010/` 11 文件 + SHA256SUMS：`build-env.txt` cc9209db…、`build-image-final.log` bce381c7…、`build-image.log` b4f78961…、`build-localversion.log` 98b3a65a…、`build-modules.log` db186f7e…、`defconfig.log` 7ec947a6…、`kernel-release.txt` 9dc2bc9a…、`key-symbols.txt` edc2fe4c…、`modules-list.txt` 2669806e…、`olddefconfig.log` a32f1053…、`qin2pro_e010_resolved.config` 2758461e…。
+- 私有产物（不入公库；`C:/Users/drq-b/dsh/qin2pro-local/E-010/`）：`artifacts/Image` 17,304,800 B `a9e0c502…`、`artifacts/Image.gz` 6,997,906 B `52bd4626…`、`artifacts/leds-sprd-bltc-rgb.ko` `8d60495a…`、`artifacts/sprd_vibrator.ko` `f0bf5abe…`；`E-010/E-010/` 为 VM `/tmp/qin_e010_out.tgz`（sha `64e6c902…`）解包；VM `/home/drq-b/projects/qin2pro/out/E-010/` 与 `build-e010`。
+- 源码修改（2026-12-19 内核树，未提交）：`sound/soc/codecs/aw87339_audio.c`（581 行，sha `58befcec…`）、`aw87339_audio.h`（100 行，sha `ccdb2a88…`）、`aw87339_audio_receiver.c`（547 行，sha `86c26dbc…`）、`sprd-asoc-card-utils-hook.c`（433 行，sha `442ed377…`）、`sprd-headset-sc2721.c`（2647 行，sha `7444a437…`）、`Kconfig`/`Makefile`。
+- 边界：静态反汇编（仅 stock 251）+ 构建/符号 + 配置一致；未运行、未启动、未刷写、未测音频/GPIO/I2C/固件；12117 未函数级反汇编。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
@@ -234,7 +256,7 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | **PRESENT（内容，两套构建）** | ① PAC v1.1.8：Qin 2 Pro build 251（C-023，E-004）；② q2p 国际版包：SPRD build 12117（C-027，E-005），与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（C-028）。两套构建不同，不能混用；整包 eMMC 刷写/重分区/NV 行为未验证（C-026/C-029）；“DuoQin 官方国际版”来源未证明 |
 | 原厂冷启动 dmesg/串口/pstore | MISSING | 当前 /sys/fs/pstore 只有 804 B 历史尾部；dmesg 环缓冲仅 t≈13161 s 后；需用户授权后只读冷重启/串口抓取 |
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
-| aw87339 驱动源码 | PARTIAL（E-009） | 主驱动候选：MTK 4.14 Hadenix aw87339_audio.c v1.3.2（compatible awinic,aw87339_pa）已编译入树，设备 5-0059 sysfs 匹配（C-041/C-042）；设备 5-0058 `aw87339_pa_receiver` 与 SPRD board hook（`[ASoC:BOARD]`、`aw87339_audio_*_receiver`）公开源未找到，待反汇编/源码（H-020/H-021）；/vendor/firmware 无 aw87339 文件，运行时未测 |
+| aw87339 驱动源码 | PARTIAL（E-010 已重建构建） | 按 stock 251 反汇编重写主驱动、新增 receiver 实例与 SPRD board hook（E-010），构建 0 warning、符号齐全（C-044/C-045）；设备 5-0059/5-0058 sysfs 匹配（C-042）；`/vendor/firmware` 无 aw87339 文件；运行时/音频/I2C/固件加载 NOT_TESTED（H-020 静态确认；H-021 OPEN） |
 | focaltech V2_2 vs V3 判定 | RESOLVED（V3；静态/构建，E-008） | kallsyms V3-only 符号（fts_crc16_calc_host/fts_ft8006p_*）+ bringup vmlinux 符号一致；运行时 probe/IRQ/坐标未测（H-010/C-039） |
 | boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer；stock header id 6ac71db7… 算法未知）；需签名材料/恢复链确认与授权实机验证（C-040） |
 | P3 最小启动/实机测试授权 | BLOCKED | 无写/重启/解锁授权；需用户明确授权与恢复链确认；当前无线 ADB 已持久化，E-008 未操作设备 |

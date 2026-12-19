@@ -1,0 +1,263 @@
+
+/home/pi/qin-re/stock_251_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff80087b6b34 <select_mode_store>:
+ffffff80087b6b34:	stp	x29, x30, [sp, #-80]!
+ffffff80087b6b38:	mov	x0, x2
+ffffff80087b6b3c:	mov	w1, #0xa                   	// #10
+ffffff80087b6b40:	mov	x29, sp
+ffffff80087b6b44:	stp	x19, x20, [sp, #16]
+ffffff80087b6b48:	adrp	x19, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff80087b6b4c:	add	x2, x29, #0x40
+ffffff80087b6b50:	stp	x21, x22, [sp, #32]
+ffffff80087b6b54:	mov	x21, x3
+ffffff80087b6b58:	str	x23, [sp, #48]
+ffffff80087b6b5c:	ldr	x3, [x19, #3728]
+ffffff80087b6b60:	str	x3, [x29, #72]
+ffffff80087b6b64:	bl	ffffff80083f8660 <kstrtoull>
+ffffff80087b6b68:	mov	w2, w0
+ffffff80087b6b6c:	cbnz	w0, ffffff80087b6c04 <select_mode_store+0xd0>
+ffffff80087b6b70:	adrp	x22, ffffff80092e3000 <_einittext+0x5f8a1c>
+ffffff80087b6b74:	adrp	x20, ffffff80092e2000 <_einittext+0x5f7a1c>
+ffffff80087b6b78:	add	x23, x20, #0xda8
+ffffff80087b6b7c:	ldr	x2, [x29, #64]
+ffffff80087b6b80:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6b84:	ldr	x4, [x22, #96]
+ffffff80087b6b88:	mov	w1, w2
+ffffff80087b6b8c:	str	w2, [x20, #3496]
+ffffff80087b6b90:	add	x0, x0, #0x440
+ffffff80087b6b94:	ldr	w3, [x23, #4]
+ffffff80087b6b98:	ldr	w2, [x4, #856]
+ffffff80087b6b9c:	bl	ffffff8008188770 <printk>
+ffffff80087b6ba0:	ldr	w0, [x20, #3496]
+ffffff80087b6ba4:	cbz	w0, ffffff80087b6bd0 <select_mode_store+0x9c>
+ffffff80087b6ba8:	ldr	x2, [x29, #72]
+ffffff80087b6bac:	mov	x0, x21
+ffffff80087b6bb0:	ldr	x1, [x19, #3728]
+ffffff80087b6bb4:	cmp	x2, x1
+ffffff80087b6bb8:	b.ne	ffffff80087b6c1c <select_mode_store+0xe8>  // b.any
+ffffff80087b6bbc:	ldp	x19, x20, [sp, #16]
+ffffff80087b6bc0:	ldp	x21, x22, [sp, #32]
+ffffff80087b6bc4:	ldr	x23, [sp, #48]
+ffffff80087b6bc8:	ldp	x29, x30, [sp], #80
+ffffff80087b6bcc:	ret
+ffffff80087b6bd0:	adrp	x0, ffffff80091c3000 <_einittext+0x4d8a1c>
+ffffff80087b6bd4:	ldrb	w0, [x0, #2548]
+ffffff80087b6bd8:	cbz	w0, ffffff80087b6ba8 <select_mode_store+0x74>
+ffffff80087b6bdc:	ldr	x0, [x22, #96]
+ffffff80087b6be0:	ldr	w0, [x0, #856]
+ffffff80087b6be4:	cbnz	w0, ffffff80087b6ba8 <select_mode_store+0x74>
+ffffff80087b6be8:	ldr	w0, [x23, #4]
+ffffff80087b6bec:	cbz	w0, ffffff80087b6ba8 <select_mode_store+0x74>
+ffffff80087b6bf0:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6bf4:	add	x0, x0, #0x488
+ffffff80087b6bf8:	bl	ffffff8008188770 <printk>
+ffffff80087b6bfc:	bl	ffffff800854f8c8 <aw87339_audio_kspk>
+ffffff80087b6c00:	b	ffffff80087b6ba8 <select_mode_store+0x74>
+ffffff80087b6c04:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6c08:	adrp	x1, ffffff8008a64000 <_etext+0xb6000>
+ffffff80087b6c0c:	add	x1, x1, #0x58
+ffffff80087b6c10:	add	x0, x0, #0x418
+ffffff80087b6c14:	bl	ffffff8008188770 <printk>
+ffffff80087b6c18:	b	ffffff80087b6ba8 <select_mode_store+0x74>
+ffffff80087b6c1c:	bl	ffffff80080a5238 <__stack_chk_fail>
+
+ffffff80087b6c20 <select_mode_show>:
+ffffff80087b6c20:	mov	x0, x2
+ffffff80087b6c24:	adrp	x2, ffffff80092e2000 <_einittext+0x5f7a1c>
+ffffff80087b6c28:	stp	x29, x30, [sp, #-16]!
+ffffff80087b6c2c:	adrp	x1, ffffff8008bee000 <_etext+0x240000>
+ffffff80087b6c30:	mov	x29, sp
+ffffff80087b6c34:	ldr	w2, [x2, #3496]
+ffffff80087b6c38:	add	x1, x1, #0x4b8
+ffffff80087b6c3c:	bl	ffffff80083eaac4 <sprintf>
+ffffff80087b6c40:	sxtw	x0, w0
+ffffff80087b6c44:	ldp	x29, x30, [sp], #16
+ffffff80087b6c48:	ret
+
+ffffff80087b6c4c <hook_spk_aw87xx>:
+ffffff80087b6c4c:	stp	x29, x30, [sp, #-48]!
+ffffff80087b6c50:	mov	x29, sp
+ffffff80087b6c54:	stp	x19, x20, [sp, #16]
+ffffff80087b6c58:	mov	w19, w0
+ffffff80087b6c5c:	adrp	x0, ffffff80090cf000 <_einittext+0x3e4a1c>
+ffffff80087b6c60:	add	x0, x0, #0x5a8
+ffffff80087b6c64:	mov	w20, w1
+ffffff80087b6c68:	stp	x21, x22, [sp, #32]
+ffffff80087b6c6c:	sxtw	x1, w19
+ffffff80087b6c70:	ldr	w3, [x0, w19, sxtw #2]
+ffffff80087b6c74:	tbnz	w3, #31, ffffff80087b6cd0 <hook_spk_aw87xx+0x84>
+ffffff80087b6c78:	add	x2, x0, x1, lsl #2
+ffffff80087b6c7c:	adrp	x1, ffffff8008a64000 <_etext+0xb6000>
+ffffff80087b6c80:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6c84:	add	x1, x1, #0x58
+ffffff80087b6c88:	add	x0, x0, #0x4d0
+ffffff80087b6c8c:	add	x1, x1, #0x18
+ffffff80087b6c90:	ldr	w4, [x2, #12]
+ffffff80087b6c94:	mov	w5, w20
+ffffff80087b6c98:	mov	w2, w19
+ffffff80087b6c9c:	bl	ffffff8008188770 <printk>
+ffffff80087b6ca0:	cbnz	w20, ffffff80087b6d40 <hook_spk_aw87xx+0xf4>
+ffffff80087b6ca4:	adrp	x1, ffffff80092e2000 <_einittext+0x5f7a1c>
+ffffff80087b6ca8:	add	x1, x1, #0xda8
+ffffff80087b6cac:	str	wzr, [x1, #8]
+ffffff80087b6cb0:	cbz	w19, ffffff80087b6d18 <hook_spk_aw87xx+0xcc>
+ffffff80087b6cb4:	cmp	w19, #0x1
+ffffff80087b6cb8:	mov	w0, #0x1                   	// #1
+ffffff80087b6cbc:	b.eq	ffffff80087b6cf0 <hook_spk_aw87xx+0xa4>  // b.none
+ffffff80087b6cc0:	ldp	x19, x20, [sp, #16]
+ffffff80087b6cc4:	ldp	x21, x22, [sp, #32]
+ffffff80087b6cc8:	ldp	x29, x30, [sp], #48
+ffffff80087b6ccc:	ret
+ffffff80087b6cd0:	adrp	x1, ffffff8008a64000 <_etext+0xb6000>
+ffffff80087b6cd4:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6cd8:	add	x1, x1, #0x58
+ffffff80087b6cdc:	add	x0, x0, #0x4a8
+ffffff80087b6ce0:	add	x1, x1, #0x18
+ffffff80087b6ce4:	bl	ffffff8008188770 <printk>
+ffffff80087b6ce8:	mov	w0, #0xffffffea            	// #-22
+ffffff80087b6cec:	b	ffffff80087b6cc0 <hook_spk_aw87xx+0x74>
+ffffff80087b6cf0:	adrp	x0, ffffff80091c3000 <_einittext+0x4d8a1c>
+ffffff80087b6cf4:	ldrb	w0, [x0, #2584]
+ffffff80087b6cf8:	cbz	w0, ffffff80087b6d84 <hook_spk_aw87xx+0x138>
+ffffff80087b6cfc:	str	wzr, [x1, #4]
+ffffff80087b6d00:	bl	ffffff80085518f0 <aw87339_audio_off_receiver>
+ffffff80087b6d04:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6d08:	add	x0, x0, #0x530
+ffffff80087b6d0c:	bl	ffffff8008188770 <printk>
+ffffff80087b6d10:	mov	w0, #0x1                   	// #1
+ffffff80087b6d14:	b	ffffff80087b6cc0 <hook_spk_aw87xx+0x74>
+ffffff80087b6d18:	adrp	x0, ffffff80091c3000 <_einittext+0x4d8a1c>
+ffffff80087b6d1c:	ldrb	w0, [x0, #2548]
+ffffff80087b6d20:	cbz	w0, ffffff80087b6d2c <hook_spk_aw87xx+0xe0>
+ffffff80087b6d24:	str	wzr, [x1, #12]
+ffffff80087b6d28:	bl	ffffff800854ff24 <aw87339_audio_off>
+ffffff80087b6d2c:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6d30:	add	x0, x0, #0x508
+ffffff80087b6d34:	bl	ffffff8008188770 <printk>
+ffffff80087b6d38:	mov	w0, #0x1                   	// #1
+ffffff80087b6d3c:	b	ffffff80087b6cc0 <hook_spk_aw87xx+0x74>
+ffffff80087b6d40:	adrp	x21, ffffff80092e2000 <_einittext+0x5f7a1c>
+ffffff80087b6d44:	mov	w22, #0x1                   	// #1
+ffffff80087b6d48:	add	x20, x21, #0xda8
+ffffff80087b6d4c:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6d50:	add	x0, x0, #0x558
+ffffff80087b6d54:	mov	w1, w19
+ffffff80087b6d58:	mov	w2, w22
+ffffff80087b6d5c:	str	w22, [x20, #8]
+ffffff80087b6d60:	bl	ffffff8008188770 <printk>
+ffffff80087b6d64:	cbnz	w19, ffffff80087b6d98 <hook_spk_aw87xx+0x14c>
+ffffff80087b6d68:	ldr	w0, [x21, #3496]
+ffffff80087b6d6c:	cmp	w0, w22
+ffffff80087b6d70:	b.ne	ffffff80087b6dd0 <hook_spk_aw87xx+0x184>  // b.any
+ffffff80087b6d74:	mov	w0, #0x34                  	// #52
+ffffff80087b6d78:	bl	ffffff800811ee8c <msleep>
+ffffff80087b6d7c:	mov	w0, #0x1                   	// #1
+ffffff80087b6d80:	b	ffffff80087b6cc0 <hook_spk_aw87xx+0x74>
+ffffff80087b6d84:	mov	w0, #0x37                  	// #55
+ffffff80087b6d88:	bl	ffffff800841abf4 <gpio_to_desc>
+ffffff80087b6d8c:	mov	w1, #0x0                   	// #0
+ffffff80087b6d90:	bl	ffffff800841a3e0 <gpiod_set_raw_value>
+ffffff80087b6d94:	b	ffffff80087b6d04 <hook_spk_aw87xx+0xb8>
+ffffff80087b6d98:	cmp	w19, #0x1
+ffffff80087b6d9c:	b.ne	ffffff80087b6d74 <hook_spk_aw87xx+0x128>  // b.any
+ffffff80087b6da0:	ldr	w0, [x21, #3496]
+ffffff80087b6da4:	cmp	w0, #0x2
+ffffff80087b6da8:	b.eq	ffffff80087b6d74 <hook_spk_aw87xx+0x128>  // b.none
+ffffff80087b6dac:	adrp	x0, ffffff80091c3000 <_einittext+0x4d8a1c>
+ffffff80087b6db0:	ldrb	w0, [x0, #2584]
+ffffff80087b6db4:	cbz	w0, ffffff80087b6df4 <hook_spk_aw87xx+0x1a8>
+ffffff80087b6db8:	str	w19, [x20, #4]
+ffffff80087b6dbc:	bl	ffffff8008551300 <aw87339_audio_kspk_receiver>
+ffffff80087b6dc0:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6dc4:	add	x0, x0, #0x5a0
+ffffff80087b6dc8:	bl	ffffff8008188770 <printk>
+ffffff80087b6dcc:	b	ffffff80087b6d74 <hook_spk_aw87xx+0x128>
+ffffff80087b6dd0:	adrp	x0, ffffff80091c3000 <_einittext+0x4d8a1c>
+ffffff80087b6dd4:	ldrb	w0, [x0, #2548]
+ffffff80087b6dd8:	cbz	w0, ffffff80087b6de4 <hook_spk_aw87xx+0x198>
+ffffff80087b6ddc:	str	w22, [x20, #12]
+ffffff80087b6de0:	bl	ffffff800854f8c8 <aw87339_audio_kspk>
+ffffff80087b6de4:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6de8:	add	x0, x0, #0x580
+ffffff80087b6dec:	bl	ffffff8008188770 <printk>
+ffffff80087b6df0:	b	ffffff80087b6d74 <hook_spk_aw87xx+0x128>
+ffffff80087b6df4:	mov	w0, #0x3                   	// #3
+ffffff80087b6df8:	bl	ffffff80087d3580 <hook_gpio_pulse_control.constprop.1>
+ffffff80087b6dfc:	b	ffffff80087b6dc0 <hook_spk_aw87xx+0x174>
+
+ffffff80087b6e00 <hook_rcv_switch_ctrl>:
+ffffff80087b6e00:	stp	x29, x30, [sp, #-48]!
+ffffff80087b6e04:	mov	x29, sp
+ffffff80087b6e08:	stp	x19, x20, [sp, #16]
+ffffff80087b6e0c:	mov	w20, w0
+ffffff80087b6e10:	adrp	x0, ffffff80090cf000 <_einittext+0x3e4a1c>
+ffffff80087b6e14:	add	x0, x0, #0x5a8
+ffffff80087b6e18:	str	x21, [sp, #32]
+ffffff80087b6e1c:	mov	w21, w1
+ffffff80087b6e20:	ldr	w3, [x0, w20, sxtw #2]
+ffffff80087b6e24:	tbnz	w3, #31, ffffff80087b6ed0 <hook_rcv_switch_ctrl+0xd0>
+ffffff80087b6e28:	adrp	x19, ffffff80092e2000 <_einittext+0x5f7a1c>
+ffffff80087b6e2c:	adrp	x1, ffffff8008a64000 <_etext+0xb6000>
+ffffff80087b6e30:	add	x19, x19, #0xda8
+ffffff80087b6e34:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6e38:	add	x1, x1, #0x58
+ffffff80087b6e3c:	mov	w2, w20
+ffffff80087b6e40:	add	x0, x0, #0x5c8
+ffffff80087b6e44:	add	x1, x1, #0x28
+ffffff80087b6e48:	ldr	w5, [x19, #8]
+ffffff80087b6e4c:	mov	w4, w21
+ffffff80087b6e50:	bl	ffffff8008188770 <printk>
+ffffff80087b6e54:	cmp	w20, #0x2
+ffffff80087b6e58:	mov	w20, #0x1                   	// #1
+ffffff80087b6e5c:	cbnz	w21, ffffff80087b6e78 <hook_rcv_switch_ctrl+0x78>
+ffffff80087b6e60:	b.eq	ffffff80087b6ea0 <hook_rcv_switch_ctrl+0xa0>  // b.none
+ffffff80087b6e64:	mov	w0, w20
+ffffff80087b6e68:	ldr	x21, [sp, #32]
+ffffff80087b6e6c:	ldp	x19, x20, [sp, #16]
+ffffff80087b6e70:	ldp	x29, x30, [sp], #48
+ffffff80087b6e74:	ret
+ffffff80087b6e78:	b.ne	ffffff80087b6e64 <hook_rcv_switch_ctrl+0x64>  // b.any
+ffffff80087b6e7c:	adrp	x0, ffffff80091c3000 <_einittext+0x4d8a1c>
+ffffff80087b6e80:	ldrb	w0, [x0, #2584]
+ffffff80087b6e84:	cbz	w0, ffffff80087b6f10 <hook_rcv_switch_ctrl+0x110>
+ffffff80087b6e88:	bl	ffffff80085513bc <aw87339_audio_drcv_receiver>
+ffffff80087b6e8c:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6e90:	mov	w20, #0x1                   	// #1
+ffffff80087b6e94:	add	x0, x0, #0x600
+ffffff80087b6e98:	bl	ffffff8008188770 <printk>
+ffffff80087b6e9c:	b	ffffff80087b6e64 <hook_rcv_switch_ctrl+0x64>
+ffffff80087b6ea0:	adrp	x0, ffffff80091c3000 <_einittext+0x4d8a1c>
+ffffff80087b6ea4:	ldrb	w0, [x0, #2584]
+ffffff80087b6ea8:	cbz	w0, ffffff80087b6ef0 <hook_rcv_switch_ctrl+0xf0>
+ffffff80087b6eac:	ldr	w20, [x19, #8]
+ffffff80087b6eb0:	cmp	w20, #0x1
+ffffff80087b6eb4:	b.eq	ffffff80087b6e64 <hook_rcv_switch_ctrl+0x64>  // b.none
+ffffff80087b6eb8:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6ebc:	mov	w20, #0x1                   	// #1
+ffffff80087b6ec0:	add	x0, x0, #0x628
+ffffff80087b6ec4:	bl	ffffff8008188770 <printk>
+ffffff80087b6ec8:	bl	ffffff80085518f0 <aw87339_audio_off_receiver>
+ffffff80087b6ecc:	b	ffffff80087b6e64 <hook_rcv_switch_ctrl+0x64>
+ffffff80087b6ed0:	adrp	x1, ffffff8008a64000 <_etext+0xb6000>
+ffffff80087b6ed4:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6ed8:	add	x1, x1, #0x58
+ffffff80087b6edc:	add	x0, x0, #0x4a8
+ffffff80087b6ee0:	add	x1, x1, #0x28
+ffffff80087b6ee4:	mov	w20, #0xffffffea            	// #-22
+ffffff80087b6ee8:	bl	ffffff8008188770 <printk>
+ffffff80087b6eec:	b	ffffff80087b6e64 <hook_rcv_switch_ctrl+0x64>
+ffffff80087b6ef0:	mov	w0, #0x37                  	// #55
+ffffff80087b6ef4:	bl	ffffff800841abf4 <gpio_to_desc>
+ffffff80087b6ef8:	mov	w1, #0x0                   	// #0
+ffffff80087b6efc:	bl	ffffff800841a3e0 <gpiod_set_raw_value>
+ffffff80087b6f00:	adrp	x0, ffffff8008c05000 <_etext+0x257000>
+ffffff80087b6f04:	add	x0, x0, #0x628
+ffffff80087b6f08:	bl	ffffff8008188770 <printk>
+ffffff80087b6f0c:	b	ffffff80087b6e64 <hook_rcv_switch_ctrl+0x64>
+ffffff80087b6f10:	mov	w0, #0xb                   	// #11
+ffffff80087b6f14:	bl	ffffff80087d3580 <hook_gpio_pulse_control.constprop.1>
+ffffff80087b6f18:	b	ffffff80087b6e8c <hook_rcv_switch_ctrl+0x8c>

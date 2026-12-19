@@ -1,0 +1,3 @@
+HEAD=02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+real-aarch64-linux-android-gcc (GCC) 4.9.x 20150123 (prerelease)
+PROJECT_SRC=/home/drq-b/projects/qin2pro/src PROJECT_OUT=/home/drq-b/projects/qin2pro/out

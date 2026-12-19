@@ -1,0 +1,19 @@
+E-010 — Qin 2 Pro 4.4.147 内核：AW87339 主/副驱动与 SPRD board hook 按 stock 还原后云端构建
+日期: 2026-12-19
+构建树 base: Hadenix/android_kernel_zte_sc9863a 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+构建机: GCP los-b1 (project cloud-engine-4999, gcloud account johnsmith02439xxxx@gmail.com), via cloud-idle/project-build.sh --project qin2pro
+工具链: LineageOS AOSP GCC 4.9.x 20150123 (prerelease), real-aarch64-linux-android-gcc; localversion: LOCALVERSION= (kernel release 4.4.147)
+配置: kernel/configs/qin2pro_aw87339_defconfig (qin2pro_bringup_defconfig + CONFIG_SND_SOC_AW87339=y); resolved entries=3314 enabled=1194
+配置与 E-009 对比: entries 3314/1194, value-mismatch=0, only-in-A=0, only-in-B=0 (E-009 与 E-010 的 .config 完全一致)
+重构内容: aw87339_audio.c/.h 按 stock 251 反汇编重建; 新增 aw87339_audio_receiver.c; snd-soc-aw87339 与 snd-soc-aw87339-receiver 同由 CONFIG_SND_SOC_AW87339 控制; sprd-asoc-card-utils-hook.c 按 stock hook 逻辑重写; sprd-headset-sc2721.c 增加 sprd_headset_get_status() 导出
+构建命令: make O="$PROJECT_OUT/build-e010" ARCH=arm64 CROSS_COMPILE="$PROJECT_ROOT/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android-" LOCALVERSION= -j$(nproc) Image modules
+构建结果: BUILD_RC=0; WARNINGS=0; ERRORS=0; kernel-release=4.4.147
+产物:
+  Image: 17304800 bytes sha256=a9e0c502ec498bd22e6a38dd216e1fc95cf93b3bd7a67416ac1debbf333e9c1d
+  Image.gz: 6997906 bytes sha256=52bd46269ef9a60484dfa15c5cf6efcb2b819ba2dd39da19a797a4ecdbb64800
+  leds-sprd-bltc-rgb.ko: 8d60495abc1c1a5e7a117cab74da29f689bba13ca6afbaf5b90c5b6a76f07d75; vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+  sprd_vibrator.ko: f0bf5abec1ecdf64529aec9eadd77d8d0dd8fc06cf6b47bb64a272d61f5855c5; vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+Image 静态: ARM64 magic ARMd ok; text_offset=524288; header_image_size=19345408; flags=10; linux_version=Linux version 4.4.147 (drq-b@los-b1) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #2 SMP PREEMPT Sat Dec 19 10:08:22 UTC 2026; ikcfg_start=9766656; ikcfg_end=9791345; ikcfg_text_bytes=109130; ikcfg_text_sha256=2758461ee250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e; ikcfg_gzip_sha256=dc28a82974451f7dc4e697cc46a65548ad9a91e2c71dbaef519052ff129ac885
+符号静态检查 (logs/E-010/key-symbols.txt, 137 行): 主驱动 aw87339_audio_{kspk,drcv,abrcv,rcvspk,off} 与 receiver *_receiver 全部出现; aw87339_pa_ready / aw87339_pa_receiver_ready / sprd_headset_get_status 导出; __initcall_aw87339_pa_init6 两个; hook_spk_aw87xx/hook_rcv_switch_ctrl/select_mode_store 存在; fts_crc16_calc_host 存在; ats_probe 不在 grep 结果中
+边界: 仅静态构建与符号检查; 未刷写、未重启、未在设备运行; 无外设/音频功能运行验证; I2C/GPIO 实际时序与固件加载行为 NOT_TESTED
+历史说明: 第一次本地脚本未显式清 LOCALVERSION，产出 4.4.147+；已用 LOCALVERSION= 重建为 4.4.147，本文件与 logs/E-010 均为最终 4.4.147 产物

@@ -1,0 +1,5 @@
+A=logs/E-009/qin2pro_aw87339_resolved.config: entries=3314 enabled=1194
+B=logs/E-010/qin2pro_e010_resolved.config: entries=3314 enabled=1194
+both value-mismatch: 0
+only in A (enabled in A: 0): 0
+only in B (enabled in B: 0): 0
