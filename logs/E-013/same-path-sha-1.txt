@@ -1,0 +1,5 @@
+d32d0096707fe97f7740c87c4081b04fcb5b0997175b8ea9fd487f14bfd86036  /home/drq-b/projects/qin2pro/out/e013-same/arch/arm64/boot/Image
+5c22b4d60270e044242950a4f3ad87a575f35bbc1f0367ba6f073fd867cd1bff  /home/drq-b/projects/qin2pro/out/e013-same/vmlinux
+cc432312d60ef793b9ca4d2c8049eb828d7bb58bb428f24ec554e690eeffbbea  /home/drq-b/projects/qin2pro/out/e013-same/drivers/leds/leds-sprd-bltc-rgb.ko
+37af2fcb671730d5693a3165bb003be618bd95838573114aba8d0bd4e7a1cbd4  /home/drq-b/projects/qin2pro/out/e013-same/drivers/soc/sprd/sprd_vibrator.ko
+e189e293f0b614dc17cb4090ce37b522fa7825185363af1f178cd4c426879274  /home/drq-b/projects/qin2pro/out/E-013-same/Image-1.gz

@@ -6,6 +6,8 @@
 - 内核基线：Hadenix/android_kernel_zte_sc9863a 分支 4.4.147 @ `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`
 - 工作树：`C:/Users/drq-b/dsh/qin2pro-kernel-tree`（本地未提交改动）；补丁 `kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch`（增量，依赖 0001+0002）
 
+> **历史更正（E-013，2026-12-19）**：本文件最初记录的旧补丁 0003（sha `f21202a3…`，310,906 B，11,081 行）和 hook/headset 的 CRLF 文件哈希（`442ed377…`/`7444a437…`）系从混合 CRLF 工作树生成，在 clean baseline 依次应用 0001+0002 后无法应用。已由 LF-only 0003（sha `94c7e137…`，57,878 B，2,111 行）取代并记入 `research/NOTES-013.md`；本文件下方已把归档补丁/当前规范化源码哈希更新为 LF 版本，E-010 当时的构建产物与日志仍是历史实际结果，不追认为 clean replay。
+
 ## 主假设及可证伪条件
 - H-020：设备 `aw87339_pa_receiver` 与 SPRD board hook 可由 stock 内核反汇编还原，并在 Hadenix 4.4.147 树中补齐。
 - H-021：仅补主驱动不足以恢复扬声器/听筒路径，需要主/副驱动与 board hook 一起还原。
@@ -32,9 +34,9 @@
 - `sound/soc/codecs/aw87339_audio.h`（100 行，sha256 `ccdb2a88e8a4be64aa6c35a06808939294f495798bcafc5e6f83e7167d3d2c5d`）：默认表改 static const 11 字节按 reg 索引；struct 布局保持 `i2c_client/reset_gpio/init_flag/hwen_flag/4 cfg flags/...`；新增 receiver extern。
 - `sound/soc/codecs/aw87339_audio_receiver.c`（547 行，sha256 `86c26dbc105531f7ecee47a0e6bcc686321d4db88069a9ee8153f2b74f157c28`）：独立第二实例；driver `aw87339_pa_receiver` / compatible `awinic,aw87339_pa_receiver`；导出 `aw87339_pa_receiver_ready` + `aw87339_audio_{kspk,drcv,abrcv,rcvspk,off}_receiver`；辅助函数 static，module_init 名同为 `aw87339_pa_init`（两个 initcall）。
 - `sound/soc/codecs/Makefile`：`snd-soc-aw87339-objs := aw87339_audio.o`；`snd-soc-aw87339-receiver-objs := aw87339_audio_receiver.o`；`obj-$(CONFIG_SND_SOC_AW87339) += snd-soc-aw87339.o snd-soc-aw87339-receiver.o`。`Kconfig` 仅更新 `SND_SOC_AW87339` 描述（main+receiver）。
-- `sound/soc/sprd/sprd-asoc-card-utils-hook.c`（433 行，sha256 `442ed37755bf5eefd0d44731b416b0db5338514ff7e73b4cd88013a3d19884df`）：照 stock 反汇编重写 `select_mode_store`、`hook_spk_aw87xx`、`hook_rcv_switch_ctrl`、`hook_gpio_pulse_control(mode)`；新增 `left_pa_status/spk_on/spk_l_status` 与 extern 声明；parser/表/结构保持。
-- `sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c`（2647 行，sha256 `7444a4371c1d4065f2c3144c74ec12f638206ee5e43dc638a1fe5034f10fb6cb`）：新增 `int sprd_headset_get_status(void)`（判空返回 0 或 `hdst_status`）并 `EXPORT_SYMBOL_GPL`。
-- `kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch`：11,081 行 / 310,906 B / sha256 `f21202a3e225744accd204c9bd307921fe5161e46cf03f00a468e996cedeb503`；相对 E-009 状态增量 diff，含上述 7 个文件（不含未改的 defconfig；避免把 E-010 文件中的 CRLF 变更带入）；在当前内核树上 `git apply --check --reverse` 通过。应用顺序：基线 Hadenix → 0001（E-008）→ 0002（E-009）→ 0003（E-010）。
+- `sound/soc/sprd/sprd-asoc-card-utils-hook.c`（433 行，sha256 `9eb7237043db5150f72821507837accff0c684b9ac431535d3e5de78a8af9ce0`，LF 规范化后；旧 CRLF sha `442ed377…`）：照 stock 反汇编重写 `select_mode_store`、`hook_spk_aw87xx`、`hook_rcv_switch_ctrl`、`hook_gpio_pulse_control(mode)`；新增 `left_pa_status/spk_on/spk_l_status` 与 extern 声明；parser/表/结构保持。
+- `sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c`（2647 行，sha256 `15f6053c490dd5139cde37043e29467f3ed37a1f6480fa15006fe7b9d7ec8233`，LF 规范化后；旧 CRLF sha `7444a437…`）：新增 `int sprd_headset_get_status(void)`（判空返回 0 或 `hdst_status`）并 `EXPORT_SYMBOL_GPL`。
+- `kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch`（E-013 LF-only 更正版）：2,111 行 / 57,878 B / sha256 `94c7e13761a374291ac50dd78352b17ab7230afab7d64f3f9dbbcba9b486ccdc`；相对 E-009 状态增量 diff，含上述 7 个文件；应用顺序：基线 Hadenix → 0001（E-008）→ 0002（E-009）→ 0003（E-010），E-013 已验证三步在 clean worktree 全部 CLEAN APPLY 且结果树与规范化 E-010 状态一致。旧版 11,081 行 / 310,906 B / sha `f21202a3…` 已取代（原因见顶部历史更正）。
 
 ## 构建环境、命令、退出码
 - 环境：Windows gcloud 账号 johnsmith02439xxxx@gmail.com；项目 cloud-engine-4999；VM `los-b1`（IP 34.30.92.160）；经 `cloud-idle/project-build.sh --project qin2pro -- 'bash /tmp/qin_e010_post2.sh'`；`/home/drq-b/projects/qin2pro/{src,out}`；GCC 4.9.x 20150123 (prerelease)；GNU Make 4.3；8 vCPU。

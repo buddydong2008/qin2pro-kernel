@@ -1,0 +1,47 @@
+E-013 cross-O-directory build comparison (2026-12-19)
+
+Both builds from the same clean-e013 source tree after 0001+0002+0003, same fixed environment:
+  ARCH=arm64, LOCALVERSION=, GCC 4.9.x 20150123 (prerelease) aarch64-linux-android-,
+  KBUILD_BUILD_TIMESTAMP='2026-12-19 00:00:00 UTC', KBUILD_BUILD_USER=builder, KBUILD_BUILD_HOST=qin2pro-build, KBUILD_BUILD_VERSION=1;
+  O=$PROJECT_OUT/e013-clean-1 vs O=$PROJECT_OUT/e013-clean-2; qin2pro_aw87339_defconfig + olddefconfig + make -j8 Image modules.
+
+Observed hashes:
+  630de16e74f5e6403db0919bc7292451c1774f53be1fafb42f822123fd76e63c  e013-clean-1/arch/arm64/boot/Image  (17,304,800 B)
+  dbe206d62a7020304864b3197b8bcf475627b1b607cdc4dec69188206710611a  e013-clean-2/arch/arm64/boot/Image  (17,304,800 B)
+  f36e9d12ceb482ec36ca4bfe4193be0fbe7b2a46c105f2a051b1df001e2f2c49  Image-1.gz (6,998,085 B)
+  40933cdb1af2fbfc4404372773406de4a284e587901afe5c322fd6cef0e3afd8  Image-2.gz (6,998,087 B)
+
+Image byte diff: cmp -l reports exactly 20 differing bytes (1-based positions 12,810,897..12,810,916; 0-based offset 12,810,896):
+  12810897 361 152
+  12810898 173  17
+  12810899 165 142
+  12810900  14 264
+  12810901 113 171
+  12810902 230 303
+  12810903   2  76
+  12810904 237 231
+  12810905  76  36
+  12810906 217 347
+  12810907 211 206
+  12810908 302 260
+  12810909  72 121
+  12810910 302 211
+  12810911 104  77
+  12810912 217 314
+  12810913 317 261
+  12810914 202 310
+  12810915 137 145
+  12810916 160 226
+
+Surrounding Image bytes (hex, 16-byte GNU note header + 20-byte build-id):
+  e013-clean-1: 040000001400000003000000474e5500 f17b750c4b98029f3e8f89c23ac2448fcf825f70
+  e013-clean-2: 040000001400000003000000474e5500 6a0f62b479c33e991ee786b051893fccb1c86596
+  readelf -n on the corresponding vmlinux files reports Build ID f17b750c4b98029f3e8f89c23ac2448fcf825f70 vs 6a0f62b479c33e991ee786b051893fccb1c86596.
+
+Section payload checks (aarch64-linux-gnu-objcopy -O binary --only-section=... | sha256sum):
+  .text   c67e3e6ed5b076a0432caa7dfdafc7417a304e56018736fee3d0b36b750f13ff  (both builds identical)
+  .rodata 1266e75b935662e5d02416880c2a5dec3de46877611a0ded5ee4a56fe8d23888  (both builds identical)
+  .data   2b126c4080092d839658453d0bd59505715d14c5ec6c5d7a415a729c26aa2f90  (both builds identical)
+  .notes  e6e2052a84c8412a8834534daa8cbe6817a5f4fd07bafab1af5423eda8b5aea8 vs 3488293fbe34a972fd729dd5c71228f60a1596d3e0c4b99a0735ff690b054181 (differs)
+
+Interpretation: cross-O-directory builds are NOT byte-identical: the only difference in Image is the 20-byte GNU build-id note payload; .text/.rodata/.data payloads are identical. Likely cause: output-directory-dependent linker build-id (GNU build-id hashes link output influenced by absolute O path / other path-bearing metadata); not fully isolated to one generator input in E-013. Consequence: fixed O path is required for byte-identical rebuild under current settings (confirmed by E-013 same-path runs).

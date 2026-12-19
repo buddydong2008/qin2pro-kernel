@@ -1,0 +1,15 @@
+E-013 same-path clean reproducibility verification (2026-12-19)
+
+Procedure: uploaded qin2pro-local/work/qin_e013_repro_same.sh to VM; runs in $PROJECT_ROOT/clean-e013 (already clean-applied 0001+0002+0003); same O=$PROJECT_OUT/e013-same is removed before each of two consecutive builds; same fixed KBUILD env and defconfig/olddefconfig/Image modules; gzip -n -9 for Image gz.
+Both rounds: ROUND1_RC=0, ROUND2_RC=0; full logs same-path-build-1.log / same-path-build-2.log.
+
+Round 1 and round 2 hashes (identical for every 64-hex digest):
+  d32d0096707fe97f7740c87c4081b04fcb5b0997175b8ea9fd487f14bfd86036  Image  (17,304,800 B)
+  5c22b4d60270e044242950a4f3ad87a575f35bbc1f0367ba6f073fd867cd1bff  vmlinux
+  cc432312d60ef793b9ca4d2c8049eb828d7bb58bb428f24ec554e690eeffbbea  drivers/leds/leds-sprd-bltc-rgb.ko
+  37af2fcb671730d5693a3165bb003be618bd95838573114aba8d0bd4e7a1cbd4  drivers/soc/sprd/sprd_vibrator.ko
+  e189e293f0b614dc17cb4090ce37b522fa7825185363af1f178cd4c426879274  Image gz (gzip -n -9; 6,998,086 B; both rounds)
+
+Config: same-path-resolved-1.config and -2.config both sha256 2758461e e250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e (identical; also identical to E-010 resolved config sha 2758461e...).
+Script diff note: the wrapper printed SAME_PATH_ALL_SHA_DIFF because it diffed unnormalized sha-1.txt/sha-2.txt; the only differing line is the output filename (Image-1.gz vs Image-2.gz), while the 64-hex gzip digest e189e293... is identical. All four other lines are identical. Therefore the artifacts are byte-identical between the two same-path clean builds; the wrapper's flag is a filename-only false positive (same-path-sha-diff.txt).
+Evidence files: logs/E-013/same-path-sha-1.txt, same-path-sha-2.txt, same-path-sha-diff.txt, same-path-resolved-1.config, same-path-resolved-2.config, same-path-build-1.log, same-path-build-2.log. VM collection directory $PROJECT_OUT/E-013-same holds Image, Image-1.gz, Image-2.gz and the log/config/*.txt files (binaries not included in the public repo).

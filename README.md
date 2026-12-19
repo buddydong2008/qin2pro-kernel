@@ -3,7 +3,7 @@
 > 工程规范：[AGENTS.md](AGENTS.md)（v1.0，原件 sha256 `f5568fa2c9a406f66f4b407435996813f6888279e45ac8528d0c9b9fb0a2e5f2`，218 行，未改动）。
 > 本文件 = 项目现状 / 目标 / 入口 / 下一步；每次实质进展同步更新。
 > 仓库：https://github.com/buddydong2008/qin2pro-kernel （main）。研究/文档在 main；内核实验改动走独立工作分支。
-> 最近更新：2026-12-19 E-012（P3 单变量候选 boot.img 静态封装：以设备当前 boot 只读镜像 `boot-current-readonly.img` sha `e0a0a46c…` 为模板，仅替换为 E-010 Image `a9e0c502…`，保留 ramdisk `05a40aad…` 与 recovery_dtbo `67523e7b…`，重算偏移并去除嵌入 vbmeta/AVB footer；候选 36,700,160 B sha `109eb4b1…`；仅静态，未刷写/未重启/未启动，恢复链与授权见 `handoff/P3-REQUEST.md`）。此前 E-011 完成 stock 12117/251 的 AW87339+hook 指令级静态对照（归一化差异 0）；E-010 按 stock 251 反汇编重建主/副驱动与 board hook 并构建（0 warning）；E-008 完成 Qin DTS/DTBO、FTS V3 构建与 unsigned boot.img 静态封装。证据：research/NOTES-012.md、research/evidence/2026-12-19/e012_*、handoff/P3-REQUEST.md；此前见 NOTES-011.md、NOTES-010.md、logs/E-010/。
+> 最近更新：2026-12-19 E-013（补丁 0003 重新生成为 LF-only 2,111 行/57,878 B/sha `94c7e137…`；clean worktree 从 Hadenix `02656cbf` 依次应用 0001+0002+0003 全部 CLEAN APPLY；四次 GCC 4.9 构建（跨 O 两目录 + 同 O 两轮）均 exit 0、0 warning/error，resolved config 与 E-010 完全相同 3314/1194 sha `2758461e…`，关键符号保持（ats_probe=0）；同 O 路径两次清洁构建逐字节一致：Image 17,304,800 B sha `d32d0096…`、Image.gz `e189e293…`、vmlinux `5c22b4d6…`、两模块哈希一致；跨 O 仅 20 B GNU build-id note 差异；仅构建/静态，未启动/未刷写，runtime NOT_TESTED）。此前 E-012 为 P3 单变量候选 boot.img 静态封装（36,700,160 B sha `109eb4b1…`，保留当前 ramdisk/recovery_dtbo，去 AVB footer/vbmeta；未刷写/未重启，恢复链与授权见 `handoff/P3-REQUEST.md`）；E-011 stock 12117/251 AW87339+hook 指令级静态对照（差异 0）；E-010 按 stock 251 反汇编重建主/副驱动与 board hook 并构建（0 warning）；E-008 Qin DTS/DTBO、FTS V3 构建与 unsigned boot.img。证据：research/NOTES-013.md、logs/E-013/、research/evidence/2026-12-19/e013_*；此前见 NOTES-012.md、NOTES-011.md、NOTES-010.md。
 
 ## 当前阶段（2026-12-19 E-012 后）
 
@@ -11,17 +11,17 @@
 |---|---|---|
 | P0 材料与恢复链 | **进行中** | 实机只读采集完成（曾通过 Pi USB `adb -d`）：uname 4.4.147 #2、/proc/config.gz、DTB/DTBO/runtime FDT、kallsyms、分区表、pstore、U-Boot log；2026-12-19 已修复 Pi 的无线 ADB（ASUS Wi-Fi 重连后 0% loss，USB 线可拔下；具体地址与设备标识不入库）。原厂 Android 9 内容两套：① PAC v1.1.8 = Qin build 251（2020-11-06，system 4GB，E-004）；② q2p 国际版包 = SPRD build 12117（2020-03-23，system 3GB，E-005），与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（vendor 仅用户改动）。E-006：两包 11/11 chain 公钥与子镜像内嵌公钥一致；full-chain 在 l_modem 因 digest mismatch 中止，OEM 根未锚定；包内 ResearchDownload.ini 保存 Repartition=1/EraseAll=0/SaveToLocalFlag=0，XML IMEI BackupFlag use=0，exe 警告未备份 IMEI 将被擦除，eMMC/重分区字串存在；运行/反汇编未验证。两套构建不能混用，整包写入/重分区/NV 行为未确认；IMEI 风险未证实；恢复链、冷启动 dmesg 仍缺；无写实机授权 |
 | P1 源码寻访与基线评分 | **条件性通过** | 基线固定：Hadenix 4.4.147 @02656cbf（`C:/Users/drq-b/dsh/qin2pro-kernel-tree`，56050 files）。E-003 证据：config 与 A1_EU enabled 差 3/26；符号命中 DSI 188/206、ADF 86/217、fan54015 26/42、focaltech 75/239；adaptive-ts 0/125。E-007 补充：设备 /proc/config.gz 与两版原厂 boot 内嵌 IKCONFIG 完全一致（C-034，sha `d5cd8a5c…`）。适配缺口：触摸符号映射、aw87339 缺失、设备 DTB 需作板级源、ZTE 专属项剔除。见 research/BASELINE.md |
-| P2 可重复构建 | **进行中（构建/静态主要项通过，待审计；未启动）** | 在 E-007 可构造 Image+2 模块、E-008 Qin DTS/DTBO 语义 0 diff + FTS V3 构建 + unsigned boot.img、E-009 AW87339 主驱动候选（Image `5da4d8bc…`）基础上，E-010 按 stock 251 反汇编重写主驱动、新增 `aw87339_pa_receiver` 实例并还原 SPRD board hook（`select_mode_store`/`hook_spk_aw87xx`/`hook_rcv_switch_ctrl` 直接调用 AW87339，ready=0 走 GPIO 55 fallback），并在 `sprd-headset-sc2721.c` 导出 `sprd_headset_get_status()`；GCC 4.9 `BUILD_RC=0`、0 warning/error，Image 17,304,800 B sha `a9e0c502…`、Image.gz 6,997,906 B sha `52bd4626…`，resolved config 与 E-009 完全一致（3314/1194）；vmlinux 双驱动符号、双 initcall、hook 与 getter 均在，无 `ats_probe`。**未运行/未启动/未刷写；E-011 已完成 12117 与 251 函数级指令等价静态对照（main 1773/receiver 1757/hook 699 条归一化差异 0）**。 |
+| P2 可重复构建 | **进行中（构建/静态主要项通过，待审计；未启动）** | 在 E-007 可构造 Image+2 模块、E-008 Qin DTS/DTBO 语义 0 diff + FTS V3 构建 + unsigned boot.img、E-009 AW87339 主驱动候选（Image `5da4d8bc…`）基础上，E-010 按 stock 251 反汇编重写主驱动、新增 `aw87339_pa_receiver` 实例并还原 SPRD board hook（`select_mode_store`/`hook_spk_aw87xx`/`hook_rcv_switch_ctrl` 直接调用 AW87339，ready=0 走 GPIO 55 fallback），并在 `sprd-headset-sc2721.c` 导出 `sprd_headset_get_status()`；GCC 4.9 `BUILD_RC=0`、0 warning/error，Image 17,304,800 B sha `a9e0c502…`、Image.gz 6,997,906 B sha `52bd4626…`，resolved config 与 E-009 完全一致（3314/1194）；vmlinux 双驱动符号、双 initcall、hook 与 getter 均在，无 `ats_probe`。**未运行/未启动/未刷写；E-011 已完成 12117 与 251 函数级指令等价静态对照（main 1773/receiver 1757/hook 699 条归一化差异 0）**。E-013 进一步完成补丁 LF-only 修正、clean baseline 三步重放与四次确定性构建验证（同 O 路径逐字节一致；跨 O 仅 20 B build-id 差异；config/符号与 E-010 一致）。 |
 | P3 最小启动 | **候选镜像已静态封装，待恢复链确认与用户授权** | E-012 已从设备只读拉取当前 boot（`boot-current-readonly.img`，36,700,160 B，sha `e0a0a46c…`；旧 boot-active/trim 损坏弃用），并以其为模板封装单变量候选 `boot-qin2pro-e012-e010kernel-unsigned.img`（36,700,160 B，sha `109eb4b1…`，仅换 E-010 Image、保留 Magisk ramdisk/recovery_dtbo、重算偏移、去 AVB footer/vbmeta）；**未刷写/未重启/未启动**，恢复链（fastboot/下载模式）UNKNOWN，等待用户回复 `handoff/P3-REQUEST.md` 的 A/B/C 选项。现机无线 ADB 已持久化（重启后 TCP 5555 可用，DHCP 地址可能变化） |
 | P4 子系统恢复 | 预研（无实机写） | E-010 已按 stock 251 反汇编静态重建主/副驱动与 board hook 并构建（H-020 静态确认；H-021 部分支持/OPEN）；运行时音频/I2C/GPIO/缺固件行为与触摸运行时验证均 NOT_TESTED；12117 函数级对照已静态完成（E-011，H-022）；E-012 为 P3 启动实测准备候选；仍需授权后 P3 启动与 P4 实测 |
 | P5 集成交付 | 未开始 | — |
 
 ## 目录
-- `research/`：DEVICE / CLAIMS（C-001..C-049）/ BASELINE / MANIFEST / HYPOTHESES（H-001..H-023）/ NOTES-001..012 / LANDMINES / evidence/2026-12-19/（含 SHA256SUMS、e007_*..e012_*）
+- `research/`：DEVICE / CLAIMS（C-001..C-050）/ BASELINE / MANIFEST / HYPOTHESES（H-001..H-024）/ NOTES-001..013 / LANDMINES / evidence/2026-12-19/（含 SHA256SUMS、e007_*..e013_*）
 - `device/dts/`：sp9863a-1h10-qin2pro-native.dts、sp9863a-1h10-qin2pro-overlay.dts（设备 DT 语义重建源）
 - `kernel/`：BASE.txt、configs/qin2pro-device-4.4.147.config、configs/qin2pro_stock_defconfig（与设备 config 同哈希）、configs/qin2pro_bringup_defconfig（FTS V3 bringup）、configs/qin2pro_aw87339_defconfig（+AW87339）、patches/0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch、patches/0002-sound-soc-codecs-add-aw87339-driver.patch、patches/0003-e010-aw87339-receiver-and-board-hook.patch
 - `scripts/`：bootimg_inspect.py、capture-device.sh、diff_configs.py、config_diff.py、symcmp.py、avb_inspect.py、avb_chain_check.py、kernel_image_check.py、dts_diff.py（FDT 语义差分）、pack_bootimg_qin.py（stock header 静态封装 unsigned boot.img）、pack_bootimg_qin_full.py（E-012 保留 ramdisk/dtbo 的 boot v1 全量重封）、norm_disasm_diff.py（反汇编归一化比较）
-- `logs/E-007/`、`logs/E-008/`、`logs/E-009/`、`logs/E-010/`：脱敏构建日志/配置差异/工具链记录（完整命令与哈希见 MANIFEST §4c/§4d/§4e/§4f）
+- `logs/E-007/`、`logs/E-008/`、`logs/E-009/`、`logs/E-010/`、`logs/E-013/`：脱敏构建日志/配置差异/工具链记录（完整命令与哈希见 MANIFEST §4c/§4d/§4e/§4f/§4i）；`logs/E-013/` 27 文件 + SHA256SUMS/README
 - `AUDIT.md`：独立审计入口（本仓库根）
 - 本地私有材料（不入库）：`C:/Users/drq-b/dsh/qin2pro-local/`（PAC 提取物、q2small 备份、设备日志、work/dts、E-007/artifacts、E-008/{artifacts,config,boot}、E-009/{artifacts,logs}、E-010/{artifacts,logs}、E-012/boot 候选、device-backup/boot-current-readonly.img）；Pi `/home/pi/spd-tools/qin2pro/`（含 device-backup/boot-current-readonly.img）、`/home/pi/spd-tools/q2p-intl/`、`/home/pi/spd-tools/q2p国际版系统.zip`
 
@@ -38,6 +38,7 @@
    - E-011 已入库：read `research/NOTES-011.md`、`research/evidence/2026-12-19/e011_stock_12117_vs_251.txt`、`scripts/norm_disasm_diff.py`；12117 与 251 三区间指令等价，仅 rodata/data 重定位差异；核对 stock 剩余 hook/DT 属性与板级音频调用链；
    - 触摸运行时验证（H-010）：需 P3/P4 授权后验证 probe/IRQ/坐标/fwupgrade；当前仅静态/构建证据；
    - E-012 已入库：read `research/NOTES-012.md`、`research/evidence/2026-12-19/e012_*`、`scripts/pack_bootimg_qin_full.py`、`handoff/P3-REQUEST.md`；候选 boot sha `109eb4b1…`，模板/备份 sha `e0a0a46c…`；审计方核对静态封装与 P3 恢复链边界（AUDIT #17）；
+   - E-013 已入库：read `research/NOTES-013.md`、`research/evidence/2026-12-19/e013_*`、`logs/E-013/`；补丁 0003 LF-only（sha `94c7e137…`）在 clean baseline 三步 clean apply，四次构建 0 warning、config/符号不变，同 O 路径逐字节复现、跨 O 仅 20 B build-id 差异；审计方核对 clean replay 与可复现性边界（AUDIT #18）；
    - boot.img 签名/AVB 边界（stock id 算法 UNKNOWN、unsigned 无 footer）与 P3 最小启动方案（待恢复链确认与用户授权）；**不刷写**。
 2. **用户（P0/P3）**：请回复 `handoff/P3-REQUEST.md` 的 A/B/C 选项——A 先授权重启到 bootloader 只读探测 fastboot；B 明确授权仅写 boot 为 E-012 候选并重启且确认可用救砖路径；C 暂不操作实机。当前未获写/重启授权；现有设备 NV 备份请勿删除（IMEI 风险线索）。
 3. **风险红线**：恢复链确认前不刷写实机；bootloader/分区表/射频/NV/preloader/super/userdata 等关键区域不写；boot-active/boot-trim 损坏备份禁用（改用 boot-current-readonly.img）；不得把 E-007/E-008/E-010/E-012 构建/静态封装成功当成内核可启动、音频已恢复或可被 stock AVB 验证。
@@ -125,3 +126,25 @@ python scripts/pack_bootimg_qin_full.py \
   --out ../qin2pro-local/E-012/boot/boot-qin2pro-e012-e010kernel-unsigned.img
 ```
 - 输出 36,700,160 B，sha256 `109eb4b1a476ac53430189279e7a488b88ec3685531d74e630342936edc51c00`；保留 ramdisk `05a40aad…` 与 recovery_dtbo `67523e7b…`，无 AVB footer/vbmeta，stock header id 保留；**未刷写/未重启/未启动；恢复链与授权见 `handoff/P3-REQUEST.md`**。
+
+### E-013 补丁系列 clean replay 与可确定性构建（仅构建/静态，已验证）
+```bash
+# 在 VM 上：从干净基线创建独立 worktree，依次应用 0001+0002+0003(LF-only)
+cd /home/drq-b/projects/qin2pro
+BASE=/home/drq-b/projects/qin2pro/src
+WT=/home/drq-b/projects/qin2pro/clean-e013
+git -C "$BASE" worktree add --detach "$WT" 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+git -C "$WT" apply /home/drq-b/projects/qin2pro/patches-e013/0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch
+git -C "$WT" apply /home/drq-b/projects/qin2pro/patches-e013/0002-sound-soc-codecs-add-aw87339-driver.patch
+git -C "$WT" apply /home/drq-b/projects/qin2pro/patches-e013/0003-e010-aw87339-receiver-and-board-hook.patch
+# 固定 O 路径（同一 O 连续重建 -> 逐字节一致；跨 O 仅 GNU build-id 20 B 差异）
+export ARCH=arm64 CROSS_COMPILE=/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android-
+export KBUILD_BUILD_TIMESTAMP="2026-12-19 00:00:00 UTC" KBUILD_BUILD_USER=builder KBUILD_BUILD_HOST=qin2pro-build KBUILD_BUILD_VERSION=1
+O=/home/drq-b/projects/qin2pro/out/e013-same
+make O="$O" LOCALVERSION= qin2pro_aw87339_defconfig
+make O="$O" LOCALVERSION= olddefconfig
+make O="$O" LOCALVERSION= -j8 Image modules
+gzip -n -9 -c "$O/arch/arm64/boot/Image" > "$O/Image.gz"
+```
+- 同路径两轮输出逐字节一致：Image 17,304,800 B sha `d32d0096707fe97f7740c87c4081b04fcb5b0997175b8ea9fd487f14bfd86036`、Image.gz 6,998,086 B sha `e189e293f0b614dc17cb4090ce37b522fa7825185363af1f178cd4c426879274`、vmlinux sha `5c22b4d6…`、两模块 `cc432312…`/`37af2fcb…`；resolved config 3314 键/1194 enabled sha `2758461e…`（与 E-010 完全相同）。
+- 边界：仅构建/静态/符号；未启动/未加载模块/未测音频/触摸；**跨 O 路径 Image 有 20 B GNU build-id 差异**（`.text/.rodata/.data` 分节相同），要逐字节复现须固定 O 路径；完整步骤/日志见 `research/NOTES-013.md`、`logs/E-013/`、`research/evidence/2026-12-19/e013_*`。

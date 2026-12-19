@@ -1,0 +1,7 @@
+ arch/arm64/boot/dts/sprd/Makefile                  |   2 +
+ arch/arm64/boot/dts/sprd/sharkl3.dtsi              |   5 +-
+ sound/soc/codecs/Kconfig                           |   7 +
+ sound/soc/codecs/Makefile                          |   3 +
+ .../sprd/codec/sprd/sc2721/sprd-headset-sc2721.c   |   6 +
+ sound/soc/sprd/sprd-asoc-card-utils-hook.c         | 145 ++++++++++++++++-----
+ 6 files changed, 134 insertions(+), 34 deletions(-)

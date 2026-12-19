@@ -1,0 +1,24 @@
+E-013 patch-series clean-apply verification (2026-12-19)
+
+Baseline: Hadenix/android_kernel_zte_sc9863a branch 4.4.147 @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+Patch files (public repo kernel/patches/):
+  0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch: 5,222 lines, 142,632 B, sha256 1a0191a34658a29b577c9050926a31a1ec1f20ecc8349bc2c4f23487d1cc9d2c
+  0002-sound-soc-codecs-add-aw87339-driver.patch:           5,321 lines, 143,175 B, sha256 cbc50e772fa9ff9635139f518db0df722ec600927d617b5f10801154b75eae4e
+  0003-e010-aw87339-receiver-and-board-hook.patch:          2,111 lines,  57,878 B, sha256 94c7e13761a374291ac50dd78352b17ab7230afab7d64f3f9dbbcba9b486ccdc
+  0003 contains 0 CRLF line endings (LF-only regeneration).
+
+VM procedure (project-build.sh --project qin2pro):
+  clean worktree clean-e013 created from baseline 02656cbf;
+  git apply 0001, 0002, 0003 in that order: all CLEAN APPLY;
+  local temp-index replay from baseline + 0001 + 0002 + new 0003 reproduced the normalized E-010 tree T2 exactly (T3 == T2; output PATCH_SERIES_EXACT_TREE_MATCH).
+
+Source hashes after 0001+0002+0003 (from E-013 source-hashes.txt):
+  5e7944c8930eef97436b4919220964160f9d253b150c4f3a810efe386016e64e  sound/soc/codecs/Kconfig
+  735bac385fc45eb6dc52e3176f505869f0ac7958872986a178a42bc9ede10346  sound/soc/codecs/Makefile
+  58befcec3a471d66ca74e3edcd8b42864b20e45403f6d89aff6c1b6e6c0121bd  sound/soc/codecs/aw87339_audio.c
+  ccdb2a88e8a4be64aa6c35a06808939294f495798bcafc5e6f83e7167d3d2c5d  sound/soc/codecs/aw87339_audio.h
+  86c26dbc105531f7ecee47a0e6bcc686321d4db88069a9ee8153f2b74f157c28  sound/soc/codecs/aw87339_audio_receiver.c
+  9eb7237043db5150f72821507837accff0c684b9ac431535d3e5de78a8af9ce0  sound/soc/sprd/sprd-asoc-card-utils-hook.c
+  15f6053c490dd5139cde37043e29467f3ed37a1f6480fa15006fe7b9d7ec8233  sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c
+
+Historical note: the E-010 archived 0003 (310,906 B, 11,081 lines, sha f21202a3...) was generated from a mixed-CRLF working tree and failed on baseline after 0001+0002 in sound/soc/codecs/{Kconfig,Makefile,aw87339_audio.c,aw87339_audio.h}; it is superseded by this LF-only 0003. E-010 historical build records remain as recorded; E-013 is the clean replay build.

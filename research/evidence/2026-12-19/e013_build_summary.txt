@@ -1,0 +1,36 @@
+E-013 clean-tree deterministic build summary (2026-12-19)
+
+Source: clean worktree clean-e013 from Hadenix 4.4.147 @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144 + kernel/patches/0001 + 0002 + new LF 0003 (clean apply).
+Environment: VM los-b1 (project qin2pro), LineageOS AOSP GCC 4.9.x 20150123 prerelease aarch64-linux-android, GNU Make 4.3, 8 vCPU; ARCH=arm64; LOCALVERSION=; KBUILD_BUILD_TIMESTAMP='2026-12-19 00:00:00 UTC'; KBUILD_BUILD_USER=builder; KBUILD_BUILD_HOST=qin2pro-build; KBUILD_BUILD_VERSION=1.
+Config: qin2pro_aw87339_defconfig -> olddefconfig -> resolved config 3314 keys / 1194 enabled; sha256 2758461ee250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e; identical to E-010 resolved config (config-vs-e010.diff is empty).
+Commands: make O=<dir> LOCALVERSION= qin2pro_aw87339_defconfig; make O=<dir> LOCALVERSION= olddefconfig; make O=<dir> LOCALVERSION= -j8 Image modules; gzip -n -9 -c Image > Image.gz.
+
+Cross-O-directory builds (two separate output dirs, e013-clean-1 / e013-clean-2):
+  BUILD1_RC=0 WARNINGS1=0 ERRORS1=0; BUILD2_RC=0 WARNINGS2=0 ERRORS2=0; kernel release 4.4.147.
+  build1 Image 17,304,800 B 630de16e74f5e6403db0919bc7292451c1774f53be1fafb42f822123fd76e63c
+  build2 Image 17,304,800 B dbe206d62a7020304864b3197b8bcf475627b1b607cdc4dec69188206710611a
+  build1 Image-1.gz 6,998,085 B f36e9d12ceb482ec36ca4bfe4193be0fbe7b2a46c105f2a051b1df001e2f2c49
+  build2 Image-2.gz 6,998,087 B 40933cdb1af2fbfc4404372773406de4a284e587901afe5c322fd6cef0e3afd8
+  build1 vmlinux sha256 44a2568adb8d462cc142633872e2db5183d986e31b053639a0ad15a9158142cf
+  build2 vmlinux sha256 3920976e355ddbbe51cef576b80fdcc9262a529abd7107536aa5429223c668dd
+  build1 leds-sprd-bltc-rgb.ko sha256 09d390c1aad5c9fe4bfca641c7fad699dcd7d24a6b115afc172177382546503e
+  build2 leds-sprd-bltc-rgb.ko sha256 differs from build1 (see logs/E-013/sha-build1.txt, sha-build2.txt)
+  build1 sprd_vibrator.ko sha256 ad0cc28f522b36c1cde49fb218dfc8475ff3781857d239c6f5b8d0266e5d49e0
+  build2 sprd_vibrator.ko sha256 differs from build1 (see logs/E-013/sha-build2.txt)
+  Cross-O result: IMAGE_REPRO_DIFF / IMAGEGZ_REPRO_DIFF; Image differs only in 20-byte GNU build-id note (see e013_cross_dir_diff.txt).
+
+Same-O-path builds (two consecutive clean builds in same O=$PROJECT_OUT/e013-same):
+  ROUND1_RC=0, ROUND2_RC=0.
+  Image both rounds 17,304,800 B sha256 d32d0096707fe97f7740c87c4081b04fcb5b0997175b8ea9fd487f14bfd86036
+  vmlinux both rounds sha256 5c22b4d60270e044242950a4f3ad87a575f35bbc1f0367ba6f073fd867cd1bff
+  leds-sprd-bltc-rgb.ko both rounds sha256 cc432312d60ef793b9ca4d2c8049eb828d7bb58bb428f24ec554e690eeffbbea
+  sprd_vibrator.ko both rounds sha256 37af2fcb671730d5693a3165bb003be618bd95838573114aba8d0bd4e7a1cbd4
+  gzip -n -9 Image both rounds 6,998,086 B sha256 e189e293f0b614dc17cb4090ce37b522fa7825185363af1f178cd4c426879274
+  resolved configs both rounds sha256 2758461ee250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e (identical).
+  Wrapper output SAME_PATH_ALL_SHA_DIFF is a filename-only false positive: sha-1.txt vs sha-2.txt differ only in Image-1.gz vs Image-2.gz output filename; all digests equal (see e013_same_path_repro.txt).
+
+Modules: vermagic 4.4.147 SMP preempt mod_unload modversions aarch64 (logs/E-013/modules-info.txt); module list leds-sprd-bltc-rgb.ko, sprd_vibrator.ko (logs/E-013/modules-list.txt).
+Symbols: logs/E-013/key-symbols.txt (137 lines; sha256 5a349374370eeb073a4a3bd5511c288bb296138779114e68f01b38c70a84303c): 10 aw87339_audio_* T symbols (5 main + 5 receiver), aw87339_pa_ready, aw87339_pa_receiver_ready, sprd_headset_get_status, hook_spk_aw87xx, hook_rcv_switch_ctrl, select_mode_store, two __initcall_aw87339_pa_init6, fts_crc16_calc_host present; ats_probe count 0.
+
+Logs/evidence in repo: logs/E-013/build-1.log/build-2.log (cross-O), same-path-build-1.log/same-path-build-2.log, defconfig/olddefconfig logs, resolved.config (sha 2758461e...), source-hashes.txt, clean-tree-diffstat.txt, sha-build1.txt/sha-build2.txt, key-symbols.txt, modules-info.txt, modules-list.txt, kernel-release.txt.
+Historic E-010 comparison: E-010 Image was a9e0c502... (unfixed timestamp/user/build dir); E-013 fixed env and clean patch replay yields different absolute bytes, so cross-experiment Image hashes are not expected to match; E-013 validated patch replay, 0-warning build, config/symbol preservation, and O-path reproducibility. Runtime/start NOT_TESTED; no device write/flash/reboot.

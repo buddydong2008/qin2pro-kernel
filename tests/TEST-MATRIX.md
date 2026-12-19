@@ -1,12 +1,14 @@
 # TEST-MATRIX.md — 测试矩阵
 
-状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）。
+状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）；2026-12-19 E-013 更新补丁 clean replay 与确定性构建（构建/静态，runtime NOT_TESTED）。
 
 | 项 | 判据 | 状态 |
 |---|---|---|
 | 原厂对照启动 | 原厂 boot 冷启动到 Android 且 adb/串口可取证 | NOT_TESTED |
 | 候选 A 可重复构建 | 固定工具链 + O= 独立目录产出 Image/DTB/模块，哈希记录 | PASS（构建/静态；E-007 Image+2 模块 + E-008 Qin DTB/DTBO、bringup Image+2 模块、unsigned boot.img；启动 NOT_TESTED） |
 | GCC 4.9 离线构建（Image+2 模块） | exit 0、0 warning、release=4.4.147、vermagic 匹配 | PASS（仅构建；启动 NOT_TESTED） |
+| 补丁系列 clean replay（E-013） | clean baseline 0001+0002+0003(LF-only) 全部 clean apply，T3=T2，config/符号不变 | PASS（E-013：2,111 行 LF 0003 sha `94c7e137…`；四次构建 RC=0、0 warning/error；config 3314/1194 sha `2758461e…` 与 E-010 同；C-050/H-024） |
+| 构建确定性（E-013） | 固定 env/固定 O 路径两次清洁构建逐字节一致；跨 O 路径记录差异 | PASS（同 O 路径：Image 17,304,800 B sha `d32d0096…`、Image.gz `e189e293…`、vmlinux `5c22b4d6…` 两轮全同）；跨 O 路径仅 20 B GNU build-id note 差异（.text/.rodata/.data 同） ⇒ 不声称跨路径逐字节一致 |
 | GCC 11.4 构建对照 | 同树同配置可构建 | FAIL（-Werror=array-bounds/stringop-overflow；归因工具链过新，未采用） |
 | Image 静态核验 | arm64 magic、version、IKCONFIG 与 build .config 一致 | PASS（E-007 及 E-008：magic ARMd@0x38、release 4.4.147、嵌入 config 与 .config 相同、0 warning） |
 | Qin native DTB 语义对照 | 与设备 dev_dtb.fdt real_diffs=0（忽略 phandle 编号） | PASS（E-008：653 nodes/467 phandles/3421 props/real_diffs=0；4 phandle-only；C-037） |

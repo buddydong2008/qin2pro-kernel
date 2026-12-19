@@ -222,8 +222,8 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 ## 4f. E-010（2026-12-19，AW87339 主/副驱动与 board hook 还原 + 构建；仅构建/静态）
 | 文件 | 大小 (B) | SHA-256 | 说明 |
 |---|---:|---|---|
-| `kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch` | 310,906 | `f21202a3e225744accd204c9bd307921fe5161e46cf03f00a468e996cedeb503` | 11,081 行；E-009→E-010 增量 7 文件（Kconfig/Makefile/主驱动/头/receiver/hook/headset getter）；树内 reverse check rc=0；应用顺序 Hadenix→0001→0002→0003 |
-| `research/NOTES-010.md` | 13,806 | `5b965f50f7944580e5afe528842c81bd784a5052ee7aad15c0f656c28877dcc1` | E-010 实验记录（PASS 静态/构建；runtime NOT_TESTED） |
+| `kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch` | 57,878 | `94c7e13761a374291ac50dd78352b17ab7230afab7d64f3f9dbbcba9b486ccdc` | E-013 LF-only 更正版（2,111 行）；E-009→E-010 增量 7 文件（Kconfig/Makefile/主驱动/头/receiver/hook/headset getter）；clean baseline 依次 0001+0002+0003 全部 CLEAN APPLY（E-013）；旧 CRLF 版 310,906 B/11,081 行/sha `f21202a3…` 已取代（见 git 历史 7eb761c） |
+| `research/NOTES-010.md` | 14,567 | `dd245ab342ce3c98ee99d7fc0753420f7ec496e627dacbc24ab99221348257e4` | E-010 实验记录（PASS 静态/构建；runtime NOT_TESTED；E-013 顶部历史更正） |
 | `logs/E-010/SHA256SUMS` | — | `d4af18971a8d2011af12b067977b1a75001e5ed61bc4b09adc17cd3d5b8c3790` | logs/E-010 11 文件清单（sha256sum -c OK） |
 | `research/evidence/2026-12-19/SHA256SUMS` | — | `88a360c7247bd58da057ac74235379ff3f75992bce55513a25d421892bb30a82` | 已追加 e010_* 5 文件（sha256sum -c OK） |
 
@@ -238,7 +238,7 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 
 - 入库日志：`logs/E-010/` 11 文件 + SHA256SUMS：`build-env.txt` cc9209db…、`build-image-final.log` bce381c7…、`build-image.log` b4f78961…、`build-localversion.log` 98b3a65a…、`build-modules.log` db186f7e…、`defconfig.log` 7ec947a6…、`kernel-release.txt` 9dc2bc9a…、`key-symbols.txt` edc2fe4c…、`modules-list.txt` 2669806e…、`olddefconfig.log` a32f1053…、`qin2pro_e010_resolved.config` 2758461e…。
 - 私有产物（不入公库；`C:/Users/drq-b/dsh/qin2pro-local/E-010/`）：`artifacts/Image` 17,304,800 B `a9e0c502…`、`artifacts/Image.gz` 6,997,906 B `52bd4626…`、`artifacts/leds-sprd-bltc-rgb.ko` `8d60495a…`、`artifacts/sprd_vibrator.ko` `f0bf5abe…`；`E-010/E-010/` 为 VM `/tmp/qin_e010_out.tgz`（sha `64e6c902…`）解包；VM `/home/drq-b/projects/qin2pro/out/E-010/` 与 `build-e010`。
-- 源码修改（2026-12-19 内核树，未提交）：`sound/soc/codecs/aw87339_audio.c`（581 行，sha `58befcec…`）、`aw87339_audio.h`（100 行，sha `ccdb2a88…`）、`aw87339_audio_receiver.c`（547 行，sha `86c26dbc…`）、`sprd-asoc-card-utils-hook.c`（433 行，sha `442ed377…`）、`sprd-headset-sc2721.c`（2647 行，sha `7444a437…`）、`Kconfig`/`Makefile`。
+- 源码修改（2026-12-19 内核树，未提交）：`sound/soc/codecs/aw87339_audio.c`（581 行，sha `58befcec…`）、`aw87339_audio.h`（100 行，sha `ccdb2a88…`）、`aw87339_audio_receiver.c`（547 行，sha `86c26dbc…`）、`sprd-asoc-card-utils-hook.c`（433 行，LF 规范化 sha `9eb72370…`；旧 CRLF `442ed377…`）、`sprd-headset-sc2721.c`（2647 行，LF 规范化 sha `15f6053c…`；旧 CRLF `7444a437…`）、`Kconfig`/`Makefile`。
 - 边界：静态反汇编（仅 stock 251）+ 构建/符号 + 配置一致；未运行、未启动、未刷写、未测音频/GPIO/I2C/固件；12117 函数级对照见 E-011 §4g（静态指令等价）。
 
 ## 4g. E-011（2026-12-19，stock 12117 vs 251 AW87339/hook 函数级反汇编对照；仅静态）
@@ -265,6 +265,25 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - 设备当前 boot 备份（不入公库）：`C:/Users/drq-b/dsh/qin2pro-local/device-backup/boot-current-readonly.img` 36,700,160 B sha256 `e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a`（Pi `/home/pi/spd-tools/qin2pro/device-backup/` 同备份）；旧 `boot-active.img`/`boot-trim.img` 损坏弃用（C-013/C-048）。
 - E-012 候选（私有，不入公库）：`qin2pro-local/E-012/boot/boot-qin2pro-e012-e010kernel-unsigned.img` 36,700,160 B sha256 `109eb4b1a476ac53430189279e7a488b88ec3685531d74e630342936edc51c00`；kernel=E-010 Image `a9e0c502…`；ramdisk sha `05a40aad…` 与 recovery_dtbo sha `67523e7b…` 保持；无 AVB footer/vbmeta。
 - 边界：仅静态封装；未刷写、未重启、未启动；恢复链与用户授权未确认（`handoff/P3-REQUEST.md`）。
+
+## 4i. E-013（2026-12-19，补丁 LF 化、clean baseline 重放与确定性构建；仅构建/静态）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-013.md` | 11,280 | `f812b55674931d94145b8937ad205871960bd0bfd280cb3b20f29cfa20eb6fa6` | E-013 实验记录（clean replay PASS；同 O 路径逐字节复现；跨 O 仅 20 B build-id 差异；runtime NOT_TESTED） |
+| `kernel/patches/0003-e010-aw87339-receiver-and-board-hook.patch` | 57,878 | `94c7e13761a374291ac50dd78352b17ab7230afab7d64f3f9dbbcba9b486ccdc` | LF-only 2,111 行；clean baseline 0001→0002→0003 全部干净应用（E-013） |
+| `logs/E-013/SHA256SUMS` | — | 见该文件 | logs/E-013/ 27 文件清单（跨 O 构建/同路径构建日志/配置/哈希/符号） |
+
+- 证据文本（`research/evidence/2026-12-19/`）：
+| 文件 | 内容 | 大小 (B) | SHA-256 |
+|---|---|---:|---|
+| `e013_patch_series_clean_apply.txt` | 0001/0002/0003 LF 归档哈希、clean worktree 三步应用、T3=T2、旧 0003 历史说明 | 2,233 | `89ab8c7b40bac4f43eac88647829af8228f0946ea376630796f1b0c69e1ba644` |
+| `e013_cross_dir_diff.txt` | 跨 O 目录 build-id、cmp 20 B 与分节 sha 对比 | 2,917 | `340c92b20ff380d15dadfb342eb14afc642f4ada878ecfbb18a5ef48be770315` |
+| `e013_same_path_repro.txt` | 同 O 路径两轮全哈希一致 + 文件名误报说明 | 2,020 | `fd0574e97664a45d97df8dbbfad8ca4aa5b84edc14a603ae607f7b03ec8936f9` |
+| `e013_build_summary.txt` | 跨 O 与同路径构建摘要、配置/符号/模块/产物哈希 | 4,426 | `7b9ac6740d6825f9a8420c89a222af14a0d80e7b05e12ff102d64fe137496aad` |
+
+- 构建环境：VM los-b1 project qin2pro，GCC 4.9.x 20150123 prerelease，ARCH=arm64，LOCALVERSION=，固定 `KBUILD_BUILD_TIMESTAMP=2026-12-19 00:00:00 UTC`/`USER=builder`/`HOST=qin2pro-build`/`VERSION=1`，`gzip -n -9`；clean worktree `/home/drq-b/projects/qin2pro/clean-e013`；输出 `/home/drq-b/projects/qin2pro/out/e013-clean-1`、`e013-clean-2`、`e013-same`；E-013 产物在 `/home/drq-b/projects/qin2pro/out/E-013`、`E-013-same`（不入公库；小文件归档 `qin2pro-local/work/e013-small.tgz`、`qin2pro-local/E-013/`）。
+- 关键结果：跨 O build1/build2 均 RC=0、0 warning/0 error；Image 17,304,800 B build1 sha `630de16e…` / build2 `dbe206d6…`（仅 20 B GNU build-id 不同）；同 O 路径两轮逐字节一致：Image 17,304,800 B sha `d32d0096707fe97f7740c87c4081b04fcb5b0997175b8ea9fd487f14bfd86036`、Image.gz 6,998,086 B `e189e293…`、vmlinux `5c22b4d6…`、两模块 `cc432312…`/`37af2fcb…`；resolved config 3314 键/1194 enabled sha `2758461ee250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e`，与 E-010 完全一致。
+- 边界：仅构建/静态/符号；未加载模块、未启动、未运行、未测试音频/触摸/休眠；跨 O 路径逐字节一致性未通过（仅 build-id 20 B），具体路径输入未完全隔离；固定 O 路径规则下可逐字节复现。
 
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
