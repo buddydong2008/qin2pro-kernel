@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-19（E-009 后：AW87339 v1.3.2 主驱动候选入树构建 0 warning、设备双驱动 sysfs 只读观测、stock board hook/receiver 字符串线索；E-008/E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-19（E-016 后：设备 built-in 文本符号 36,869 与 stock 12117 nm 完全相等（双向差集 0）；候选 E-010 缺 220/多 3,056；FTS 完整符号集不一致（82/155/common 56/missing 26/extra 99，H-010 降级）；0003 删 AW87339 三 cfg_loaded 回调；SPIDEV 12 符号与 config 矛盾；仅离线静态。此前 E-009：AW87339 v1.3.2 主驱动候选入树构建 0 warning、设备双驱动 sysfs 只读观测、stock board hook/receiver 字符串线索；E-008/E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -313,6 +313,16 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 
 - E-015 候选（私有，不入公库）：`C:/Users/drq-b/dsh/qin2pro-local/E-015/boot/boot-qin2pro-e015-e010kernel-unsigned.img` 36,700,160 B sha256 `6946c6ef1d80f814d95971fa5ccf8d8af46fe98096a4c6c6210218f12b1b857a`；模板 `boot-current-readonly.img` sha `e0a0a46c…`；kernel E-010 Image 17,304,800 B sha `a9e0c502…`；ramdisk sha `05a40aad…`、recovery_dtbo sha `67523e7b…` 保持；header id stored=calculated `641aa9fbe1ff76e9d64dff9516ad59b44bf32068000000000000000000000000`；header 相对模板 diff [8,9,576..595,1637]；无 AVB footer/AVB0；同输入重封 sha 一致（logs/E-015/pack-repro.txt）。
 - 边界：仅静态封装/公式核验；未刷写、未重启、未启动；E-012（sha `109eb4b1…`）为前身，唯一差异为 header id 重算；bootloader 接受性 UNKNOWN；恢复链与用户授权未确认（`handoff/P3-REQUEST.md`）。
+## 4l. E-016（2026-12-19，设备 built-in 符号覆盖与 FTS/AW87339/SPIDEV 缺口；仅离线静态）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-016.md` | 11,092 | `bd858529c920877652554ed9357c9afed941ab1ac24911767496c6ea898659e0` | E-016 实验记录（符号 oracle、缺 220/多 3,056、FTS 不一致、AW 回调删除、SPIDEV 矛盾；runtime NOT_TESTED） |
+| `scripts/symbol_coverage.py` | 7,925 | `6f5d38cd95e6b0f11826b47a09ad6b4b15ece3b58d9b5d548092155c1a2c7427` | 解析设备 kallsyms/候选 nm/stock nm 的确定性符号覆盖报告脚本 |
+| `research/evidence/2026-12-19/e016_symbol_coverage.txt` | 12,819 | `696e2513523e8fe6c01affdee106150cafc1020699c9b5c13d4ff61b9a5dabec` | 411 行完整输出（统计、220 缺失明细/分组、clone 映射、FTS/AW/SPIDEV 明细） |
+
+- 输入：设备 kallsyms `C:/Users/drq-b/dsh/qin2pro-local/logs/device/kallsyms`（1,906,498 B，sha `e5a5bd998a954c5364d76348422ad1ddf8c779c41ed7a8589b10e38f37ad77a7`）；候选 E-010 `C:/Users/drq-b/dsh/qin2pro-local/E-010/E-010/vmlinux.nm`（4,051,766 B，sha `8524c8e7277efa5f81b194f1ebab5eb0f6af01b62ca0b58c9d4a65dc00cf0d60`）；stock 12117 `C:/Users/drq-b/dsh/qin2pro-local/work/e010_cmp/stock_12117_vmlinux.nm`（1,486,094 B，sha `468eec660518a4925be2f99380ea66cf556d925d50241b87d077ecc621d608f2`）。
+- 关键结果：设备 all text unique 39,131（built-in 36,869，module 2,262）；stock 12117 36,869，==设备 built-in（双向差集 0）；候选 39,705，缺 220（clone 20 + base-absent 200：FTS 26/MIR3DA 56/STK 65/SPIDEV 12/IR 9/F2FS 6/NSA 4/HEADSET 4/I2C 4/AW87339 3/VMA 2/未分类 9）/多 3,056。
+- 边界：仅文本符号名集合与源码行号，不含地址/大小/调用图/数据；未构建、未运行、未刷写/重启；分组启发式，不是功能或运行时结论。
 
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
@@ -329,7 +339,8 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 原厂 Android 9 固件（原厂 PAC/OTA/分区镜像） | **PRESENT（内容，两套构建）** | ① PAC v1.1.8：Qin 2 Pro build 251（C-023，E-004）；② q2p 国际版包：SPRD build 12117（C-027，E-005），与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（C-028）。两套构建不同，不能混用；整包 eMMC 刷写/重分区/NV 行为未验证（C-026/C-029）；“DuoQin 官方国际版”来源未证明 |
 | 原厂冷启动 dmesg/串口/pstore | MISSING | 当前 /sys/fs/pstore 只有 804 B 历史尾部；dmesg 环缓冲仅 t≈13161 s 后；需用户授权后只读冷重启/串口抓取 |
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
-| aw87339 驱动源码 | PARTIAL（E-010 已重建构建） | 按 stock 251 反汇编重写主驱动、新增 receiver 实例与 SPRD board hook（E-010），构建 0 warning、符号齐全（C-044/C-045）；设备 5-0059/5-0058 sysfs 匹配（C-042）；`/vendor/firmware` 无 aw87339 文件；运行时/音频/I2C/固件加载 NOT_TESTED（H-020 静态确认；H-021 OPEN） |
-| focaltech V2_2 vs V3 判定 | RESOLVED（V3；静态/构建，E-008） | kallsyms V3-only 符号（fts_crc16_calc_host/fts_ft8006p_*）+ bringup vmlinux 符号一致；运行时 probe/IRQ/坐标未测（H-010/C-039） |
+| aw87339 驱动源码 | PARTIAL（E-010 已重建构建） | 按 stock 251 反汇编重写主驱动、新增 receiver 实例与 SPRD board hook（E-010），构建 0 warning、符号齐全（C-044/C-045）；设备 5-0059/5-0058 sysfs 匹配（C-042）；`/vendor/firmware` 无 aw87339 文件；E-016：0003 删除 0002 的 aw87339_abrcv/drcv/rcvspk_cfg_loaded 三个 firmware override 回调（stock/设备有、候选缺，C-055）；运行时/音频/I2C/固件加载 NOT_TESTED（H-020 静态确认；H-021 OPEN） |
+| focaltech FTS 实现/符号覆盖 | PARTIAL/不一致（E-016 修订） | 双方共有 V3-only 特征符号（fts_crc16_calc_host/fts_ft8006p_*），但设备 fts_* 82 vs 候选 155（common 56、missing 26、extra 99），缺 fts_ts_interrupt/fts_i2c_*/fts_gesture_*/部分 fts_fwupg_*；stock 为含 FT8006P 代码的不同/更老实现，H-010 降级 INCONCLUSIVE/PARTIAL；运行时 probe/IRQ/坐标未测（C-039/C-054） |
+| 设备 built-in 符号覆盖差距 | OPEN（静态线索，E-016） | stock 12117 nm==设备 built-in（36,869）；E-010 缺 220（20 clone-suffix + 200 base-absent：FTS 26/MIR3DA 56/STK 65/SPIDEV 12/IR 9/F2FS 6/NSA 4/HEADSET 4/I2C 4/AW87339 3/VMA 2/未分类 9）/多 3,056；设备 spidev_* 12 与 config `SPI_SPIDEV=n` 矛盾；分组启发式，需源码/反汇编/运行时（C-053..C-056） |
 | boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer）；E-015 已确认 stock header id 遵循 AOSP mkbootimg 公式并对 E-015 重算（`6946c6ef…`，E-012 `109eb4b1…` 为前身、仅 id 20 B 不同，去嵌入 vbmeta/AVB footer）；bootloader 接受性仍 UNKNOWN；需恢复链确认与用户授权实机验证（C-040/C-049/C-052） |
 | P3 最小启动/实机测试授权 | BLOCKED | 无写/重启/解锁授权；需用户明确授权与恢复链确认；当前无线 ADB 已持久化，E-008 未操作设备 |
