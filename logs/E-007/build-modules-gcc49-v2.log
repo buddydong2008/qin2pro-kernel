@@ -1,0 +1,19 @@
+make[1]: Entering directory '/home/<user>/projects/qin2pro/out/build-gcc49'
+  CHK     include/config/kernel.release
+  GEN     ./Makefile
+  CHK     include/generated/uapi/linux/version.h
+  CHK     include/generated/utsrelease.h
+  Using /home/<user>/projects/qin2pro/src as source for kernel
+  CHK     scripts/mod/devicetable-offsets.h
+  CHK     include/generated/timeconst.h
+  CHK     include/generated/bounds.h
+  CHK     include/generated/asm-offsets.h
+  CALL    /home/<user>/projects/qin2pro/src/scripts/checksyscalls.sh
+make[2]: 'include/generated/vdso-offsets.h' is up to date.
+  Building modules, stage 2.
+  MODPOST 2 modules
+  CC      drivers/leds/leds-sprd-bltc-rgb.mod.o
+  CC      drivers/soc/sprd/sprd_vibrator.mod.o
+  LD [M]  drivers/leds/leds-sprd-bltc-rgb.ko
+  LD [M]  drivers/soc/sprd/sprd_vibrator.ko
+make[1]: Leaving directory '/home/<user>/projects/qin2pro/out/build-gcc49'

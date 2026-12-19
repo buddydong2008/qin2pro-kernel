@@ -1,0 +1,397 @@
+make[1]: Entering directory '/home/<user>/projects/qin2pro/out/build-gcc11'
+  GEN     ./Makefile
+scripts/kconfig/conf  --silentoldconfig Kconfig
+  CHK     include/config/kernel.release
+  GEN     ./Makefile
+  WRAP    arch/arm64/include/generated/asm/bug.h
+  WRAP    arch/arm64/include/generated/asm/bugs.h
+  WRAP    arch/arm64/include/generated/asm/checksum.h
+  WRAP    arch/arm64/include/generated/asm/clkdev.h
+  WRAP    arch/arm64/include/generated/asm/cputime.h
+  WRAP    arch/arm64/include/generated/asm/current.h
+  WRAP    arch/arm64/include/generated/asm/delay.h
+  WRAP    arch/arm64/include/generated/asm/div64.h
+  CHK     include/generated/uapi/linux/version.h
+  UPD     include/config/kernel.release
+  WRAP    arch/arm64/include/generated/asm/dma.h
+  WRAP    arch/arm64/include/generated/asm/dma-contiguous.h
+  WRAP    arch/arm64/include/generated/asm/early_ioremap.h
+  WRAP    arch/arm64/include/generated/asm/emergency-restart.h
+  WRAP    arch/arm64/include/generated/asm/errno.h
+  UPD     include/generated/uapi/linux/version.h
+  WRAP    arch/arm64/include/generated/asm/ftrace.h
+  WRAP    arch/arm64/include/generated/asm/hw_irq.h
+  WRAP    arch/arm64/include/generated/asm/ioctl.h
+  WRAP    arch/arm64/include/generated/asm/ioctls.h
+  WRAP    arch/arm64/include/generated/asm/ipcbuf.h
+  WRAP    arch/arm64/include/generated/asm/irq_regs.h
+  WRAP    arch/arm64/include/generated/asm/kdebug.h
+  WRAP    arch/arm64/include/generated/asm/kmap_types.h
+  WRAP    arch/arm64/include/generated/asm/kvm_para.h
+  WRAP    arch/arm64/include/generated/asm/local.h
+  WRAP    arch/arm64/include/generated/asm/local64.h
+  WRAP    arch/arm64/include/generated/asm/mcs_spinlock.h
+  WRAP    arch/arm64/include/generated/asm/mm-arch-hooks.h
+  WRAP    arch/arm64/include/generated/asm/mman.h
+  WRAP    arch/arm64/include/generated/asm/msgbuf.h
+  WRAP    arch/arm64/include/generated/asm/msi.h
+  WRAP    arch/arm64/include/generated/asm/mutex.h
+  WRAP    arch/arm64/include/generated/asm/pci.h
+  WRAP    arch/arm64/include/generated/asm/pci-bridge.h
+  WRAP    arch/arm64/include/generated/asm/poll.h
+  WRAP    arch/arm64/include/generated/asm/preempt.h
+  WRAP    arch/arm64/include/generated/asm/resource.h
+  WRAP    arch/arm64/include/generated/asm/rwsem.h
+  WRAP    arch/arm64/include/generated/asm/sections.h
+  WRAP    arch/arm64/include/generated/asm/segment.h
+  WRAP    arch/arm64/include/generated/asm/sembuf.h
+  WRAP    arch/arm64/include/generated/asm/serial.h
+  WRAP    arch/arm64/include/generated/asm/shmbuf.h
+  WRAP    arch/arm64/include/generated/asm/simd.h
+  WRAP    arch/arm64/include/generated/asm/sizes.h
+  WRAP    arch/arm64/include/generated/asm/socket.h
+  WRAP    arch/arm64/include/generated/asm/sockios.h
+  WRAP    arch/arm64/include/generated/asm/swab.h
+  WRAP    arch/arm64/include/generated/asm/switch_to.h
+  WRAP    arch/arm64/include/generated/asm/termbits.h
+  HOSTCC  scripts/basic/fixdep
+  WRAP    arch/arm64/include/generated/asm/termios.h
+  WRAP    arch/arm64/include/generated/asm/topology.h
+  WRAP    arch/arm64/include/generated/asm/trace_clock.h
+  WRAP    arch/arm64/include/generated/asm/types.h
+  WRAP    arch/arm64/include/generated/asm/unaligned.h
+  WRAP    arch/arm64/include/generated/asm/user.h
+  WRAP    arch/arm64/include/generated/asm/vga.h
+  WRAP    arch/arm64/include/generated/asm/xor.h
+  WRAP    arch/arm64/include/generated/uapi/asm/kvm_para.h
+  Using /home/<user>/projects/qin2pro/src as source for kernel
+  CHK     include/generated/utsrelease.h
+  UPD     include/generated/utsrelease.h
+  HOSTCC  scripts/basic/bin2c
+  CHK     include/generated/timeconst.h
+  CC      kernel/bounds.s
+  UPD     include/generated/timeconst.h
+  HOSTCC  scripts/kallsyms
+  HOSTCC  scripts/sortextable
+  HOSTCC  scripts/asn1_compiler
+  HOSTCC  scripts/genksyms/genksyms.o
+  HOSTCC  scripts/dtc/dtc.o
+  CC      scripts/mod/empty.o
+  HOSTCC  scripts/selinux/genheaders/genheaders
+  HOSTCC  scripts/mod/mk_elfconfig
+  CHK     include/generated/bounds.h
+  UPD     include/generated/bounds.h
+  CC      arch/arm64/kernel/asm-offsets.s
+  HOSTCC  scripts/dtc/flattree.o
+  CC      scripts/mod/devicetable-offsets.s
+  MKELF   scripts/mod/elfconfig.h
+  CHK     scripts/mod/devicetable-offsets.h
+  UPD     scripts/mod/devicetable-offsets.h
+  HOSTCC  scripts/mod/sumversion.o
+  HOSTCC  scripts/selinux/mdp/mdp
+  HOSTCC  scripts/extract-cert
+  SHIPPED scripts/genksyms/parse.tab.c
+  HOSTCC  scripts/dtc/fstree.o
+  SHIPPED scripts/genksyms/lex.lex.c
+  SHIPPED scripts/genksyms/keywords.hash.c
+  SHIPPED scripts/genksyms/parse.tab.h
+  HOSTCC  scripts/genksyms/parse.tab.o
+  HOSTCC  scripts/genksyms/lex.lex.o
+  HOSTCC  scripts/dtc/data.o
+  HOSTCC  scripts/mod/modpost.o
+  HOSTCC  scripts/mod/file2alias.o
+  CHK     include/generated/asm-offsets.h
+  HOSTCC  scripts/dtc/livetree.o
+  UPD     include/generated/asm-offsets.h
+  CALL    /home/<user>/projects/qin2pro/src/scripts/checksyscalls.sh
+  HOSTCC  scripts/dtc/treesource.o
+  HOSTCC  scripts/dtc/srcpos.o
+  HOSTCC  scripts/dtc/checks.o
+  HOSTCC  scripts/dtc/util.o
+  SHIPPED scripts/dtc/dtc-lexer.lex.c
+  SHIPPED scripts/dtc/dtc-parser.tab.h
+  SHIPPED scripts/dtc/dtc-parser.tab.c
+  HOSTCC  scripts/dtc/dtc-lexer.lex.o
+  HOSTLD  scripts/genksyms/genksyms
+  HOSTCC  scripts/dtc/dtc-parser.tab.o
+  LDS     arch/arm64/kernel/vdso/vdso.lds
+  VDSOA   arch/arm64/kernel/vdso/gettimeofday.o
+  VDSOA   arch/arm64/kernel/vdso/note.o
+  HOSTLD  scripts/dtc/dtc
+  VDSOA   arch/arm64/kernel/vdso/sigreturn.o
+  HOSTLD  scripts/mod/modpost
+  VDSOL   arch/arm64/kernel/vdso/vdso.so.dbg
+  VDSOSYM include/generated/vdso-offsets.h
+  HOSTCC  usr/gen_init_cpio
+  CC      init/main.o
+  CHK     include/generated/compile.h
+  CC      init/do_mounts.o
+  CC      init/do_mounts_rd.o
+  LD      arch/arm64/net/built-in.o
+  UPD     include/generated/compile.h
+  CC      init/do_mounts_initrd.o
+  CC      arch/arm64/mm/dma-mapping.o
+  CC      arch/arm64/kernel/debug-monitors.o
+  CC      arch/arm64/crypto/sha1-ce-glue.o
+  GEN     usr/initramfs_data.cpio.gz
+  AS      usr/initramfs_data.o
+  LD      usr/built-in.o
+  AS      arch/arm64/crypto/sha1-ce-core.o
+  AS      arch/arm64/kernel/entry.o
+  CC      arch/arm64/crypto/sha2-ce-glue.o
+  CC      arch/arm64/mm/extable.o
+  CC      init/do_mounts_dm.o
+  CC      arch/arm64/kernel/irq.o
+  CC      kernel/fork.o
+  CC      certs/system_keyring.o
+  CC      arch/arm64/mm/fault.o
+  AS      arch/arm64/crypto/sha2-ce-core.o
+  CC      arch/arm64/kernel/fpsimd.o
+  CC      arch/arm64/crypto/ghash-ce-glue.o
+  CC      kernel/exec_domain.o
+  CC      arch/arm64/mm/init.o
+  EXTRACT_CERTS   
+  AS      certs/system_certificates.o
+  LD      certs/built-in.o
+  AS      arch/arm64/kernel/entry-fpsimd.o
+  AS      arch/arm64/crypto/ghash-ce-core.o
+  AS      arch/arm64/mm/cache.o
+  CC      arch/arm64/crypto/poly-hash-ce-glue.o
+  CC      init/noinitramfs.o
+  CC      kernel/panic.o
+  CC      arch/arm64/kernel/process.o
+  AS      arch/arm64/crypto/poly-hash-ce-core.o
+  CC      kernel/cpu.o
+In file included from /home/<user>/projects/qin2pro/src/arch/arm64/include/asm/atomic.h:41,
+                 from /home/<user>/projects/qin2pro/src/include/linux/atomic.h:4,
+                 from /home/<user>/projects/qin2pro/src/include/linux/debug_locks.h:5,
+                 from /home/<user>/projects/qin2pro/src/kernel/panic.c:11:
+/home/<user>/projects/qin2pro/src/kernel/panic.c: In function ‘add_taint’:
+/home/<user>/projects/qin2pro/src/arch/arm64/include/asm/cmpxchg.h:38:9: error: array subscript ‘long unsigned int[0]’ is partly outside array bounds of ‘int[1]’ [-Werror=array-bounds]
+   38 |         asm volatile(ARM64_LSE_ATOMIC_INSN(                             \
+      |         ^~~
+/home/<user>/projects/qin2pro/src/arch/arm64/include/asm/cmpxchg.h:72:1: note: in expansion of macro ‘__XCHG_CASE’
+   72 | __XCHG_CASE(w,  ,  mb_4, dmb ish, nop,  , a, l, "memory")
+      | ^~~~~~~~~~~
+In file included from /home/<user>/projects/qin2pro/src/kernel/panic.c:11:
+/home/<user>/projects/qin2pro/src/include/linux/debug_locks.h:10:12: note: while referencing ‘debug_locks’
+   10 | extern int debug_locks;
+      |            ^~~~~~~~~~~
+In file included from /home/<user>/projects/qin2pro/src/arch/arm64/include/asm/atomic.h:41,
+                 from /home/<user>/projects/qin2pro/src/include/linux/atomic.h:4,
+                 from /home/<user>/projects/qin2pro/src/include/linux/debug_locks.h:5,
+                 from /home/<user>/projects/qin2pro/src/kernel/panic.c:11:
+/home/<user>/projects/qin2pro/src/arch/arm64/include/asm/cmpxchg.h:38:9: error: array subscript ‘long unsigned int[0]’ is partly outside array bounds of ‘int[1]’ [-Werror=array-bounds]
+   38 |         asm volatile(ARM64_LSE_ATOMIC_INSN(                             \
+      |         ^~~
+/home/<user>/projects/qin2pro/src/arch/arm64/include/asm/cmpxchg.h:72:1: note: in expansion of macro ‘__XCHG_CASE’
+   72 | __XCHG_CASE(w,  ,  mb_4, dmb ish, nop,  , a, l, "memory")
+      | ^~~~~~~~~~~
+In file included from /home/<user>/projects/qin2pro/src/kernel/panic.c:11:
+/home/<user>/projects/qin2pro/src/include/linux/debug_locks.h:10:12: note: while referencing ‘debug_locks’
+   10 | extern int debug_locks;
+      |            ^~~~~~~~~~~
+  CC      init/initramfs.o
+  CC      mm/filemap.o
+cc1: all warnings being treated as errors
+make[2]: *** [/home/<user>/projects/qin2pro/src/scripts/Makefile.build:277: kernel/panic.o] Error 1
+make[2]: *** Waiting for unfinished jobs....
+  CC      mm/mempool.o
+  CC      arch/arm64/crypto/aes-ce-cipher.o
+  CC      arch/arm64/mm/copypage.o
+/home/<user>/projects/qin2pro/src/kernel/fork.c: In function ‘copy_process.constprop’:
+/home/<user>/projects/qin2pro/src/kernel/fork.c:1594:18: error: ‘cgroup_can_fork’ accessing 8 bytes in a region of size 0 [-Werror=stringop-overflow=]
+ 1594 |         retval = cgroup_can_fork(p, cgrp_ss_priv);
+      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/<user>/projects/qin2pro/src/kernel/fork.c:1594:18: note: referencing argument 2 of type ‘void **’
+In file included from /home/<user>/projects/qin2pro/src/kernel/fork.c:36:
+/home/<user>/projects/qin2pro/src/include/linux/cgroup.h:99:12: note: in a call to function ‘cgroup_can_fork’
+   99 | extern int cgroup_can_fork(struct task_struct *p,
+      |            ^~~~~~~~~~~~~~~
+/home/<user>/projects/qin2pro/src/kernel/fork.c:1678:9: error: ‘cgroup_post_fork’ accessing 8 bytes in a region of size 0 [-Werror=stringop-overflow=]
+ 1678 |         cgroup_post_fork(p, cgrp_ss_priv);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/<user>/projects/qin2pro/src/kernel/fork.c:1678:9: note: referencing argument 2 of type ‘void **’
+In file included from /home/<user>/projects/qin2pro/src/kernel/fork.c:36:
+/home/<user>/projects/qin2pro/src/include/linux/cgroup.h:103:13: note: in a call to function ‘cgroup_post_fork’
+  103 | extern void cgroup_post_fork(struct task_struct *p,
+      |             ^~~~~~~~~~~~~~~~
+/home/<user>/projects/qin2pro/src/kernel/fork.c:1690:9: error: ‘cgroup_cancel_fork’ accessing 8 bytes in a region of size 0 [-Werror=stringop-overflow=]
+ 1690 |         cgroup_cancel_fork(p, cgrp_ss_priv);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/<user>/projects/qin2pro/src/kernel/fork.c:1690:9: note: referencing argument 2 of type ‘void **’
+In file included from /home/<user>/projects/qin2pro/src/kernel/fork.c:36:
+/home/<user>/projects/qin2pro/src/include/linux/cgroup.h:101:13: note: in a call to function ‘cgroup_cancel_fork’
+  101 | extern void cgroup_cancel_fork(struct task_struct *p,
+      |             ^~~~~~~~~~~~~~~~~~
+  CC      arch/arm64/mm/flush.o
+cc1: all warnings being treated as errors
+make[2]: *** [/home/<user>/projects/qin2pro/src/scripts/Makefile.build:277: kernel/fork.o] Error 1
+  CC      arch/arm64/kernel/ptrace.o
+  CC      arch/arm64/crypto/aes-ce-ccm-glue.o
+  CC      init/calibrate.o
+  CC      arch/arm64/kernel/setup.o
+  CC      mm/oom_kill.o
+  CC      init/init_task.o
+  CC      arch/arm64/mm/ioremap.o
+make[1]: *** [/home/<user>/projects/qin2pro/src/Makefile:1010: kernel] Error 2
+make[1]: *** Waiting for unfinished jobs....
+  AS      arch/arm64/crypto/aes-ce-ccm-core.o
+  CC      mm/maccess.o
+  CC      arch/arm64/crypto/aes-glue-ce.o
+  CC      arch/arm64/kernel/signal.o
+  CC      init/version.o
+  CC      arch/arm64/mm/mmap.o
+  CC      mm/page_alloc.o
+  CC      arch/arm64/kernel/sys.o
+  AS      arch/arm64/crypto/aes-ce.o
+  LD      init/mounts.o
+  CC      mm/page-writeback.o
+  LD      init/built-in.o
+  CC      arch/arm64/crypto/aes-glue-neon.o
+  CC      arch/arm64/kernel/stacktrace.o
+  CC      arch/arm64/mm/pgd.o
+  CC      mm/readahead.o
+  CC      arch/arm64/kernel/time.o
+  CC      arch/arm64/mm/mmu.o
+  AS      arch/arm64/crypto/aes-neon.o
+  CC      mm/swap.o
+  CC      arch/arm64/crypto/crc32-arm64.o
+  CC      arch/arm64/kernel/traps.o
+  CC      arch/arm64/mm/context.o
+  LD      arch/arm64/crypto/sha1-ce.o
+  LD      arch/arm64/crypto/sha2-ce.o
+  LD      arch/arm64/crypto/ghash-ce.o
+  LD      arch/arm64/crypto/poly-hash-ce.o
+  LD      arch/arm64/crypto/aes-ce-ccm.o
+  LD      arch/arm64/crypto/aes-ce-blk.o
+  LD      arch/arm64/crypto/aes-neon-blk.o
+  LD      arch/arm64/crypto/built-in.o
+  CC      mm/truncate.o
+  CC      arch/arm64/kernel/io.o
+  AS      arch/arm64/mm/proc.o
+  CC      mm/vmscan.o
+  CC      arch/arm64/kernel/vdso.o
+  CC      arch/arm64/mm/pageattr.o
+  AS      arch/arm64/kernel/hyp-stub.o
+  CC      mm/shmem.o
+  CC      arch/arm64/kernel/psci.o
+  CC      mm/util.o
+  CC      arch/arm64/mm/hugetlbpage.o
+  CC      arch/arm64/kernel/cpu_ops.o
+  CC      mm/mmzone.o
+  CC      arch/arm64/kernel/insn.o
+  CC      mm/vmstat.o
+  LD      arch/arm64/mm/built-in.o
+  CC      arch/arm64/kernel/return_address.o
+  CC      arch/arm64/kernel/cpuinfo.o
+  CC      mm/backing-dev.o
+  CC      arch/arm64/kernel/cpu_errata.o
+  CC      mm/mm_init.o
+  CC      arch/arm64/kernel/cpufeature.o
+  CC      mm/mmu_context.o
+  CC      arch/arm64/kernel/alternative.o
+  CC      mm/percpu.o
+  CC      arch/arm64/kernel/cacheinfo.o
+  CC      mm/slab_common.o
+  CC      arch/arm64/kernel/smp.o
+  CC      arch/arm64/kernel/smp_spin_table.o
+  CC      arch/arm64/kernel/topology.o
+  AS      arch/arm64/kernel/smccc-call.o
+  CC      mm/compaction.o
+  CC      mm/vmacache.o
+  CC      arch/arm64/kernel/sys32.o
+  CC      mm/interval_tree.o
+  AS      arch/arm64/kernel/kuser32.o
+  CC      arch/arm64/kernel/signal32.o
+  CC      mm/list_lru.o
+  CC      arch/arm64/kernel/sys_compat.o
+  AS      arch/arm64/kernel/entry32.o
+  CC      mm/workingset.o
+  CC      arch/arm64/kernel/../../arm/kernel/opcodes.o
+  CC      mm/debug.o
+  CC      arch/arm64/kernel/arm64ksyms.o
+  CC      arch/arm64/kernel/module.o
+  CC      mm/gup.o
+  CC      arch/arm64/kernel/module-plts.o
+  CC      mm/highmem.o
+  CC      arch/arm64/kernel/perf_regs.o
+  CC      mm/memory.o
+  CC      arch/arm64/kernel/perf_callchain.o
+  CC      mm/mincore.o
+  CC      arch/arm64/kernel/perf_event.o
+  CC      mm/mlock.o
+  CC      arch/arm64/kernel/hw_breakpoint.o
+  CC      mm/mmap.o
+  AS      arch/arm64/kernel/sleep.o
+  CC      mm/mprotect.o
+  CC      arch/arm64/kernel/suspend.o
+  CC      mm/mremap.o
+  CC      arch/arm64/kernel/cpuidle.o
+  CC      mm/msync.o
+  CC      arch/arm64/kernel/jump_label.o
+  CC      mm/rmap.o
+  CC      arch/arm64/kernel/armv8_deprecated.o
+  CC      mm/vmalloc.o
+  CC      mm/pagewalk.o
+  CC      arch/arm64/kernel/kaslr.o
+  OBJCOPY arch/arm64/kernel/vdso/vdso.so
+  AS      arch/arm64/kernel/vdso/vdso.o
+  LD      arch/arm64/kernel/vdso/built-in.o
+  CC      mm/pgtable-generic.o
+  AS      arch/arm64/kernel/head.o
+  LDS     arch/arm64/kernel/vmlinux.lds
+  CC      mm/process_vm_access.o
+  CC      mm/vmpressure.o
+  LD      arch/arm64/kernel/built-in.o
+  CC      mm/init-mm.o
+  CC      mm/nobootmem.o
+  CC      mm/fadvise.o
+  CC      mm/madvise.o
+  CC      mm/memblock.o
+  CC      mm/page_io.o
+  CC      mm/swap_state.o
+  CC      mm/swapfile.o
+  CC      mm/dmapool.o
+  CC      mm/hugetlb.o
+  CC      mm/sparse.o
+  CC      mm/sparse-vmemmap.o
+In file included from /home/<user>/projects/qin2pro/src/arch/arm64/include/asm/atomic.h:41,
+                 from /home/<user>/projects/qin2pro/src/include/linux/atomic.h:4,
+                 from /home/<user>/projects/qin2pro/src/include/linux/spinlock.h:406,
+                 from /home/<user>/projects/qin2pro/src/include/linux/mmzone.h:7,
+                 from /home/<user>/projects/qin2pro/src/include/linux/gfp.h:5,
+                 from /home/<user>/projects/qin2pro/src/include/linux/mm.h:9,
+                 from /home/<user>/projects/qin2pro/src/mm/swap_state.c:9:
+/home/<user>/projects/qin2pro/src/mm/swap_state.c: In function ‘swapin_readahead’:
+/home/<user>/projects/qin2pro/src/arch/arm64/include/asm/cmpxchg.h:38:9: error: array subscript ‘long unsigned int[0]’ is partly outside array bounds of ‘atomic_t[1]’ [-Werror=array-bounds]
+   38 |         asm volatile(ARM64_LSE_ATOMIC_INSN(                             \
+      |         ^~~
+/home/<user>/projects/qin2pro/src/arch/arm64/include/asm/cmpxchg.h:72:1: note: in expansion of macro ‘__XCHG_CASE’
+   72 | __XCHG_CASE(w,  ,  mb_4, dmb ish, nop,  , a, l, "memory")
+      | ^~~~~~~~~~~
+/home/<user>/projects/qin2pro/src/mm/swap_state.c:62:17: note: while referencing ‘swapin_readahead_hits’
+   62 | static atomic_t swapin_readahead_hits = ATOMIC_INIT(4);
+      |                 ^~~~~~~~~~~~~~~~~~~~~
+In file included from /home/<user>/projects/qin2pro/src/arch/arm64/include/asm/atomic.h:41,
+                 from /home/<user>/projects/qin2pro/src/include/linux/atomic.h:4,
+                 from /home/<user>/projects/qin2pro/src/include/linux/spinlock.h:406,
+                 from /home/<user>/projects/qin2pro/src/include/linux/mmzone.h:7,
+                 from /home/<user>/projects/qin2pro/src/include/linux/gfp.h:5,
+                 from /home/<user>/projects/qin2pro/src/include/linux/mm.h:9,
+                 from /home/<user>/projects/qin2pro/src/mm/swap_state.c:9:
+/home/<user>/projects/qin2pro/src/arch/arm64/include/asm/cmpxchg.h:38:9: error: array subscript ‘long unsigned int[0]’ is partly outside array bounds of ‘atomic_t[1]’ [-Werror=array-bounds]
+   38 |         asm volatile(ARM64_LSE_ATOMIC_INSN(                             \
+      |         ^~~
+/home/<user>/projects/qin2pro/src/arch/arm64/include/asm/cmpxchg.h:72:1: note: in expansion of macro ‘__XCHG_CASE’
+   72 | __XCHG_CASE(w,  ,  mb_4, dmb ish, nop,  , a, l, "memory")
+      | ^~~~~~~~~~~
+/home/<user>/projects/qin2pro/src/mm/swap_state.c:62:17: note: while referencing ‘swapin_readahead_hits’
+   62 | static atomic_t swapin_readahead_hits = ATOMIC_INIT(4);
+      |                 ^~~~~~~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
+make[2]: *** [/home/<user>/projects/qin2pro/src/scripts/Makefile.build:277: mm/swap_state.o] Error 1
+make[2]: *** Waiting for unfinished jobs....
+make[1]: *** [/home/<user>/projects/qin2pro/src/Makefile:1010: mm] Error 2
+make[1]: Leaving directory '/home/<user>/projects/qin2pro/out/build-gcc11'
+make: *** [Makefile:152: sub-make] Error 2

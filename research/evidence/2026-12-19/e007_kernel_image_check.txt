@@ -1,0 +1,44 @@
+=== STOCK INTL boot Image (build 12117) ===
+bytes: 17357464
+sha256: 9b3e411b5f2ffeac44c3dc0b6d8f27593742c6df6bbf6834a2b9491bd4b0ddfb
+arm64_magic_hex: 41524d64
+arm64_magic_ok: True
+text_offset: 524288
+header_image_size: 19398656
+flags: 10
+linux_version: Linux version 4.4.147 (jenkins@jenkins-4) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Mon Mar 23 17:35:29 CST 2020
+ikcfg_start: 9668352
+ikcfg_end: 9692875
+ikcfg_text_sha256: d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169
+ikcfg_gzip_sha256: aaec4b21c7b360d4f2eeaa32f8090a02151c21eae2b3fd58657d89f7778f10b4
+ikcfg_text_bytes: 108482
+
+=== STOCK DOMESTIC PAC boot Image (build 251) ===
+bytes: 17357464
+sha256: 2f176076402168ddde41a9947aad40696ae4c68b6e40c1f3e233121878b41a2a
+arm64_magic_hex: 41524d64
+arm64_magic_ok: True
+text_offset: 524288
+header_image_size: 19398656
+flags: 10
+linux_version: Linux version 4.4.147 (dqbldsvr2@jenkins-4) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Fri Nov 6 14:02:38 CST 2020
+ikcfg_start: 9668352
+ikcfg_end: 9692875
+ikcfg_text_sha256: d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169
+ikcfg_gzip_sha256: aaec4b21c7b360d4f2eeaa32f8090a02151c21eae2b3fd58657d89f7778f10b4
+ikcfg_text_bytes: 108482
+
+=== BUILT E-007 Image (GCC 4.9, LOCALVERSION=) ===
+bytes: 17080928
+sha256: 0f83a8988a330546366088abfa7d8c9c8b62d10112b38eda955259277d1a7934
+arm64_magic_hex: 41524d64
+arm64_magic_ok: True
+text_offset: 524288
+header_image_size: 19124224
+flags: 10
+linux_version: Linux version 4.4.147 (<user>@los-b1) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #2 SMP PREEMPT Sat Dec 19 04:26:56 UTC 2026
+ikcfg_start: 9664256
+ikcfg_end: 9688869
+ikcfg_text_sha256: c05ec54a79fc73d2528cd71538a1f6ff5f68b7c11a1853276e0300e29951a80c
+ikcfg_gzip_sha256: 105e82b7abb32026171abf072db1c47401c786030c8420702b33294a4dd092e9
+ikcfg_text_bytes: 108866

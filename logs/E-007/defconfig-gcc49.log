@@ -1,0 +1,20 @@
+make[1]: Entering directory '/home/<user>/projects/qin2pro/out/build-gcc49'
+  HOSTCC  scripts/basic/fixdep
+  GEN     ./Makefile
+  HOSTCC  scripts/kconfig/conf.o
+  SHIPPED scripts/kconfig/zconf.tab.c
+  SHIPPED scripts/kconfig/zconf.lex.c
+  SHIPPED scripts/kconfig/zconf.hash.c
+  HOSTCC  scripts/kconfig/zconf.tab.o
+  HOSTLD  scripts/kconfig/conf
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/<user>/projects/qin2pro/out/build-gcc49'
+make[1]: Entering directory '/home/<user>/projects/qin2pro/out/build-gcc49'
+  GEN     ./Makefile
+scripts/kconfig/conf  --olddefconfig Kconfig
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/<user>/projects/qin2pro/out/build-gcc49'

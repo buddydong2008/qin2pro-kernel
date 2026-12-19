@@ -1,0 +1,78 @@
+E-007 build summary (2026-12-19) — Qin 2 Pro kernel reconstruction (P2, build-only)
+
+[Source baseline]
+repo=https://github.com/Hadenix/android_kernel_zte_sc9863a.git
+branch=4.4.147
+commit=02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+clone=git clone --depth 1 --branch 4.4.147 <repo> (in cloud VM /home/drq-b/projects/qin2pro/src, 936M, worktree clean except untracked arch/arm64/configs/qin2pro_stock_defconfig)
+
+[Build environment]
+gcloud_account=johnsmith02439xxxx@gmail.com (user-authorized; default gcloud config not changed)
+gcloud_project=cloud-engine-4999
+zone=us-central1-a
+vm=los-b1 (Ubuntu 22.04 x86_64, 8 vCPU, 31GiB RAM, kernel 6.8.0-1077-gcp, root disk 194G)
+wrapper=C:/Users/drq-b/dsh/cloud-idle/project-build.sh --project qin2pro -- '<remote command>'
+PROJECT_SRC=/home/drq-b/projects/qin2pro/src
+PROJECT_OUT=/home/drq-b/projects/qin2pro/out
+PROJECT_ROOT=/home/drq-b/projects/qin2pro
+build_command=export ARCH=arm64; export CROSS_COMPILE=$PROJECT_ROOT/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android-; make O=$PROJECT_OUT/build-gcc49 qin2pro_stock_defconfig; make O=$PROJECT_OUT/build-gcc49 olddefconfig; make O=$PROJECT_OUT/build-gcc49 LOCALVERSION= -j$(nproc) Image; make O=$PROJECT_OUT/build-gcc49 LOCALVERSION= -j$(nproc) modules
+
+[Toolchain]
+gcc11_path=/usr/bin/aarch64-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) -> FAILED (not used for artifacts)
+gcc49_repo=https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9
+gcc49_branch=lineage-19.1
+gcc49_commit=5e030eafe024784a73cdf47e6936ac0dbfc763dc
+gcc49_archive=https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9/archive/5e030eafe024784a73cdf47e6936ac0dbfc763dc.tar.gz
+gcc49_path=$PROJECT_ROOT/toolchain/aarch64-linux-android-4.9 (74M)
+gcc49_version=real-aarch64-linux-android-gcc (GCC) 4.9.x 20150123 (prerelease), -dumpmachine=aarch64-linux-android (matches both stock boot kernels' compiler banner)
+gcc49_wrapper_path_patch=bin/aarch64-linux-android-gcc and bin/aarch64-linux-android-g++ first line changed from #!/usr/bin/python to #!/usr/bin/python3; no other toolchain edits
+debian_note=VM has no /usr/bin/python (python2); wrapper is Python3-compatible
+
+[GCC 11 failure - explained, not used]
+exit=BULD_RC=2 (see logs/E-007/build-gcc11.log)
+reasons=-Werror=array-bounds and -Werror=stringop-overflow promoted by new compiler warnings: kernel/panic.o (arch/arm64/include/asm/cmpxchg.h:38), kernel/fork.c:1594/1678/1690 (cgroup_can_fork/cgroup_post_fork/cgroup_cancel_fork), mm/swap_state.c:62 (swapin_readahead_hits)
+classification=toolchain too new for 4.4.147 sources, not a source bug
+
+[Configuration]
+stock_config=kernel/configs/qin2pro-device-4.4.147.config sha256=d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169 (108482 B, 4156 lines, 3296 keys, enabled 1192)
+defconfig_copy=kernel/configs/qin2pro_stock_defconfig (byte-identical to stock_config); VM arch/arm64/configs/qin2pro_stock_defconfig same sha256
+olddefconfig_result=1256 stock keys (1190 y, 2 m) -> 1257 build keys (1191 y, 2 m); onlyA=[]; onlyB=[CONFIG_SECURITY_SELINUX_POLICYPROC]; changed=[]
+diff_note=67-line diff includes disabled new symbols and renamed disabled symbols plus one enabled addition CONFIG_SECURITY_SELINUX_POLICYPROC=y (Hadenix default y; absent from stock config); full diff logs/E-007/config-after-olddefconfig-gcc49.diff
+build_config_sha256=c05ec54a79fc73d2528cd71538a1f6ff5f68b7c11a1853276e0300e29951a80c
+embedded_config_sha256=c05ec54a79fc73d2528cd71538a1f6ff5f68b7c11a1853276e0300e29951a80c (diff -q .config embedded.config rc=0)
+
+[Build results - GCC 4.9]
+build_v1=without LOCALVERSION: release 4.4.147+ (shallow clone has no git tag), Image 17080928 B sha256=ab4a871b0755e6fe0852e69159f3b66717d7419c6e824c66ff93eccfa8c19567; not used for delivery
+build_v2=with LOCALVERSION=: release 4.4.147; Image 17080928 B sha256=0f83a8988a330546366088abfa7d8c9c8b62d10112b38eda955259277d1a7934; Image.gz 6906510 B sha256=741b7c82d58c1203eb7ebbf94d9854b1bc48c0e6ba85858add8d9e9079280d7e
+warnings=0 warning/0 error in logs/E-007/build-gcc49.log, build-gcc49-v2.log, build-modules-gcc49*.log
+modules=leds-sprd-bltc-rgb.ko 266240 B sha256=7ee91716ed7852268eb96bf70d3fb073d5215cd488f6aaea3031587a4e15d545; sprd_vibrator.ko 234168 B sha256=df1900ff009878210f58fc9b695d393f3adb9c1eb550134044a05647c4378d7c
+module_vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+image_check=magic 41524d64 at 0x38; text_offset=524288; header_image_size=19124224; flags=10; linux_version='Linux version 4.4.147 (<user>@los-b1) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #2 SMP PREEMPT Sat Dec 19 04:26:56 UTC 2026' (user/host in banner sanitized in this text)
+compile_h=UTS_MACHINE arm64; UTS_VERSION '#2 SMP PREEMPT Sat Dec 19 04:26:56 UTC 2026'; LINUX_COMPILER 'gcc version 4.9.x 20150123 (prerelease) (GCC) '; compile.h sha256=2f5b54482efb31e95c820c9776667848d5e90903a549b118deb28a2578196354
+
+[Stock controls]
+intl_kernel_12117=17357464 B sha256=9b3e411b5f2ffeac44c3dc0b6d8f27593742c6df6bbf6834a2b9491bd4b0ddfb; Linux version 4.4.147 (jenkins@jenkins-4) ... #1 SMP PREEMPT Mon Mar 23 17:35:29 CST 2020; IKCFG_ST=9668352 IKCFG_ED=9692875; embedded config text 108482 B sha256=d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169; gzip sha256=aaec4b21c7b360d4f2eeaa32f8090a02151c21eae2b3fd58657d89f7778f10b4
+domestic_kernel_251=17357464 B sha256=2f176076402168ddde41a9947aad40696ae4c68b6e40c1f3e233121878b41a2a; Linux version 4.4.147 (dqbldsvr2@jenkins-4) ... #1 SMP PREEMPT Fri Nov 6 14:02:38 CST 2020; same IKCFG offsets/text/gzip hash as intl
+device_proc_configgz=decompressed 108482 B sha256=d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169; identical to both stock kernels' embedded config; E-003 wording corrected (it was not a distinct running-kernel config)
+stock_image_headers=both stock kernels: magic 41524d64 at 0x38; text_offset=524288; header_image_size=19398656; flags=10
+
+[Boundary]
+built=raw ARM64 Image + 2 in-tree modules; no boot.img, no recovery.img, no DTB/DTBO image, no overlayfs changes
+not_tested=boot, runtime, hardware, suspend/resume, touch; P3 not started; no device read/write/reboot this experiment
+reproducibility_caveat=commands/inputs are fixed and recorded, but Image bytes and UTS_VERSION include build time and compile user/host; bit-identical rebuild needs fixed KBUILD_BUILD_TIMESTAMP/KBUILD_BUILD_USER/KBUILD_BUILD_HOST (not yet done)
+
+[Evidence files in repo]
+research/evidence/2026-12-19/e007_kernel_image_check.txt
+logs/E-007/build-gcc11.log sha256=420c0abf6a020df5d3597ed39872c5a7b92dfa799c7ae348fd500b3e64734299
+logs/E-007/build-gcc49-v2.log sha256=f397536bfb77cc6e9a7569cd9e28c6c9834a4206f53f56499f3d5e17c48b2484
+logs/E-007/build-gcc49.log sha256=a83219302c0b3852312e4072e945d9d7749cec3652a70a73f32cbcf375e23d5a
+logs/E-007/build-modules-gcc49-v2.log sha256=b3ef39d01277b5e6feef57decf04dff0d8c803262b2136d1ca86d00f6a911a99
+logs/E-007/build-modules-gcc49.log sha256=1265b30e1d8e4b21db29515f9a691b5565030e58fc43829e8c403715071fefd7
+logs/E-007/config-after-olddefconfig-gcc49.diff sha256=14d7c40105d5a294555799a92b79532d907b984c78142025a2a0d36d1429c132
+logs/E-007/config-after-olddefconfig.diff sha256=55fe1996ba7251b6d6d68e1e818af04cd1db8590a071629eb2016b514c92916f
+logs/E-007/defconfig-gcc11.log sha256=74630b4f2ab3b89277777cd3515bd191b992e7ab571298bad4d4e1332881eb53
+logs/E-007/defconfig-gcc49.log sha256=3b1b769960a72ffd9343ba6fdf10436a01efd94d3e8a4c48e4ce06ac0ece844d
+logs/E-007/toolchain-download.log sha256=a2c7e4c993bee0034f3e24a460283ec16a3817b521e0be0fdae6cac62187753a
+logs/E-007/toolchain-gcc11.txt sha256=d25a46e1a41b25939688a1eec845b324a3de5eefd682d0afbe0908069c272aaa
+logs/E-007/toolchain-gcc49.txt sha256=e96571675e9feb925b99ef24ac28d9469aa13e4bb076478752ffde4967266ab2
+private_local_artifacts=C:/Users/drq-b/dsh/qin2pro-local/E-007/artifacts/ (not in repo: Image, Image.gz, 2 .ko); private configs at .../E-007/config/; VM keeps /home/drq-b/projects/qin2pro/out/build-gcc49 and E-007-bundle

@@ -1,0 +1,2 @@
+real-aarch64-linux-android-gcc (GCC) 4.9.x 20150123 (prerelease)
+aarch64-linux-android

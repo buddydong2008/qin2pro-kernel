@@ -1,5 +1,5 @@
 # Qin 2 Pro 内核基线记录
-# 状态：P1 条件性通过（2026-12-19 E-003）；工作基线已固定并已克隆，尚未构建/启动
+# 状态：P1 条件性通过（2026-12-19 E-003）；工作基线已固定并已克隆；E-007 云端 GCC 4.9 首次成功构建 Image+2 模块（仅构建层面，未启动/未刷写）
 # 证据：research/NOTES-003.md、research/BASELINE.md、research/CLAIMS.md（C-012..C-022）
 
 primary_candidate_repo=https://github.com/Hadenix/android_kernel_zte_sc9863a
@@ -19,6 +19,15 @@ pac_kernel_sha256=2f176076402168ddde41a9947aad40696ae4c68b6e40c1f3e233121878b41a
 
 reference_device_port=https://github.com/KevinXu07/android_kernel_qin_qin2pro@55ba83c0ea43925b2b2421f24c59b80565cdfb90 (4.14.199; reference only, NOT build baseline)
 reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/android-mainline/arch/arm64/boot/dts/sprd/sc9863a.dtsi
+
+# E-007（2026-12-19）构建结果：
+# toolchain=LineageOS android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9 branch lineage-19.1 commit 5e030eafe024784a73cdf47e6936ac0dbfc763dc (GCC 4.9.x 20150123 prerelease; wrapper shebang patched to python3)
+# build_defconfig=kernel/configs/qin2pro_stock_defconfig (identical to device/stock config sha256 d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169); olddefconfig onlyB=[CONFIG_SECURITY_SELINUX_POLICYPROC] changed=[]
+# build_cmd=make O=$PROJECT_OUT/build-gcc49 qin2pro_stock_defconfig && make O=... olddefconfig && make O=... LOCALVERSION= -j$(nproc) Image && make O=... LOCALVERSION= -j$(nproc) modules
+# built_image=17,080,928 B sha256 0f83a8988a330546366088abfa7d8c9c8b62d10112b38eda955259277d1a7934 (release 4.4.147; embedded config sha256 c05ec54a79fc73d2528cd71538a1f6ff5f68b7c11a1853276e0300e29951a80c)
+# built_modules=leds-sprd-bltc-rgb.ko sha256 7ee91716ed7852268eb96bf70d3fb073d5215cd488f6aaea3031587a4e15d545; sprd_vibrator.ko sha256 df1900ff009878210f58fc9b695d393f3adb9c1eb550134044a05647c4378d7c
+# build_logs=logs/E-007/ (build-gcc11.log failure; build-gcc49*.log 0 warning); evidence research/evidence/2026-12-19/e007_*
+# P2 构建层面 PASS（Image+2 模块，静态自洽）；boot.img/DTB/触摸适配/aw87339/启动均未做；P3 需用户授权与恢复链确认
 
 # 适配缺口（P2 待解决）：
 # 1) 触摸：设备 config TOUCHSCREEN_ADAPTIVE=y/_VENDOR_FOCALTECH=y，但实际驱动 fts_ts（ZTE focaltech_touch 系）；Hadenix 中 ADAPTIVE=y 编译 ats_*，FTS 驱动为 TOUCHSCREEN_FTS_V2_2/FTS_V3。

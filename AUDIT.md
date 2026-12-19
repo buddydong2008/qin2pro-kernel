@@ -1,9 +1,9 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
-- 更新：2026-12-19（E-006：AVB 链公钥 11/11 匹配、full-chain 在 l_modem digest mismatch 中止；ResearchDownload R23.19.3301 INI/XML/PE 静态分析与证据入库；E-005/E-004 结论保持）
+- 更新：2026-12-19（E-007：云端 VM 用 AOSP GCC 4.9 首次成功构建 arm64 Image + 2 个 in-tree 模块，0 warning；设备/两版原厂 IKCONFIG 完全一致；E-006/E-005/E-004 结论保持）
 - 仓库：https://github.com/buddydong2008/qin2pro-kernel
 - 当前 HEAD：见 `git log -1`（E-006 文档提交；此前 87971db E-005、51c465c E-004 结论）。
-- 当前阶段：**P0 进行中（实机只读证据已取得；两套原厂 Android 9 内容经静态确认：国内 PAC build 251 + q2p 国际版 build 12117；E-006 已完成 AVB 链公钥比对与 ResearchDownload 静态分析：链内公钥 11/11 匹配、full-chain 止于 l_modem，工具配置/字串显示重分区+IMEI 备份风险组合但运行行为未确认；eMMC 整包写入/恢复链/NV 行为未确认）+ P1 条件性通过（候选 A 固定，需适配）**；P2 未开始（用户已授权用 Windows gcloud 的 johnsmith 账号申请云端构建机，尚未使用）；**无构建产物、无实机刷写、无设备写操作**。2026-12-19 用户拔下 Qin USB 线，Pi 上 `adb devices -l` 仅剩 `10.144.144.7:5555`（PLK110），`adb -d get-state` 报 `error: no devices found`。
+- 当前阶段：**P0 进行中（实机只读证据已取得；两套原厂 Android 9 内容经静态确认：国内 PAC build 251 + q2p 国际版 build 12117；E-006 已完成 AVB 链公钥比对与 ResearchDownload 静态分析：链内公钥 11/11 匹配、full-chain 止于 l_modem，工具配置/字串显示重分区+IMEI 备份风险组合但运行行为未确认；eMMC 整包写入/恢复链/NV 行为未确认）+ P1 条件性通过（候选 A 固定，需适配）+ P2 进行中（E-007 首次云端构建成功：Image+2 模块、0 warning，仅构建/静态层面；DTB/boot.img/触摸/aw87339 未做）**；**有构建产物与日志（不入公库的大文件/私有产物见 MANIFEST）；无实机刷写、无设备写操作、未重启**。Qin 已通过 Pi 无线 ADB 修复后可免 USB 访问（2026-12-19，具体地址不入库）；当前未进行实机写入，无写授权。
 
 ## 1. 本轮新事实（E-003，细节见 research/NOTES-003.md）
 1. 实机经 Pi 10.144.144.2 USB `adb -d` 在线：Qin 2 Pro s9863a1h10，4.4.147 build #2（Sat Nov 7 11:19:39 CST 2020，GCC 4.9.x），GSI Android 11 + Magisk 22，bootloader 真值 unlocked/orange（cmdline）。
@@ -40,6 +40,14 @@
 - **XML 与 PE 字串**：两包 `NVBackup backup=1`、IMEI `BackupFlag use=0`、多项校准 `use=1`；exe UTF-16LE 明确警告未选备份 IMEI 则 IMEI 被擦除需重写、Erase All Flash 会清校准/IMEI，且有 `Selected repartition,but not any NV item to backup;`；BMAFrame9.dll 含 XML 标签，BMPlatform9.dll 含 `Repartition`/`ForceRepartitionByID`/`RepartitionByID`/`EraseFlash*`/`CheckEmmcPartition`/`NAND_FDL` 等。eMMC 路径字串存在，不能仅凭 XML NAND 标签判不可用（C-025/C-033）。
 - **边界**：纯静态、只读；未运行任何 Windows 工具/ResearchDownload、未反汇编到调用路径、未刷写、未重启；IMEI 丢失因果未证实，H-016 仍 OPEN；eMMC 重分区/NV 保留 UNKNOWN。
 
+## 1d. E-007：云端 GCC 4.9 首次可重复构建（详情见 research/NOTES-007.md；证据 research/evidence/2026-12-19/e007_*、logs/E-007/）
+- **环境**：用户授权 Windows gcloud 的 johnsmith02439xxxx@gmail.com（项目 cloud-engine-4999，zone us-central1-a），按全局规则经 `cloud-idle/project-build.sh --project qin2pro` 在 los-b1（Ubuntu 22.04 x86_64，8 vCPU，31GiB）隔离目录 `/home/drq-b/projects/qin2pro/{src,out}` 构建；未改默认 gcloud 配置，hold 自动释放。
+- **源码/工具链**：Hadenix 4.4.147 @02656cbf；LineageOS `android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9` branch lineage-19.1 commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc`（GCC 4.9.x 20150123 prerelease，`-dumpmachine=aarch64-linux-android`，与两版原厂 banner 一致）；其 `bin/aarch64-linux-android-gcc`/`g++` 仅 shebang 改 `#!/usr/bin/python3`。Ubuntu GCC 11.4.0 首次失败（退出码 2：panic.o/arch/arm64/include/asm/cmpxchg.h:38 -Werror=array-bounds；kernel/fork.c:1594/1678/1690 -Werror=stringop-overflow；mm/swap_state.c:62 -Werror=array-bounds），归因新编译器告警被 4.4 -Werror 放大，未采用其产物（logs/E-007/build-gcc11.log）。
+- **配置**：`kernel/configs/qin2pro_stock_defconfig`（= 原厂/设备 config，sha `d5cd8a5c…`，108,482 B）；olddefconfig 后 1,256→1,257 键、1,190→1,191 y，逐键 `onlyB=[CONFIG_SECURITY_SELINUX_POLICYPROC]`、`changed=[]`，其余为 disabled 新符号/改名（67 行 diff）；C-034 确认国内 PAC 内核、国际版内核与设备 /proc/config.gz 的 IKCONFIG 完全一致（文本 d5cd8a5c…，gzip aaec4b21…）。
+- **结果**：`make O=... LOCALVERSION= -j$(nproc) Image`、`modules` 退出码 0、0 warning；Image 17,080,928 B sha `0f83a8988a330546366088abfa7d8c9c8b62d10112b38eda955259277d1a7934`（release 4.4.147；内嵌 config 文本 sha `c05ec54a…` 与 `.config` 逐字节相同）；`leds-sprd-bltc-rgb.ko` 266,240 B sha `7ee91716…`、`sprd_vibrator.ko` 234,168 B sha `df1900ff…`，vermagic `4.4.147 SMP preempt mod_unload modversions aarch64`。首次未加 LOCALVERSION= 的 v1 因浅克隆无 tag 得 `4.4.147+`，未采用（sha ab4a871b…）。
+- **静态核验**：新增 `scripts/kernel_image_check.py`；E-007 Image magic ARMd@0x38、text_offset=524288、header_image_size=19124224、flags=10、linux_version `4.4.147 ... gcc 4.9.x 20150123 ... #2 SMP PREEMPT Sat Dec 19 04:26:56 UTC 2026`（公开证据脱敏 `<user>@los-b1`）；输出文件 `research/evidence/2026-12-19/e007_build_summary.txt`、`e007_kernel_image_check.txt`。
+- **边界**：仅构建层面 PASS（Image+2 模块、静态自洽）；未编译设备 DTS/DTBO/boot.img，未解决触摸映射（H-010）与 aw87339（H-009），未启动/未刷写/未操作设备；Image 字节含时间/用户/主机，未做固定 KBUILD_BUILD_TIMESTAMP 的逐字节复现；P2 门槛未整体通过（H-011 仍 OPEN）。
+
 ## 2. 请审计方重点核对
 1. **基线判定**：以 E-003 证据把 Hadenix 4.4.147 固定为工作基线（P1 条件性通过）是否成立？是否有更接近 Qin 原厂的公开 4.4.147 树（DuoQin/Unisoc/ODM）被遗漏？
 2. **触摸符号矛盾**：设备 config 的 TOUCHSCREEN_ADAPTIVE/_VENDOR_FOCALTECH 与运行内核实际 fts_ts 驱动不一致；P2 应优先改 Kconfig 映射（启用 Hadenix FTS_V2_2/V3）还是寻找 Qin 原厂 adaptive 驱动实现？V2_2 与 V3 如何用最少实验区分？
@@ -53,9 +61,10 @@
 10. **IMEI 风险与最小验证**：XML `IMEI BackupFlag use=0` 与包内无逐机 NV，是否足以解释“IMEI 无法识别”传闻？请指出 ResearchDownload R23.19.3301 的 NV 备份/恢复语义、eMMC 模式与最小无实机写入验证方法；l_modem AVB hash mismatch 三处共有应如何登记/排查？
 11. **E-006 AVB 表述**：C-031 记为 INCONCLUSIVE（顶层/链内公钥自洽，但 full-chain 止于 l_modem、OEM 根未锚定）、C-032 记 11/11 公钥匹配，是否恰当？是否还有可在无实机条件推进的链/根锚定核验？
 12. **E-006 ResearchDownload 静态证据**：INI `Repartition=1`/`EraseAll=0`/`SaveToLocalFlag=0`、XML IMEI use=0、exe 警告字串是否足以提高“整包刷写擦除 IMEI”风险？还缺哪条最小证据可闭合（反汇编调用点、官方文档、受控机实验）？
+13. **E-007 构建与下一步**：E-007 以原厂 config 拷贝在 Hadenix 树上构建成功，olddefconfig 唯一 enabled 增量 `CONFIG_SECURITY_SELINUX_POLICYPROC=y`（原厂无此符号），此增量对后续启动/SELinux 是否应在本阶段关闭？GCC 4.9 预编译包装脚本仅改 shebang 是否可接受为固定工具链记录？下一步以设备 DTB/DTBO 整理可编译板级 DTS、再区分 focaltech_touch_V2_2/V3 与 `adaptive-ts/vendors/ats_focaltech.c` 的最小实验是否合理？
 
 ## 3. 未决主张
-见 [research/CLAIMS.md](research/CLAIMS.md)：C-001..C-033（C-014 改为 REFUTED as stated；C-023 国内 PAC 原厂构建 251 CONFIRMED；C-024 64GB eMMC 现网分区 CONFIRMED；C-025/C-026 工具 eMMC/重分区/NV 行为 UNKNOWN；C-027 q2p 国际版=build 12117 内容 CONFIRMED；C-028 设备 vendor/product 与 12117 一致 CONFIRMED；C-029 IMEI/NV 风险 UNKNOWN；C-030 l_modem hash mismatch 三处共有；C-031 完整 AVB 链 INCONCLUSIVE（OEM 根 UNKNOWN）；C-032 两包 11/11 chain 公钥匹配 CONFIRMED；C-033 ResearchDownload 静态配置/字串显示重分区+IMEI 风险组合，IMEI 因果 UNKNOWN；H-007/H-009/H-010/H-011/H-013/H-016 OPEN）。
+见 [research/CLAIMS.md](research/CLAIMS.md)：C-001..C-036（C-014 改为 REFUTED as stated；C-023 国内 PAC 原厂构建 251 CONFIRMED；C-024 64GB eMMC 现网分区 CONFIRMED；C-025/C-026 工具 eMMC/重分区/NV 行为 UNKNOWN；C-027 q2p 国际版=build 12117 内容 CONFIRMED；C-028 设备 vendor/product 与 12117 一致 CONFIRMED；C-029 IMEI/NV 风险 UNKNOWN；C-030 l_modem hash mismatch 三处共有；C-031 完整 AVB 链 INCONCLUSIVE（OEM 根 UNKNOWN）；C-032 两包 11/11 chain 公钥匹配 CONFIRMED；C-033 ResearchDownload 静态配置/字串显示重分区+IMEI 风险组合，IMEI 因果 UNKNOWN；C-034 三处 IKCONFIG 完全一致 CONFIRMED；C-035 候选 A GCC 4.9 构建 Image+2 模块 CONFIRMED（仅构建/静态）；C-036 olddefconfig 唯一 enabled 增量 POLICYPROC OBSERVED；H-007 CONFIRMED（构建层面）；H-009/H-010/H-011/H-013/H-016 OPEN）。
 
 ## 4. 已否证 / 降级
 - C-006：nos1609/qin2pro_devicetree_recovery 实为 Realme RMX3231/RMX3235。
@@ -68,12 +77,13 @@
 - 「NAND 标签足以否定工具支持 eMMC」「静态警告字串已证明该包必然擦除 IMEI」→ 不成立为结论：eMMC 路径字串存在但运行未验证；IMEI 警告存在但未运行/未反汇编调用路径（C-033，H-016 OPEN）。
 
 ## 5. 最小材料包（本轮）
-- 本仓库 HEAD + research/NOTES-003.md、research/NOTES-004.md、research/NOTES-005.md、research/NOTES-006.md、research/DEVICE.md、research/CLAIMS.md、research/MANIFEST.md、research/HYPOTHESES.md、research/LANDMINES.md、kernel/configs/qin2pro-device-4.4.147.config、scripts/avb_inspect.py、scripts/avb_chain_check.py、research/evidence/2026-12-19/（含 SHA256SUMS：dev_dtb/dev_dtbo/dev_runtime/pac_dtb/pac_dtbo.dts、uboot_log、pstore、sizes、modules、input_devices、pac_identity_static.txt、q2p_intl_buildprops.txt、q2p_intl_avb_verify.txt、q2p_intl_nv_summary.txt、avb_chain_intl.json、avb_chain_domestic.json、chain_intl_verify.log、chain_domestic_verify.log、chain_domestic_remaining_verify.log、rd_ini_excerpt.txt、rd_xml_excerpt.txt、rd_static_strings.txt）。
+- 本仓库 HEAD + research/NOTES-003.md..research/NOTES-007.md、research/DEVICE.md、research/CLAIMS.md、research/MANIFEST.md、research/HYPOTHESES.md、research/LANDMINES.md、kernel/configs/qin2pro-device-4.4.147.config、kernel/configs/qin2pro_stock_defconfig、scripts/（含 avb_inspect.py、avb_chain_check.py、kernel_image_check.py）、logs/E-007/（12 个脱敏构建日志/配置 diff/工具链记录）、research/evidence/2026-12-19/（含 SHA256SUMS 与新增 e007_build_summary.txt、e007_kernel_image_check.txt；此前 dev_*.dts、uboot_log、pstore、sizes、modules、input_devices、pac_identity_static.txt、q2p_intl_*、avb_chain_*、chain_*_verify.log、rd_* 保持）。
+- E-007 私有产物：本机 `qin2pro-local/E-007/artifacts/{Image,Image.gz,leds-sprd-bltc-rgb.ko,sprd_vibrator.ko}` 与 `E-007/config/{build-gcc49.config,embedded.config,compile.h}`（哈希见 MANIFEST §4c；不入公库）；云端源树/工具链/输出在 VM `/home/drq-b/projects/qin2pro/`。
 - E-004/E-005 私有原件的 SHA-256 见 MANIFEST.md §4/§4a（PAC、system/vendor/product/boot/recovery/dtb/dtbo/vbmeta/XML；q2p 国际版 ZIP/PAC/镜像；原件不入公库）。
 - 私有原件位置与哈希见 MANIFEST.md §4（不入公库，含 IMEI/MAC/serial）。
-- 无镜像产物、无构建日志（P2 未开始）。
+- 已有 E-007 构建日志与 Image/模块静态证据；尚无 boot.img/recovery.img/DTB 产物，无启动日志。
 
 ## 6. 需要用户做什么
 - 原厂 Android 9 固件内容已具备两套（PAC build 251 E-004；q2p 国际版 build 12117 E-005）；无需再索取固件，但“DuoQin 官方国际版”来源证明与 ResearchDownload NV 行为如审计方有线索请指出。
 - 用户当前已拔 USB：Qin 2 Pro 不在线（Pi 上仅 PLK110 10.144.144.7:5555）；需要继续实机只读取证时重新连接并授权 adb。如需要冷启动 dmesg/串口日志：授权一次只读冷重启采集（默认只读规则下不擅自重启）。
-- 恢复链确认前不刷写任何分区（本机无任何写授权；AGENTS 默认只读）；尤其 IMEI/NV 保全方案未验证前不整包刷写。P2 云构建已获用户授权（Windows gcloud，johnsmith 账号），尚未使用。
+- 恢复链确认前不刷写任何分区（本机无任何写授权；AGENTS 默认只读）；尤其 IMEI/NV 保全方案未验证前不整包刷写。P2 云构建已获用户授权并已使用（Windows gcloud，johnsmith 账号，E-007 首次成功）；后续板级适配/DTB/boot.img 静态核对由 Agent 继续，P3 实机启动需用户明确授权与恢复链确认。

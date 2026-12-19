@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-19（E-006 后：AVB 链公钥比对与 ResearchDownload R23.19.3301 静态分析）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-19（E-007 后：云端 VM 用 GCC 4.9 首次成功构建 arm64 Image + 2 个 in-tree 模块；E-006 的 AVB/ResearchDownload 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -120,10 +120,51 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 
 生成环境：Pi 10.144.144.2 Python3（只读解析 INI/XML、提取 PE 字串；脚本 `/tmp/gen_e006_evidence.py` 未入库）；AVB 验证用 `/tmp/avbtool.py`（AOSP main avbtool，未入库）与仓库 `scripts/avb_chain_check.py`（已入库）。所有观察均来自静态文件读取，未运行 ResearchDownload/PE 二进制。
 
+## 4c. E-007 构建证据与产物（2026-12-19；P2 构建层面）
+- 源：Hadenix `4.4.147` @ `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`；云端 VM（los-b1，Ubuntu 22.04 x86_64，8 vCPU，31GiB，IP 当次 34.30.92.160）工作树 `/home/drq-b/projects/qin2pro/src`（`git clone --depth 1 --branch 4.4.147`，936M，除未跟踪 `arch/arm64/configs/qin2pro_stock_defconfig` 外干净）；输出 `/home/drq-b/projects/qin2pro/out/build-gcc49`。经 `cloud-idle/project-build.sh --project qin2pro`，使用用户授权的 johnsmith gcloud 账号（johnsmith02439xxxx@gmail.com）、项目 cloud-engine-4999、zone us-central1-a，未改默认 gcloud 配置；共享锁 `/tmp/cloud-idle-build.lock`，hold 自动释放。
+- 工具链：LineageOS 镜像 `https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9`，branch `lineage-19.1`，commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc`，archive 5e030eafe024784a73cdf47e6936ac0dbfc763dc.tar.gz；解压至 VM `/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9`（74M）；`real-aarch64-linux-android-gcc (GCC) 4.9.x 20150123 (prerelease)`，`-dumpmachine` 为 `aarch64-linux-android`，与两版原厂内嵌内核编译串一致。其 `bin/aarch64-linux-android-gcc` 与 `bin/aarch64-linux-android-g++` 原为 `#!/usr/bin/python` 包装脚本，VM 无 python2 ⇒ 仅将这两文件首行改为 `#!/usr/bin/python3`。Ubuntu GCC 11.4.0 首次构建失败（退出码 2，`logs/E-007/build-gcc11.log`），未采用。
+- 构建命令：`export ARCH=arm64; export CROSS_COMPILE=$PROJECT_ROOT/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android-; make O=$PROJECT_OUT/build-gcc49 qin2pro_stock_defconfig; make O=... olddefconfig; make O=... LOCALVERSION= -j$(nproc) Image; make O=... LOCALVERSION= -j$(nproc) modules`（`O=` 目录、`LOCALVERSION=` 必须保留，否则浅克隆无 tag 产生 `4.4.147+`）。
+
+入库证据与日志（证据哈希已追加到 `research/evidence/2026-12-19/SHA256SUMS`，12 个日志哈希见 `logs/E-007/SHA256SUMS`）：
+
+| 文件 | 内容 | 大小 (B) | SHA-256 |
+|---|---|---|---|
+| `research/evidence/2026-12-19/e007_build_summary.txt` | E-007 构建摘要（源/环境/工具链/配置差异/产物/边界） | 8043 | `3196c73e4ace4e2bd4312614ffcec9b95feaca6168268b825c41936dee2bfdac` |
+| `research/evidence/2026-12-19/e007_kernel_image_check.txt` | 两版原厂内核 + E-007 Image 的 Image header/IKCONFIG 静态核验输出（已脱敏 `<user>`） | 1914 | `91beaa9fe7bc1a0aaf1305cb871465506a772e8583557270e2db2645678cd587` |
+| `kernel/configs/qin2pro_stock_defconfig` | 与 `qin2pro-device-4.4.147.config` 逐字节相同的构建输入 defconfig | 108482 | `d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169` |
+| `scripts/kernel_image_check.py` | arm64 Image header/version/IKCONFIG 解析与 `--out-config`（标准库） | 2760 | `e649ab99ce49b4cb25af2576f0d494d3db6e9df8f95f7fb5da39e66439fca047` |
+| `logs/E-007/build-gcc11.log` | Ubuntu GCC 11.4.0 失败全量日志（退出码 2） | 19095 | `420c0abf6a020df5d3597ed39872c5a7b92dfa799c7ae348fd500b3e64734299` |
+| `logs/E-007/build-gcc49.log` | GCC 4.9 首次全量构建日志（v1，release `4.4.147+`，未采用） | 114581 | `a83219302c0b3852312e4072e945d9d7749cec3652a70a73f32cbcf375e23d5a` |
+| `logs/E-007/build-gcc49-v2.log` | `LOCALVERSION=` 重跑（release `4.4.147`，Image sha `0f83a898…`） | 1595 | `f397536bfb77cc6e9a7569cd9e28c6c9834a4206f53f56499f3d5e17c48b2484` |
+| `logs/E-007/build-modules-gcc49.log` | GCC 4.9 首次模块构建（v1） | 976 | `1265b30e1d8e4b21db29515f9a691b5565030e58fc43829e8c403715071fefd7` |
+| `logs/E-007/build-modules-gcc49-v2.log` | `LOCALVERSION=` 模块重跑（`MODPOST 2 modules`，vermagic `4.4.147`） | 889 | `b3ef39d01277b5e6feef57decf04dff0d8c803262b2136d1ca86d00f6a911a99` |
+| `logs/E-007/defconfig-gcc11.log` | GCC 11 defconfig 生成日志 | 715 | `74630b4f2ab3b89277777cd3515bd191b992e7ab571298bad4d4e1332881eb53` |
+| `logs/E-007/defconfig-gcc49.log` | GCC 4.9 defconfig 生成日志 | 715 | `3b1b769960a72ffd9343ba6fdf10436a01efd94d3e8a4c48e4ce06ac0ece844d` |
+| `logs/E-007/config-after-olddefconfig.diff` | olddefconfig 后 `.config` 对原厂 config 差异（67 行） | 2369 | `55fe1996ba7251b6d6d68e1e818af04cd1db8590a071629eb2016b514c92916f` |
+| `logs/E-007/config-after-olddefconfig-gcc49.diff` | 同上的 gcc49 副本 | 2369 | `14d7c40105d5a294555799a92b79532d907b984c78142025a2a0d36d1429c132` |
+| `logs/E-007/toolchain-download.log` | 工具链下载日志 | 713 | `a2c7e4c993bee0034f3e24a460283ec16a3817b521e0be0fdae6cac62187753a` |
+| `logs/E-007/toolchain-gcc11.txt` | GCC 11 版本输出 | 62 | `d25a46e1a41b25939688a1eec845b324a3de5eefd682d0afbe0908069c272aaa` |
+| `logs/E-007/toolchain-gcc49.txt` | GCC 4.9 版本/目标机输出 | 87 | `e96571675e9feb925b99ef24ac28d9469aa13e4bb076478752ffde4967266ab2` |
+
+私有产物（不入公库；本机 `C:/Users/drq-b/dsh/qin2pro-local/E-007/`，VM 保留 `/home/drq-b/projects/qin2pro/out/build-gcc49` 与 E-007-bundle）：
+| 材料 | 大小 (B) | SHA-256 | 说明 |
+|---|---|---|---|
+| `artifacts/Image` | 17,080,928 | `0f83a8988a330546366088abfa7d8c9c8b62d10112b38eda955259277d1a7934` | GCC 4.9，release `4.4.147`，0 warning；非 boot.img、未启动 |
+| `artifacts/Image.gz` | 6,906,510 | `741b7c82d58c1203eb7ebbf94d9854b1bc48c0e6ba85858add8d9e9079280d7e` | Image gzip |
+| `artifacts/leds-sprd-bltc-rgb.ko` | 266,240 | `7ee91716ed7852268eb96bf70d3fb073d5215cd488f6aaea3031587a4e15d545` | vermagic `4.4.147 SMP preempt mod_unload modversions aarch64` |
+| `artifacts/sprd_vibrator.ko` | 234,168 | `df1900ff009878210f58fc9b695d393f3adb9c1eb550134044a05647c4378d7c` | 同上 |
+| `config/build-gcc49.config` | 108,866 | `c05ec54a79fc73d2528cd71538a1f6ff5f68b7c11a1853276e0300e29951a80c` | 与 Image 内嵌 config 逐字节相同 |
+| `config/embedded.config` | 108,866 | `c05ec54a79fc73d2528cd71538a1f6ff5f68b7c11a1853276e0300e29951a80c` | `kernel_image_check.py --out-config` 导出 |
+| `config/compile.h` | 298 | `2f5b54482efb31e95c820c9776667848d5e90903a549b118deb28a2578196354` | `#2 SMP PREEMPT ...`，LINUX_COMPILER GCC 4.9.x 20150123 |
+
+注：E-007 仅构建 raw Image + 2 模块，未构建 boot.img/recovery.img/DTB/DTBO，未改内核源码，未刷写/启动/操作设备；Image 内 UTS_VERSION 含构建时间/用户/主机（公开证据已脱敏），逐字节复现需固定 KBUILD_BUILD_TIMESTAMP/USER/HOST（未做）。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
 | 候选 A（Hadenix 4.4.147） | `C:/Users/drq-b/dsh/qin2pro-kernel-tree`（独立工作树，不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1） | 56050 | 工作树 942 MB / .git 159 MB |
+| 候选 A 云端构建工作树 | VM los-b1 `/home/drq-b/projects/qin2pro/src`（不入库） | `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（--depth 1） | — | 936M；仅新增未跟踪 `arch/arm64/configs/qin2pro_stock_defconfig` |
+| 工具链（云端） | VM los-b1 `/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9` | LineageOS commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc` | — | 74M；两包装脚本首行改 `#!/usr/bin/python3` |
 
 参考仓库（未克隆）：KevinXu07 kernel（4.14.199，@55ba83c0）、KevinXu07 device/vendor（lineage-19.1）、Kscope device（sunflowerleaf）、MotorolaMobilityLLC/kernel-sprd（R-11-release-RONS）。
 
