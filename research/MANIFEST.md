@@ -343,7 +343,7 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 |---|---:|---|---|
 | `research/NOTES-018.md` | 6,804 | `ecb0ad6a3b62cdfb5490b5d92da834c81f17b5238a532da99ea97bdee772126b` | E-018 实验记录（H-029 FAIL；sign.pem = AOSP testkey_rsa4096；recovery-only 签名阻塞；dis_avb 工具链只读盘点；未写设备/未重启） |
 | `research/evidence/2026-12-20/e018_key_disavb_inventory.txt` | 5,762 | `1b6de4599733ce423429efc309d5a1e5fe0ec741360d997ebdb3bc8e2d12b276` | 密钥 AVB 哈希、chain 公钥列表、AOSP testkey 比对、dis_avb 源码/产物/未刷入状态 |
-| `research/evidence/2026-12-20/SHA256SUMS` | 96 | `2f2d97772e95ccf5a9470c67965fafe1938768da080fe6bb17cabe7236da5b7c` | 新目录清单（e018 文件）；待 `sha256sum -c` 校验 |
+| `research/evidence/2026-12-20/SHA256SUMS` | 195 | `63f69f3d2a63131a0fe3150259567df75ca22d3af118d48578317b6cc4ed5a8e` | 新目录清单（e018_key_disavb_inventory.txt + e018_vbmeta_signature_verify.txt）；已校验 |
 - 私有材料（不入公库）：`C:/Users/drq-b/dsh/qin2pro-local/keys/sign.pem`（与 AOSP testkey 相同，sha `6a224754…`；不打印、不提交）、`qin2pro-local/work/avb_testkeys/testkey_rsa4096.pem`（下载件）、`qin2pro-local/work/vbmeta-pull.img`（active vbmeta 只读副本，sha `2c4b4561…`）。
 - Pi 上 dis_avb 源码 `/home/pi/spd-tools/spreadtrum_flash-main/{spd_dump.c,common.c}`、工具 `/usr/local/bin/spd_dump`（ELF aarch64，134,008 B，BuildID `430d3392…`）、未刷入产物 `avb-active-test/{tos-noavb,tos-noavb-bsp-bypassed}` 与 `offline-test/{tos-noavb,tos-noavb-bsp-bypassed}`；均未验证、未刷入。
 - 边界：仅静态计算/只读源码，未运行 dis_avb、未写 recovery/boot/vbmeta/trustos、未重启/进 fastboot；用户 m04627 仅授权写 recovery 做内核调试，明确不得使用无签名版本（除非经 dis_avb 处理）。

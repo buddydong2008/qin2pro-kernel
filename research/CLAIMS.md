@@ -316,3 +316,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：Pi 只读源码检查；Pi 未刷入产物 `avb-active-test/tos-noavb-bsp-bypassed`（1,294,836 B sha `56b674856cdf8f5be2978663ca8bdf3440b70497dd1f90a85529bf1a27de22e4`）与 `offline-test/tos-noavb-bsp-bypassed`（1,294,836 B sha `af8215b640cb5b89555e3f6ee0a572c4292210b0f7a714e32dc113082d655800`）；详见 `research/evidence/2026-12-20/e018_key_disavb_inventory.txt`、`research/NOTES-018.md`。
 - 反证/局限：仅只读源码/产物；未运行 `dis_avb`、未写 trustos、未重启；产物不是 OEM 正常签名，是否被本机 BootROM/TrustOS 接受 NOT_TESTED；Pi 上未找到 avbtool。`dis_avb_ex` 会原地调用 `bsp_chsize()` 截断输入 sml 到 `0xdf04`（57,092 B），绝不能在原始备份上运行。
 - 影响：若选择 trustos 旁路，需额外写 trustos 授权、当前 trustos/sml 备份与恢复方案；不能声称已验证或已禁用 AVB。
+
+## C-061 [OBSERVED（静态）] 当前 active vbmeta 顶层签名在 sign.pem 对应公钥（7728e30f…）下通过 avbtool 验证
+- 主张：使用 AOSP external/avb avbtool.py（207,502 B，sha256 `e5a664a38db623da00f080219bc0ee60a640a9dc4a872803616fae4938ac749b`）对 Pi 上 active vbmeta 只读备份（`/home/pi/spd-tools/qin2pro/device-backup/raw/small/vbmeta`，1,048,576 B）执行 `verify_image`，输出 `vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct`；内嵌顶层公钥哈希 `7728e30f…` 与 sign.pem 一致。进程 RC=1 来自随后未提供 `--expected_chain_partition boot` 的 descriptor 检查，未 follow 完整链。
+- 证据：`research/evidence/2026-12-20/e018_vbmeta_signature_verify.txt`；见 `research/NOTES-018.md` C-059。
+- 反证/局限：此结果只证明当前 active vbmeta 顶层签名与 sign.pem 公钥一致，未证明重新签名的 vbmeta 会被展讯 bootloader 接受，也未验证写入 vbmeta 的安全性；未改设备。

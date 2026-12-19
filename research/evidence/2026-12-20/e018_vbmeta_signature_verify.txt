@@ -1,0 +1,24 @@
+E-018 supplementary: avbtool top-level signature verification of active vbmeta (2026-12-20)
+Scope: offline static verification on Pi; no device write, fastboot, reboot, or flash.
+
+Tool: AOSP external/avb avbtool.py downloaded from
+  https://android.googlesource.com/platform/external/avb/+/refs/heads/main/avbtool.py?format=TEXT
+Local copy: C:/Users/drq-b/dsh/qin2pro-local/work/avbtool/avbtool.py
+Size: 207502 B; sha256: e5a664a38db623da00f080219bc0ee60a640a9dc4a872803616fae4938ac749b
+Pi copy used: /home/pi/avbtool-e018.py
+
+Input image on Pi: /home/pi/spd-tools/qin2pro/device-backup/raw/small/vbmeta
+  (1,048,576 B; active vbmeta read-only backup; local matching copy hash 2c4b45615599a39ed1a3a5bdac9c139e3514653e62baa7e86bc06719640c4aff)
+Command:
+  python3 /home/pi/avbtool-e018.py verify_image --image /home/pi/spd-tools/qin2pro/device-backup/raw/small/vbmeta
+Output (stderr/stdout interleaving preserved):
+  No expected chain partition for partition boot. Use --expected_chain_partition to specify expected contents or --follow_chain_partitions.
+  /home/pi/avbtool-e018.py: Error verifying descriptor.
+  Verifying image /home/pi/spd-tools/qin2pro/device-backup/raw/small/vbmeta using embedded public key
+  vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in /home/pi/spd-tools/qin2pro/device-backup/raw/small/vbmeta
+  AVBTOOL_RC=1
+
+Interpretation:
+- Top-level vbmeta signature (SHA256_RSA4096, embedded public key pubkey_sha256 7728e30f... = sign.pem public key) verifies successfully.
+- RC=1 is from the later descriptor check: no --expected_chain_partition for boot was supplied; this run did not follow/verify the full chain.
+- Therefore the top-level signing key (sign.pem) is consistent with the active vbmeta signature; this does not prove bootloader acceptance of a rebuilt vbmeta or safety of writing vbmeta.

@@ -113,6 +113,7 @@
 - **恢复链现状**：active vbmeta（本地 `qin2pro-local/work/vbmeta-pull.img`，sha `2c4b45615599a39ed1a3a5bdac9c139e3514653e62baa7e86bc06719640c4aff`）flags=2、11 chain descriptors，boot/recovery chain 均 `64ed81bb…`。Pi/本地检查的 .pem/.pk8/.key 未发现对应私钥。
 - **recovery-only 结论**：现有 sign.pem 不能为新的 recovery 产生与 active vbmeta recovery chain 匹配的签名；仅写 recovery 且保持 vbmeta 不变被阻塞。可选：(a) 用户提供 64ed81bb 私钥；(b) 重签 vbmeta（更新 recovery chain descriptor）并签新 recovery，需额外写 vbmeta 授权；(c) 授权写 trustos 用 dis_avb 旁路（未实机验证）。
 - **dis_avb 工具链（C-060，OBSERVED 静态）**：Pi `/usr/local/bin/spd_dump`（TomKing062 fork，ELF aarch64，134,008 B，BuildID `430d3392…`）支持在线 `dis_avb` 与离线 `dis_avb_ex sml_or_teecfg tos`；源码 `spd_dump.c:1627/:1631`、`common.c:2702/:2810/:2883`。补丁写 `0x52800000`（mov w0,#0）到 TrustOS 中 avb_slot_verify wrapper，再合并进带签名 sml/tee 头部；在线路径写 trustos。Pi 已有未刷入 `avb-active-test/tos-noavb-bsp-bypassed`（1,294,836 B sha `56b67485…`）与 `offline-test/tos-noavb-bsp-bypassed`（sha `af8215b6…`）；未运行/未刷写/未重启，BootROM/TrustOS 接受性 NOT_TESTED。`dis_avb_ex` 会原地截断输入 sml 到 0xdf04（57,092 B），只能在副本上运行；Pi 未找到 avbtool。
+- **补充（C-061，静态）**：AOSP avbtool.py `verify_image` 对 Pi 上 active vbmeta 只读备份输出 `vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct`（内嵌顶层公钥哈希 `7728e30f…` = sign.pem）；随后因未提供 `--expected_chain_partition boot` 的 descriptor 检查返回 RC=1，未 follow 完整链。当前顶层签名与 sign.pem 公钥一致；未证明重签 vbmeta 被 bootloader 接受。证据 `research/evidence/2026-12-20/e018_vbmeta_signature_verify.txt`。
 - **边界**：本轮仅离线静态计算与 Pi 只读检查；未构建镜像、未写 recovery/vbmeta/boot/trustos、未重启、未进 fastboot。H-029 REFUTED/FAIL（C-059）。
 
 ## 2. 请审计方重点核对
