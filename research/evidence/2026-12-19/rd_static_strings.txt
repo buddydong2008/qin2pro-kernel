@@ -1,0 +1,91 @@
+# ResearchDownload R23.19.3301 static string scan (read-only, no execution)
+=== ResearchDownload.exe
+sha256: c324325e72c36178995ddc08109a914b2b842912f3d4a7db949eb52df304fe39 size: 1847808
+pe_signature: b'PE\x00\x00' machine: 0x014c
+0x000be878 utf16le Structure change,Length of nv id in nvitem.bin does not match its structure definition!
+0x000be928 utf16le Unknown version in nvitem.bin!
+0x000bea50 utf16le Structure change,Length of nv id does not match in device and nvitem.bin!
+0x000beb20 utf16le Can not find nv id in nvitem.bin!
+0x000bee34 utf16le IMEI
+0x000bf0b8 utf16le \Backup
+0x000bf0fc utf16le Backup
+0x000c25a8 utf16le EraseFlash
+0x000c2808 utf16le NAND_FDL
+0x000c2868 utf16le EraseAll
+0x000c3c6c utf16le EraseIMEIMsg
+0x000c3c88 utf16le You have not selected to backup IMEI item,IMEI will be erased and need to be rewritten,If continue?
+0x000c3d50 utf16le EraseAllFlashMsg
+0x000c3d78 utf16le You have selected [Erase All Flash], this will clear all data stored in the flash including calibration.IMEI will be erased too and need to be rewritten,If continue?
+0x000c3fc8 utf16le CheckMatchPolicy
+0x000c4684 utf16le IMEI_ID
+0x000c48e0 utf16le EraseFlash2
+0x000c490c utf16le [%s] Backup size is zero!
+0x000c4b70 ascii   IMEI:%s
+0x000c4bb0 ascii   IMEI:%-20s
+0x000c5868 utf16le There are no nv files matching with "prefix_rfname_*nvitem.bin":
+0x000c5e14 utf16le _REPARTITION_
+0x000c5e30 utf16le REPARTITION
+0x000c5e48 utf16le FORCE_REPARTITION2
+0x000c5f1c utf16le ReadNandBlockInfo
+0x000c5f40 utf16le READ_NANDBLOCKINFO
+0x000c6348 utf16le READFLASHTYPE
+0x000c6888 utf16le ID=%d,Name:"IMEI%d",Reason:"%s"
+0x000c6970 utf16le NV data in nvitem.bin is crashed.
+0x000c6b10 utf16le ReadSoftSimEID
+0x000c6c68 utf16le %s flash=NAND
+0x000c6d80 utf16le ReadFlashType
+0x000c6e1c utf16le Read Nand Block Info failed.
+0x000c77b4 utf16le File name must be match with "prefix_rfname_*nvitem.bin"
+0x000c7bf8 utf16le Selected backup nv items,but not input the NV file;
+0x000c7c68 utf16le Selected repartition,but not any NV item to backup;
+0x000c7cd8 utf16le Selected repartition,but not select all files to download;
+0x000c9094 utf16le CheckMatch
+0x000c9138 utf16le Repartition
+0x000c91b0 utf16le SharkNandOption
+0x001035f2 ascii   InitializeCriticalSectionAndSpinCount
+0x00104cd0 utf16le nvitem
+0x00104ce8 utf16le Backup calibration
+0x00104d48 utf16le Backup IMEI
+0x00104d60 utf16le BackupPath
+0x00104d78 utf16le SaveToLocalFlag
+0x001055d8 ascii   .?AV?$CMap@V?$CStringT@_WV?$StrTraitMFC@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PB_WPAU_BACKUP_INFO@@PAU3@@@
+0x001059ec utf16le LangNVItemID
+0x00105a1c utf16le EraseDU
+0x00105fe8 ascii   .?AV?$CMap@V?$CStringT@_WV?$StrTraitMFC@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PB_WPAU_NV_BACKUP_INFO_T@@PAU3@@@
+0x0010605c ascii   .?AVCNvBackupOptList@@
+0x001c04ec utf16le EMMC 
+0x001c215a utf16le ,IMEI
+
+=== BMAFrame9.dll
+sha256: 64bbb87baf384d42a3b5243a9a675cac7400f64538ecb37c7a57cd07c4b88843 size: 314368
+pe_signature: b'PE\x00\x00' machine: 0x014c
+0x000361d0 utf16le BackupFlag
+0x00036200 utf16le NVItem
+0x00036210 utf16le backup
+0x00036220 utf16le NVBackup
+0x0003631c utf16le FlashTypeID
+0x0003ed7e ascii   InitializeCriticalSectionAndSpinCount
+
+=== BMPlatform9.dll
+sha256: 5dfafe8d7bf6707fd6c08a3d25ef3252c404298a4d822b9f83569832169ffb85 size: 306688
+pe_signature: b'PE\x00\x00' machine: 0x014c
+0x00031014 utf16le Repartition
+0x0003102c utf16le ReadFlashType
+0x0003110c utf16le ReadSoftSimEID
+0x000312f0 utf16le ReadNandBlockInfo
+0x00031420 utf16le Read NV Item: NOT find the NVITEM ID.
+0x0003146c utf16le Read NVItem
+0x000314e4 utf16le ExecNandInit
+0x00031834 utf16le NAND_FDL
+0x00031c18 utf16le ForceRepartitionByID
+0x00031c44 utf16le RepartitionByID
+0x00031c64 utf16le ForceRepartition
+0x00031c88 utf16le EraseFlashByID
+0x00031ca8 utf16le EraseFlash2
+0x00031cc0 utf16le ReadNVItem
+0x00031d24 utf16le EraseFlash
+0x00032b94 utf16le Read Nand Block Info
+0x00033c38 utf16le NVItem
+0x00033d74 utf16le CheckEmmcPartition
+0x0003b988 ascii   InitializeCriticalSectionAndSpinCount
+

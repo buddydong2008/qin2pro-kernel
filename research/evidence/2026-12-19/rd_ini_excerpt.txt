@@ -1,0 +1,48 @@
+# ResearchDownload.ini excerpt (static read-only, no execution)
+local_path: /home/pi/spd-tools/q2p-intl/q2p/ResearchDownload_R23.19.3301/ResearchDownload.ini
+sha256: 74223bff3b6531d651d59a67530337100ed6d518bc5f2b32b3f99a6cfe7103a5
+size: 22619 bytes
+crc32: 0x5f5f8636
+zip_source: /home/pi/spd-tools/q2p国际版系统.zip :: q2p/ResearchDownload_R23.19.3301/ResearchDownload.ini
+zip_crc32: 0x5f5f8636
+zip_bytes_equal_local: True
+decoded_as: gbk
+note: unrelated sections (program paths, internal server paths) omitted; line numbers are original
+
+--- lines 1-16 [Selection] and [Options]
+   1: [Selection]
+   2: SelectProduct=PAC_s9863a1h10
+   3: 
+   4: [Options]
+   5: Repartition=1
+   6: Reset=1
+   7: FlashPageType=0
+   8: EraseAll=0
+   9: KeepCharge=0
+  10: PowerOff=0
+  11: DDRCheck=0
+  12: SelfRefresh=0
+  13: ReadChipUID=0
+  14: CheckMatch=0
+  15: UartDownload=0
+  16: 
+
+--- lines 37-42 [NV]
+  37: [NV]
+  38: ;save to the folder "NVBackup" under the tool folder.
+  39: SaveToLocalFlag=0
+  40: ;Using SN to name nv file,default using IMEI 
+  41: ;0, use IMEI; 1, use SN
+  42: FileNameWithSN=1
+
+--- lines 65-66 [GUI] erase warning templates
+  65: ;EraseAllFlashMsg=当前已选择 [擦除所有闪存]，此操作将清除闪存中存储的所有数据，包括校准数据。IMEI 将会被擦除并且需要重新写入，请确认是否继续？
+  66: ;EraseIMEIMsg=当前未选择备份 IMEI 项目，IMEI 将会被擦除并且需要重新写入，请确认是否继续?
+
+--- lines 126-130 [Download_Packet]
+ 126: [Download_Packet]
+ 127: UnpacketDir= .\
+ 128: packet=D:\q2p\s9863a1h10_Natv-user-gms_SHARKL3_9863A_9.pac
+ 129: ;ShowConfirmDialog,1: Show prompted whether load latest pac file.
+ 130: ShowConfirmDialog=1
+

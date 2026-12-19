@@ -1,0 +1,142 @@
+{
+  "vbmeta": "vbmeta.img",
+  "vbmeta_kind": "bare",
+  "top_public_key_sha256": "7728e30f50bfa5cea165f473175a08803f6a8346642b5aa10913e9d9e6defef6",
+  "top_rollback_index": 0,
+  "top_rollback_index_location": 0,
+  "chains": [
+    {
+      "partition": "boot",
+      "rollback_index_location_descriptor": 1,
+      "descriptor_public_key_sha256": "eb0619c347731386b26d1a116a5705a437e3268d840d892d7fa83400ea89466f",
+      "descriptor_public_key_len": 1032,
+      "image": "./boot.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "eb0619c347731386b26d1a116a5705a437e3268d840d892d7fa83400ea89466f",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "system",
+      "rollback_index_location_descriptor": 3,
+      "descriptor_public_key_sha256": "754a54e3a8f4e8cc339cf7c55c708f9ae30bf3ee54e00bd7e935bda104ecdd6b",
+      "descriptor_public_key_len": 1032,
+      "image": "./system.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "754a54e3a8f4e8cc339cf7c55c708f9ae30bf3ee54e00bd7e935bda104ecdd6b",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "vendor",
+      "rollback_index_location_descriptor": 4,
+      "descriptor_public_key_sha256": "db43fce3407465af0dee506d2318108d636a756d00cae1e0be9b725b58784c78",
+      "descriptor_public_key_len": 1032,
+      "image": "./vendor.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "db43fce3407465af0dee506d2318108d636a756d00cae1e0be9b725b58784c78",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "product",
+      "rollback_index_location_descriptor": 10,
+      "descriptor_public_key_sha256": "31d44f8f7baf629fcc00bfc7f9fceea1fbdfc7fe6139e5c418efe2fe0690ab68",
+      "descriptor_public_key_len": 1032,
+      "image": "./product.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "31d44f8f7baf629fcc00bfc7f9fceea1fbdfc7fe6139e5c418efe2fe0690ab68",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "dtbo",
+      "rollback_index_location_descriptor": 9,
+      "descriptor_public_key_sha256": "eb0619c347731386b26d1a116a5705a437e3268d840d892d7fa83400ea89466f",
+      "descriptor_public_key_len": 1032,
+      "image": "./dtbo.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "eb0619c347731386b26d1a116a5705a437e3268d840d892d7fa83400ea89466f",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "recovery",
+      "rollback_index_location_descriptor": 2,
+      "descriptor_public_key_sha256": "54b4e2a6902dddd7e128dab52127f4c34bd178c33ac66f2f61dca54cbf7e199d",
+      "descriptor_public_key_len": 1032,
+      "image": "./recovery.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "54b4e2a6902dddd7e128dab52127f4c34bd178c33ac66f2f61dca54cbf7e199d",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "l_modem",
+      "rollback_index_location_descriptor": 5,
+      "descriptor_public_key_sha256": "c1694a13baf4185f6dbc522c15393dffa23de9f1276ac1d7a0d42addcd5cc60f",
+      "descriptor_public_key_len": 1032,
+      "image": "./l_modem.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "c1694a13baf4185f6dbc522c15393dffa23de9f1276ac1d7a0d42addcd5cc60f",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "l_ldsp",
+      "rollback_index_location_descriptor": 6,
+      "descriptor_public_key_sha256": "c1694a13baf4185f6dbc522c15393dffa23de9f1276ac1d7a0d42addcd5cc60f",
+      "descriptor_public_key_len": 1032,
+      "image": "./l_ldsp.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "c1694a13baf4185f6dbc522c15393dffa23de9f1276ac1d7a0d42addcd5cc60f",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "l_gdsp",
+      "rollback_index_location_descriptor": 7,
+      "descriptor_public_key_sha256": "c1694a13baf4185f6dbc522c15393dffa23de9f1276ac1d7a0d42addcd5cc60f",
+      "descriptor_public_key_len": 1032,
+      "image": "./l_gdsp.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "c1694a13baf4185f6dbc522c15393dffa23de9f1276ac1d7a0d42addcd5cc60f",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "pm_sys",
+      "rollback_index_location_descriptor": 8,
+      "descriptor_public_key_sha256": "c1694a13baf4185f6dbc522c15393dffa23de9f1276ac1d7a0d42addcd5cc60f",
+      "descriptor_public_key_len": 1032,
+      "image": "./pm_sys.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "c1694a13baf4185f6dbc522c15393dffa23de9f1276ac1d7a0d42addcd5cc60f",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    },
+    {
+      "partition": "dtb",
+      "rollback_index_location_descriptor": 11,
+      "descriptor_public_key_sha256": "eb0619c347731386b26d1a116a5705a437e3268d840d892d7fa83400ea89466f",
+      "descriptor_public_key_len": 1032,
+      "image": "./dtb.img",
+      "image_vbmeta_kind": "footer",
+      "image_public_key_sha256": "eb0619c347731386b26d1a116a5705a437e3268d840d892d7fa83400ea89466f",
+      "rollback_index_location_image": 0,
+      "rollback_index_image": 0,
+      "key_match": true
+    }
+  ],
+  "all_key_match": true
+}

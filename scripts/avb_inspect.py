@@ -36,7 +36,7 @@ def parse_descriptors(blob):
             p=76
             part=payload[p:p+pnl].decode('utf-8','replace'); p+=pnl
             pk=payload[p:p+pkl]
-            d.update(type='chain', rollback_index_location=ril, partition_name=part, public_key_len=pkl, public_key_sha256=hashlib.sha256(pk).hexdigest() if pk else '')
+            d.update(type='chain', rollback_index_location=ril, partition_name=part, public_key_len=pkl, public_key=pk.hex(), public_key_sha256=hashlib.sha256(pk).hexdigest() if pk else '')
         else:
             d.update(type='unknown', raw=payload.hex())
         out.append(d)

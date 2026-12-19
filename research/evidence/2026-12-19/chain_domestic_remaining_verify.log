@@ -1,0 +1,20 @@
+===== l_ldsp =====
+Verifying image l_ldsp.img using embedded public key
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in l_ldsp.img
+l_ldsp: Successfully verified sha256 hash of l_ldsp.img for image of 3145728 bytes
+RC=0
+===== l_gdsp =====
+Verifying image l_gdsp.img using embedded public key
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in l_gdsp.img
+l_gdsp: Successfully verified sha256 hash of l_gdsp.img for image of 5242880 bytes
+RC=0
+===== pm_sys =====
+Verifying image pm_sys.img using embedded public key
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in pm_sys.img
+pm_sys: Successfully verified sha256 hash of pm_sys.img for image of 149180 bytes
+RC=0
+===== dtb =====
+Verifying image dtb.img using embedded public key
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in dtb.img
+dtb: Successfully verified sha256 hash of dtb.img for image of 153600 bytes
+RC=0

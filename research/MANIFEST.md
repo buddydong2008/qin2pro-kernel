@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-19（E-005 后：q2p 国际版 build 12117 包静态核查）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-19（E-006 后：AVB 链公钥比对与 ResearchDownload R23.19.3301 静态分析）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -94,6 +94,31 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | extracted/l_modem 镜像（SC9600_sharkl3_pubcp_VSIM_modem.dat） | — | `92ca9bd86203e91652999b905625956bc814795c4090c66c5a0c3a56b3e9c6fa` | 与设备 l_modem 相同；AVB hash mismatch 三处共有（C-030） |
 | device/vendor_dev.img（设备只读） | 419,430,400 | `61eb69148e0bc1ffbff73bcc45b34c428cf22ec4d0d8fa3300fb8677ce95f811` | vendor 整分区哈希；内容=12117+用户改动 |
 | device/product_dev.img（设备只读） | 104,857,600 | `b444c253dc1e1c7b15f30d327fcf8150c2d00dc24d58424257e02d91a75cc123` | product 整分区哈希；内容与包一致 |
+
+## 4b. E-006 静态派生证据与工具原件（2026-12-19；工具二进制不入公库）
+入库文本证据（`research/evidence/2026-12-19/`，sha256 已追加到同目录 `SHA256SUMS`）：
+
+| 文件 | 内容 | 大小 (B) | SHA-256 |
+|---|---|---|---|
+| avb_chain_intl.json | 国际版 vbmeta/11 个 chain 子镜像公钥逐字节比较（`scripts/avb_chain_check.py --json`） | 6785 | `1d8718e3c3d4845edc10663c917a448767b50b2929a3353525d14439e63e1d79` |
+| avb_chain_domestic.json | 国内 PAC vbmeta/11 个 chain 子镜像公钥比较 | 5795 | `5a59230bac47f924fa99a9e1d745e7d5041249d02a089ece4c72407b5df2100d` |
+| chain_intl_verify.log | 国际版 `avbtool verify_image --follow_chain_partitions`（止于 l_modem digest mismatch） | 2614 | `1e8126ae32a7226afe4f9056c746eb764ea06a9b222f8dd8b63c0f3cc297d209` |
+| chain_domestic_verify.log | 国内 PAC 同命令日志（止于 l_modem） | 2614 | `6266966bf0ccadb7427dc47b4fc42f6bdbd08be756018b0cc5996625631e057d` |
+| chain_domestic_remaining_verify.log | 国内 PAC 剩余 l_ldsp/l_gdsp/pm_sys/dtb 单独 verify（全通过） | 959 | `a90b6e06adbed4ce6b0d5752fd29ddedf35f3aa80a12af68a192f462703fc7ac` |
+| rd_ini_excerpt.txt | ResearchDownload.ini 节选（Selection/Options/NV/GUI/Download_Packet；GBK 解码） | 1723 | `5607e1ba0edef2264c713c39d7332fe83b304d975316850d3b2077fcb3e64d72` |
+| rd_xml_excerpt.txt | 两包 XML 节选（FlashTypeID/NVBackup/IMEI/Calibration/文件/分区） | 8408 | `37e0b67f814d8df316349cfa1afc8fea330f0378d90435d2cdef5e7444144f40` |
+| rd_static_strings.txt | ResearchDownload.exe / BMAFrame9.dll / BMPlatform9.dll 的 PE32 机器与 ASCII/UTF-16LE 关键字串及偏移 | 3998 | `cf1dba8c27ef5016ee572d9da2838fde33c7d250cd230b19270c2fe09d2f05c8` |
+
+私有工具原件（Pi `/home/pi/spd-tools/q2p-intl/q2p/ResearchDownload_R23.19.3301/`；未执行、未入库）：
+
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---|---|---|
+| ResearchDownload.ini | 22,619 | `74223bff3b6531d651d59a67530337100ed6d518bc5f2b32b3f99a6cfe7103a5` | ZIP 条目 `q2p/ResearchDownload_R23.19.3301/ResearchDownload.ini` 字节相同；CRC32 0x5f5f8636；Repartition=1/EraseAll=0/SaveToLocalFlag=0 |
+| ResearchDownload.exe | 1,847,808 | `c324325e72c36178995ddc08109a914b2b842912f3d4a7db949eb52df304fe39` | PE32 x86（machine 0x014c）；IMEI/EraseAll 警告字串 |
+| BMAFrame9.dll | 314,368 | `64bbb87baf384d42a3b5243a9a675cac7400f64538ecb37c7a57cd07c4b88843` | PE32；XML 标签 NVBackup/BackupFlag/FlashTypeID |
+| BMPlatform9.dll | 306,688 | `5dfafe8d7bf6707fd6c08a3d25ef3252c404298a4d822b9f83569832169ffb85` | PE32；Repartition/EraseFlash/CheckEmmcPartition 等字串 |
+
+生成环境：Pi 10.144.144.2 Python3（只读解析 INI/XML、提取 PE 字串；脚本 `/tmp/gen_e006_evidence.py` 未入库）；AVB 验证用 `/tmp/avbtool.py`（AOSP main avbtool，未入库）与仓库 `scripts/avb_chain_check.py`（已入库）。所有观察均来自静态文件读取，未运行 ResearchDownload/PE 二进制。
 
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |

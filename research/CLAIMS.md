@@ -142,7 +142,7 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 ## C-027 [CONFIRMED（内容）；official provenance UNKNOWN] q2p 国际版包内容为完整自洽签名 Android 9 build 12117
 - 主张：Pi `/home/pi/spd-tools/q2p国际版系统.zip`（1,473,412,138 B，sha `5390e279…`）内 PAC（3,551,458,525 B，sha `f3ad3d4e…`）解出的 system/vendor/product 均指向 `SPRD/s9863a1h10_Natv/s9863a1h10:9/PPR1.180610.011/12117:user/release-keys`，Android 9/SDK 28/user/release-keys，构建日期 Mon Mar 23 17:15:59 CST 2020（utc 1584954959），system locale en-US，product `ro.carrier=oversea`，vendor board `sp9863a_1h10`/platform `sp9863a`/first_api_level 28；boot/recovery 内核 banner 为 4.4.147 `#1 Mon Mar 23 17:35:29 CST 2020`（kernel sha `9b3e411b…`，boot ramdisk=0，recovery ramdisk=8,009,714 B gzip）；包内还有 ResearchDownload R23.19.3301 与 SPRD 驱动。现有扫描未见第三方 GSI/Magisk/su 文件名。
-- AVB 自校验：boot/recovery/dtb/dtbo hash、system/vendor/product sha1 hashtree、l_gdsp/l_ldsp/pm_sys hash 均通过（内嵌公钥）；vbmeta 签名结构通过；l_modem 见 C-030；顶层 chain 未完整 follow（C-031）。
+- AVB 自校验：boot/recovery/dtb/dtbo hash、system/vendor/product sha1 hashtree、l_gdsp/l_ldsp/pm_sys hash 均通过（内嵌公钥）；vbmeta 签名结构通过；l_modem 见 C-030；E-006：两包 11/11 chain 公钥与子镜像内嵌公钥匹配（C-032），但 avbtool full-chain 在 l_modem 处因 digest mismatch 中止（C-030），OEM 根未锚定（C-031）。
 - 证据：`research/NOTES-005.md` §1–§3；`research/evidence/2026-12-19/q2p_intl_buildprops.txt`、`q2p_intl_avb_verify.txt`；私有原件在 Pi `/home/pi/spd-tools/q2p-intl/`。
 - 反证/替代/局限：build.prop 可伪造；品牌是 SPRD 通用而非 Qin；无官方发布说明；未锚定 OEM 根公钥 ⇒ “DuoQin 官方国际版”来源身份 UNKNOWN/INFERRED。影响：作为 build 12117 的 P0 补充材料，不改变 build 251 的 C-023。
 
@@ -155,13 +155,24 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：两版 XML 均有 `<NVBackup backup="1">`，IMEI 项 `<BackupFlag use="0">`，校准项 use=1；国际包未含逐机 l_fixnv1/2、l_runtimenv1/2；只有通用 VSIM NV（nvitem blob 与国内同哈希 `f3dbb4c2…`，deltanv 不同：国际 `152bba…`、国内 `1c4e65…`）。设备唯一 NV 只存在于设备现有备份（q2small 等，哈希见证据文件）。
 - 推断/风险：仅靠 PAC 不能恢复设备唯一 IMEI；若整包流程擦除/覆盖 l_fixnv/l_runtimenv 且工具未可靠备份-恢复，存在 IMEI 丢失风险，与用户听到的“IMEI 无法识别”方向一致。
 - 反证条件：ResearchDownload 文档/日志/受控实验证明 BackupFlag use=0 不导致 NV 丢失，或备份-恢复实测有效。现状：未运行工具、未刷写、未复现 bug ⇒ 因果 UNKNOWN，不得当作已证实原因。影响：禁止无保全备份的整包写入。
+- E-006 静态补充：包内 ResearchDownload.ini 保存 `Repartition=1`、`EraseAll=0`、`[NV] SaveToLocalFlag=0`；两版 XML 的 IMEI `BackupFlag use=0`、多项校准 `use=1`；ResearchDownload.exe 含“未选择备份 IMEI 则 IMEI 会被擦除并需重写”和 Erase All Flash 警告字串。构成需验证的风险（C-033），但仍未运行工具、未反汇编到调用路径、未刷写、未复现，因果保持 UNKNOWN，H-016 仍 OPEN。
 
 ## C-030 [OBSERVED] l_modem 的 AVB hash 描述符不匹配在 q2p 国际版、国内 PAC 与现机备份三处共有
 - 主张：`avbtool verify_image` 对 q2p 国际版 l_modem 报 `sha256 digest ... does not match digest in descriptor`（descriptor image_size 14,156,208，期望 digest `550b17cd…`、salt `2c3755d7…`），但 vbmeta footer RSA 签名结构通过；同一失败也出现在国内 PAC 的 l_modem 与设备当前 l_modem 备份。设备与 q2p 国际版 l_modem sha 相同 `92ca9bd8…`（国内 `a44f0965…` 不同）。
 - 证据：`q2p_intl_avb_verify.txt`、`q2p_intl_nv_summary.txt`、`research/NOTES-005.md` §3。
 - 解释：不是国际版独有，不能据此判定被篡改或直接归因 IMEI bug；原因（AVB descriptor 与镜像不匹配的来源）UNKNOWN。影响：AVB 校验需把 l_modem 列为已知异常，并防止误报。
+- E-006 完整 follow 复核：国际版与国内版 `avbtool verify_image --follow_chain_partitions` 均在 l_modem 处因 `sha256 digest of l_modem.img does not match digest in descriptor` 中止（此前 vbmeta/boot/system/vendor/product/dtbo/recovery 通过）。国内版剩余 l_ldsp/l_gdsp/pm_sys/dtb 单独 verify 通过，国际版对应四项 E-005 已单独通过。证据：`chain_intl_verify.log`、`chain_domestic_verify.log`、`chain_domestic_remaining_verify.log`、`avb_chain_*.json`、`research/NOTES-006.md` §1。
 
-## C-031 [CONFIRMED（仅自校验）] q2p 国际版 vbmeta 顶层 VMeta 自校验通过，但未完成链式校验与 OEM 根锚定
-- 主张：`vbmeta-sign.img`（14,336 B，AVB0，SHA256_RSA4096，flags 0，rollback 0，release avbtool 1.1.0，pubkey sha1 `2597c218…`/sha256 `7728e30f…`，文件 sha `bd46dd13…`）含 11 个 chain descriptors：boot/system/vendor/product/dtbo/recovery/l_modem/l_ldsp/l_gdsp/pm_sys/dtb；`avbtool verify_image --image vbmeta-sign.img` 仅验证了签名结构，各 chain 分区未完整 `--follow_chain_partitions`，且内嵌公钥未锚定到已知 OEM 根。
-- 证据：`q2p_intl_avb_verify.txt`、`research/NOTES-005.md` §3。
-- 影响：AVB 自校验通过支持“包完整自洽”，不等于“DuoQin 官方发行来源”已被证明；后续如需可做 full-chain + 外部公钥来源核对。
+## C-031 [INCONCLUSIVE] vbmeta 顶层签名结构有效、链内公钥匹配，但完整链在 l_modem 失败且 OEM 根未锚定
+- 主张：两包相同的顶层 `vbmeta-sign.img`（14,336 B，AVB0，SHA256_RSA4096，flags 0，rollback 0，release avbtool 1.1.0，pubkey sha1 `2597c218…`/sha256 `7728e30f…`，文件 sha `bd46dd13…`）含 11 个 chain descriptors：boot/system/vendor/product/dtbo/recovery/l_modem/l_ldsp/l_gdsp/pm_sys/dtb。顶层签名结构自校验通过；E-006 用 `avbtool verify_image --follow_chain_partitions`：vbmeta/boot/system/vendor/product/dtbo/recovery 通过，随后 l_modem 因 digest mismatch 中止；国内版剩余 l_ldsp/l_gdsp/pm_sys/dtb 单独 verify 通过，国际版对应四项 E-005 已单独通过。11 个 chain descriptors 公钥与各子镜像内嵌公钥逐字节一致（C-032）；但顶层公钥未锚定到已知 OEM 根 ⇒ 不能宣称 full-chain PASS，也不能证明“DuoQin 官方发行来源”。
+- 证据：`research/NOTES-006.md` §1；`research/evidence/2026-12-19/avb_chain_intl.json`、`avb_chain_domestic.json`、`chain_intl_verify.log`、`chain_domestic_verify.log`、`chain_domestic_remaining_verify.log`；`q2p_intl_avb_verify.txt`。
+- 影响：链内关系自洽是支持“包完整”的证据，但完整 AVB 链状态为 INCONCLUSIVE（l_modem 见 C-030；OEM 根 UNKNOWN）。
+## C-032 [CONFIRMED] 两包 11/11 chain descriptors 公钥与子镜像内嵌公钥逐字节一致
+- 主张：用 `scripts/avb_chain_check.py` 对国际版 build 12117 与国内 PAC build 251 的顶层 vbmeta 与全部 11 个 chain 分区子镜像比较：每个 descriptor.public_key 与子镜像 vbmeta 内嵌 public_key 逐字节相同（key_match=true）；两包 descriptor 集合、rollback_index_location 与公钥 sha256 完全一致：boot/dtbo/dtb `eb0619c347731386b26d1a116a5705a437e3268d840d892d7fa83400ea89466f`（loc 1/9/11）、system `754a54e3a8f4e8cc339cf7c55c708f9ae30bf3ee54e00bd7e935bda104ecdd6b`(3)、vendor `db43fce3407465af0dee506d2318108d636a756d00cae1e0be9b725b58784c78`(4)、product `31d44f8f7baf629fcc00bfc7f9fceea1fbdfc7fe6139e5c418efe2fe0690ab68`(10)、recovery `54b4e2a6902dddd7e128dab52127f4c34bd178c33ac66f2f61dca54cbf7e199d`(2)、l_modem/l_ldsp/l_gdsp/pm_sys `c1694a13baf4185f6dbc522c15393dffa23de9f1276ac1d7a0d42addcd5cc60f`(5/6/7/8)。子镜像 header rollback_index_location=0 是 chain 子镜像语义，不等于 descriptor 的 loc。
+- 方法注：`avbtool --follow_chain_partitions` 对 chain descriptor 只打印 `Chained but ROLLBACK_SLOT (...) and KEY (...) not specified` 并用子镜像内嵌公钥递归自校验，**不比较**父 descriptor 与子镜像公钥；本脚本补足该字节比较。证据：`research/evidence/2026-12-19/avb_chain_intl.json`、`avb_chain_domestic.json`、`scripts/avb_inspect.py`（chain descriptor 原始 public_key）、`scripts/avb_chain_check.py`、`research/NOTES-006.md` §1。
+- 反证/局限：公钥一致仅证明链描述与子镜像自洽，不证明公钥属于 DuoQin/SPRD 官方；需外部根锚定（C-031）。
+
+## C-033 [OBSERVED/INFERRED，H-016 仍 OPEN] ResearchDownload R23.19.3301 静态配置与字串显示重分区/IMEI 备份风险组合
+- 主张：国际版 ZIP 内 `q2p/ResearchDownload_R23.19.3301/ResearchDownload.ini`（22,619 B，sha `74223bff3b6531d651d59a67530337100ed6d518bc5f2b32b3f99a6cfe7103a5`，CRC32 0x5f5f8636，与解包文件字节一致）保存 `[Options] Repartition=1`、`EraseAll=0`、`Reset=1` 等；`[NV] SaveToLocalFlag=0`、`FileNameWithSN=1`；`[Download_Packet]` 指向国际版 PAC。两包 XML 均 `NVBackup backup="1"`、IMEI `BackupFlag use="0"`、多项校准 `use="1"`。ResearchDownload.exe（sha `c324325e72c36178995ddc08109a914b2b842912f3d4a7db949eb52df304fe39`）含 UTF-16LE 警告“未选备份 IMEI 则 IMEI 会被擦除并需重写”“Erase All Flash 会清校准/IMEI”，以及 `Selected repartition,but not any NV item to backup;` 等字串。BMAFrame9.dll 含 `NVBackup`/`BackupFlag`/`FlashTypeID`；BMPlatform9.dll 含 `Repartition`/`ForceRepartitionByID`/`RepartitionByID`/`EraseFlash`/`CheckEmmcPartition`/`NAND_FDL` 等字串，说明旧 NAND 标签之外存在 eMMC 路径代码。
+- 证据：`research/evidence/2026-12-19/rd_ini_excerpt.txt`、`rd_xml_excerpt.txt`、`rd_static_strings.txt`；`research/NOTES-006.md` §2–§4。
+- 反证/局限：纯静态读取；未运行 ResearchDownload、未反汇编到调用路径（SecBinPack9/SecBinPack9D/PortHoundd 未解码）；INI 保存状态是否自动应用/触发重分区、`BackupFlag use=0` 的精确运行时语义、eMMC 写入/救砖行为均 UNKNOWN。不得把风险线索写成已证实 IMEI 擦除；实机写入仍无授权。
