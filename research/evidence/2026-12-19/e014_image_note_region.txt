@@ -1,0 +1,16 @@
+E-014 — Image build-id note 区域探测与内核静态依据
+实施期间经 cloud-idle/project-build.sh --project qin2pro 在 VM los-b1 对 out/e014-bid-1 与 out/e014-bid-2 探测（E-014 记录）：
+  dd if=<OUT>/arch/arm64/boot/Image bs=1 skip=12810880 count=64 2>/dev/null | od -An -tx1
+  观察：e014-bid-1 与 e014-bid-2 均输出 64 字节全 0（无 build-id）；该区域覆盖 E-013 中跨 O Image 20 B 差异所在位置（E-013 报告位于 Image offset 12810896 附近）。
+  readelf -S <OUT>/vmlinux | grep -E "\.notes|\.note" 无匹配输出（命令退出 rc=1，来自 grep 无匹配）；仅读输出未修改文件。
+边界：探测只针对 E-014 两个 O 目录的当前 Image/vmlinux，不改变 E-013 的 20 B 差异历史记录；不证明该区域对其他构建/链接器普遍为空。
+
+源码静态依据（C:/Users/drq-b/dsh/qin2pro-kernel-tree，Hadenix 4.4.147 @02656cbf）：
+  Makefile:855 "# Use --build-id when available."
+  Makefile:857 "$(call cc-ldoption, -Wl$(comma)--build-id,)"
+  Makefile:858 "KBUILD_LDFLAGS_MODULE += $(LDFLAGS_BUILD_ID)"
+  Makefile:859 "LDFLAGS_vmlinux += $(LDFLAGS_BUILD_ID)"
+  arch/arm64/Makefile:15 "OBJCOPYFLAGS := -O binary -R .note -R .note.gnu.build-id -R .comment -S"
+  include/asm-generic/vmlinux.lds.h:656-661 定义输出节 ".notes : AT(ADDR(.notes) - LOAD_OFFSET) { ... *(.note.*) ... }"
+说明：链接器先按 vmlinux.lds 将 .note.gnu.build-id 收进输出节 .notes，随后 objcopy 只删除 .note/.note.gnu.build-id 名称的输入节，故 GNU build-id 在 E-013 默认构建中留在 Image；传入 LDFLAGS_BUILD_ID= 后不再生成 Build ID。此为静态解释，未修改链接脚本或内核源码。
+完整命令与输出：logs/E-014/。

@@ -1,0 +1,90 @@
+[project-build] project=qin2pro src=/home/drq-b/projects/qin2pro/src out=/home/drq-b/projects/qin2pro/out lock=shared
+[prewarm] los-b1 (us-central1-a) status=RUNNING ip=34.30.92.160
+[prewarm] SSH ready: los-b1 (34.30.92.160)
+[prewarm] hold active until 1797699237 (240 min)
+[prewarm] PREWARM_SKIP_AOSP=1: /mnt/b AOSP restore/repo-sync markers not required
+[prewarm] waiting for los-b1 restore/repo-sync/build environment...
+[prewarm] los-b1 environment ready (aosp_wait=skipped dirs=1 cc=/usr/bin/aarch64-linux-gnu-gcc make=/usr/bin/make)
+[prewarm] running compile command (hold_owned=1 until=1797699237)...
+HOST=los-b1 DATE=2026-12-19T12:54:12Z
+=== 1 ===
+SIZE 17304800 /home/drq-b/projects/qin2pro/out/e014-bid-1/arch/arm64/boot/Image
+SIZE 191815040 /home/drq-b/projects/qin2pro/out/e014-bid-1/vmlinux
+SIZE 266112 /home/drq-b/projects/qin2pro/out/e014-bid-1/drivers/leds/leds-sprd-bltc-rgb.ko
+SIZE 234176 /home/drq-b/projects/qin2pro/out/e014-bid-1/drivers/soc/sprd/sprd_vibrator.ko
+SIZE 6998063 /home/drq-b/projects/qin2pro/out/E-014/Image-1.gz
+BUILDID_LINES=0
+SEC 1 .text 9715832 c67e3e6ed5b076a0432caa7dfdafc7417a304e56018736fee3d0b36b750f13ff
+SEC 1 .rodata 2657821 1266e75b935662e5d02416880c2a5dec3de46877611a0ded5ee4a56fe8d23888
+SEC 1 .data 1043656 2b126c4080092d839658453d0bd59505715d14c5ec6c5d7a415a729c26aa2f90
+SEC 1 .init.text 357948 8bbb794ca7406e700de7e4cd4ffb2404ae48e9c2f9d911f5808db615f023849e
+SEC 1 .notes 357948 8bbb794ca7406e700de7e4cd4ffb2404ae48e9c2f9d911f5808db615f023849e
+SEC 1 .comment 39 c7f4ab25fab7da3f6d4f58239add20d6efa30acd7033a33a0d751451b9d51561
+SEC 1 .debug_info 132193128 dc5d59d2783c838897b2545c2ecc0d25fbe56026988d5bd90d08f88e58f02b1c
+SEC 1 .debug_str 3207212 9c9f48ed2c0163dd274190e5ead37a69c45057ed2d7fa28ab8cf3fbb722d2bd3
+VSTRIP_RC=0 ERR=
+6282ccb2b7b7ab7fedeaa7081954f36d8494e7bed7baae0d483212080c43193e
+MOD 1 leds-sprd-bltc-rgb.ko
+MSEC 1 leds-sprd-bltc-rgb.ko .text 2792 a96cc83309e6181dadefd97a278c5513a1e437b0d38ef283522744197d016573
+MSEC 1 leds-sprd-bltc-rgb.ko .rodata 80 7eba905206c95d9f85b70fb0af7653d37b0a30276774965bb1865ba44d54d439
+MSEC 1 leds-sprd-bltc-rgb.ko .data 1656 376463b5905c44209ea8aa27ca1f24c4f436f36a25664c6c27572fda151de3bb
+MSEC 1 leds-sprd-bltc-rgb.ko .modinfo 214 1a6ff2191088f193f6d1a6468f6b658c8e5d2c7180d1a6f87eb6dd0a0bc2fc3e
+MSEC 1 leds-sprd-bltc-rgb.ko .notes 214 1a6ff2191088f193f6d1a6468f6b658c8e5d2c7180d1a6f87eb6dd0a0bc2fc3e
+MSEC 1 leds-sprd-bltc-rgb.ko .comment 80 565e14cf7ea71febcd19d191b48f5e58dee7d2d61e66a49c264ca5d08b56c4c1
+MSEC 1 leds-sprd-bltc-rgb.ko .debug_info 72280 cb6f11781efe046c9a2fe1a3c5cb58e61767634af6d78d44c5e736d568033f89
+MSEC 1 leds-sprd-bltc-rgb.ko .debug_str 43633 b4144e23bd1a5cbe5e33f3a9529a1d340fb1e6074abb98c501e6ea5eb16279f1
+MSTRIP 1 leds-sprd-bltc-rgb.ko RC=0 ERR=
+629242594b37f5e0c85099921e58684984d14a8b16548a7a8172e0f650a76516
+MOD 1 sprd_vibrator.ko
+MSEC 1 sprd_vibrator.ko .text 856 e8e84fcb29ab4d41d8fa8e72a45fe26588a93afa47991342a83664bf28f49f46
+MSEC 1 sprd_vibrator.ko .rodata 20 300681af90473861814b44cb000da0e35cc8bbb55ea740b86bfccf0ab9e2b75e
+MSEC 1 sprd_vibrator.ko .data 1536 ceb95d9d9cdb19529d183822f0572702148d57230b964eb42d82553a9ae45ea1
+MSEC 1 sprd_vibrator.ko .modinfo 150 46ae136fc3a6aee07e910fad5f3dbd6034571dba985650a1b5aedb7db72ca63b
+MSEC 1 sprd_vibrator.ko .notes 150 46ae136fc3a6aee07e910fad5f3dbd6034571dba985650a1b5aedb7db72ca63b
+MSEC 1 sprd_vibrator.ko .comment 80 565e14cf7ea71febcd19d191b48f5e58dee7d2d61e66a49c264ca5d08b56c4c1
+MSEC 1 sprd_vibrator.ko .debug_info 67519 cca45efde05c17d0c7ddcdfaaee4e996ddbee44fbf395726f95b79b6510cb3c7
+MSEC 1 sprd_vibrator.ko .debug_str 42727 7f639ff1e2d15d21ced6b95880384f05f949d27dba870c45cc4b111ff1f4981d
+MSTRIP 1 sprd_vibrator.ko RC=0 ERR=
+e1b951bedd3b2391d9dbfbef0d91f875d45f75f1259444c22f1445b19848215e
+=== 2 ===
+SIZE 17304800 /home/drq-b/projects/qin2pro/out/e014-bid-2/arch/arm64/boot/Image
+SIZE 191815040 /home/drq-b/projects/qin2pro/out/e014-bid-2/vmlinux
+SIZE 266112 /home/drq-b/projects/qin2pro/out/e014-bid-2/drivers/leds/leds-sprd-bltc-rgb.ko
+SIZE 234176 /home/drq-b/projects/qin2pro/out/e014-bid-2/drivers/soc/sprd/sprd_vibrator.ko
+SIZE 6998063 /home/drq-b/projects/qin2pro/out/E-014/Image-2.gz
+BUILDID_LINES=0
+SEC 2 .text 9715832 c67e3e6ed5b076a0432caa7dfdafc7417a304e56018736fee3d0b36b750f13ff
+SEC 2 .rodata 2657821 1266e75b935662e5d02416880c2a5dec3de46877611a0ded5ee4a56fe8d23888
+SEC 2 .data 1043656 2b126c4080092d839658453d0bd59505715d14c5ec6c5d7a415a729c26aa2f90
+SEC 2 .init.text 357948 8bbb794ca7406e700de7e4cd4ffb2404ae48e9c2f9d911f5808db615f023849e
+SEC 2 .notes 357948 8bbb794ca7406e700de7e4cd4ffb2404ae48e9c2f9d911f5808db615f023849e
+SEC 2 .comment 39 c7f4ab25fab7da3f6d4f58239add20d6efa30acd7033a33a0d751451b9d51561
+SEC 2 .debug_info 132193128 0f3941d288c2a7d37f71a467d5ffc49ff1ecb2c9e794cebe2650e8d97388866b
+SEC 2 .debug_str 3207212 643b1b7bdc578e2093879756282e3cbdd5c8a6cc6ee4ff2a3c78a95f74348c97
+VSTRIP_RC=0 ERR=
+6282ccb2b7b7ab7fedeaa7081954f36d8494e7bed7baae0d483212080c43193e
+MOD 2 leds-sprd-bltc-rgb.ko
+MSEC 2 leds-sprd-bltc-rgb.ko .text 2792 a96cc83309e6181dadefd97a278c5513a1e437b0d38ef283522744197d016573
+MSEC 2 leds-sprd-bltc-rgb.ko .rodata 80 7eba905206c95d9f85b70fb0af7653d37b0a30276774965bb1865ba44d54d439
+MSEC 2 leds-sprd-bltc-rgb.ko .data 1656 376463b5905c44209ea8aa27ca1f24c4f436f36a25664c6c27572fda151de3bb
+MSEC 2 leds-sprd-bltc-rgb.ko .modinfo 214 1a6ff2191088f193f6d1a6468f6b658c8e5d2c7180d1a6f87eb6dd0a0bc2fc3e
+MSEC 2 leds-sprd-bltc-rgb.ko .notes 214 1a6ff2191088f193f6d1a6468f6b658c8e5d2c7180d1a6f87eb6dd0a0bc2fc3e
+MSEC 2 leds-sprd-bltc-rgb.ko .comment 80 565e14cf7ea71febcd19d191b48f5e58dee7d2d61e66a49c264ca5d08b56c4c1
+MSEC 2 leds-sprd-bltc-rgb.ko .debug_info 72280 cb6f11781efe046c9a2fe1a3c5cb58e61767634af6d78d44c5e736d568033f89
+MSEC 2 leds-sprd-bltc-rgb.ko .debug_str 43633 71e97b1bc4a791b0b1412238512a938f203d8c8faa879a4406c4b18eb54ed14d
+MSTRIP 2 leds-sprd-bltc-rgb.ko RC=0 ERR=
+629242594b37f5e0c85099921e58684984d14a8b16548a7a8172e0f650a76516
+MOD 2 sprd_vibrator.ko
+MSEC 2 sprd_vibrator.ko .text 856 e8e84fcb29ab4d41d8fa8e72a45fe26588a93afa47991342a83664bf28f49f46
+MSEC 2 sprd_vibrator.ko .rodata 20 300681af90473861814b44cb000da0e35cc8bbb55ea740b86bfccf0ab9e2b75e
+MSEC 2 sprd_vibrator.ko .data 1536 ceb95d9d9cdb19529d183822f0572702148d57230b964eb42d82553a9ae45ea1
+MSEC 2 sprd_vibrator.ko .modinfo 150 46ae136fc3a6aee07e910fad5f3dbd6034571dba985650a1b5aedb7db72ca63b
+MSEC 2 sprd_vibrator.ko .notes 150 46ae136fc3a6aee07e910fad5f3dbd6034571dba985650a1b5aedb7db72ca63b
+MSEC 2 sprd_vibrator.ko .comment 80 565e14cf7ea71febcd19d191b48f5e58dee7d2d61e66a49c264ca5d08b56c4c1
+MSEC 2 sprd_vibrator.ko .debug_info 67519 cca45efde05c17d0c7ddcdfaaee4e996ddbee44fbf395726f95b79b6510cb3c7
+MSEC 2 sprd_vibrator.ko .debug_str 42727 2ef0c62d14a2074e16d8ae7e776c46b2a9dcb7c5d4f62efba7311790c3f9128c
+MSTRIP 2 sprd_vibrator.ko RC=0 ERR=
+e1b951bedd3b2391d9dbfbef0d91f875d45f75f1259444c22f1445b19848215e
+DONE_DETAIL
+[prewarm] restored previous hold-until=1797696271
+[prewarm] compile command finished rc=0

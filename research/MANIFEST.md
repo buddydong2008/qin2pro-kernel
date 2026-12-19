@@ -254,9 +254,9 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 ## 4h. E-012（2026-12-19，P3 候选 boot 镜像静态封装；仅静态，未刷写/未重启）
 | 文件 | 大小 (B) | SHA-256 | 说明 |
 |---|---:|---|---|
-| `scripts/pack_bootimg_qin_full.py` | 5,591 | `39db39ecc55dcbbf9cef2aa12d009dc8a902b5e6741520bb7fa870554930b7dc` | 保留模板 ramdisk/recovery_dtbo，仅替换 kernel、重算 boot v1 偏移并去除嵌入 vbmeta/AVB footer |
+| `scripts/pack_bootimg_qin_full.py`（E-012 时版本） | 5,591 | `39db39ecc55dcbbf9cef2aa12d009dc8a902b5e6741520bb7fa870554930b7dc` | 保留模板 ramdisk/recovery_dtbo，仅替换 kernel、重算 boot v1 偏移并去除嵌入 vbmeta/AVB footer；E-015 更新版（重算 header id）6,386 B sha `fd8465c9…` 见 §4k |
 | `research/NOTES-012.md` | 6,935 | `66595cf4886f7db0360672105f2ab8688e388e24db115d037714e1b0d05c5dc3` | E-012 实验记录（PASS 仅静态封装；启动 NOT_RUN） |
-| `handoff/P3-REQUEST.md` | 4,573 | `c6b68b40e4d3f3ffd82393ac0ea80f295a9c9dce3697d8077367a352e70b0da8` | P3 授权请求与恢复链确认（未授权前不写/不重启） |
+| `handoff/P3-REQUEST.md` | 5,390 | `5a4c40a9088b15f5e0bfd9ddbf6d2cc2f890db04d0f1c372c49463733698e0da` | P3 授权请求与恢复链确认（E-012/E-015 版；未授权前不写/不重启） |
 | `e012_device_boot_readonly.txt` | 1,871 | `fab99237…` | 设备 boot 只读拉取、旧备份损坏、header/footer/vbmeta 观测 |
 | `e012_boot_candidate_pack.txt` | 923 | `cc5129c9…` | 打包脚本输出 |
 | `e012_boot_candidate_inspect.txt` | 1,110 | `f52411ca…` | bootimg_inspect 解析 |
@@ -286,6 +286,34 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - 关键结果：跨 O build1/build2 均 RC=0、0 warning/0 error；Image 17,304,800 B build1 sha `630de16e…` / build2 `dbe206d6…`（仅 20 B GNU build-id 不同）；同 O 路径两轮逐字节一致：Image 17,304,800 B sha `d32d0096707fe97f7740c87c4081b04fcb5b0997175b8ea9fd487f14bfd86036`、Image.gz 6,998,086 B `e189e293…`、vmlinux `5c22b4d6…`、两模块 `cc432312…`/`37af2fcb…`；resolved config 3314 键/1194 enabled sha `2758461ee250ad975e7adee847f8981fe2b7488dbd221e61fe01e415c9de8d5e`，与 E-010 完全一致。
 - 边界：仅构建/静态/符号；未加载模块、未启动、未运行、未测试音频/触摸/休眠；跨 O 路径逐字节一致性未通过（仅 build-id 20 B），具体路径输入未完全隔离；固定 O 路径规则下可逐字节复现。
 
+## 4j. E-014（2026-12-19，跨 O 目录 build-id 单变量实验；仅构建/静态）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-014.md` | 6,957 | `34529bbfc09a5d1ea04b8d86cb09beabdcdf61550b72852aff456db65634bff6` | E-014 实验记录（仅 LDFLAGS_BUILD_ID=；跨 O Image/Image.gz 逐字节一致；runtime NOT_TESTED） |
+| `logs/E-014/SHA256SUMS` | 654 | `d63d3eca6a3044f79948cc8bab9310754df7653f932470f2330e0bcb23087c1b` | logs/E-014/ 8 文件清单（wrapper/detail/inspect-sanitized/脚本/README） |
+| `research/evidence/2026-12-19/e014_build_summary.txt` | 2,922 | `591962ba5851b7affb90ee9bcbc641e21c2889dcaeb6437586c9a8d5bb07b602` | 两 O 目录环境/命令/退出码/产物哈希/配置一致 |
+| `research/evidence/2026-12-19/e014_detailed_compare.txt` | 3,027 | `0a41fa15dbc9c1d30b00ec81e8771968cbb8ad8651216145736c8f83f604c439` | 分节哈希、路径计数、cmp 字节、strip-debug 对比 |
+| `research/evidence/2026-12-19/e014_image_note_region.txt` | 1,735 | `14e8550ee27a8bb96c89dab255d971fe0c0a3c8b085651ddf08bda439288d16c` | readelf Build ID=0、Image offset 12810880 起 64 B 全 0 探测 |
+
+- 构建环境：VM los-b1，project qin2pro，源 `clean-e013`，两个全新 O 目录 `out/e014-bid-1`、`out/e014-bid-2`；GCC 4.9.x 20150123 prerelease；固定 KBUILD_BUILD_TIMESTAMP/USER/HOST/VERSION、LOCALVERSION=、gzip -n -9；仅额外传 `LDFLAGS_BUILD_ID=`。
+- 关键结果：两目录 defconfig/olddefconfig/build/gzip RC=0、WARN=0/ERROR=0；Image 17,304,800 B sha `46e4ddbde788b086481ffcc698b6acf3b74f8422a1364cd6d702ce7622982920` 与 Image.gz 6,998,063 B sha `4dd463a0c53fdc029997da179b5d16c8bbb53f51563931d48009919552d36b54` 逐字节一致；vmlinux/模块跨 O 仅调试 O 路径差异，strip-debug 后一致；JSON/日志摘要见 `logs/E-014/`。
+- 私有产物：`qin2pro-local/E-014/`（wrapper.log/detail.log 等）；VM `/home/drq-b/projects/qin2pro/out/E-014/`、`out/e014-bid-1/2`（不入公库）。边界：未运行/未启动/未加载模块；`detail.log` 的 `.notes` 行不可引用（见 NOTES-014）。
+
+## 4k. E-015（2026-12-19，boot v1 header id 按 AOSP mkbootimg 公式重算；仅静态封装，未刷写/未重启）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-015.md` | 6,786 | `ad128302020a90e24cc23f223f5f56d269c00a2f142dc7128636f22432542317` | E-015 实验记录（公式核验 PASS 静态；bootloader 接受 UNKNOWN） |
+| `scripts/pack_bootimg_qin_full.py` | 6,386 | `fd8465c97be04c95da534e6d1387fd3ed4d9a9fc766f3724e183c2ff1c85f531` | E-015 更新：新增 boot_id_v1 并按 AOSP 公式重写 header id offset 576 |
+| `scripts/bootimg_id_check.py` | 1,898 | `8cd6cbd708ca0d19401ae5e0105d49683cb2be090220e3d148050e48d39c9405` | 独立验证 stored vs calculated boot v1 header id（mismatch 退出 1） |
+| `logs/E-015/SHA256SUMS` | 572 | `028221b4e8833c50aee018f23a95604153bb11f613a55ba2c65b8af6e92b1737` | logs/E-015/ 7 文件清单（pack/inspect/cmp/id-check/repro/README） |
+| `research/evidence/2026-12-19/e015_boot_id_check.txt` | 2,580 | `b387d956f7e124751b0c848c08c4a54f209180b17f5168b541d7f2a497d3281d` | 四参考镜像 match、E-012 mismatch、E-015 match 的完整输出 |
+| `research/evidence/2026-12-19/e015_pack.txt` | 2,156 | `fa5d03347a27174da6e0be9f7851e4a2de22826e29d6e25b7d19bc9358f05f95` | 打包输出（模板/新 header id、偏移、preserved、header diff） |
+| `research/evidence/2026-12-19/e015_inspect.txt` | 1,368 | `4129347d0dda3f28c5185c2411316237dd2b99deb1de00eb76bc4056401d62bc` | bootimg_inspect 解析 |
+| `research/evidence/2026-12-19/e015_cmp_e012_e015.txt` | 908 | `065777f1e4b033c7e18cc09575838eeef166b63ec6e8c051c2c74999f88e135c` | E-012 vs E-015 cmp：仅 1-based 577..596（20 B）不同 |
+
+- E-015 候选（私有，不入公库）：`C:/Users/drq-b/dsh/qin2pro-local/E-015/boot/boot-qin2pro-e015-e010kernel-unsigned.img` 36,700,160 B sha256 `6946c6ef1d80f814d95971fa5ccf8d8af46fe98096a4c6c6210218f12b1b857a`；模板 `boot-current-readonly.img` sha `e0a0a46c…`；kernel E-010 Image 17,304,800 B sha `a9e0c502…`；ramdisk sha `05a40aad…`、recovery_dtbo sha `67523e7b…` 保持；header id stored=calculated `641aa9fbe1ff76e9d64dff9516ad59b44bf32068000000000000000000000000`；header 相对模板 diff [8,9,576..595,1637]；无 AVB footer/AVB0；同输入重封 sha 一致（logs/E-015/pack-repro.txt）。
+- 边界：仅静态封装/公式核验；未刷写、未重启、未启动；E-012（sha `109eb4b1…`）为前身，唯一差异为 header id 重算；bootloader 接受性 UNKNOWN；恢复链与用户授权未确认（`handoff/P3-REQUEST.md`）。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
@@ -303,5 +331,5 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
 | aw87339 驱动源码 | PARTIAL（E-010 已重建构建） | 按 stock 251 反汇编重写主驱动、新增 receiver 实例与 SPRD board hook（E-010），构建 0 warning、符号齐全（C-044/C-045）；设备 5-0059/5-0058 sysfs 匹配（C-042）；`/vendor/firmware` 无 aw87339 文件；运行时/音频/I2C/固件加载 NOT_TESTED（H-020 静态确认；H-021 OPEN） |
 | focaltech V2_2 vs V3 判定 | RESOLVED（V3；静态/构建，E-008） | kallsyms V3-only 符号（fts_crc16_calc_host/fts_ft8006p_*）+ bringup vmlinux 符号一致；运行时 probe/IRQ/坐标未测（H-010/C-039） |
-| boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer；stock header id 6ac71db7… 算法未知）；E-012 以当前 boot 模板封装 P3 候选（sha `109eb4b1…`，去除嵌入 vbmeta/AVB footer，stock header id 保留）；需恢复链确认与用户授权实机验证（C-040/C-049） |
+| boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer）；E-015 已确认 stock header id 遵循 AOSP mkbootimg 公式并对 E-015 重算（`6946c6ef…`，E-012 `109eb4b1…` 为前身、仅 id 20 B 不同，去嵌入 vbmeta/AVB footer）；bootloader 接受性仍 UNKNOWN；需恢复链确认与用户授权实机验证（C-040/C-049/C-052） |
 | P3 最小启动/实机测试授权 | BLOCKED | 无写/重启/解锁授权；需用户明确授权与恢复链确认；当前无线 ADB 已持久化，E-008 未操作设备 |

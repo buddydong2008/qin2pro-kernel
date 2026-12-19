@@ -2,7 +2,10 @@
 """Pack a raw arm64 Image into a Qin 2 Pro boot v1 template preserving ramdisk and recovery_dtbo.
 
 Designed for P3 single-variable candidate images: the template's kernel payload is
-replaced, while ramdisk, recovery_dtbo and all other header fields are preserved.
+replaced, while ramdisk, recovery_dtbo and all other header fields are preserved
+except kernel_size, recovery_dtbo_offset when needed, and the AOSP boot v1 header
+id (SHA1 over kernel/ramdisk/second/recovery_dtbo each followed by little-endian
+uint32 length, zero-padded to 32 bytes, as in Android 9 mkbootimg).
 The output is partition-sized; bytes after end_off are zeroed, which removes any
 embedded AVB vbmeta block and the AVB footer from the template (unsigned artifact).
 No device flashing is performed.
@@ -22,6 +25,8 @@ OFF_HEADER_VERSION = 40
 OFF_RECOVERY_DTBO_SIZE = 1632
 OFF_RECOVERY_DTBO_OFFSET = 1636
 OFF_HEADER_SIZE = 1644
+OFF_ID = 576
+ID_LEN = 32
 
 
 def sha256(data: bytes) -> str:
@@ -30,6 +35,14 @@ def sha256(data: bytes) -> str:
 
 def align_up(n: int, a: int = PAGE) -> int:
     return (n + a - 1) // a * a
+
+
+def boot_id_v1(kernel: bytes, ramdisk: bytes, second: bytes, recovery_dtbo: bytes) -> bytes:
+    h = hashlib.sha1()
+    for part in (kernel, ramdisk, second, recovery_dtbo):
+        h.update(part)
+        h.update(struct.pack('<I', len(part)))
+    return h.digest().ljust(ID_LEN, b'\0')
 
 
 def main() -> int:
@@ -80,6 +93,8 @@ def main() -> int:
         struct.pack_into('<Q', header, OFF_RECOVERY_DTBO_OFFSET, new_dtbo_off)
     out = bytearray(len(tpl))  # zero-filled; strips old vbmeta/footer after new_end
     out[:hdr_size] = header
+    new_id = boot_id_v1(kernel, ramdisk, second, dtbo)
+    out[OFF_ID:OFF_ID + ID_LEN] = new_id
     out[PAGE:PAGE + len(kernel)] = kernel
     if ramdisk:
         out[new_ramdisk_off:new_ramdisk_off + len(ramdisk)] = ramdisk
@@ -101,12 +116,15 @@ def main() -> int:
     print('ramdisk_sha256:', sha256(ramdisk), 'ramdisk_preserved:', ok_ramdisk)
     print('recovery_dtbo_sha256:', sha256(dtbo), 'recovery_dtbo_preserved:', ok_dtbo)
     print('out_size:', len(out), 'out_sha256:', sha256(out))
+    print('template_id:', tpl[OFF_ID:OFF_ID + ID_LEN].hex())
+    print('new_header_id:', new_id.hex())
     print('avb_magic_after_end:', b'AVBf' in post or b'AVB0' in post)
     print('avb_footer_present:', out[-64:-60] == b'AVBf')
     diffs = [i for i in range(hdr_size) if out[i] != tpl[i]]
     expected = set(range(OFF_KERNEL_SIZE, OFF_KERNEL_SIZE + 4))
     if rdsize:
         expected |= set(range(OFF_RECOVERY_DTBO_OFFSET, OFF_RECOVERY_DTBO_OFFSET + 8))
+    expected |= set(range(OFF_ID, OFF_ID + ID_LEN))
     print('header_diff_offsets:', diffs)
     print('header_other_fields_identical:', set(diffs) <= expected)
     return 0

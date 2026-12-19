@@ -1,0 +1,29 @@
+E-014 — 跨 O 目录 vmlinux/模块差异根因（详细比较）
+数据来源：VM los-b1 于 2026-12-19T12:54:12Z 的详细探测（logs/E-014/detail.log）与本地/远端检查（logs/E-014/inspect-sanitized.log）；两目录 out/e014-bid-1 与 out/e014-bid-2 均为 E-014 构建（LDFLAGS_BUILD_ID=）。
+
+文件大小：
+  Image 17,304,800 B（两目录相同）；vmlinux 191,815,040 B；leds-sprd-bltc-rgb.ko 266,112 B；sprd_vibrator.ko 234,176 B；Image.gz 6,998,063 B。
+readelf -n vmlinux：Build ID 行数 = 0（两目录均 0）。
+
+分节哈希对照（detail.log 第 17–24 与 56–63 行）：
+  .text    9,715,832 B  c67e3e6ed5b076a0432caa7dfdafc7417a304e56018736fee3d0b36b750f13ff  两版相同
+  .rodata  2,657,821 B  1266e75b935662e5d02416880c2a5dec3de46877611a0ded5ee4a56fe8d23888  两版相同
+  .data    1,043,656 B  2b126c4080092d839658453d0bd59505715d14c5ec6c5d7a415a729c26aa2f90  两版相同
+  .init.text 357,948 B  8bbb794ca7406e700de7e4cd4ffb2404ae48e9c2f9d911f5808db615f023849e  两版相同
+  .comment    39 B      c7f4ab25fab7da3f6d4f58239add20d6efa30acd7033a33a0d751451b9d51561  两版相同
+  .debug_info 132,193,128 B  build1 dc5d59d2783c838897b2545c2ecc0d25fbe56026988d5bd90d08f88e58f02b1c vs build2 0f3941d288c2a7d37f71a467d5ffc49ff1ecb2c9e794cebe2650e8d97388866b  不同
+  .debug_str 3,207,212 B  build1 9c9f48ed2c0163dd274190e5ead37a69c45057ed2d7fa28ab8cf3fbb722d2bd3 vs build2 643b1b7bdc578e2093879756282e3cbdd5c8a6cc6ee4ff2a3c78a95f74348c97  不同
+  （模块 .text/.rodata/.data/.modinfo/.comment 两版相同；.debug_str 不同：leds build1 b4144e23… vs build2 71e97b1b…；vibrator build1 7f639ff1… vs build2 2ef0c62d…。）
+
+strip-debug 后（aarch64-linux-gnu-objcopy --strip-debug；VSTRIP/MSTRIP RC=0）：
+  vmlinux 两版同为 6282ccb2b7b7ab7fedeaa7081954f36d8494e7bed7baae0d483212080c43193e；
+  leds-sprd-bltc-rgb.ko 两版同为 629242594b37f5e0c85099921e58684984d14a8b16548a7a8172e0f650a76516；
+  sprd_vibrator.ko 两版同为 e1b951bedd3b2391d9dbfbef0d91f875d45f75f1259444c22f1445b19848215e。
+即非调试内容在 strip-debug 后完全一致。
+
+路径字符串与字节差异（inspect-sanitized.log）：
+  vmlinux 中构建目录字串（/home/drq-b/projects/qin2pro/out/e014-bid-N）各出现 19 次；模块各出现 1 次（位于 .debug_str）。
+  cmp 字节差异数：vmlinux 177,497；leds-sprd-bltc-rgb.ko 2；与调试信息差一致。
+
+重要证据更正：detail.log 第 21/60 行标为 .notes 的 size/hash（357,948 / 8bbb794c…）实际是前一个 .init.text 的 objdump 失败残留临时文件，不是可靠的 .notes 分节；不得引用该行证明 .notes。有效结论依据：readelf -n Build ID=0、两版 .text/.rodata/.data/.init.text/.comment 分节相同、strip-debug 后全同、路径字符串计数与 cmp 字节数。objcopy 失败原因未进一步调查。
+边界：只证明 LDFLAGS_BUILD_ID= 消除 Image 跨 O 差异；vmlinux/模块需 strip-debug 或固定路径才逐字节一致；未验证运行时。

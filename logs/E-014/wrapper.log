@@ -1,0 +1,64 @@
+[project-build] project=qin2pro src=/home/drq-b/projects/qin2pro/src out=/home/drq-b/projects/qin2pro/out lock=shared
+[prewarm] los-b1 (us-central1-a) status=RUNNING ip=34.30.92.160
+[prewarm] SSH ready: los-b1 (34.30.92.160)
+[prewarm] hold active until 1797698431 (240 min)
+[prewarm] PREWARM_SKIP_AOSP=1: /mnt/b AOSP restore/repo-sync markers not required
+[prewarm] waiting for los-b1 restore/repo-sync/build environment...
+[prewarm] los-b1 environment ready (aosp_wait=skipped dirs=1 cc=/usr/bin/aarch64-linux-gnu-gcc make=/usr/bin/make)
+[prewarm] running compile command (hold_owned=1 until=1797698431)...
+HOST=los-b1 DATE=2026-12-19T12:40:45Z
+GCC=real-aarch64-linux-android-gcc (GCC) 4.9.x 20150123 (prerelease)
+MAKE=GNU Make 4.3
+=== BUILD 1 ===
+RC 1: defconfig=0 olddefconfig=0 build=0 gzip=0
+WARN 1: 0 ERROR 1: 0
+46e4ddbde788b086481ffcc698b6acf3b74f8422a1364cd6d702ce7622982920  arch/arm64/boot/Image
+4e26d862250bf350ea7c1f5f33c5074c051a632591def0c82ee67bf720d65be8  vmlinux
+858505b6e766cc287ba643de67ba7b94b79e750653bf6cbb508c6df15bade83b  ./drivers/leds/leds-sprd-bltc-rgb.ko
+62b3e097ad5bc6e34e8b1692a8c1d0b6573e60a1afce3f1f55064f68ee330fa4  ./drivers/soc/sprd/sprd_vibrator.ko
+4dd463a0c53fdc029997da179b5d16c8bbb53f51563931d48009919552d36b54  /home/drq-b/projects/qin2pro/out/E-014/Image-1.gz
+NOTES 1: 0 BuildID lines
+FLAGFILES 1: 7
+source/Makefile
+source/arch/arc/Makefile
+source/arch/arm/vdso/Makefile
+source/arch/xtensa/boot/boot-elf/Makefile
+source/arch/x86/entry/vdso/Makefile
+source/arch/mips/vdso/Makefile
+source/tools/perf/Documentation/perf-inject.txt
+=== BUILD 2 ===
+RC 2: defconfig=0 olddefconfig=0 build=0 gzip=0
+WARN 2: 0 ERROR 2: 0
+46e4ddbde788b086481ffcc698b6acf3b74f8422a1364cd6d702ce7622982920  arch/arm64/boot/Image
+6c2a2f2d7e1570e2c00bea831ad9cc89f72bd005e55735379ef2aca321708875  vmlinux
+13ce2855c894a92ed13bcfbbea5fa9106cd89256e49505c6f7f5562dbc8e1711  ./drivers/leds/leds-sprd-bltc-rgb.ko
+64d3fe2c6794853afa98bdb5ae580ede65525e2bd1f048814c15face0eaf7b87  ./drivers/soc/sprd/sprd_vibrator.ko
+4dd463a0c53fdc029997da179b5d16c8bbb53f51563931d48009919552d36b54  /home/drq-b/projects/qin2pro/out/E-014/Image-2.gz
+NOTES 2: 0 BuildID lines
+FLAGFILES 2: 7
+source/Makefile
+source/arch/arc/Makefile
+source/arch/arm/vdso/Makefile
+source/arch/xtensa/boot/boot-elf/Makefile
+source/arch/x86/entry/vdso/Makefile
+source/arch/mips/vdso/Makefile
+source/tools/perf/Documentation/perf-inject.txt
+=== CROSS-O COMPARE ===
+IMAGE_CMP_RC=0
+VMLINUX_CMP_RC=1
+IMAGEGZ_CMP_RC=0
+KEY_SHA_DIFF:
+2c2
+< 4e26d862250bf350ea7c1f5f33c5074c051a632591def0c82ee67bf720d65be8  vmlinux
+---
+> 6c2a2f2d7e1570e2c00bea831ad9cc89f72bd005e55735379ef2aca321708875  vmlinux
+MODULE_SHA_DIFF:
+1,2c1,2
+< 858505b6e766cc287ba643de67ba7b94b79e750653bf6cbb508c6df15bade83b  ./drivers/leds/leds-sprd-bltc-rgb.ko
+< 62b3e097ad5bc6e34e8b1692a8c1d0b6573e60a1afce3f1f55064f68ee330fa4  ./drivers/soc/sprd/sprd_vibrator.ko
+---
+> 13ce2855c894a92ed13bcfbbea5fa9106cd89256e49505c6f7f5562dbc8e1711  ./drivers/leds/leds-sprd-bltc-rgb.ko
+> 64d3fe2c6794853afa98bdb5ae580ede65525e2bd1f048814c15face0eaf7b87  ./drivers/soc/sprd/sprd_vibrator.ko
+DONE_E014
+[prewarm] restored previous hold-until=1797696271
+[prewarm] compile command finished rc=0

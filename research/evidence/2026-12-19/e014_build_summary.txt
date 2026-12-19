@@ -1,0 +1,31 @@
+E-014 — 跨 O 目录 build-id 单变量实验（构建摘要）
+日期：2026-12-19；仓库基线 HEAD：7eaf45e（E-013 收尾）；实验前未提交源码改动。
+问题：E-013 观察到跨 O 目录的 Image 仅 20 B GNU build-id note 不同；检验 make 命令行 LDFLAGS_BUILD_ID= 是否消除该差异。
+唯一变量：在 E-013 clean-e013 源树、qin2pro_aw87339_defconfig、GCC 4.9 工具链、固定 KBUILD_BUILD_* 环境与 gzip -n -9 不变的前提下，向 make 命令行传入 LDFLAGS_BUILD_ID=；两个全新 O 目录 out/e014-bid-1 与 out/e014-bid-2。
+
+执行环境：VM los-b1（johnsmith gcloud/los-b1，project qin2pro，经 cloud-idle/project-build.sh）；HOST=los-b1；DATE=2026-12-19T12:40:45Z；
+GCC=real-aarch64-linux-android-gcc (GCC) 4.9.x 20150123 (prerelease)；MAKE=GNU Make 4.3。
+源：/home/drq-b/projects/qin2pro/clean-e013；脚本：logs/E-014/e014_build_remote.sh。
+每目录命令：make -C $SRC O=$O LDFLAGS_BUILD_ID= qin2pro_aw87339_defconfig；make ... LDFLAGS_BUILD_ID= olddefconfig；
+  make ... LDFLAGS_BUILD_ID= LOCALVERSION= -j8 Image modules；gzip -n -9 -c $O/arch/arm64/boot/Image > Image-N.gz。
+
+两目录结果（wrapper.log）：
+BUILD 1：defconfig=0 olddefconfig=0 build=0 gzip=0；WARN=0 ERROR=0；
+  Image 17,304,800 B sha256 46e4ddbde788b086481ffcc698b6acf3b74f8422a1364cd6d702ce7622982920；
+  Image.gz 6,998,063 B sha256 4dd463a0c53fdc029997da179b5d16c8bbb53f51563931d48009919552d36b54；
+  vmlinux sha256 4e26d862250bf350ea7c1f5f33c5074c051a632591def0c82ee67bf720d65be8；
+  leds-sprd-bltc-rgb.ko sha256 858505b6e766cc287ba643de67ba7b94b79e750653bf6cbb508c6df15bade83b；
+  sprd_vibrator.ko sha256 62b3e097ad5bc6e34e8b1692a8c1d0b6573e60a1afce3f1f55064f68ee330fa4；
+  readelf -n vmlinux Build ID 行数=0。
+BUILD 2：defconfig=0 olddefconfig=0 build=0 gzip=0；WARN=0 ERROR=0；
+  Image 17,304,800 B sha256 46e4ddbde788b086481ffcc698b6acf3b74f8422a1364cd6d702ce7622982920；
+  Image.gz 6,998,063 B sha256 4dd463a0c53fdc029997da179b5d16c8bbb53f51563931d48009919552d36b54；
+  vmlinux sha256 6c2a2f2d7e1570e2c00bea831ad9cc89f72bd005e55735379ef2aca321708875；
+  leds-sprd-bltc-rgb.ko sha256 13ce2855c894a92ed13bcfbbea5fa9106cd89256e49505c6f7f5562dbc8e1711；
+  sprd_vibrator.ko sha256 64d3fe2c6794853afa98bdb5ae580ede65525e2bd1f048814c15face0eaf7b87；
+  readelf -n vmlinux Build ID 行数=0。
+
+跨 O 比较（cmp）：IMAGE_CMP_RC=0；IMAGEGZ_CMP_RC=0；VMLINUX_CMP_RC=1。
+结论：LDFLAGS_BUILD_ID= 下，跨 O 目录 Image 与 Image.gz 逐字节一致，readelf -n vmlinux 无 Build ID；vmlinux/模块仍因调试信息中的 O 路径不同而哈希不同（详见 e014_detailed_compare.txt）。
+边界：仅构建/静态；未加载模块、未启动、未在实机运行；不声称运行时行为或签名的任何变化。
+完整原始输出：logs/E-014/wrapper.log（prewarm 行省略于此摘要）、logs/E-014/inspect-sanitized.log。
