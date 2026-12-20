@@ -69,3 +69,9 @@
 - `over-current change` 计数已从开机初段的 265 增至 1215；最后一次计数时间 `42085.952538`，随后 `42104–42112 s` 端口 `1-1-port2` 反复 `Cannot enable. Maybe the USB cable is bad?` / `attempt power cycle` / `unable to enumerate USB device`。本次启动至复查时未在 dmesg 找到新的 `Host System Error` / `HC died` / `Abort failed` 行。
 - Qin USB 仍不在线；`adb devices -l` 仅见 Redmi 无线 `10.144.144.11:5555`。
 - 结论：hub 自身的枚举/驱动路径在线，但下游端口供电/过流问题持续存在，hub 下游不可视为正常工作；具体坏件仍未隔离。证据：`research/evidence/2026-12-20/e020_usb_hub_status_1150utc.txt`。
+
+## 单 Redmi 复查（2026-12-20 12:13:57–12:15:16 UTC，只读）
+- 用户单独插入 Redmi 9T。12:13:57 UTC 首次查询：Hub 下游 Port002 已枚举 `Dev 068`（`18d1:4ee7`，`usbfs`，480M）；但 dmesg `43635–43640 s` 显示端口2插入时多次 `Cannot enable` / `attempt power cycle` / `unable to enumerate USB device`，到 `43644.242` 才成功枚举为 high-speed device 68。
+- `over-current change` 当前可检索计数 573（低于 11:50 的 1215；最后过流时间戳仍为 42085.952538，旧行被 dmesg 环形缓冲区覆盖，不是故障改善）。本次开机未出现新的 `Host System Error` / `HC died` / `Abort failed`。
+- 12:15:16 UTC 复查：`lsusb -t` 仍为同一 `Dev 068`，dmesg 未新增，Redmi USB ADB online（`usb:1-1.2`）；Qin 无线 `192.168.1.147:5555` 也 online。
+- 结论：单 Redmi 条件下最终枚举成功并在约 79 s 复查窗口内保持稳定、无新过流；但插入初期多次失败，仍需更长观察，不能据此判定 Hub 整体健康。下一步应做 Qin-only 对照（及换线/电源隔离）。证据：`research/evidence/2026-12-20/e020_single_redmi_status_1215utc.txt`。

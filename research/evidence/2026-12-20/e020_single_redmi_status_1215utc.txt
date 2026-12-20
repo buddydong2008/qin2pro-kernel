@@ -1,0 +1,48 @@
+E-020 follow-up: Pi USB with only Redmi 9T connected
+Time window: 2026-12-20 12:13:57 UTC - 12:15:16 UTC (read-only SSH to Pi)
+
+2026-12-20 12:13:57 UTC: uptime 12:08
+lsusb -t:
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 480M
+    |__ Port 001: Dev 002, If 0, Class=Hub, Driver=hub/4p, 480M
+        |__ Port 002: Dev 068, If 0, Class=Vendor Specific Class, Driver=usbfs, 480M
+/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/4p, 5000M
+
+lsusb:
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 2109:3431 VIA Labs, Inc. Hub
+Bus 001 Device 068: ID 18d1:4ee7 Google Inc. Nexus/Pixel Device (charging + debug)
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+dmesg | grep -c 'over-current change': 573
+(Prior count was 1215 at 11:50 UTC; count is lower because the dmesg ring buffer overwrote older lines. Last over-current timestamp is still 42085.952538, unchanged.)
+
+Recent dmesg lines:
+[43635.270832] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[43635.271284] usb 1-1-port2: unable to enumerate USB device
+[43637.250915] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[43638.082913] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[43638.083390] usb 1-1-port2: attempt power cycle
+[43639.222975] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[43640.054935] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[43640.055417] usb 1-1-port2: unable to enumerate USB device
+[43644.242496] usb 1-1.2: new high-speed USB device number 68 using xhci_hcd
+[43644.332791] usb 1-1.2: New USB device found, idVendor=18d1, idProduct=4ee7, bcdDevice= 4.19
+[43644.332805] usb 1-1.2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[43644.332811] usb 1-1.2: Product: Redmi 9T
+[43644.332817] usb 1-1.2: Manufacturer: Xiaomi
+[43644.332821] usb 1-1.2: SerialNumber: <REDACTED>
+
+adb devices -l (serial redacted for the USB entry):
+<redacted> device usb:1-1.2 product:lineage_chime model:M2010J19SG device:lime transport_id:295
+<redmi-wifi-ip>:5555 device product:lineage_chime model:M2010J19SG device:lime transport_id:2
+192.168.1.147:5555 device product:treble_arm64_bvN model:Phh_Treble_vanilla device:phhgsi_arm64_ab transport_id:294
+
+No Host System Error / HC died / Abort failed lines in this boot at check time.
+
+2026-12-20 12:15:16 UTC recheck:
+- lsusb -t still shows Bus 001 Port 002 Dev 068 (18d1:4ee7, usbfs, 480M) under VIA Labs Hub.
+- `dmesg | grep -c 'over-current change'` still 573; last dmesg lines unchanged (still ending at 43644.332821).
+- adb still lists Redmi USB (usb:1-1.2) plus Redmi and Qin wireless entries.
+
+Observation: With only Redmi connected, the device eventually enumerated at 43644 s after multiple port-2 Cannot enable/power cycle/unable-to-enumerate attempts (43635-43640 s). It stayed on Dev 068 across the ~79 s check window with no new over-current lines. This supports the cable/device/power hypothesis being load-dependent, but does not prove the hub is healthy; a longer soak and a Qin-only test remain necessary.

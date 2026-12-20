@@ -127,7 +127,8 @@
 - 恢复：2026-12-20 00:05:49 UTC 重启 Pi（用户 m05323 同意）；14 s 后 SSH 恢复，VL805 xHCI/内部 VIA hub 重新上线；Qin 早期短暂出现 fastboot 与 Gadget Serial 后断开。88.678511 s 起 8 个端口反复 `over-current change`，截至 00:10:10 UTC 共 265 行，Qin/Redmi 多次断开重枚举；00:10:10 UTC Qin 无线 ADB `192.168.1.147:5555` 恢复。
 - 机制结论：HSE 是控制器级故障；`usbfs -19` 是结果不是原因；重启可恢复。over-current 日志支持 USB 供电/过流，但单台/线缆/PSU/内部 hub/VL805 退化未做替换隔离，具体部件 UNKNOWN。`vcgencmd get_throttled=0x0` 不覆盖 VBUS 端口过流。未改 `/boot/firmware/config.txt`、未改线缆/拓扑、未写/刷写/重启 Qin。
 - 刷写前门禁：在 Pi 上检查 `dmesg | grep -c 'over-current change'` 与 `lsusb -t`；出现过流或反复断开时停止刷写。无线 ADB 可用 `adb -s 192.168.1.147:5555` 继续只读采集。
-- 11:50:55 UTC 只读复查（`research/evidence/2026-12-20/e020_usb_hub_status_1150utc.txt`）：Pi uptime 11:45；VIA Labs 4 端口 hub 仍枚举为 Bus001 Port001 Dev002，但无下游设备；over-current 计数 1215，最后约 42085.95 s，port2 于 42104–42112 s 反复 unable to enumerate；本次启动未见新的 HSE/HC died 行；Qin USB 不在线，adb 仅见 Redmi 无线。hub 自身枚举正常、下游端口气/供电异常。
+- 11:50:55 UTC 只读复查（`research/evidence/2026-12-20/e020_usb_hub_status_1150utc.txt`）：Pi uptime 11:45；VIA Labs 4 端口 hub 仍枚举为 Bus001 Port001 Dev002，但无下游设备；over-current 计数 1215，最后约 42085.95 s，port2 于 42104–42112 s 反复 unable to enumerate；本次启动未见新的 HSE/HC died 行；Qin USB 不在线，adb 仅见 Redmi 无线。hub 自身枚举正常、下游端口供电/过流异常。
+- 12:13:57–12:15:16 UTC 单 Redmi 复查（`research/evidence/2026-12-20/e020_single_redmi_status_1215utc.txt`）：仅连接 Redmi 时，端口2在 43635–43640 s 仍多次 Cannot enable/power cycle/unable enumerate，43644.242 s 最终枚举为 Bus001 Port002 Dev068（18d1:4ee7，usbfs，480M）；约 79 s 后复查仍为同一 Dev068、dmesg 无新增；11:50 之后未出现新的 over-current 时间戳（当前可检索计数 573 为环缓覆盖旧行）；Redmi USB ADB online，Qin 无线 ADB 仍 online。单 Redmi 可达枚举成功但插入初期不稳，需更长观察与 Qin-only 对照。
 
 ## 2. 请审计方重点核对
 1. **基线判定**：以 E-003 证据把 Hadenix 4.4.147 固定为工作基线（P1 条件性通过）是否成立？是否有更接近 Qin 原厂的公开 4.4.147 树（DuoQin/Unisoc/ODM）被遗漏？
