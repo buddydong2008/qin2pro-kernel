@@ -1,0 +1,460 @@
+stp	x29, x30, [sp,#-144]!
+mov	x29, sp
+stp	x27, x28, [sp,#80]
+stp	x19, x20, [sp,#16]
+stp	x21, x22, [sp,#32]
+stp	x23, x24, [sp,#48]
+stp	x25, x26, [sp,#64]
+mov	x28, x1
+cbz	x1, ffffff800861a0c8 <fts_ts_interrupt+0x6d8>
+ldr	x1, [x1,#16]
+mov	x0, x28
+ldr	x21, [x28,#432]
+ldr	x19, [x28,#440]
+ldr	w20, [x1,#76]
+ldr	x22, [x28]
+bl	ffffff800861f6fc <fts_gesture_readdata>
+cbz	w0, ffffff800861a0b8 <fts_ts_interrupt+0x6c8>
+ldrsw	x2, [x28,#448]
+mov	w1, #0xff                  	// #255
+str	wzr, [x28,#464]
+mov	x0, x19
+str	wzr, [x28,#460]
+bl	ffffff80083e3580 <__memset>
+strb	wzr, [x19]
+mov	x1, x19
+mov	w2, #0x1                   	// #1
+ldr	x0, [x28]
+mov	x3, x19
+ldr	w4, [x28,#448]
+bl	ffffff800861ffd0 <fts_i2c_read>
+tbnz	w0, #31, ffffff800861a0d8 <fts_ts_interrupt+0x6e8>
+ldrb	w1, [x19,#2]
+and	w1, w1, #0xf
+str	w1, [x28,#464]
+cmp	w1, #0xf
+b.ne	ffffff8008619a88 <fts_ts_interrupt+0x98>
+ldrb	w0, [x28,#24]
+cbnz	w0, ffffff8008619e90 <fts_ts_interrupt+0x4a0>
+cmp	w20, w1
+b.lt	ffffff800861a0ec <fts_ts_interrupt+0x6fc>
+cbz	w20, ffffff8008619b88 <fts_ts_interrupt+0x198>
+ldrb	w1, [x19,#5]
+add	x9, x19, #0x5
+lsr	w1, w1, #4
+cmp	w1, #0x9
+b.hi	ffffff8008619b88 <fts_ts_interrupt+0x198>
+cmp	w20, w1
+b.le	ffffff8008619b78 <fts_ts_interrupt+0x188>
+lsl	w10, w20, #3
+mov	x2, x21
+sub	w10, w10, w20, lsl #1
+mov	w0, #0x6                   	// #6
+sub	w1, w0, #0x3
+ldr	w3, [x28,#460]
+sub	w8, w0, #0x2
+add	w6, w0, #0x2
+sxtw	x1, w1
+add	w3, w3, #0x1
+str	w3, [x28,#460]
+add	w4, w0, #0x1
+add	w3, w0, #0x5
+cmp	w0, w10
+ldrb	w7, [x19,x1]
+add	x2, x2, #0x18
+ldrb	w8, [x19,w8,sxtw]
+sxtw	x3, w3
+ubfiz	w7, w7, #8, #4
+add	w7, w7, w8
+stur	w7, [x2,#-24]
+ldrb	w7, [x9]
+ldrb	w8, [x19,w0,sxtw]
+add	w0, w0, #0x6
+ubfiz	w7, w7, #8, #4
+add	w7, w7, w8
+stur	w7, [x2,#-20]
+ldrb	w1, [x19,x1]
+lsr	w1, w1, #6
+stur	w1, [x2,#-12]
+ldrb	w7, [x9]
+add	x9, x19, x3
+lsr	w7, w7, #4
+stur	w7, [x2,#-8]
+ldrb	w6, [x19,w6,sxtw]
+lsr	w6, w6, #4
+stur	w6, [x2,#-4]
+ldrb	w4, [x19,w4,sxtw]
+stur	w4, [x2,#-16]
+tbnz	w1, #0, ffffff8008619b58 <fts_ts_interrupt+0x168>
+ldr	w1, [x28,#464]
+cbz	w1, ffffff8008619fb8 <fts_ts_interrupt+0x5c8>
+b.eq	ffffff8008619b88 <fts_ts_interrupt+0x198>
+ldrb	w3, [x19,x3]
+lsr	w3, w3, #4
+cmp	w3, #0x9
+mov	w1, w3
+b.hi	ffffff8008619b88 <fts_ts_interrupt+0x198>
+cmp	w20, w3
+b.gt	ffffff8008619ac0 <fts_ts_interrupt+0xd0>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x7e0
+bl	ffffff8008188b34 <printk>
+b	ffffff8008619dc8 <fts_ts_interrupt+0x3d8>
+ldr	w0, [x28,#460]
+cbz	w0, ffffff800861a06c <fts_ts_interrupt+0x67c>
+add	x0, x28, #0x180
+str	x0, [x29,#136]
+bl	ffffff80089c0334 <mutex_lock>
+ldr	x23, [x28,#432]
+ldr	w0, [x28,#460]
+ldr	x2, [x28,#16]
+cmp	w0, wzr
+ldr	w22, [x2,#76]
+ldr	w24, [x2,#40]
+b.le	ffffff8008619fc8 <fts_ts_interrupt+0x5d8>
+adrp	x20, ffffff80091b8000 <usb_minors+0x1d8>
+adrp	x27, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x20, x20, #0xf90
+adrp	x26, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+adrp	x25, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x20, x20, #0x8
+add	x0, x25, #0x8e8
+mov	w6, #0x0                   	// #0
+mov	w21, #0x0                   	// #0
+mov	w19, #0x0                   	// #0
+add	x27, x27, #0x958
+add	x26, x26, #0x928
+str	x0, [x29,#128]
+b	ffffff8008619d00 <fts_ts_interrupt+0x310>
+sxtw	x0, w19
+lsl	x1, x0, #5
+sub	x0, x1, x0, lsl #3
+add	x25, x23, x0
+ldr	w1, [x25,#4]
+cmp	w24, w1
+b.eq	ffffff8008619de8 <fts_ts_interrupt+0x3f8>
+ldr	w0, [x25]
+ldrh	w1, [x2,#80]
+cmp	w0, w1
+b.lt	ffffff8008619c38 <fts_ts_interrupt+0x248>
+ldrh	w1, [x2,#82]
+cmp	w0, w1
+b.gt	ffffff8008619c38 <fts_ts_interrupt+0x248>
+ldrh	w0, [x2,#84]
+ldr	w1, [x25,#4]
+cmp	w1, w0
+b.ge	ffffff8008619c44 <fts_ts_interrupt+0x254>
+ldr	w0, [x25,#12]
+tst	w0, #0xfffffffd
+b.eq	ffffff800861a07c <fts_ts_interrupt+0x68c>
+ldr	w3, [x25,#16]
+cmp	w22, w3
+b.ls	ffffff8008619d78 <fts_ts_interrupt+0x388>
+ldr	x0, [x28,#8]
+mov	w1, #0x3                   	// #3
+mov	w2, #0x2f                  	// #47
+bl	ffffff80086096cc <input_event>
+ldr	w0, [x25,#12]
+mov	w1, #0x0                   	// #0
+tst	w0, #0xfffffffd
+ldr	x0, [x28,#8]
+b.ne	ffffff8008619d1c <fts_ts_interrupt+0x32c>
+mov	w2, #0x1                   	// #1
+bl	ffffff800860b61c <input_mt_report_slot_state>
+ldr	w3, [x25,#20]
+cmp	w3, wzr
+b.le	ffffff8008619d6c <fts_ts_interrupt+0x37c>
+ldr	x0, [x28,#8]
+mov	w1, #0x3                   	// #3
+mov	w2, #0x30                  	// #48
+bl	ffffff80086096cc <input_event>
+ldr	x0, [x28,#8]
+mov	w1, #0x3                   	// #3
+ldr	w3, [x25]
+mov	w2, #0x35                  	// #53
+bl	ffffff80086096cc <input_event>
+ldr	x0, [x28,#8]
+mov	w1, #0x3                   	// #3
+ldr	w3, [x25,#4]
+mov	w2, #0x36                  	// #54
+bl	ffffff80086096cc <input_event>
+ldr	w0, [x25,#16]
+mov	x7, #0x1                   	// #1
+ldr	w1, [x28,#452]
+mov	w6, w7
+lsl	x0, x7, x0
+orr	w1, w1, w0
+str	w1, [x28,#452]
+orr	w21, w21, w0
+ldrb	w0, [x20]
+cbz	w0, ffffff800861a0fc <fts_ts_interrupt+0x70c>
+ldr	w0, [x28,#460]
+add	w19, w19, #0x1
+add	x20, x20, #0x1
+cmp	w19, w0
+b.ge	ffffff8008619d78 <fts_ts_interrupt+0x388>
+ldr	x2, [x28,#16]
+ldrb	w0, [x2,#16]
+cbnz	w0, ffffff8008619bf0 <fts_ts_interrupt+0x200>
+sxtw	x0, w19
+lsl	x1, x0, #5
+sub	x0, x1, x0, lsl #3
+add	x25, x23, x0
+b	ffffff8008619c0c <fts_ts_interrupt+0x21c>
+mov	w2, #0x0                   	// #0
+bl	ffffff800860b61c <input_mt_report_slot_state>
+ldr	w3, [x25,#16]
+mov	x6, #0x1                   	// #1
+ldr	w0, [x28,#452]
+lsl	x2, x6, x3
+bic	w2, w0, w2
+str	w2, [x28,#452]
+ldrb	w0, [x20]
+cmp	w0, #0x1
+b.ne	ffffff8008619ce8 <fts_ts_interrupt+0x2f8>
+ldr	w2, [x25]
+mov	x0, x27
+ldr	w3, [x25,#4]
+strb	wzr, [x20]
+str	x6, [x29,#120]
+ldr	w1, [x25,#16]
+bl	ffffff8008188b34 <printk>
+ldr	x6, [x29,#120]
+b	ffffff8008619ce8 <fts_ts_interrupt+0x2f8>
+mov	w3, #0x9                   	// #9
+str	w3, [x25,#20]
+b	ffffff8008619c88 <fts_ts_interrupt+0x298>
+ldr	w0, [x28,#452]
+cmp	w0, w21
+b.ne	ffffff800861a038 <fts_ts_interrupt+0x648>
+str	w21, [x28,#452]
+cbz	w6, ffffff8008619dac <fts_ts_interrupt+0x3bc>
+cbz	w21, ffffff800861a048 <fts_ts_interrupt+0x658>
+ldr	w0, [x28,#464]
+cbz	w0, ffffff800861a048 <fts_ts_interrupt+0x658>
+mov	w1, #0x1                   	// #1
+ldr	x0, [x28,#8]
+mov	w2, #0x14a                 	// #330
+mov	w3, w1
+bl	ffffff80086096cc <input_event>
+ldr	x0, [x28,#8]
+mov	w1, #0x0                   	// #0
+mov	w2, #0x0                   	// #0
+mov	w3, #0x0                   	// #0
+bl	ffffff80086096cc <input_event>
+ldr	x0, [x29,#136]
+bl	ffffff80089c0114 <mutex_unlock>
+ldp	x19, x20, [sp,#16]
+ldp	x21, x22, [sp,#32]
+ldp	x23, x24, [sp,#48]
+ldp	x25, x26, [sp,#64]
+ldp	x27, x28, [sp,#80]
+mov	w0, #0x1                   	// #1
+ldp	x29, x30, [sp],#144
+ret
+ldr	x1, [x28,#432]
+ldr	w3, [x2,#20]
+add	x7, x1, x0
+ldr	w4, [x1,x0]
+ldr	w25, [x7,#4]
+ldr	w1, [x7,#16]
+ldr	w9, [x7,#12]
+cbz	w3, ffffff8008619e70 <fts_ts_interrupt+0x480>
+ldr	w0, [x2,#44]
+sub	w7, w0, #0x32
+cmp	w7, w4
+b.cc	ffffff8008619f60 <fts_ts_interrupt+0x570>
+cmp	w3, #0x1
+b.ls	ffffff8008619e70 <fts_ts_interrupt+0x480>
+ldr	w0, [x2,#48]
+sub	w7, w0, #0x32
+cmp	w7, w4
+b.cc	ffffff8008619f74 <fts_ts_interrupt+0x584>
+cmp	w3, #0x2
+b.eq	ffffff8008619e70 <fts_ts_interrupt+0x480>
+ldr	w0, [x2,#52]
+sub	w7, w0, #0x32
+cmp	w7, w4
+b.cc	ffffff8008619ef0 <fts_ts_interrupt+0x500>
+cmp	w3, #0x3
+b.eq	ffffff8008619e70 <fts_ts_interrupt+0x480>
+ldr	w0, [x2,#56]
+sub	w3, w0, #0x32
+cmp	w3, w4
+b.cs	ffffff8008619e70 <fts_ts_interrupt+0x480>
+add	w0, w0, #0x32
+mov	w7, #0x3                   	// #3
+cmp	w0, w4
+b.hi	ffffff8008619f00 <fts_ts_interrupt+0x510>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+mov	w2, w4
+add	x0, x0, #0x8b0
+mov	w3, w25
+str	x6, [x29,#120]
+bl	ffffff8008188b34 <printk>
+ldr	x6, [x29,#120]
+b	ffffff8008619ce8 <fts_ts_interrupt+0x2f8>
+ldrb	w0, [x19,#1]
+cmp	w0, #0xff
+b.ne	ffffff8008619a88 <fts_ts_interrupt+0x98>
+ldrb	w0, [x19,#2]
+cmp	w0, #0xff
+b.ne	ffffff8008619a88 <fts_ts_interrupt+0x98>
+ldrb	w0, [x19,#3]
+cmp	w0, #0xff
+b.ne	ffffff8008619a88 <fts_ts_interrupt+0x98>
+ldrb	w0, [x19,#4]
+cmp	w0, #0xff
+b.ne	ffffff8008619a88 <fts_ts_interrupt+0x98>
+ldrb	w0, [x19,#5]
+cmp	w0, #0xff
+b.ne	ffffff8008619a88 <fts_ts_interrupt+0x98>
+ldrb	w0, [x19,#6]
+cmp	w0, #0xff
+b.ne	ffffff8008619a88 <fts_ts_interrupt+0x98>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x780
+bl	ffffff8008188b34 <printk>
+mov	x0, x22
+bl	ffffff800861998c <fts_tp_state_recovery>
+b	ffffff8008619dc8 <fts_ts_interrupt+0x3d8>
+add	w0, w0, #0x32
+cmp	w0, w4
+b.ls	ffffff8008619e48 <fts_ts_interrupt+0x458>
+mov	w7, #0x2                   	// #2
+str	x4, [x29,#104]
+tst	w9, #0xfffffffd
+str	x6, [x29,#112]
+b.ne	ffffff8008619f88 <fts_ts_interrupt+0x598>
+mov	w0, w7
+mov	w1, #0x1                   	// #1
+strb	w1, [x28,#456]
+mov	w1, #0x1                   	// #1
+add	x2, x2, x0, lsl #2
+ldr	x0, [x28,#8]
+mov	w3, w1
+str	x7, [x29,#120]
+ldr	w2, [x2,#24]
+bl	ffffff80086096cc <input_event>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x870
+ldr	x7, [x29,#120]
+mov	w3, w25
+ldr	x4, [x29,#104]
+mov	w1, w7
+mov	w2, w4
+bl	ffffff8008188b34 <printk>
+ldr	x6, [x29,#112]
+b	ffffff8008619ce8 <fts_ts_interrupt+0x2f8>
+add	w0, w0, #0x32
+cmp	w0, w4
+b.ls	ffffff8008619e18 <fts_ts_interrupt+0x428>
+mov	w7, #0x0                   	// #0
+b	ffffff8008619f00 <fts_ts_interrupt+0x510>
+add	w0, w0, #0x32
+cmp	w0, w4
+b.ls	ffffff8008619e30 <fts_ts_interrupt+0x440>
+mov	w7, #0x1                   	// #1
+b	ffffff8008619f00 <fts_ts_interrupt+0x510>
+mov	w3, w7
+strb	wzr, [x28,#456]
+ldr	x0, [x28,#8]
+mov	w1, #0x1                   	// #1
+add	x2, x2, x3, lsl #2
+mov	w3, #0x0                   	// #0
+str	x7, [x29,#120]
+ldr	w2, [x2,#24]
+bl	ffffff80086096cc <input_event>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x890
+b	ffffff8008619f40 <fts_ts_interrupt+0x550>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x810
+bl	ffffff8008188b34 <printk>
+b	ffffff8008619dc8 <fts_ts_interrupt+0x3d8>
+ldr	w0, [x28,#452]
+cbz	w0, ffffff8008619dac <fts_ts_interrupt+0x3bc>
+mov	w6, #0x0                   	// #0
+mov	w21, #0x0                   	// #0
+cbz	w22, ffffff800861a040 <fts_ts_interrupt+0x650>
+mov	w19, #0x0                   	// #0
+b	ffffff8008619ff4 <fts_ts_interrupt+0x604>
+add	w19, w19, #0x1
+cmp	w19, w22
+b.eq	ffffff8008619d84 <fts_ts_interrupt+0x394>
+ldr	w0, [x28,#452]
+eor	w0, w21, w0
+sxtw	x0, w0
+lsr	x0, x0, x19
+tbz	w0, #0, ffffff8008619fe4 <fts_ts_interrupt+0x5f4>
+ldr	x0, [x28,#8]
+mov	w6, #0x1                   	// #1
+mov	w3, w19
+mov	w1, #0x3                   	// #3
+mov	w2, #0x2f                  	// #47
+str	x6, [x29,#128]
+bl	ffffff80086096cc <input_event>
+ldr	x0, [x28,#8]
+mov	w1, #0x0                   	// #0
+mov	w2, #0x0                   	// #0
+bl	ffffff800860b61c <input_mt_report_slot_state>
+ldr	x6, [x29,#128]
+b	ffffff8008619fe4 <fts_ts_interrupt+0x5f4>
+cbnz	w22, ffffff8008619fdc <fts_ts_interrupt+0x5ec>
+b	ffffff8008619d84 <fts_ts_interrupt+0x394>
+str	wzr, [x28,#452]
+b	ffffff8008619dac <fts_ts_interrupt+0x3bc>
+ldr	x0, [x28,#8]
+mov	w1, #0x1                   	// #1
+mov	w2, #0x14a                 	// #330
+mov	w3, #0x0                   	// #0
+bl	ffffff80086096cc <input_event>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x988
+bl	ffffff8008188b34 <printk>
+b	ffffff8008619dac <fts_ts_interrupt+0x3bc>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x840
+bl	ffffff8008188b34 <printk>
+b	ffffff8008619dc8 <fts_ts_interrupt+0x3d8>
+ldr	w3, [x25,#16]
+mov	x1, #0x1                   	// #1
+ldr	w2, [x28,#452]
+lsl	x1, x1, x3
+ldr	x0, [x29,#128]
+orr	w2, w2, w1
+str	w2, [x28,#452]
+orr	w21, w21, w1
+str	x6, [x29,#120]
+ldr	w1, [x25,#16]
+ldr	w2, [x25]
+ldr	w3, [x25,#4]
+bl	ffffff8008188b34 <printk>
+ldr	x6, [x29,#120]
+b	ffffff8008619ce8 <fts_ts_interrupt+0x2f8>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x710
+bl	ffffff8008188b34 <printk>
+b	ffffff8008619dc8 <fts_ts_interrupt+0x3d8>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x6e0
+bl	ffffff8008188b34 <printk>
+b	ffffff8008619dc8 <fts_ts_interrupt+0x3d8>
+mov	w1, w0
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x750
+bl	ffffff8008188b34 <printk>
+b	ffffff8008619dc8 <fts_ts_interrupt+0x3d8>
+adrp	x0, ffffff8008be4000 <kallsyms_token_index+0x78d00>
+add	x0, x0, #0x7b8
+bl	ffffff8008188b34 <printk>
+b	ffffff8008619dc8 <fts_ts_interrupt+0x3d8>
+ldr	w2, [x25]
+mov	x0, x26
+ldr	w3, [x25,#4]
+strb	w7, [x20]
+str	x6, [x29,#120]
+ldr	w1, [x25,#16]
+bl	ffffff8008188b34 <printk>
+ldr	x6, [x29,#120]
+b	ffffff8008619ce8 <fts_ts_interrupt+0x2f8>

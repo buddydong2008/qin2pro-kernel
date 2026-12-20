@@ -1,0 +1,16 @@
+E-022 build summary (2026-12-20 UTC)
+source: Hadenix 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144 + patches 0001/0002/0003 + 0004
+config: kernel/configs/qin2pro_fts_v22_defconfig sha256 8bd9d5cfb5df1baa77a62790114ae71881f2a2ac97a3f259c799597b408ca951 (qin2pro_aw87339_defconfig with FTS_V2_2=y / FTS_V3=n)
+toolchain: LineageOS aarch64 GCC 4.9.x 20150123; ARCH=arm64 LOCALVERSION= KBUILD_BUILD_TIMESTAMP='2026-12-20 00:00:00 UTC' USER=builder HOST=qin2pro-build VERSION=1
+build: defconfig + olddefconfig + make -j$(nproc) Image modules -> RC=0 WARNINGS=0 ERRORS=0 release=4.4.147
+Image: 17298272 B sha256 ce2765919eeecbf25d25ce7107f9bd434764834a042da55b8a47f3b57514a91a
+Image.gz: 6996444 B sha256 59db833fb40bd48356ebcb9262e175c40383d8f1bdcbabd474303fc8631d6c4f
+vmlinux: sha256 6bf552db56a51b996bca792802be076f5dcafee3a748341d30dc22050d2270f5
+resolved.config: 109171 B sha256 281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e
+modules: leds-sprd-bltc-rgb.ko sha256 f65339fa9eefae770ce139ea849d34ddf321781b86a873941ce0035821936dbc; sprd_vibrator.ko sha256 cc713f4d978228cd51c08c05a87d8cc99fbb3baaec8ad49de7bbb8407e0ee066; vermagic 4.4.147 SMP preempt mod_unload modversions aarch64
+resolved config diff vs E-017: only TOUCHSCREEN_FTS_V3 y->n, TOUCHSCREEN_FTS_V2_2 n->y, and auto-default # CONFIG_TS_FTS_MTK_INTERFACE is not set
+symbols: device fts_* 82; V2_2 build text fts_* 149; missing_in_candidate 8 (fts_crc16_calc_host, fts_ft8006p_get_hlic_ver, fts_ft8006p_lic_upgrade, fts_ft8006p_param_upgrade, fts_ft8006p_upgrade, fts_ft8006p_upgrade_mode, fts_lic_upgrade, fts_resume_work); candidate_only 75; stock text fts_* 82 and device-vs-stock diff 0
+disasm stock 12117 vs V2_2: fts_i2c_read_reg 54/54 insns, mnemonic_equal=54; fts_ts_interrupt 393/460, mnemonic_equal=142; fts_gesture_init 92/58, mnemonic_equal=23; fts_ts_probe 708/1235, mnemonic_equal=65; fts_i2c_init 2/19, mnemonic_equal=0
+disasm stock 12117 vs V3 E-010 (label v22_range in source is a script artifact): fts_ft8006p_get_hlic_ver 44/53 mnemonic_equal=6; upgrade_mode 679/751 mnemonic_equal=89; param_upgrade 52/58 mnemonic_equal=8; upgrade 52/58 mnemonic_equal=8; lic_upgrade 145/161 mnemonic_equal=20
+evidence files: e022_symbol_diff.txt, e022_disasm_cmp_v22.txt, e022_disasm_cmp_v3_ft8006p.txt, logs/E-022/
+runtime: NOT_TESTED; no device write/flash/reboot

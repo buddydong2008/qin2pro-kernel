@@ -1,0 +1,393 @@
+stp	x29, x30, [sp,#-112]!
+mov	x29, sp
+stp	x27, x28, [sp,#80]
+stp	x19, x20, [sp,#16]
+stp	x21, x22, [sp,#32]
+stp	x23, x24, [sp,#48]
+stp	x25, x26, [sp,#64]
+mov	x28, x1
+cbz	x1, 0xffffff8008614b68
+ldr	x1, [x1,#16]
+mov	x0, x28
+ldr	x21, [x28,#448]
+ldr	x19, [x28,#456]
+ldr	w20, [x1,#76]
+ldr	x22, [x28]
+bl	0xffffff8008618ee8
+cbz	w0, 0xffffff8008614b44
+ldrsw	x2, [x28,#464]
+mov	w1, #0xff                  	// #255
+str	wzr, [x28,#480]
+mov	x0, x19
+str	wzr, [x28,#476]
+bl	0xffffff80083daa00
+strb	wzr, [x19]
+mov	x1, x19
+mov	w2, #0x1                   	// #1
+ldr	x0, [x28]
+mov	x3, x19
+ldr	w4, [x28,#464]
+bl	0xffffff80086197d4
+tbnz	w0, #31, 0xffffff8008614b30
+ldrb	w1, [x19,#2]
+and	w1, w1, #0xf
+str	w1, [x28,#480]
+cmp	w1, #0xf
+b.ne	0xffffff80086145ec
+ldrb	w0, [x28,#24]
+cbnz	w0, 0xffffff8008614980
+cmp	w20, w1
+b.lt	0xffffff8008614b10
+cbz	w20, 0xffffff80086146ec
+ldrb	w1, [x19,#5]
+add	x9, x19, #0x5
+lsr	w1, w1, #4
+cmp	w1, #0x9
+b.hi	0xffffff80086146ec
+cmp	w20, w1
+b.le	0xffffff80086146dc
+lsl	w10, w20, #3
+mov	x2, x21
+sub	w10, w10, w20, lsl #1
+mov	w0, #0x6                   	// #6
+sub	w1, w0, #0x3
+ldr	w3, [x28,#476]
+sub	w8, w0, #0x2
+add	w6, w0, #0x2
+sxtw	x1, w1
+add	w3, w3, #0x1
+str	w3, [x28,#476]
+add	w4, w0, #0x1
+add	w3, w0, #0x5
+cmp	w0, w10
+ldrb	w7, [x19,x1]
+add	x2, x2, #0x18
+ldrb	w8, [x19,w8,sxtw]
+sxtw	x3, w3
+ubfiz	w7, w7, #8, #4
+add	w7, w7, w8
+stur	w7, [x2,#-24]
+ldrb	w7, [x9]
+ldrb	w8, [x19,w0,sxtw]
+add	w0, w0, #0x6
+ubfiz	w7, w7, #8, #4
+add	w7, w7, w8
+stur	w7, [x2,#-20]
+ldrb	w1, [x19,x1]
+lsr	w1, w1, #6
+stur	w1, [x2,#-12]
+ldrb	w7, [x9]
+add	x9, x19, x3
+lsr	w7, w7, #4
+stur	w7, [x2,#-8]
+ldrb	w6, [x19,w6,sxtw]
+lsr	w6, w6, #4
+stur	w6, [x2,#-4]
+ldrb	w4, [x19,w4,sxtw]
+stur	w4, [x2,#-16]
+tbnz	w1, #0, 0xffffff80086146bc
+ldr	w1, [x28,#480]
+cbz	w1, 0xffffff8008614a60
+b.eq	0xffffff80086146ec
+ldrb	w3, [x19,x3]
+lsr	w3, w3, #4
+cmp	w3, #0x9
+mov	w1, w3
+b.hi	0xffffff80086146ec
+cmp	w20, w3
+b.gt	0xffffff8008614624
+adrp	x0, 0xffffff8008bc5000
+add	x0, x0, #0x3f8
+bl	0xffffff8008188770
+b	0xffffff8008614894
+ldr	w0, [x28,#476]
+cbz	w0, 0xffffff8008614b20
+add	x27, x28, #0x190
+mov	x0, x27
+bl	0xffffff80089a40cc
+ldr	x23, [x28,#448]
+ldr	w0, [x28,#476]
+ldr	x6, [x28,#16]
+cmp	w0, wzr
+ldr	w22, [x6,#76]
+ldr	w25, [x6,#40]
+b.le	0xffffff8008614a90
+adrp	x26, 0xffffff8008bc5000
+mov	x21, #0x1                   	// #1
+add	x0, x26, #0x488
+mov	w24, #0x0                   	// #0
+mov	w20, #0x0                   	// #0
+mov	w19, #0x0                   	// #0
+str	x0, [x29,#104]
+b	0xffffff8008614820
+sxtw	x0, w19
+lsl	x1, x0, #5
+sub	x0, x1, x0, lsl #3
+add	x26, x23, x0
+ldr	w1, [x26,#4]
+cmp	w25, w1
+b.eq	0xffffff80086148f0
+ldr	w3, [x26,#16]
+cmp	w22, w3
+b.ls	0xffffff8008614844
+ldr	x0, [x28,#8]
+mov	w1, #0x3                   	// #3
+mov	w2, #0x2f                  	// #47
+bl	0xffffff8008605c48
+ldr	w0, [x26,#12]
+mov	w1, #0x0                   	// #0
+tst	w0, #0xfffffffd
+ldr	x0, [x28,#8]
+b.ne	0xffffff80086148b4
+mov	w2, #0x1                   	// #1
+bl	0xffffff8008607b98
+ldr	w3, [x26,#8]
+cmp	w3, wzr
+b.le	0xffffff80086148e4
+ldr	x0, [x28,#8]
+mov	w1, #0x3                   	// #3
+mov	w2, #0x3a                  	// #58
+bl	0xffffff8008605c48
+ldr	w3, [x26,#20]
+cmp	w3, wzr
+b.le	0xffffff80086148d8
+ldr	x0, [x28,#8]
+mov	w1, #0x3                   	// #3
+mov	w2, #0x30                  	// #48
+mov	w24, #0x1                   	// #1
+bl	0xffffff8008605c48
+ldr	x0, [x28,#8]
+mov	w1, #0x3                   	// #3
+ldr	w3, [x26]
+mov	w2, #0x35                  	// #53
+bl	0xffffff8008605c48
+ldr	x0, [x28,#8]
+mov	w1, #0x3                   	// #3
+ldr	w3, [x26,#4]
+mov	w2, #0x36                  	// #54
+bl	0xffffff8008605c48
+ldr	w0, [x26,#16]
+ldr	w1, [x28,#468]
+lsl	x0, x21, x0
+orr	w1, w1, w0
+orr	w20, w20, w0
+str	w1, [x28,#468]
+ldr	w0, [x28,#476]
+add	w19, w19, #0x1
+cmp	w19, w0
+b.ge	0xffffff8008614844
+ldr	x6, [x28,#16]
+ldrb	w0, [x6,#16]
+cbnz	w0, 0xffffff800861473c
+sxtw	x0, w19
+lsl	x1, x0, #5
+sub	x0, x1, x0, lsl #3
+add	x26, x23, x0
+ldr	w3, [x26,#16]
+cmp	w22, w3
+b.hi	0xffffff8008614764
+ldr	w0, [x28,#468]
+cmp	w0, w20
+b.ne	0xffffff8008614af8
+str	w20, [x28,#468]
+cbz	w24, 0xffffff8008614878
+cbz	w20, 0xffffff8008614a48
+ldr	w0, [x28,#480]
+cbz	w0, 0xffffff8008614a48
+mov	w1, #0x1                   	// #1
+ldr	x0, [x28,#8]
+mov	w2, #0x14a                 	// #330
+mov	w3, w1
+bl	0xffffff8008605c48
+ldr	x0, [x28,#8]
+mov	w1, #0x0                   	// #0
+mov	w2, #0x0                   	// #0
+mov	w3, #0x0                   	// #0
+bl	0xffffff8008605c48
+mov	x0, x27
+bl	0xffffff80089a3eac
+ldp	x19, x20, [sp,#16]
+ldp	x21, x22, [sp,#32]
+ldp	x23, x24, [sp,#48]
+ldp	x25, x26, [sp,#64]
+ldp	x27, x28, [sp,#80]
+mov	w0, #0x1                   	// #1
+ldp	x29, x30, [sp],#112
+ret
+mov	w2, #0x0                   	// #0
+mov	w24, #0x1                   	// #1
+bl	0xffffff8008607b98
+ldr	w0, [x26,#16]
+ldr	w1, [x28,#468]
+lsl	x0, x21, x0
+bic	w0, w1, w0
+str	w0, [x28,#468]
+b	0xffffff800861480c
+mov	w3, #0x9                   	// #9
+str	w3, [x26,#20]
+b	0xffffff80086147b8
+mov	w3, #0x3f                  	// #63
+str	w3, [x26,#8]
+b	0xffffff800861479c
+ldr	x1, [x28,#448]
+ldr	w4, [x6,#20]
+add	x7, x1, x0
+ldr	w2, [x1,x0]
+ldr	w3, [x7,#4]
+ldr	w1, [x7,#16]
+ldr	w8, [x7,#12]
+cbz	w4, 0xffffff8008614974
+ldr	w0, [x6,#44]
+sub	w7, w0, #0x32
+cmp	w7, w2
+b.cc	0xffffff80086149f4
+cmp	w4, #0x1
+b.ls	0xffffff8008614974
+ldr	w0, [x6,#48]
+sub	w7, w0, #0x32
+cmp	w7, w2
+b.cc	0xffffff80086149e0
+cmp	w4, #0x2
+b.eq	0xffffff8008614974
+ldr	w0, [x6,#52]
+sub	w7, w0, #0x32
+cmp	w7, w2
+b.cc	0xffffff8008614a08
+cmp	w4, #0x3
+b.eq	0xffffff8008614974
+ldr	w0, [x6,#56]
+sub	w4, w0, #0x32
+cmp	w4, w2
+b.cs	0xffffff8008614974
+add	w0, w0, #0x32
+cmp	w0, w2
+b.hi	0xffffff8008614b00
+ldr	x0, [x29,#104]
+bl	0xffffff8008188770
+b	0xffffff800861480c
+ldrb	w0, [x19,#1]
+cmp	w0, #0xff
+b.ne	0xffffff80086145ec
+ldrb	w0, [x19,#2]
+cmp	w0, #0xff
+b.ne	0xffffff80086145ec
+ldrb	w0, [x19,#3]
+cmp	w0, #0xff
+b.ne	0xffffff80086145ec
+ldrb	w0, [x19,#4]
+cmp	w0, #0xff
+b.ne	0xffffff80086145ec
+ldrb	w0, [x19,#5]
+cmp	w0, #0xff
+b.ne	0xffffff80086145ec
+ldrb	w0, [x19,#6]
+cmp	w0, #0xff
+b.ne	0xffffff80086145ec
+adrp	x0, 0xffffff8008bc5000
+add	x0, x0, #0x398
+bl	0xffffff8008188770
+mov	x0, x22
+bl	0xffffff8008614524
+b	0xffffff8008614894
+add	w0, w0, #0x32
+cmp	w0, w2
+b.ls	0xffffff8008614938
+mov	w0, #0x1                   	// #1
+b	0xffffff8008614a18
+add	w0, w0, #0x32
+cmp	w0, w2
+b.ls	0xffffff8008614920
+mov	w0, #0x0                   	// #0
+b	0xffffff8008614a18
+add	w0, w0, #0x32
+cmp	w0, w2
+b.ls	0xffffff8008614950
+mov	w0, #0x2                   	// #2
+tst	w8, #0xfffffffd
+mov	w2, w0
+b.ne	0xffffff8008614a70
+add	x6, x6, x2, lsl #2
+mov	w0, #0x1                   	// #1
+strb	w0, [x28,#472]
+mov	w1, #0x1                   	// #1
+ldr	x0, [x28,#8]
+mov	w3, w1
+ldr	w2, [x6,#24]
+bl	0xffffff8008605c48
+b	0xffffff800861480c
+ldr	x0, [x28,#8]
+mov	w1, #0x1                   	// #1
+mov	w2, #0x14a                 	// #330
+mov	w3, #0x0                   	// #0
+bl	0xffffff8008605c48
+b	0xffffff8008614878
+adrp	x0, 0xffffff8008bc5000
+add	x0, x0, #0x428
+bl	0xffffff8008188770
+b	0xffffff8008614894
+add	x6, x6, x2, lsl #2
+strb	wzr, [x28,#472]
+ldr	x0, [x28,#8]
+mov	w1, #0x1                   	// #1
+mov	w3, #0x0                   	// #0
+ldr	w2, [x6,#24]
+bl	0xffffff8008605c48
+b	0xffffff800861480c
+ldr	w0, [x28,#468]
+cbz	w0, 0xffffff8008614878
+mov	w24, #0x0                   	// #0
+mov	w20, #0x0                   	// #0
+cbz	w22, 0xffffff8008614b08
+mov	w19, #0x0                   	// #0
+b	0xffffff8008614abc
+add	w19, w19, #0x1
+cmp	w19, w22
+b.eq	0xffffff8008614850
+ldr	w0, [x28,#468]
+eor	w0, w20, w0
+sxtw	x0, w0
+lsr	x0, x0, x19
+tbz	w0, #0, 0xffffff8008614aac
+ldr	x0, [x28,#8]
+mov	w3, w19
+mov	w1, #0x3                   	// #3
+mov	w2, #0x2f                  	// #47
+mov	w24, #0x1                   	// #1
+bl	0xffffff8008605c48
+ldr	x0, [x28,#8]
+mov	w1, #0x0                   	// #0
+mov	w2, #0x0                   	// #0
+bl	0xffffff8008607b98
+b	0xffffff8008614aac
+cbnz	w22, 0xffffff8008614aa4
+b	0xffffff8008614850
+mov	w0, #0x3                   	// #3
+b	0xffffff8008614a18
+str	wzr, [x28,#468]
+b	0xffffff8008614878
+adrp	x0, 0xffffff8008bc5000
+add	x0, x0, #0x3d0
+bl	0xffffff8008188770
+b	0xffffff8008614894
+adrp	x0, 0xffffff8008bc5000
+add	x0, x0, #0x458
+bl	0xffffff8008188770
+b	0xffffff8008614894
+mov	w1, w0
+adrp	x0, 0xffffff8008bc5000
+add	x0, x0, #0x368
+bl	0xffffff8008188770
+b	0xffffff8008614894
+adrp	x0, 0xffffff8008bc5000
+add	x0, x0, #0x328
+bl	0xffffff8008188770
+adrp	x0, 0xffffff80091c6000
+mov	w1, #0x2                   	// #2
+ldr	x0, [x0,#3888]
+ldr	w0, [x0,#440]
+bl	0xffffff800810eaa8
+b	0xffffff8008614894
+adrp	x0, 0xffffff8008bc5000
+add	x0, x0, #0x2f8
+bl	0xffffff8008188770
+b	0xffffff8008614894

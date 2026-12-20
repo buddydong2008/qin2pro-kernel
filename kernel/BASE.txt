@@ -40,3 +40,11 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # Image=17,304,800 B sha a0310ac0b680c3837c71b59f836645fa56bfc256aacae4aee0e5adbc141aab9f；Image.gz=6,999,620 B sha d228186140e20fc136d66e6635a68197f407b211d57aaa57d58b7df216cc63b4
 # vmlinux=191,822,080 B sha d416ab8bc1c78bca309ecbeabaafba7e5d27e5030b140d0dc64ac064afd59d13；模块 leds 26bf7fe5… / vibrator baca6d7e…
 # 证据=research/NOTES-017.md、logs/E-017/、research/evidence/2026-12-19/e017_*；runtime NOT_TESTED；未重封 P3 boot
+
+# E-022（2026-12-21）FTS V2_2 触摸血统判定（仅构建/静态）：
+# 设备/stock 12117 82 个 fts_* 文本符号双向差集 0，核心为 V2_2 legacy 命名（fts_ts_interrupt/fts_i2c_*）；E-008 的 V3 选型 SUPERSEDED
+# build=clean-e022（baseline+0001..0004）GCC 4.9，defconfig=kernel/configs/qin2pro_fts_v22_defconfig sha256 8bd9d5cfb5df1baa77a62790114ae71881f2a2ac97a3f259c799597b408ca951
+# resolved.config 109,171 B sha256 281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e（与 E-017 仅 V3/V2_2/MTK_INTERFACE 3 行）
+# Image=17,298,272 B sha256 ce2765919eeecbf25d25ce7107f9bd434764834a042da55b8a47f3b57514a91a；Image.gz=6,996,444 B sha256 59db833fb40bd48356ebcb9262e175c40383d8f1bdcbabd474303fc8631d6c4f
+# V2_2 149 fts_* 符号 vs 设备 82：缺 8（fts_crc16_calc_host/fts_ft8006p_*/fts_lic_upgrade/fts_resume_work）、多 75；fts_i2c_read_reg 助记符 54/54 相同，其余函数差异大；runtime NOT_TESTED
+# 证据=research/NOTES-022.md、logs/E-022/（17 文件+SHA256SUMS）、research/evidence/2026-12-21/e022_*；未写/刷写/重启设备

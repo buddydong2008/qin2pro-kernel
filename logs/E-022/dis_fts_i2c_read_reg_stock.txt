@@ -1,0 +1,54 @@
+stp	x29, x30, [sp,#-128]!
+mov	x29, sp
+stp	x21, x22, [sp,#32]
+adrp	x21, 0xffffff8008fe2000
+adrp	x22, 0xffffff80090a7000
+strb	w1, [x29,#79]
+stp	x23, x24, [sp,#48]
+ldr	x1, [x21,#3728]
+mov	x23, x0
+add	x0, x22, #0x828
+str	x2, [x29,#64]
+stp	x19, x20, [sp,#16]
+str	x1, [x29,#120]
+bl	0xffffff80089a40cc
+ldrh	w3, [x23,#2]
+adrp	x1, 0xffffff8008bc8000
+ldr	x2, [x29,#64]
+mov	w0, #0x1                   	// #1
+add	x20, x1, #0xe0
+mov	w24, #0x3                   	// #3
+add	x1, x29, #0x4f
+strh	w3, [x29,#88]
+strh	wzr, [x29,#90]
+strh	w0, [x29,#92]
+str	x1, [x29,#96]
+strh	w3, [x29,#104]
+strh	w0, [x29,#106]
+strh	w0, [x29,#108]
+str	x2, [x29,#112]
+ldr	x0, [x23,#24]
+add	x1, x29, #0x58
+mov	w2, #0x2                   	// #2
+bl	0xffffff80086307ec
+mov	w19, w0
+tbnz	w19, #31, 0xffffff8008619bb4
+add	x0, x22, #0x828
+bl	0xffffff80089a3eac
+ldr	x2, [x29,#120]
+mov	w0, w19
+ldr	x1, [x21,#3728]
+cmp	x2, x1
+b.ne	0xffffff8008619bcc
+ldp	x19, x20, [sp,#16]
+ldp	x21, x22, [sp,#32]
+ldp	x23, x24, [sp,#48]
+ldp	x29, x30, [sp],#128
+ret
+mov	x0, x20
+mov	w1, w19
+bl	0xffffff8008188770
+subs	w24, w24, #0x1
+b.eq	0xffffff8008619b84
+b	0xffffff8008619b6c
+bl	0xffffff80080a5238

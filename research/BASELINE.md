@@ -23,7 +23,7 @@
 - **符号**：设备运行内核 kallsyms 文本符号命中：dsi 188/206、disp adf core 86/217、panel-if 27/54、fan54015 26/42、focaltech_touch_V2_2 75/239、v3 69/256、adaptive-ts 0/125（KALLSYMS_ALL=n，未命中含大量数据符号）。详见 NOTES-003 §5。
 - **DTB**：设备 DTB/DTBO 提供了全部板级节点（RM67191 576×1440、fts_ts@0x38、fan54015、aw87339、sprd_backlight、gpio-keys 等）；Hadenix 同名面板 dtsi 为 1080×1920，不可复用 ⇒ 板级 DTS 以设备 DTB 为源。
 - **适配缺口**：
-  1. 触摸：设备 config `TOUCHSCREEN_ADAPTIVE=y` + `_VENDOR_FOCALTECH=y` 但实际驱动是 `fts_ts`（ZTE focaltech_touch 系）；Hadenix 中 ADAPTIVE=y 构建的是 ats_*，FTS_V2_2/V3 为独立 Kconfig。需决定 Qin 原厂符号语义或启用 FTS 驱动并验证。
+  1. 触摸：设备 config `TOUCHSCREEN_ADAPTIVE=y` + `_VENDOR_FOCALTECH=y` 但实际驱动是 `fts_ts`（ZTE focaltech_touch 系）；Hadenix 中 ADAPTIVE=y 构建的是 ats_*，FTS_V2_2/V3 为独立 Kconfig。**E-022 已判定设备/stock 核心属 V2_2 血统（82 个 `fts_*` 符号，E-008 的 V3 选型被取代）；V2_2 构建仍缺 8 个 FT8006P/LIC/crc/resume 符号、配置键与二进制矛盾机制 UNKNOWN；bringup 配置改用 `qin2pro_fts_v22_defconfig`，继续补齐并运行时验证（C-069..C-071/H-034）。**
   2. aw87339 音频 PA 驱动：Hadenix 0 命中，设备 kallsyms 50 条 aw87339_* + DT overlay 节点 awinic,aw87339_pa。需从其他 SPRD 4.4/4.9 树移植（H-009）。
   3. 设备 config 中的 ZTE 专属项（26 项 enabled）不适用于 Qin；以设备 config 为目标而非 Hadenix defconfig。
   4. 设备当前 boot 是第三方 recovery+Magisk 镜像；E-004 确认国内 PAC v1.1.8 为 Qin Android 9 build 251（C-023）；E-005 确认 q2p 国际版包为 SPRD build 12117，且与现机 vendor/product 内容、dtb/dtbo/vbmeta/l_modem 一致（C-027/C-028）。两套原厂 kernel 分别为 2f176076...（251，#1 Nov 6 2020）与 9b3e411b...（12117，#1 Mar 23 2020），均非设备当前 #2 Nov 7 2020；冷启动日志仍缺。
@@ -36,7 +36,7 @@
 - 替代路线：若无原厂 4.4.147 源码可用，继续寻找 Qin/Doov/ODM 同代 SPRD 4.4.147 树；aw87339/触摸驱动可从其他 SPRD 树移植；4.14.199 移植树仅作参考。
 
 ## 待做比对（P1 剩余）
-1. focaltech V2_2 vs V3 差异符号/版本串与设备二进制（反汇编/固件版本）核对。
+1. ~~focaltech V2_2 vs V3 差异符号/版本串与设备二进制（反汇编/固件版本）核对~~ → E-022 已判定设备/stock 属 V2_2 核心血统：82 个 `fts_*` 符号双向差集 0，V2_2 构建缺 8/多 75，`fts_i2c_read_reg` 54/54 助记符一致（C-069/C-070）；余下：定位并补齐 8 个缺失符号的来源/实现，并做运行时验证。
 2. 设备内核二进制（raw/small/boot kernel）`__ksymtab`/vermagic/字符串级对照（需 vmlinux/System.map 生成后）。
 3. ~~aw87339 驱动公开源检索~~ → E-009 找到公开 MTK 4.14 主驱动候选并构建，E-010 按 stock 251 反汇编重建副驱动与 board hook 并构建，E-011 完成 12117 函数级静态等价对照；余下：运行时/音频验证（H-021 OPEN）、Silead 指纹核验（原厂实际加载 microarray_fp）。
 4. ~~原厂 Android 9 固件获取~~ → E-004 已确认国内 PAC=build 251；E-005 补充 q2p 国际版=build 12117（C-027），与现机 vendor 层同代际（C-028）；余下为两包 eMMC 整包刷写/重分区/NV 行为验证（C-025/C-026/C-029）与冷启动日志采集。国际版顶链 AVB 未 full-follow、IMEI 风险未验证（C-031/H-016）。
