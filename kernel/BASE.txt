@@ -74,3 +74,10 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # 模块 leds 266,352 B sha 846f4c81… / vibrator 234,280 B sha efdb3002…；vermagic 4.4.147 SMP preempt mod_unload modversions aarch64
 # fts_* 153；设备/stock 82 个 missing 1→0、candidate_only 75→71；fts_resume_work @ ffffff800861afec 0x160/88 ins vs stock @ ffffff8008614dac 同大小，归一化比 0.8864、多写 fb_tpd_suspend_flag，非等价；全量 built-in missing 190（无 FTS 组）
 # 证据=research/NOTES-026.md、research/evidence/2026-12-21/e026_*、logs/E-026/（21 文件+SHA256SUMS）；未加载模块/未运行/未测触摸或 suspend-resume/未重封 boot/未连接/未写/刷写/重启设备；runtime NOT_TESTED（C-076/H-038）
+
+# E-027（2026-12-21）stock 12117 FT8006P 探针/pramboot 静态对照（无构建/无设备操作）：
+# stock ELF=19,019,574 B sha 57468574644541896b15fcc73a68d62dd04a4ff62a4ac2160eb44cc393a6b2e3；fts_ts_probe @ ffffff8008613960
+# probe 正常路径 ffffff8008613d48..3da4 硬编码 0x86/0x22 → type 0x11、ids 86,22,86,22,86,A2,0,0；invalid boot-id 路径 ffffff8008613f78..400c 用 id_l&0x7f==0x22；probe 写 is_incell=1/hid=0
+# V2_2 focaltech_config.h:104 FTS_CHIP_TYPE _FT3427（0x34270402）、无 _FT8006P；focaltech_common.h:57-76 mapping 无 type 0x11；fts_get_chip_types 未命中 -ENODATA；0006 upgrade_func_ft8006p ctype 0x11 不可达；V3 有 _FT8006P=0x86220811/config:48:117/mapping common:72
+# stock upgrade_func_ft8006p @ ffffff80090a7850 struct sha 32d7725e79b8667ac5e96b3d6d42163e857a7246521caa6ae6782cc9f43e409f；pb_length=3576（0xdf8）；pramboot_ptr=ffffff80090a78d8；pramboot sha c26b1a6748e65f07cf60ca6d9711aa10003d7b63581ac6a5a82d71435b7cbec2；首32 020b5b22…；与 V3 3682 B/V2_2 4568 B/2880 B 表均不一致
+# 证据=research/NOTES-027.md、research/evidence/2026-12-21/e027_*、scripts/stock_ft8006p_inspect.py；私有 stock ELF/pramboot 在 qin2pro-local/work/e027/（不入公库）；未构建/未运行/未测触摸或升级/未连接/写/刷写/重启设备（C-077/H-039）

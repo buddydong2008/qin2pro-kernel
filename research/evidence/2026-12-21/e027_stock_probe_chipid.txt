@@ -1,0 +1,94 @@
+57468574644541896b15fcc73a68d62dd04a4ff62a4ac2160eb44cc393a6b2e3  /home/pi/qin-re/stock_12117_vmlinux.elf
+--- fts_ts_probe is_incell/hid flags write (0xffffff8008613cf4..0xffffff8008613d14) ---
+
+/home/pi/qin-re/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008613cf4 <fts_ts_probe+0x394>:
+ffffff8008613cf4:	52800020 	mov	w0, #0x1                   	// #1
+ffffff8008613cf8:	b90083bf 	str	wzr, [x29, #128]
+ffffff8008613cfc:	52800014 	mov	w20, #0x0                   	// #0
+ffffff8008613d00:	3900667f 	strb	wzr, [x19, #25]
+ffffff8008613d04:	9101e7ba 	add	x26, x29, #0x79
+ffffff8008613d08:	f9400275 	ldr	x21, [x19]
+ffffff8008613d0c:	39006260 	strb	w0, [x19, #24]
+ffffff8008613d10:	14000006 	b	ffffff8008613d28 <fts_ts_probe+0x3c8>
+--- fts_ts_probe normal-valid chip-id branch (0xffffff8008613d48..0xffffff8008613da8) ---
+
+/home/pi/qin-re/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008613d48 <fts_ts_probe+0x3e8>:
+ffffff8008613d48:	37fffe60 	tbnz	w0, #31, ffffff8008613d14 <fts_ts_probe+0x3b4>
+ffffff8008613d4c:	3941e3a0 	ldrb	w0, [x29, #120]
+ffffff8008613d50:	7102181f 	cmp	w0, #0x86
+ffffff8008613d54:	54fffe01 	b.ne	ffffff8008613d14 <fts_ts_probe+0x3b4>  // b.any
+ffffff8008613d58:	3941e7a0 	ldrb	w0, [x29, #121]
+ffffff8008613d5c:	7100881f 	cmp	w0, #0x22
+ffffff8008613d60:	54fffda1 	b.ne	ffffff8008613d14 <fts_ts_probe+0x3b4>  // b.any
+ffffff8008613d64:	12800f21 	mov	w1, #0xffffff86            	// #-122
+ffffff8008613d68:	d2800222 	mov	x2, #0x11                  	// #17
+ffffff8008613d6c:	3900a660 	strb	w0, [x19, #41]
+ffffff8008613d70:	3900ae60 	strb	w0, [x19, #43]
+ffffff8008613d74:	12800ba0 	mov	w0, #0xffffffa2            	// #-94
+ffffff8008613d78:	f9001262 	str	x2, [x19, #32]
+ffffff8008613d7c:	3900a261 	strb	w1, [x19, #40]
+ffffff8008613d80:	3900aa61 	strb	w1, [x19, #42]
+ffffff8008613d84:	3900b261 	strb	w1, [x19, #44]
+ffffff8008613d88:	3900b660 	strb	w0, [x19, #45]
+ffffff8008613d8c:	3900ba7f 	strb	wzr, [x19, #46]
+ffffff8008613d90:	3900be7f 	strb	wzr, [x19, #47]
+ffffff8008613d94:	b0002d80 	adrp	x0, ffffff8008bc4000 <_etext+0x216000>
+ffffff8008613d98:	528010c1 	mov	w1, #0x86                  	// #134
+ffffff8008613d9c:	913de000 	add	x0, x0, #0xf78
+ffffff8008613da0:	52800442 	mov	w2, #0x22                  	// #34
+ffffff8008613da4:	97edd273 	bl	ffffff8008188770 <printk>
+--- fts_ts_probe invalid-fw boot-id branch (0xffffff8008613f78..0xffffff800861400c) ---
+
+/home/pi/qin-re/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008613f78 <fts_ts_probe+0x618>:
+ffffff8008613f78:	3941e3a0 	ldrb	w0, [x29, #120]
+ffffff8008613f7c:	340017e0 	cbz	w0, ffffff8008614278 <fts_ts_probe+0x918>
+ffffff8008613f80:	3941e7a1 	ldrb	w1, [x29, #121]
+ffffff8008613f84:	340017a1 	cbz	w1, ffffff8008614278 <fts_ts_probe+0x918>
+ffffff8008613f88:	7102181f 	cmp	w0, #0x86
+ffffff8008613f8c:	54000220 	b.eq	ffffff8008613fd0 <fts_ts_probe+0x670>  // b.none
+ffffff8008613f90:	b0002d80 	adrp	x0, ffffff8008bc4000 <_etext+0x216000>
+ffffff8008613f94:	1280079a 	mov	w26, #0xffffffc3            	// #-61
+ffffff8008613f98:	913d4000 	add	x0, x0, #0xf50
+ffffff8008613f9c:	97edd1f5 	bl	ffffff8008188770 <printk>
+ffffff8008613fa0:	d0002d80 	adrp	x0, ffffff8008bc5000 <_etext+0x217000>
+ffffff8008613fa4:	91082000 	add	x0, x0, #0x208
+ffffff8008613fa8:	97edd1f2 	bl	ffffff8008188770 <printk>
+ffffff8008613fac:	b9400ac0 	ldr	w0, [x22, #8]
+ffffff8008613fb0:	7107fc1f 	cmp	w0, #0x1ff
+ffffff8008613fb4:	54000048 	b.hi	ffffff8008613fbc <fts_ts_probe+0x65c>  // b.pmore
+ffffff8008613fb8:	97f82022 	bl	ffffff800841c040 <gpio_free>
+ffffff8008613fbc:	b94002c0 	ldr	w0, [x22]
+ffffff8008613fc0:	7107fc1f 	cmp	w0, #0x1ff
+ffffff8008613fc4:	540022e8 	b.hi	ffffff8008614420 <fts_ts_probe+0xac0>  // b.pmore
+ffffff8008613fc8:	97f8201e 	bl	ffffff800841c040 <gpio_free>
+ffffff8008613fcc:	14000115 	b	ffffff8008614420 <fts_ts_probe+0xac0>
+ffffff8008613fd0:	12001821 	and	w1, w1, #0x7f
+ffffff8008613fd4:	7100883f 	cmp	w1, #0x22
+ffffff8008613fd8:	54fffdc1 	b.ne	ffffff8008613f90 <fts_ts_probe+0x630>  // b.any
+ffffff8008613fdc:	12800f20 	mov	w0, #0xffffff86            	// #-122
+ffffff8008613fe0:	d2800222 	mov	x2, #0x11                  	// #17
+ffffff8008613fe4:	3900a260 	strb	w0, [x19, #40]
+ffffff8008613fe8:	3900aa60 	strb	w0, [x19, #42]
+ffffff8008613fec:	3900b260 	strb	w0, [x19, #44]
+ffffff8008613ff0:	12800ba0 	mov	w0, #0xffffffa2            	// #-94
+ffffff8008613ff4:	f9001262 	str	x2, [x19, #32]
+ffffff8008613ff8:	3900a661 	strb	w1, [x19, #41]
+ffffff8008613ffc:	3900ae61 	strb	w1, [x19, #43]
+ffffff8008614000:	3900b660 	strb	w0, [x19, #45]
+ffffff8008614004:	3900ba7f 	strb	wzr, [x19, #46]
+ffffff8008614008:	3900be7f 	strb	wzr, [x19, #47]

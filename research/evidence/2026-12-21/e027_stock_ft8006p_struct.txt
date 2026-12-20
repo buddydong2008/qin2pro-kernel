@@ -1,0 +1,36 @@
+stock_elf=C:/Users/drq-b/dsh/qin2pro-local/work/e027/stock_12117_vmlinux.elf
+stock_elf_size=19019574
+stock_elf_sha256=57468574644541896b15fcc73a68d62dd04a4ff62a4ac2160eb44cc393a6b2e3
+struct_vaddr=0xffffff80090a7850
+struct_sha256=32d7725e79b8667ac5e96b3d6d42163e857a7246521caa6ae6782cc9f43e409f
+ctype=0x11,0x0,0x0,0x0
+newmode=0x1
+fwveroff=0x210e
+fwcfgoff=0x1f80
+appoff=0x2000
+licoff=0x0
+paramcfgoff=0x12000
+paramcfgveroff=0x12004
+paramcfg2off=0x0
+bool_window=0000000000000100
+pramboot_ptr=0xffffff80090a78d8
+pb_length=3576
+function_ptrs=0x0,0xffffff800861b180,0xffffff800861a048,0xffffff800861b250,0xffffff800861b0b0,0x0
+pramboot_sha256=c26b1a6748e65f07cf60ca6d9711aa10003d7b63581ac6a5a82d71435b7cbec2
+pramboot_first32=020b5b22ffffffffffffff020d6a6d117e189e061b1a107e189e0e0b1a304d33
+pramboot_last32=0002024e0000000102540b000102550000020256000000040258000000000000
+source=V2_2 FT8006 v1.4
+  path=focaltech_touch_V2_2/include/pramboot/FT8006_Pramboot_v1.4_20180319.i
+  length=4568 sha256=078619a885d676423421e1a0b916306f5b34335f4228373fbe04931e740a6091
+  first16=00000060000006700000067000000670 last16=01010000800001008000040080000200
+  vs_stock_len_delta=+992 min_len=3576 differing_bytes_in_min=3529 common_prefix=0
+source=V2_2 FT8006U v0.6
+  path=focaltech_touch_V2_2/include/pramboot/FT8006U_Pramboot_V0.6_20171220.i
+  length=2880 sha256=600f4f93db0d5d64f263f18d8a4ed6b300d3f2630e667327c41b7940d52c7eec
+  first16=020720a9c0937559003222020afb6d22 last16=000102fc00000402f800009c000000ff
+  vs_stock_len_delta=-696 min_len=2880 differing_bytes_in_min=2776 common_prefix=1
+source=V3 FT8006P v1.5
+  path=focaltech_touch_v3/include/pramboot/FT8006P_Pramboot_V1.5_20181119.i
+  length=3682 sha256=291d585a3d42fd2a2d83c75d20b9260ac5c68a15be54366290796d2e39a658bb
+  first16=020bbf22ffffffffffffff020dce6d11 last16=020256000000040258000000000000ff
+  vs_stock_len_delta=+106 min_len=3576 differing_bytes_in_min=2157 common_prefix=2

@@ -1,0 +1,272 @@
+=== focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h ===
+  33: /**************************************************/
+  34: /****** G: A, I: B, S: C, U: D  ******************/
+  35: /****** chip type defines, do not modify *********/
+  36: #define _FT8716             0x87160805
+  37: #define _FT8736             0x87360806
+  38: #define _FT8006M            0x80060807
+  39: #define _FT7250             0x72500807
+  40: #define _FT8606             0x86060808
+  41: #define _FT8607             0x86070809
+  42: #define _FTE716             0xE716080A
+  43: #define _FT8006U            0x8006D80B
+  44: #define _FT8613             0x8613080C
+  45: #define _FT8719             0x8719080D
+  46: #define _FT8739             0x8739080E
+  47: #define _FT8615             0x8615080F
+  48: #define _FT8201             0x82010810
+  49: 
+ 101: /*
+ 102:  * choose your ic chip type of focaltech
+ 103:  */
+ 104: #define FTS_CHIP_TYPE   _FT3427
+ 105: 
+ 195: /********************** Upgrade ****************************/
+ 196: /*
+ 197:  * auto upgrade, please keep enable
+ 198:  */
+ 199: #define FTS_AUTO_UPGRADE_EN                     1
+ 200: 
+ 201: /*
+ 202:  * auto upgrade for lcd cfg
+ 203:  */
+ 204: #define FTS_AUTO_LIC_UPGRADE_EN                 1
+ 205: 
+
+=== focaltech_touch_V2_2/focaltech_common.h ===
+  57: #define FTS_CHIP_TYPE_MAPPING   { \
+  58: 	{0x01, 0x58, 0x22, 0x58, 0x22, 0x00, 0x00, 0x58, 0x2C}, \
+  59: 	{0x02, 0x54, 0x22, 0x54, 0x22, 0x00, 0x00, 0x54, 0x2C}, \
+  60: 	{0x03, 0x64, 0x26, 0x64, 0x26, 0x00, 0x00, 0x79, 0x1C}, \
+  61: 	{0x04, 0x33, 0x67, 0x64, 0x26, 0x00, 0x00, 0x79, 0x1C}, \
+  62: 	{0x05, 0x87, 0x16, 0x87, 0x16, 0x87, 0xA6, 0x00, 0x00}, \
+  63: 	{0x06, 0x87, 0x36, 0x87, 0x36, 0x87, 0xC6, 0x00, 0x00}, \
+  64: 	{0x07, 0x80, 0x06, 0x80, 0x06, 0x80, 0xC6, 0x80, 0xB6}, \
+  65: 	{0x08, 0x86, 0x06, 0x86, 0x06, 0x86, 0xA6, 0x00, 0x00}, \
+  66: 	{0x09, 0x86, 0x07, 0x86, 0x07, 0x86, 0xA7, 0x00, 0x00}, \
+  67: 	{0x0A, 0xE7, 0x16, 0x87, 0x16, 0xE7, 0xA6, 0x00, 0x00}, \
+  68: 	{0x0B, 0xF0, 0x06, 0xF0, 0x06, 0xF0, 0xA6, 0x00, 0x00}, \
+  69: 	{0x0C, 0x86, 0x13, 0x87, 0x16, 0x87, 0xA6, 0x00, 0x00}, \
+  70: 	{0x0D, 0x87, 0x19, 0x87, 0x19, 0x87, 0xA9, 0x87, 0xB9}, \
+  71: 	{0x0E, 0x87, 0x39, 0x87, 0x39, 0x87, 0xC9, 0x87, 0xD9}, \
+  72: 	{0x0F, 0x86, 0x15, 0x87, 0x19, 0x87, 0xA9, 0x87, 0xB9}, \
+  73: 	{0x10, 0x82, 0x01, 0x80, 0x06, 0x80, 0xC6, 0x80, 0xB6}, \
+  74: 	{0x81, 0x54, 0x52, 0x54, 0x52, 0x00, 0x00, 0x54, 0x5C}, \
+  75: 	{0x82, 0x54, 0x22, 0x54, 0x22, 0x54, 0x2D, 0x54, 0x2E}, \
+  76: }
+  77: 
+
+=== focaltech_touch_V2_2/focaltech_core.c ===
+ 286: static int fts_get_chip_types(struct fts_ts_data *ts_data, u8 id_h, u8 id_l, bool fw_valid)
+ 287: {
+ 288: 	int i = 0;
+ 289: 	struct ft_chip_t ctype[] = FTS_CHIP_TYPE_MAPPING;
+ 290: 	u32 ctype_entries = sizeof(ctype) / sizeof(struct ft_chip_t);
+ 291: 
+ 292: 	if ((id_h == 0x0) || (id_l == 0x0)) {
+ 293: 		FTS_ERROR("id_h/id_l is 0");
+ 294: 		return -EINVAL;
+ 295: 	}
+ 296: 
+ 297: 	FTS_DEBUG("verify id:0x%02x%02x", id_h, id_l);
+ 298: 	for (i = 0; i < ctype_entries; i++) {
+ 299: 		if (fw_valid == VALID) {
+ 300: 			if ((id_h == ctype[i].chip_idh) && (id_l == ctype[i].chip_idl))
+ 301: 				break;
+ 302: 		} else {
+ 303: 			if (((id_h == ctype[i].rom_idh) && (id_l == ctype[i].rom_idl))
+ 304: 			    || ((id_h == ctype[i].pb_idh) && (id_l == ctype[i].pb_idl))
+ 305: 			    || ((id_h == ctype[i].bl_idh) && (id_l == ctype[i].bl_idl)))
+ 306: 				break;
+ 307: 		}
+ 308: 	}
+ 309: 
+ 310: 	if (i >= ctype_entries) {
+ 311: 		return -ENODATA;
+ 312: 	}
+ 313: 
+ 314: 	ts_data->ic_info.ids = ctype[i];
+ 315: 	return 0;
+ 316: }
+ 325: static int fts_get_ic_information(struct fts_ts_data *ts_data)
+ 326: {
+ 327: 	int ret = 0;
+ 328: 	int cnt = 0;
+ 329: 	u8 chip_id[2] = { 0 };
+ 330: 	u8 id_cmd[4] = { 0 };
+ 331: 	u32 id_cmd_len = 0;
+ 332: 	struct i2c_client *client = ts_data->client;
+ 333: 
+ 334: 	ts_data->ic_info.is_incell = FTS_CHIP_IDC;
+ 335: 	ts_data->ic_info.hid_supported = FTS_HID_SUPPORTTED;
+ 336: 	do {
+ 337: 		ret = fts_i2c_read_reg(client, FTS_REG_CHIP_ID, &chip_id[0]);
+ 338: 		ret = fts_i2c_read_reg(client, FTS_REG_CHIP_ID2, &chip_id[1]);
+ 339: 		if ((ret < 0) || (chip_id[0] == 0x0) || (chip_id[1] == 0x0)) {
+ 340: 			FTS_DEBUG("i2c read invalid, read:0x%02x%02x", chip_id[0], chip_id[1]);
+ 341: 		} else {
+ 342: 			ret = fts_get_chip_types(ts_data, chip_id[0], chip_id[1], VALID);
+ 343: 			if (ret != 0)
+ 344: 				FTS_DEBUG("TP not ready, read:0x%02x%02x", chip_id[0], chip_id[1]);
+ 345: 			else
+ 346: 				break;
+ 353: 	if ((cnt * INTERVAL_READ_REG) >= TIMEOUT_READ_REG) {
+ 354: 		FTS_INFO("fw is invalid, need read boot id");
+ 355: 		if (ts_data->ic_info.hid_supported) {
+ 356: 			fts_i2c_hid2std(client);
+ 357: 		}
+ 358: 
+ 359: 		id_cmd[0] = FTS_CMD_START1;
+ 360: 		id_cmd[1] = FTS_CMD_START2;
+ 361: 		ret = fts_i2c_write(client, id_cmd, 2);
+ 362: 		if (ret < 0) {
+ 363: 			FTS_ERROR("start cmd write fail");
+ 364: 			return ret;
+ 365: 		}
+ 366: 
+ 367: 		msleep(FTS_CMD_START_DELAY);
+ 368: 		id_cmd[0] = FTS_CMD_READ_ID;
+ 369: 		id_cmd[1] = id_cmd[2] = id_cmd[3] = 0x00;
+ 370: 		if (ts_data->ic_info.is_incell)
+ 371: 			id_cmd_len = FTS_CMD_READ_ID_LEN_INCELL;
+ 372: 		else
+ 373: 			id_cmd_len = FTS_CMD_READ_ID_LEN;
+ 374: 		ret = fts_i2c_read(client, id_cmd, id_cmd_len, chip_id, 2);
+ 375: 		if ((ret < 0) || (chip_id[0] == 0x0) || (chip_id[1] == 0x0)) {
+ 376: 			FTS_ERROR("read boot id fail");
+ 377: 			return -EIO;
+ 378: 		}
+ 379: 		ret = fts_get_chip_types(ts_data, chip_id[0], chip_id[1], INVALID);
+ 380: 		if (ret < 0) {
+ 381: 			FTS_ERROR("can't get ic informaton");
+ 382: 			return ret;
+ 383: 		}
+ 384: 	}
+
+=== focaltech_touch_V2_2/focaltech_flash.c ===
+  71: struct upgrade_func *upgrade_func_list[] = {
+  72: 	&upgrade_func_ft5822,
+  73: 	&upgrade_func_ft5x46,
+  74: 	&upgrade_func_ft6336gu,
+  75: 	&upgrade_func_ft8006,
+  76: 	&upgrade_func_ft8606,
+  77: 	&upgrade_func_ft8607,
+  78: 	&upgrade_func_ft8716,
+  79: 	&upgrade_func_ft8736,
+  80: 	&upgrade_func_ft8006u,
+  81: 	&upgrade_func_ft5422u,
+  82: 	&upgrade_func_ft8719,
+  83: 	&upgrade_func_ft8739,
+  84: 	&upgrade_func_ft5452,
+  85: 	&upgrade_func_ft8006p,
+  86: };
+1854: int fts_fwupg_init(struct fts_ts_data *ts_data)
+1855: {
+1856: 	int i = 0;
+1857: 	int j = 0;
+1858: 	int ic_stype = ts_data->ic_info.ids.type;
+1859: 	struct upgrade_func *func = upgrade_func_list[0];
+1860: 	int func_list_len = sizeof(upgrade_func_list[0]);
+1861: 	int func_count = 0;
+1862: 
+1863: 	func_count = sizeof(upgrade_func_list) / func_list_len;
+1864: 
+1865: 	FTS_INFO("fw upgrade init function");
+1866: 
+1867: 	if (ts_data->ts_workqueue == NULL) {
+1868: 		FTS_ERROR("fts workqueue is NULL, can't run upgrade function");
+1869: 		return -EINVAL;
+1870: 	}
+1871: 
+1872: 	if (func_count == 0) {
+1873: 		FTS_ERROR("no upgrade function in tp driver");
+1874: 		return -ENODATA;
+1875: 	}
+1876: 
+1877: 	fwupgrade = kzalloc(sizeof(*fwupgrade), GFP_KERNEL);
+1878: 	if (fwupgrade == NULL) {
+1879: 		FTS_ERROR("malloc memory for upgrade fail");
+1880: 		return -ENOMEM;
+1881: 	}
+1882: 
+1883: 	if (func_count == 1) {
+1884: 		fwupgrade->func = func;
+1885: 	} else {
+1886: 		for (i = 0; i < func_count; i++) {
+1887: 			func = upgrade_func_list[i];
+1888: 			for (j = 0; j < FTX_MAX_COMPATIBLE_TYPE; j++) {
+1889: 				if (func->ctype[j] == 0)
+1890: 					break;
+1891: 				else if (func->ctype[j] == ic_stype) {
+1892: 					FTS_INFO("match upgrade function,type:%x", (int)func->ctype[j]);
+1893: 					fwupgrade->func = func;
+1894: 				}
+1895: 			}
+1896: 		}
+1897: 	}
+1898: 
+1899: 	if (fwupgrade->func == NULL) {
+1900: 		FTS_ERROR("no upgrade functin match, can't upgrade");
+1901: 		if (fwupgrade != NULL) {
+1902: 			kfree(fwupgrade);
+1903: 		}
+1904: 		return -ENODATA;
+1905: 	}
+
+=== focaltech_touch_v2_2/focaltech_flash/focaltech_upgrade_ft8006p.c ===
+ 880: struct upgrade_func upgrade_func_ft8006p = {
+ 881: 	.ctype = {0x11},
+ 882: 	.newmode = true,
+ 883: 	.fwveroff = 0x210E,
+ 884: 	.fwcfgoff = 0x1F80,
+ 885: 	.appoff = 0x2000,
+ 886: 	.licoff = 0x0000,
+ 887: 	.paramcfgoff = 0x12000,
+ 888: 	.paramcfgveroff = 0x12004,
+ 889: 	.pramboot_supported = true,
+ 890: 	.pramboot = pb_file_ft8006p,
+ 891: 	.pb_length = sizeof(pb_file_ft8006p),
+ 892: 	.hid_supported = false,
+ 893: 	.upgrade = fts_ft8006p_upgrade,
+ 894: 	.get_hlic_ver = fts_ft8006p_get_hlic_ver,
+ 895: 	.lic_upgrade = fts_ft8006p_lic_upgrade,
+ 896: 	.param_upgrade = fts_ft8006p_param_upgrade,
+ 897: };
+
+=== focaltech_touch_v3/firmware_config/firmware_default/focaltech_config.h ===
+  46: #define _FT8615             0x8615080F
+  47: #define _FT8201             0x82010810
+  48: #define _FT8006P            0x86220811
+  49: #define _FT7251             0x72510812
+  50: #define _FT7252             0x72520813
+ 115:  * choose your ic chip type of focaltech
+ 116:  */
+ 117: #define FTS_CHIP_TYPE   _FT8006P
+ 118: 
+
+=== focaltech_touch_v3/focaltech_common.h ===
+  57: #define FTS_CHIP_TYPE_MAPPING   { \
+  58: 	{0x01, 0x58, 0x22, 0x58, 0x22, 0x00, 0x00, 0x58, 0x2C}, \
+  59: 	{0x02, 0x54, 0x22, 0x54, 0x22, 0x00, 0x00, 0x54, 0x2C}, \
+  60: 	{0x03, 0x64, 0x26, 0x64, 0x26, 0x00, 0x00, 0x79, 0x1C}, \
+  61: 	{0x04, 0x33, 0x67, 0x64, 0x26, 0x00, 0x00, 0x79, 0x1C}, \
+  62: 	{0x05, 0x87, 0x16, 0x87, 0x16, 0x87, 0xA6, 0x00, 0x00}, \
+  63: 	{0x06, 0x87, 0x36, 0x87, 0x36, 0x87, 0xC6, 0x00, 0x00}, \
+  64: 	{0x07, 0x80, 0x06, 0x80, 0x06, 0x80, 0xC6, 0x80, 0xB6}, \
+  65: 	{0x09, 0x86, 0x07, 0x86, 0x07, 0x86, 0xA7, 0x00, 0x00}, \
+  66: 	{0x0B, 0xF0, 0x06, 0xF0, 0x06, 0xF0, 0xA6, 0x00, 0x00}, \
+  67: 	{0x0C, 0x86, 0x13, 0x87, 0x16, 0x87, 0xA6, 0x00, 0x00}, \
+  68: 	{0x0D, 0x87, 0x19, 0x87, 0x19, 0x87, 0xA9, 0x87, 0xB9}, \
+  69: 	{0x0E, 0x87, 0x39, 0x87, 0x39, 0x87, 0xC9, 0x87, 0xD9}, \
+  70: 	{0x0F, 0x86, 0x15, 0x87, 0x19, 0x87, 0xA9, 0x87, 0xB9}, \
+  71: 	{0x10, 0x82, 0x01, 0x80, 0x06, 0x80, 0xC6, 0x80, 0xB6}, \
+  72: 	{0x11, 0x86, 0x22, 0x86, 0x22, 0x86, 0xA2, 0x00, 0x00}, \
+  73: 	{0x12, 0x72, 0x51, 0x72, 0x51, 0x72, 0xA1, 0x00, 0x00}, \
+  74: 	{0x13, 0x72, 0x52, 0x72, 0x51, 0x72, 0xA1, 0x00, 0x00}, \
+  75: 	{0x14, 0xF6, 0x13, 0x86, 0x13, 0x86, 0xA3, 0x00, 0x00}, \
+  76: 	{0x81, 0x54, 0x52, 0x54, 0x52, 0x00, 0x00, 0x54, 0x5C}, \
+  77: 	{0x82, 0x54, 0x22, 0x54, 0x22, 0x54, 0x2D, 0x54, 0x2E}, \
+  78: 	{0x83, 0x54, 0x56, 0x00, 0x00, 0x00, 0x00, 0x54, 0xA2}, \
+  79: 	{0x84, 0x62, 0x16, 0x62, 0x16, 0x62, 0x1A, 0x00, 0x00}, \
+  80: }
+
