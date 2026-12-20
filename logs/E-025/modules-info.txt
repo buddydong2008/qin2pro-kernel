@@ -1,0 +1,6 @@
+filename:       /home/drq-b/projects/qin2pro/out/e025-ft8006p/drivers/leds/leds-sprd-bltc-rgb.ko
+vermagic:       4.4.147 SMP preempt mod_unload modversions aarch64
+8f127b04b52376ef75684bd4dd0ae6d450631f1ceb9a8f7075309c32ace8d81d  /home/drq-b/projects/qin2pro/out/e025-ft8006p/drivers/leds/leds-sprd-bltc-rgb.ko
+filename:       /home/drq-b/projects/qin2pro/out/e025-ft8006p/drivers/soc/sprd/sprd_vibrator.ko
+vermagic:       4.4.147 SMP preempt mod_unload modversions aarch64
+9fad15d920b68571565d6a01099e3fcd7d9a7792fe3bafd0d33957b95ab71279  /home/drq-b/projects/qin2pro/out/e025-ft8006p/drivers/soc/sprd/sprd_vibrator.ko

@@ -1,0 +1,32 @@
+E-025 build summary — FTS V2_2 FT8006P + fts_crc16_calc_host (2026-12-21 CST; build logs UTC 2026-12-20)
+
+Baseline: Hadenix/android_kernel_zte_sc9863a 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+Patch series applied on clean-e025: 0001, 0002, 0003, 0004, 0005, 0006
+  0005-fts-v22-enable-auto-lic-upgrade.patch sha256 fd9ae14435da2eca48a52208fbf6160a7423f264498c466c952c620ccc0db4bb
+  0006-fts-v22-add-ft8006p-support-and-export-crc16.patch sha256 7b6da2100eeeea32560ac052bd4e5efd6fea2c6dd7269614076229e3c33c3ece
+Patch 0006: add V2_2 focaltech_flash/focaltech_upgrade_ft8006p.c (client-based port from V3), register upgrade_func_ft8006p, export fts_crc16_calc_host (renamed from static fts_pram_ecc_calc_host), add FTS_CMD_APP_DATA_LEN_INCELL 0x7A and flash Makefile entry.
+  pramboot include: ../../focaltech_touch_v3/include/pramboot/FT8006P_Pramboot_V1.5_20181119.i (existing public baseline file); candidate pb_length=3682 bytes.
+  Known data gap: stock 12117 upgrade_func_ft8006p.pb_length=3576 bytes and pramboot bytes differ (stock first bytes 020b5b22..., V3 public first bytes 020bbf22...).
+Defconfig: kernel/configs/qin2pro_fts_v22_defconfig (sha256 8bd9d5cfb5df1baa77a62790114ae71881f2a2ac97a3f259c799597b408ca951)
+Toolchain: LineageOS aarch64-linux-android-4.9 (GCC 4.9.x 20150123 prerelease)
+Environment: ARCH=arm64 LOCALVERSION= KBUILD_BUILD_TIMESTAMP='2026-12-21 00:00:00 UTC' KBUILD_BUILD_USER=builder KBUILD_BUILD_HOST=qin2pro-build KBUILD_BUILD_VERSION=1
+Commands: make O=out/e025-ft8006p qin2pro_fts_v22_defconfig; make O=out/e025-ft8006p olddefconfig; make O=out/e025-ft8006p -j$(nproc) Image modules; gzip -n -9 -c Image > Image.gz
+Result: BUILD_RC=0 WARNINGS=0 ERRORS=0; kernel release 4.4.147; build.log 3003 lines; resolved.config 4175 lines/109171 bytes sha256 281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e (cmp identical to E-024/E-022 resolved.config).
+Artifacts (large binaries kept only on VM /home/drq-b/projects/qin2pro/out/E-025/ and out/e025-ft8006p/):
+  Image 17302112 B sha256 b9383078a61201e4030f8a2df2cd0a334d203f0a96c2c554971246da3bb74717
+  Image.gz 6999210 B sha256 5c6e8007aeb430dc2bd8a122a368f11dd6cfaf0287a45b0571b3cb7f8296a94b
+  vmlinux 192736056 B sha256 f6d9bf73f2c73831908f8d00bf7f0c56a3dcb5be925c8e324455b43fb839b66d
+  leds-sprd-bltc-rgb.ko 266352 B sha256 8f127b04b52376ef75684bd4dd0ae6d450631f1ceb9a8f7075309c32ace8d81d
+  sprd_vibrator.ko 234280 B sha256 9fad15d920b68571565d6a01099e3fcd7d9a7792fe3bafd0d33957b95ab71279
+  module vermagic: 4.4.147 SMP preempt mod_unload modversions aarch64
+FTS symbols: candidate text fts_* = 156 (E-024 150 + 6); device kallsyms fts_* = 82; stock 12117 nm fts_* = 82; device-minus-stock=0 and stock-minus-device=0.
+  New symbols (nm): ffffff800861d018 T fts_crc16_calc_host; ffffff8008627334 t fts_ft8006p_get_hlic_ver; ffffff800862859c t fts_ft8006p_lic_upgrade; ffffff80086283fc t fts_ft8006p_param_upgrade; ffffff80086284cc t fts_ft8006p_upgrade; ffffff800862791c t fts_ft8006p_upgrade_mode.
+  missing_in_candidate: 1 (fts_resume_work only); candidate_only: 75 (same list as E-022/E-024).
+Disassembly stock vs E-025 (aarch64 objdump; normalization masks target addresses/addresses, keeps immediates/offsets):
+  fts_crc16_calc_host: 117 vs 117 ins, mnemonic_equal=117, normalized_pos_equal=115
+  fts_ft8006p_get_hlic_ver: 44 vs 44 ins, mnemonic_equal=44, normalized_pos_equal=28
+  fts_ft8006p_upgrade: 52 vs 52 ins, mnemonic_equal=52, normalized_pos_equal=26
+  fts_ft8006p_param_upgrade: 52 vs 52 ins, mnemonic_equal=52, normalized_pos_equal=26
+  fts_ft8006p_lic_upgrade: 145 vs 145 ins, mnemonic_equal=145, normalized_pos_equal=76
+  fts_ft8006p_upgrade_mode: 679 vs 696 ins, mnemonic_equal=93, normalized_pos_equal=23
+Interpretation/limits: equal instruction counts and mnemonics for five functions do NOT prove semantic equivalence; upgrade_mode differs in length/control flow/inlining (stock inlines replace_3gamma while candidate retains separate helper) and register/logging layout. Candidate V2_2 tree also compiles other IC upgrade paths, producing multiple helper copies (cal_lcdinitcode_checksum/cal_lcdinitcode_ecc/find_bank/print_data), unlike stock's single copy. pramboot data remains unaligned (3682 vs 3576 bytes). No runtime loading, touch probe/IRQ/coordinate test, firmware/license upgrade, boot image packing, device write, flash, or reboot was done; runtime NOT_TESTED.

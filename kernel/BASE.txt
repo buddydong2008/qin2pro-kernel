@@ -59,3 +59,10 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # resolved.config 109,171 B sha281b6eab…（与 E-022 逐字节相同）；Image 17,298,272 B sha fd8a10901456f6f9efdcb41325c8ea9265cf19366a8e435d3614a2dfea0bc8ae；Image.gz 6,997,238 B sha a4da663406c91375499414507a9009e4caf7831b97d49cf434ffdc213190909b
 # vmlinux 192,641,136 B sha 1b483f78…；模块 leds bc783d1c…/vibrator 66d7d77d…；fts_* 150 仅新增 fts_lic_upgrade，设备缺 8→7/多 75；反汇编 202/215 ins 非等价；runtime NOT_TESTED
 # 证据=research/NOTES-024.md、scripts/disasm_text_diff.py、research/evidence/2026-12-21/e024_*、logs/E-024/；未加载模块/未运行/未连接/未写/刷写/重启设备
+
+# E-025（2026-12-21）FTS V2_2 FT8006P 支持 + 导出 fts_crc16_calc_host（仅构建/静态）：
+# patch=0001..0005 + 0006（28,887 B，sha 7b6da2100eeeea32560ac052bd4e5efd6fea2c6dd7269614076229e3c33c3ece；新增 focaltech_flash/focaltech_upgrade_ft8006p.c 897 行 client 版、注册 upgrade_func_ft8006p、fts_pram_ecc_calc_host→fts_crc16_calc_host 非 static、FTS_CMD_APP_DATA_LEN_INCELL 0x7A、flash Makefile 项）
+# build=clean-e025 @Hadenix 02656cbf + 0001..0006，GCC 4.9，qin2pro_fts_v22_defconfig；BUILD_RC=0 WARNINGS=0 ERRORS=0；resolved.config 109,171 B sha 281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e（与 E-024 相同）
+# Image=17,302,112 B sha b9383078a61201e4030f8a2df2cd0a334d203f0a96c2c554971246da3bb74717；Image.gz=6,999,210 B sha 5c6e8007aeb430dc2bd8a122a368f11dd6cfaf0287a45b0571b3cb7f8296a94b；vmlinux=192,736,056 B sha f6d9bf73f2c73831908f8d00bf7f0c56a3dcb5be925c8e324455b43fb839b66d
+# 模块 leds 8f127b04… / vibrator 9fad15d9…；fts_* 156，新增 fts_crc16_calc_host + 5 个 fts_ft8006p_*，设备缺失 7→1（仅 fts_resume_work）、多 75；6 函数反汇编对照：5 个指令数/助记符同 stock，upgrade_mode 679/696 ins（mnemonic 93/normalized 23）非等价；pramboot 3682 vs stock 3576 B 未对齐
+# 证据=research/NOTES-025.md、research/evidence/2026-12-21/e025_*、logs/E-025/（28 文件+SHA256SUMS）；未加载模块/未运行/未测触摸或 LIC 升级/未重封 boot/未连接/未写/刷写/重启设备
