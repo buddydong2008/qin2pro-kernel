@@ -1,0 +1,21 @@
+== final verify new vbmeta signature and all 11 chain descriptors ==
+Verifying image vbmeta-qin2pro-e021.img using key at sign.pem
+vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in vbmeta-qin2pro-e021.img
+boot: Successfully verified chain partition descriptor matches expected data
+system: Successfully verified chain partition descriptor matches expected data
+vendor: Successfully verified chain partition descriptor matches expected data
+product: Successfully verified chain partition descriptor matches expected data
+dtbo: Successfully verified chain partition descriptor matches expected data
+recovery: Successfully verified chain partition descriptor matches expected data
+l_modem: Successfully verified chain partition descriptor matches expected data
+l_ldsp: Successfully verified chain partition descriptor matches expected data
+l_gdsp: Successfully verified chain partition descriptor matches expected data
+pm_sys: Successfully verified chain partition descriptor matches expected data
+dtb: Successfully verified chain partition descriptor matches expected data
+RC=0
+
+== final verify signed recovery with sign.pem ==
+Verifying image verify/recovery.img using key at sign.pem
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in verify/recovery.img
+recovery: Successfully verified sha256 hash of verify/recovery.img for image of 31277056 bytes
+RC=0

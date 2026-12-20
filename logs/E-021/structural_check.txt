@@ -1,0 +1,28 @@
+header algorithm_type 2 2 SAME
+header rollback_index 0 0 SAME
+header flags 2 2 SAME
+header rollback_index_location 0 0 SAME
+header release_string 'avbtool 1.1.0' 'avbtool 1.1.0' SAME
+header required_libavb_version_major 1 1 SAME
+header required_libavb_version_minor 0 0 SAME
+descriptor_count 11 11
+0 AvbChainPartitionDescriptor boot raw_equal True diff_bytes 0
+1 AvbChainPartitionDescriptor system raw_equal True diff_bytes 0
+2 AvbChainPartitionDescriptor vendor raw_equal True diff_bytes 0
+3 AvbChainPartitionDescriptor product raw_equal True diff_bytes 0
+4 AvbChainPartitionDescriptor dtbo raw_equal True diff_bytes 0
+5 AvbChainPartitionDescriptor recovery raw_equal False diff_bytes 1023
+6 AvbChainPartitionDescriptor l_modem raw_equal True diff_bytes 0
+7 AvbChainPartitionDescriptor l_ldsp raw_equal True diff_bytes 0
+8 AvbChainPartitionDescriptor l_gdsp raw_equal True diff_bytes 0
+9 AvbChainPartitionDescriptor pm_sys raw_equal True diff_bytes 0
+10 AvbChainPartitionDescriptor dtb raw_equal True diff_bytes 0
+all_non_recovery_chain_fields_identical True
+recovery_key_sha1_old 29dc6574b338cc6d8a83d1008d3337460e047336 new 2597c218aae470a130f61162feaae70afd97f011
+dhtb_magic b'DHTB' b'DHTB' version 1 1 size 16384 16384
+dhtb_hash_old 9efa73b211598b6743361fa28ddf23985b6282d7864c0189ff7f409b5aee01bd
+dhtb_hash_new 9f1bd24b3becdde984d387f246eb039df0ea79f31a4a64ddfc2bce02032f7485
+dhtb_hash_matches_new_first16k True
+dhtb_reserved_zero True
+vbmeta_diff_byte_count 1595 ranges [(256, 412), (414, 579), (581, 590), (592, 721), (723, 799), (6600, 6872), (6874, 6878), (6880, 6890), (6892, 7050), (7052, 7274), (7276, 7627), (1048072, 1048103)]
+vbmeta_new_sha256 b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2 size 1048576

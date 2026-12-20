@@ -379,6 +379,18 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - 私有日志（不入库）：`C:/Users/drq-b/dsh/qin2pro-local/work/pi-xhci-2026-12-20/preboot-full.txt`（重启前完整 dmesg，2012 行，含其他设备序列号/网络标识，禁止提交）、`preboot.txt`。无镜像产物、无构建。
 - 边界：仅按用户 m05323 重启 Pi 一次，未改 `/boot/firmware/config.txt`、未改线缆/拓扑、未写/刷写/重启 Qin；Qin 在重启后仅早期短暂枚举，随后 USB 反复断开重枚举，最终无线 ADB 恢复。
 
+## 4q. E-021（2026-12-20，Windows ADB 空序列号根因与 scheme B 签名 recovery+vbmeta 静态候选；未写设备）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-021.md` | 10,551 | `314bcbc55cc14c99793e22ba201b12bbff85e72b3b0ce55ce0089c376a234196` | E-021 实验记录（H-032/H-033；Windows adb 空 serial 根因；scheme B 签名/验证；DHTB trailer；边界） |
+| `research/evidence/2026-12-20/e021_windows_adb_serial_rootcause.txt` | 2,513 | `7a313210d9c0a3aa7a3dbfc5efd249f099e10ae1a48122623c92cd1b433eeb71` | Windows adb trace、PnP 状态、设备 serialnumber 长度、运行时修复前后观察（无真实序列号） |
+| `research/evidence/2026-12-20/e021_scheme_b_signing.txt` | 5,124 | `f9e89eca139d45f67cd4d79df76d64dfae4fecf8ec804539e26fe26635b4246c` | scheme B 签名输入/命令/产物哈希、11 chain 公钥、结构差分、DHTB 公式、verify 输出、边界 |
+| `research/evidence/2026-12-20/SHA256SUMS` | 1,269 | `86a4242c255f765ff1827ec832ad87f185f2e895f15d9f0edfb1ae71407d0f42` | 该目录 13 项证据清单（含 e021_*）；`sha256sum -c` 通过 |
+| `logs/E-021/SHA256SUMS` | 529 | `43f4abb47dd75820fe915aa9ea925ff5f8b53443b8871d3977c3f60befa41b96` | logs/E-021/ 6 文件清单（5 工具输出 + README）；`sha256sum -c` 通过 |
+
+- 私有产物（不入公库）：signed recovery `C:/Users/drq-b/dsh/qin2pro-local/E-021/recovery/recovery-qin2pro-e021-signed.img`（41,943,040 B，sha256 `80a1367160ca92aa7530d756d1e886d7e5d340f51003aa3ada6fd9a98ab484f9`）；vbmeta `C:/Users/drq-b/dsh/qin2pro-local/E-021/vbmeta/vbmeta-qin2pro-e021.img`（1,048,576 B，sha256 `b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2`）；Pi 工作目录 `/home/pi/qin2pro-e021/`（含 `sign.pem`、`chainkeys/`、`verify/` 等，不打印/不提交私钥）。
+- 边界：Windows ADB 根因已运行时验证（修复为运行时 configfs 写 serialnumber，重启后持久性未验证）；scheme B 仅静态签名/结构/自洽 `verify_image` 通过（vbmeta + 11 descriptors + signed recovery）；展讯 bootloader 接受性、DHTB 强制校验、flags=2 行为、实机写入恢复链、TWRP ConfigFS USB 运行时均 NOT_TESTED；未写/刷写/重启/进 fastboot。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
@@ -396,8 +408,9 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
 | aw87339 驱动源码 | PARTIAL（E-010 已重建构建；E-017 补回调链） | 按 stock 251 反汇编重写主驱动、新增 receiver 实例与 SPRD board hook（E-010），构建 0 warning、符号齐全（C-044/C-045）；设备 5-0059/5-0058 sysfs 匹配（C-042）；`/vendor/firmware` 无 aw87339 文件；E-016：0003 删除 0002 的 aw87339_abrcv/drcv/rcvspk_cfg_loaded 三个 firmware override 回调（stock/设备有、候选缺，C-055）；E-017：新增 0004 恢复 main+receiver 四阶段回调链，GCC 4.9 构建 0 warning/0 error、8 回调/4 固件名齐全（C-057/C-058；H-028），仍未复刻 stock 全局 BSS 写/日志细节；运行时/音频/I2C/固件加载 NOT_TESTED（H-020 静态确认；H-021 运行时 OPEN） |
 | focaltech FTS 实现/符号覆盖 | PARTIAL/不一致（E-016 修订） | 双方共有 V3-only 特征符号（fts_crc16_calc_host/fts_ft8006p_*），但设备 fts_* 82 vs 候选 155（common 56、missing 26、extra 99），缺 fts_ts_interrupt/fts_i2c_*/fts_gesture_*/部分 fts_fwupg_*；stock 为含 FT8006P 代码的不同/更老实现，H-010 降级 INCONCLUSIVE/PARTIAL；运行时 probe/IRQ/坐标未测（C-039/C-054） |
+| Windows ADB 空序列号（E-021） | CONFIRMED（运行时） | adb 37.0.0 因 gadget serialnumber 空（1 B newline）在 `usb_windows.cpp:603` 丢弃接口；root 写 `ro.serialno` 后 Windows 弹授权并上线（长度 20 B）；Linux adb 容忍并显示 `(no serial number)`；重启后 configfs 持久性未验证（C-065/H-032） |
 | 设备 built-in 符号覆盖差距 | OPEN（静态线索，E-016） | stock 12117 nm==设备 built-in（36,869）；E-010 缺 220（20 clone-suffix + 200 base-absent：FTS 26/MIR3DA 56/STK 65/SPIDEV 12/IR 9/F2FS 6/NSA 4/HEADSET 4/I2C 4/AW87339 3/VMA 2/未分类 9）/多 3,056；设备 spidev_* 12 与 config `SPI_SPIDEV=n` 矛盾；分组启发式，需源码/反汇编/运行时（C-053..C-056） |
 | boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer）；E-015 已确认 stock header id 遵循 AOSP mkbootimg 公式并对 E-015 重算（`6946c6ef…`，E-012 `109eb4b1…` 为前身、仅 id 20 B 不同，去嵌入 vbmeta/AVB footer）；bootloader 接受性仍 UNKNOWN；需恢复链确认与用户授权实机验证（C-040/C-049/C-052） |
-| P3 最小启动/实机测试授权 | BLOCKED | 无写/重启/解锁授权；需用户明确授权与恢复链确认；当前无线 ADB 已持久化，E-008 未操作设备 |
-| recovery-only 签名路径（E-018） | BLOCKED（待用户选路/提供 key） | sign.pem = AOSP testkey_rsa4096 仅匹配顶层 vbmeta；recovery chain 需 64ed81bb 私钥，或 vbmeta+recovery 重签，或 trustos dis_avb 旁路（均需用户选择/授权）；未写设备/未重启 |
-| TWRP USB 修复（E-019） | 静态候选待实机/签名路径 | 设备树溯源 C-062；USB 根因 legacy init vs ConfigFS-only 内核（C-063/H-030）；新 overlay init + unsigned 候选 `dd55fa68…`（41,943,040 B，无 AVB footer）；未刷写/未重启，设备当前不在线 |
+| P3 最小启动/实机测试授权 | BLOCKED（等待恢复链确认与操作窗口） | 用户 m04849 已授权方案 B（仅写 recovery+vbmeta，boot 不动），并要求实际刷机前先完成 recovery→Android 重启循环确认；截至 E-021 尚未完成该循环、未写/未重启/未进 fastboot；E-015 boot 候选仍备；Windows adb 已可用（E-021） |
+| recovery-only 签名路径（E-018）→ scheme B 候选（E-021） | 静态 PASS；实机待确认 | sign.pem = AOSP testkey_rsa4096 仅匹配顶层 vbmeta；recovery chain 64ed81bb 私钥缺失。E-021 已静态生成并验证 scheme B：signed recovery sha `80a13671…`、new vbmeta sha `b8e0bf43…`（11/11 chain descriptor 匹配，除 recovery 公钥外 10 个 raw-equal，DHTB trailer 重建，verify RC=0）；未写设备/未重启/未进 fastboot；bootloader 接受性与写入恢复链 UNTESTED |
+| TWRP USB 修复（E-019） | signed 候选静态就绪；实机待确认 | 设备树溯源 C-062；USB 根因 legacy init vs ConfigFS-only 内核（C-063/H-030）；新 overlay init + unsigned 候选 `dd55fa68…`；E-021 已签名（`80a13671…`）并配新 vbmeta（`b8e0bf43…`），init 自带 serialnumber `qin2pro`（C-066）；Windows adb 可用但等待恢复链确认/操作窗口；TWRP 运行时 NOT_TESTED |

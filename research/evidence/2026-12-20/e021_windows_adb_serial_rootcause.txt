@@ -1,0 +1,34 @@
+E-021 Windows ADB empty USB gadget serial number root cause (2026-12-20, observed)
+
+Host adb: Windows platform-tools adb 37.0.0-14910828.
+Prior symptom: `adb devices -l` was empty while MTP worked through the same cable/host.
+
+Windows PnP/interface state:
+- Qin composite USB device VID_1782&PID_4002 (when in vendor/MTP+ADB mode).
+- MTP interface MI_00: WPD driver, status normal.
+- ADB interface MI_01: driver name `Android Composite ADB Interface`, provider OPLUS, INF oem54.inf, service WinUSB 11.0.0.0, problem 0.
+
+Windows adb trace lines (verbatim observed excerpt; device path omitted):
+- usb_windows.cpp:571 adding a new device \\?\usb#vid_1782&pid_4002&mi_01#...#{f72fe0d4-cbcb-407d-8814-9ed673d0dd6b}
+- usb_windows.cpp:603 cannot get serial number: 参数错误。 (87)
+- usb_windows.cpp:442 usb_cleanup_handle
+(The device was repeatedly added and dropped at the serial-number lookup step.)
+
+Device state at that time (root):
+- sys.usb.config=mtp,adb; sys.usb.state=mtp,adb; sys.usb.configfs=1; sys.usb.ffs.ready=1; init.svc.adbd=running; ro.adb.secure=0.
+- /config/usb_gadget/g1/strings/0x409/serialnumber content length was 1 byte (newline only).
+- ro.serialno and ro.boot.serialno were nonempty (values not recorded here).
+- Vendor init /vendor/etc/init/hw/init.s9863a1h10.usb.rc:9 contains a write of $ro.serialno to the same serialnumber file, but the gadget file was empty at runtime.
+
+Runtime fix (no flash, no reboot):
+- As root wrote the value of ro.serialno into /config/usb_gadget/g1/strings/0x409/serialnumber.
+- The first UDC bind attempt returned EBUSY; the Android framework automatically re-bound the UDC.
+- Windows then showed the USB debugging authorization dialog; after acceptance Qin appeared in Windows adb.
+- 2026-12-20 recheck: serialnumber content length 20 bytes; sys.usb.config=mtp,adb; sys.usb.state=mtp,adb; init.svc.adbd=running; Windows adb lists the device.
+- Temporary device-side script /data/local/tmp/qin_fix_serial.sh was removed after verification.
+
+Interpretation:
+- Linux adb tolerates an empty USB serial string and labels the transport `(no serial number)`.
+- Windows adb treats failure of AdbGetSerialNumber / WinUSB serial lookup (ERROR_INVALID_PARAMETER, 87) as fatal and cleans up the handle.
+- USB PnP enumeration and the MTP interface were already functional; the failure was in adb's Windows user-space device registration, not USB enumeration or cabling.
+- This is an independent layer from the earlier Pi `Cannot enable...` cable enumeration failures.

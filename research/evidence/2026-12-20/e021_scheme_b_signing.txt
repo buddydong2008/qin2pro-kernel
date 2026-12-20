@@ -1,0 +1,39 @@
+E-021 scheme B static signing summary (2026-12-20; static only, no device write/flash/reboot)
+
+Inputs:
+- active vbmeta pulled partition: C:/Users/drq-b/dsh/qin2pro-local/work/vbmeta-pull.img, 1,048,576 B, sha256 2c4b45615599a39ed1a3a5bdac9c139e3514653e62baa7e86bc06719640c4aff.
+- E-019 TWRP ConfigFS USB unsigned recovery: C:/Users/drq-b/dsh/qin2pro-local/E-019/recovery/recovery-qin2pro-e019-twrpconfigfs-unsigned.img, 41,943,040 B, sha256 dd55fa68632ec2914327a6a2612b9ef0c1d1fbb09c9ab6aecbd10516e76bbb09.
+- sign.pem: private key kept in qin2pro-local/keys and /home/pi/qin2pro-e021; not committed. Its AVB public key blob (1,032 B) sha1 2597c218aae470a130f61162feaae70afd97f011, sha256 7728e30f50bfa5cea165f473175a08803f6a8346642b5aa10913e9d9e6defef6; matches active top-level vbmeta key.
+- avbtool 1.3.0 from AOSP external/avb.
+
+Recovery signing:
+- Unsigned recovery payload ends at 31,277,056 B (kernel 17,357,464 + ramdisk 13,908,212 + recovery_dtbo 5,933, page 2,048); remaining bytes to 41,943,040 are zero.
+- Command: avbtool add_hash_footer --partition_size 41943040 --partition_name recovery --algorithm SHA256_RSA4096 --key sign.pem --rollback_index 0 --flags 0 --salt 792b4a012f9b1a7f2b94791ee5cfbacf36eb26c65cd69bb9eb8df7a04ca05164 --internal_release_string 'avbtool 1.1.0'
+- Output recovery-qin2pro-e021-signed.img: 41,943,040 B, sha256 80a1367160ca92aa7530d756d1e886d7e5d340f51003aa3ada6fd9a98ab484f9.
+- Footer: original image size 31,277,056; vbmeta offset 31,277,056; vbmeta size 2,112; public key sha1 2597c218...; SHA256_RSA4096; rollback 0; flags 0; release 'avbtool 1.1.0'; hash descriptor recovery image size 31,277,056, salt 792b4a01..., digest eb3b4787...; payload prefix equals unsigned and unsigned tail is zero.
+
+VBMeta signing:
+- New vbmeta struct (14,336 B, sha256 77f9b70e9bec44d895f6e96a7401b6bd5ff77f93b4490ec92a4264536b2832cf) built with make_vbmeta_image --algorithm SHA256_RSA4096 --key sign.pem --rollback_index 0 --flags 2 --internal_release_string 'avbtool 1.1.0' and 11 --chain_partition entries in original order.
+- Chain public keys for boot(1), system(3), vendor(4), product(10), dtbo(9), l_modem(5), l_ldsp(6), l_gdsp(7), pm_sys(8), dtb(11) were extracted byte-for-byte from the active vbmeta; recovery(2) key was replaced with sign.pem public key blob.
+- Structural check: all header fields identical; 11 descriptors; descriptors index 0-4 and 6-10 raw-equal; recovery descriptor differs only in public key (sha1 29dc6574b338cc6d8a83d1008d3337460e047336 -> 2597c218aae470a130f61162feaae70afd97f011); all non-recovery chain fields identical.
+
+DHTB trailer discovery (important):
+- The 1,048,576 B vbmeta partition is not just the 14,336 B vbmeta struct; last 512 B at offset 1,048,064 holds a DHTB trailer: magic 'DHTB' at 0:4, version 1 at 4:8 LE u32, 32-byte SHA-256 at 8:40, LE u32 0x4000 at offset 48, rest reserved zero.
+- The 32-byte trailer hash is SHA-256 over the first 16,384 bytes of the partition. For the pulled active vbmeta it is 9efa73b211598b6743361fa28ddf23985b6282d7864c0189ff7f409b5aee01bd and reproduces the pulled image byte-for-byte.
+- PAC extracted/vbmeta.img has the same DHTB trailer (hash 7a68b2a17e06ecb07f81b6e9f4ec7efa3e2d5b87e8e1761a0fd23bc856664bc8).
+- New vbmeta partition was assembled as new struct + zero padding to 1,048,064 + new DHTB trailer (hash SHA-256 of first 16,384 bytes = 9f1bd24b3becdde984d387f246eb039df0ea79f31a4a64ddfc2bce02032f7485; version 1, size 0x4000, reserved 0).
+- Output vbmeta-qin2pro-e021.img: 1,048,576 B, sha256 b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2.
+- Structural check shows 1,595 differing bytes only in auth block, recovery public key region, and DHTB hash; header, other descriptors and padding identical.
+- Whether bootloader enforces the DHTB trailer remains UNKNOWN; static check only.
+
+Verification results (avbtool 1.3.0, sign.pem):
+- verify_image --image vbmeta-qin2pro-e021.img --key sign.pem plus all 11 --expected_chain_partition entries: 'vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct'; 11/11 'Successfully verified chain partition descriptor matches expected data'; RC=0.
+- recovery verification (file named recovery.img in verify/) with sign.pem: footer and SHA256_RSA4096 vbmeta struct verified; 'recovery: Successfully verified sha256 hash ... for image of 31277056 bytes'; RC=0.
+- Full outputs in logs/E-021/verify_summary.txt, structural_check.txt, recovery_footer_compare.txt, new_recovery_footer_info.txt, orig_twrp_footer_info.txt.
+
+Private artifact paths (not committed):
+- C:/Users/drq-b/dsh/qin2pro-local/E-021/recovery/recovery-qin2pro-e021-signed.img
+- C:/Users/drq-b/dsh/qin2pro-local/E-021/vbmeta/vbmeta-qin2pro-e021.img
+- Pi working copies under /home/pi/qin2pro-e021/ (contains sign.pem; private).
+
+Boundary: static signing/verification only. No device write, no reboot, no fastboot, no flash. Bootloader acceptance of new vbmeta/recovery, DHTB enforcement, AVB behavior with flags=2, and actual TWRP ConfigFS USB runtime are NOT_TESTED. Scheme B requires writing both recovery and vbmeta per user authorization context; boot image is untouched.

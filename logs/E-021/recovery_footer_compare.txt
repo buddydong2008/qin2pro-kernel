@@ -1,0 +1,54 @@
+== orig_twrp footer ==
+Footer version:           1.0
+Image size:               41943040 bytes
+Original image size:      31309824 bytes
+VBMeta offset:            31309824
+VBMeta size:              2112 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     576 bytes
+Auxiliary Block:          1280 bytes
+Public key (sha1):        29dc6574b338cc6d8a83d1008d3337460e047336
+Algorithm:                SHA256_RSA4096
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.1.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            31309824 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        recovery
+      Salt:                  792b4a012f9b1a7f2b94791ee5cfbacf36eb26c65cd69bb9eb8df7a04ca05164
+      Digest:                f0d7617c9b7b07119cd156c854e343c9d2681c0b6c8a72fa7b672e9a36eaf1cf
+      Flags:                 0
+
+== new_signed footer ==
+Footer version:           1.0
+Image size:               41943040 bytes
+Original image size:      31277056 bytes
+VBMeta offset:            31277056
+VBMeta size:              2112 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     576 bytes
+Auxiliary Block:          1280 bytes
+Public key (sha1):        2597c218aae470a130f61162feaae70afd97f011
+Algorithm:                SHA256_RSA4096
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.1.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            31277056 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        recovery
+      Salt:                  792b4a012f9b1a7f2b94791ee5cfbacf36eb26c65cd69bb9eb8df7a04ca05164
+      Digest:                eb3b47877886d33f1c01ab8f368bdafaedd5eea27f933b33bc038ea2cda3dc94
+      Flags:                 0
+
+payload_prefix_equal_unsigned True
+unsigned_tail_zero True

@@ -1,6 +1,6 @@
 # TEST-MATRIX.md — 测试矩阵
 
-状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）；2026-12-19 E-013 更新补丁 clean replay 与确定性构建（构建/静态，runtime NOT_TESTED）；2026-12-19 E-014 更新跨 O build-id 单变量实验；2026-12-19 E-015 更新 boot header id 静态重算（未刷写/未启动）；2026-12-19 E-016 更新设备 built-in 符号 oracle 与 FTS/AW87339/SPIDEV 缺口（静态，runtime NOT_TESTED）；2026-12-19 E-017 更新 AW87339 链式固件回调构建/静态验证（runtime NOT_TESTED）；2026-12-20 E-018 更新 recovery-only 签名/AVB 恢复链阻塞（静态，未写设备/未重启）。
+状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）；2026-12-19 E-013 更新补丁 clean replay 与确定性构建（构建/静态，runtime NOT_TESTED）；2026-12-19 E-014 更新跨 O build-id 单变量实验；2026-12-19 E-015 更新 boot header id 静态重算（未刷写/未启动）；2026-12-19 E-016 更新设备 built-in 符号 oracle 与 FTS/AW87339/SPIDEV 缺口（静态，runtime NOT_TESTED）；2026-12-19 E-017 更新 AW87339 链式固件回调构建/静态验证（runtime NOT_TESTED）；2026-12-20 E-018 更新 recovery-only 签名/AVB 恢复链阻塞（静态，未写设备/未重启）；2026-12-20 E-019 更新 TWRP 设备树与 ConfigFS USB 静态候选；E-020 更新 Pi VL805/供电诊断；E-021 更新 Windows ADB 空序列号根因、scheme B 签名 recovery+vbmeta 静态候选与 DHTB trailer（静态/运行时主机侧，未写设备/未重启/未进 fastboot）。
 
 | 项 | 判据 | 状态 |
 |---|---|---|
@@ -32,6 +32,8 @@
 | recovery-only 签名/AVB 恢复链（E-018） | 仅写 recovery 且现 vbmeta 不变时，recovery 需匹配 recovery chain 公钥 64ed81bb…；否则需用户选择 vbmeta+recovery 重签或 trustos dis_avb | BLOCKED（sign.pem = AOSP testkey_rsa4096，仅匹配顶层 vbmeta 7728e30f…，不匹配 recovery chain 64ed81bb…；未找到对应私钥；dis_avb 工具链就绪未实机验证；未写设备/未重启；C-059/C-060/H-029） |
 
 | TWRP 设备树溯源（E-019） | 当前 recovery kernel/dtbo/fstab 与公开 Qin/qin2pro 树匹配，文本 overlay 可组装 | PASS（静态；kernel/dtbo 逐字节相同、fstab 仅 CRLF/空白差异；C-062） |
-| TWRP ConfigFS USB 修复（E-019） | 新 init 创建 configfs gadget/ffs.adb，ffs.ready 后绑定 UDC `musb-hdrc.0.auto`；候选静态解包一致 | PASS（静态候选）；NOT_TESTED（实机 USB/ADB；unsigned 无 AVB footer，不能直接刷；设备不在线；C-063/H-030） |
+| TWRP ConfigFS USB 修复（E-019/E-021） | 新 init 创建 configfs gadget/ffs.adb，ffs.ready 后绑定 UDC `musb-hdrc.0.auto`；init 自带 serialnumber `qin2pro`；候选静态解包一致并完成 AVB 签名 | PASS（静态候选：unsigned `dd55fa68…` → signed recovery `80a13671…` + new vbmeta `b8e0bf43…`，C-066/C-067）；NOT_TESTED（实机 USB/ADB、bootloader 接受性、写入恢复链；C-063/H-030/H-033） |
 
+| Windows ADB 空 USB 序列号（E-021） | MTP/ADB interface PnP 正常但 adb 为空；gadget serialnumber 为空；写入非空 serialnumber 后 Windows 弹授权并上线 | PASS（运行时根因 CONFIRMED：trace `cannot get serial number... (87)`→cleanup；serialnumber 1 B→写 `ro.serialno` 后 20 B 并上线；Linux adb 容忍显示 `(no serial number)`；重启后持久性 NOT_TESTED；C-065/H-032） |
+| scheme B 签名 recovery+vbmeta（E-021） | sign.pem 签 E-019 recovery；vbmeta 仅 recovery chain 公钥变化、其余 10 descriptor 不变、flags=2/rollback=0/重建 DHTB；verify_image + 链校验通过 | PASS（静态：signed recovery 41,943,040 B sha `80a13671…`；vbmeta 1,048,576 B sha `b8e0bf43…`；11/11 chain descriptor 匹配，verify RC=0；DHTB hash `9f1bd24b…`；C-067/C-068/H-033）；NOT_TESTED（展讯 bootloader 接受性、写 vbmeta 对 boot 实际影响、实机写入恢复链；boot 不写） |
 风险：在恢复链确认且用户明确授权前，不进行任何实机写操作（见 AGENTS.md §0/§3）。
