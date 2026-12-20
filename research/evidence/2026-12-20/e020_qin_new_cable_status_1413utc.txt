@@ -1,0 +1,20 @@
+E-020 follow-up: Qin USB after cable swap
+Time: 2026-12-20 14:11:44 UTC and 14:13:35 UTC (Pi uptime 14:05/14:07; read-only SSH)
+
+First check (14:11:44 UTC):
+- lsusb -t: Bus001 Port001 Dev002 VIA Labs Hub 4p -> Port002 Dev004, 18d1:4ee7, usbfs, 480M; interfaces If 1-8 have no driver.
+- lsusb includes: Bus 001 Device 004: ID 18d1:4ee7 Google Inc. Nexus/Pixel Device (charging + debug).
+- adb: `(no serial number) device usb:1-1.2 product:treble_arm64_bvN model:Phh_Treble_vanilla device:phhgsi_arm64_ab transport_id:297`; wireless Redmi and Qin also online.
+- dmesg before success: port2 Cannot enable / attempt power cycle / unable enumerate continued through 50672.805097 s.
+- dmesg success: `[50693.708833] usb 1-1.2: new high-speed USB device number 4 using xhci_hcd`; `[50693.797611] New USB device found, idVendor=18d1, idProduct=4ee7, bcdDevice= 4.04`; Product: Spreadtrum Phone; Manufacturer: Spreadtrum.
+- over-current change count 163 (ring buffer), last timestamp 42085.952538 s; HSE/HC died/Abort failed count 0.
+- Qin wireless ping 1/1, 0% loss, rtt 204.183 ms.
+
+Second check (14:13:35 UTC, after 60 s sleep):
+- lsusb -t still shows the same Bus001 Port001 Dev002 hub -> Port002 Dev004 (18d1:4ee7, usbfs, 480M).
+- adb still lists Qin USB (`usb:1-1.2`, no serial number) plus Redmi/Qin wireless.
+- dmesg tail unchanged, ending at [50693.797636] `Manufacturer: Spreadtrum`; no new USB errors.
+- over-current change count still 163, last timestamp 42085.952538 s; HSE/HC died/Abort failed count 0.
+- Uptime 14:07 (~50,820 s) vs enumeration at 50,693.8 s: stable for ~126 s (~2.1 min) on the same Dev004.
+
+Observation: After replacing the cable, Qin now enumerates and stays online (Dev004) for at least ~2.1 min, with no new over-current or xHCI error. This localizes the previous Qin-only failure to the old cable/connector path rather than the Qin USB data path or hub alone. Longer soak still needed before treating USB as fully reliable.

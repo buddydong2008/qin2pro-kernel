@@ -89,3 +89,10 @@
 - Pi dmesg 50235–50303 s 持续出现 `usb 1-1-port2: Cannot enable` / `attempt power cycle` / `unable to enumerate USB device`；其中 50257.534826 s 短暂出现 `usb 1-1.2: new high-speed USB device number 28`，随后继续失败。
 - `over-current change` 可检索计数 449（旧行环缓覆盖，最后时间戳仍 42085.952538 s），无新过流；`Host System Error|HC died|Abort failed` 计数 0；Qin ping 1/1，0% loss，171.588 ms。
 - 结论：同口同线下单 Redmi 可枚举且稳定 77.6 分钟，单 Qin 停留在端口2重试，故障跟随 Qin 设备/线缆/接口组合，而非 Redmi 负载或 hub 过流；下一步隔离直接插 Pi 端口、换已知良好线、其他 Qin USB 模式。证据：`research/evidence/2026-12-20/e020_single_qin_status_1404utc.txt`。
+
+## Qin 换线复查（2026-12-20 14:11:44 / 14:13:35 UTC，只读）
+- 用户换了一根线缆后，14:11:44 UTC 首次查询：Hub 下游 Port002 枚举出 Dev004（`18d1:4ee7`，usbfs，480M）；dmesg 在 50693.708833 s 记录 `new high-speed USB device number 4`，`bcdDevice=4.04`，Product `Spreadtrum Phone`，Manufacturer `Spreadtrum`；此前 50643–50672 s 仍有端口2 `Cannot enable`/`attempt power cycle`/`unable to enumerate` 重试。
+- adb 出现 Qin USB `(no serial number) usb:1-1.2 product:treble_arm64_bvN model:Phh_Treble_vanilla`，Redmi/Qin 无线也 online。
+- 14:13:35 UTC 复查（sleep 60 后）：仍为同一 Dev004，dmesg 尾部未新增 USB 错误，adb Qin USB 仍 online；uptime 14:07（约 50,820 s）距 50,693.8 s 枚举约 126 s（2.1 分钟）。
+- 过流计数 163（旧行环缓覆盖，最后时间戳仍 42085.952538 s）；`Host System Error|HC died|Abort failed` 计数 0；Qin 无线 ping 1/1，0% loss，204.183 ms。
+- 结论：换线后 Qin USB 枚举成功并至少稳定约 2.1 分钟，旧线缆/接头路径是此前单 Qin 失败的直接变量，而非 Qin 数据路径或 hub 单独问题；仍需更长 soak 再判 USB 稳定。证据：`research/evidence/2026-12-20/e020_qin_new_cable_status_1413utc.txt`。
