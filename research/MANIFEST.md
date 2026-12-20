@@ -401,13 +401,25 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | `research/evidence/2026-12-21/e022_disasm_cmp_v22.txt` | 1,026 | `68f1db0deb2e2de25a3d79fbf53336f279f921ca593e8c2304f99f4ec74a1f50` | stock vs V2_2 五个函数指令计数/助记符对比（fts_i2c_read_reg 54/54 相同；其余差异大） |
 | `research/evidence/2026-12-21/e022_disasm_cmp_v3_ft8006p.txt` | 1,064 | `072de303bb1896cf40c4c0887c3c72876adfce88bf502e5417b09d54ce22f032` | stock vs V3 E-010 的 5 个 ft8006p 函数对比；第二列标签 v22_range 为脚本残留，实际是 V3 |
 | `research/evidence/2026-12-21/e022_build_summary.txt` | 2,347 | `357b757853108f5164ab30977d65d326430e0781befcb549e0791dc95af5c016` | E-022 构建/配置/产物哈希摘要 |
-| `research/evidence/2026-12-21/SHA256SUMS` | 363 | `4155e90b90dec20679e72d920806dd1dcf3ffb0be2c21382702f2f3ca097272b` | 本目录 4 个证据文件清单；`sha256sum -c` 通过 |
+| `research/evidence/2026-12-21/SHA256SUMS` | 455 | `4c5bba89a205c49e73b2f90d55beab006e0e3e28c1c537529bb917f8f8b8b255` | 本目录 5 个证据文件清单（E-022 4 项 + E-023 1 项）；`sha256sum -c` 5/5 通过 |
 | `logs/E-022/SHA256SUMS` | 1,550 | `3a86433942bfe6b27604d1f8e1cb3a56890204f62f3456256d7752c6264d249e` | `logs/E-022/` 17 文件清单（build.log 119,714 B/3,002 行、resolved.config、fts-symbols、vmlinux.nm 4,048,846 B、反汇编摘录、README 等）；`sha256sum -c` 17/17 OK |
 
 - 构建环境：VM los-b1 `/home/drq-b/projects/qin2pro/{clean-e022,out/e022-v22,out/E-022}`，clean baseline Hadenix `02656cbf2b9dfde4bbfc8fe584a02e25943d2144` + patches 0001/0002/0003/0004；GCC 4.9.x 20150123 prerelease；`KBUILD_BUILD_TIMESTAMP='2026-12-20 00:00:00 UTC' USER=builder HOST=qin2pro-build VERSION=1`、`ARCH=arm64 LOCALVERSION=`、`gzip -n -9`。
 - 产物哈希：resolved.config 109,171 B sha `281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e`（与 E-017 仅 3 行差异）；Image 17,298,272 B sha `ce2765919eeecbf25d25ce7107f9bd434764834a042da55b8a47f3b57514a91a`；Image.gz 6,996,444 B sha `59db833fb40bd48356ebcb9262e175c40383d8f1bdcbabd474303fc8631d6c4f`；vmlinux sha `6bf552db56a51b996bca792802be076f5dcafee3a748341d30dc22050d2270f5`；模块 leds `f65339fa9eefae770ce139ea849d34ddf321781b86a873941ce0035821936dbc`、vibrator `cc713f4d978228cd51c08c05a87d8cc99fbb3baaec8ad49de7bbb8407e0ee066`。
 - 本机私有归档：`qin2pro-local/E-022/E-022.tgz`（14,938,276 B）及解包目录 `qin2pro-local/E-022/E-022/`；大二进制不入公库。
 - 边界：仅构建/静态/反汇编；未加载模块、未启动、未测触摸 probe/IRQ/坐标/升级，未连接/读写/重启/刷写设备（C-069/C-070/C-071，H-034/H-010/H-018）。
+
+## 4s. E-023（2026-12-21，V2_2 缺失 8 个 FTS 符号的静态来源定位；仅离线静态/只读）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `scripts/fts_gap_compare.py` | 5,798 | `440c92160443ee751c53154455a6ac608f94a219073cfb525cbab7384f5b3567` | 对照 stock ELF / E-022 V2_2 Image+nm 的函数大小、调用目标、归一化指令 diff；保留十进制偏移，仅屏蔽地址/符号 |
+| `research/evidence/2026-12-21/e023_fts_gap_analysis.txt` | 6,188 | `b02acbcdad88d75134bc82babedc82d1b44a3d019cf5fbe4c7ca3022a93ba9da` | 100 行；stock 12 函数（含 4 个 FT8006 辅助）地址/大小/ins、V2_2 11 函数大小、get_hlic_ver 归一化 diff、调用图 |
+| `research/NOTES-023.md` | 8,410 | `fb8187822c4e74af79970b94a2c0d9bf2b9ef7f88b526be058fab2b2960ca887` | E-023 实验记录（PASS 静态来源定位；8/8 分类；未构建/未运行） |
+| `research/evidence/2026-12-21/SHA256SUMS` | 455 | `4c5bba89a205c49e73b2f90d55beab006e0e3e28c1c537529bb917f8f8b8b255` | 本目录 5 个证据文件清单（含 e023 行）；`sha256sum -c` 5/5 OK |
+
+- 输入 SHA-256：stock ELF `C:/Users/drq-b/dsh/qin2pro-local/work/stock_12117_vmlinux.elf` = `57468574644541896b15fcc73a68d62dd04a4ff62a4ac2160eb44cc393a6b2e3`；E-022 vmlinux.nm = `1910733fb131daadc00f2442ae9ffd34158ea86403bc15a73c2f10513b9171d1`；E-022 Image `ce276591…`。
+- 关键结论：`fts_ft8006p_get_hlic_ver` 与 V2_2 `fts_ft8006_get_hlic_ver` 44/44 ins、归一化 42 同（仅 `[2]/[3]` 交换）；stock `fts_ft8006p_upgrade_mode` 679 ins 带 client 参数，V3 无 client 751 ins；`fts_lic_upgrade` 受 `FTS_AUTO_LIC_UPGRADE_EN=0` 关闭；`fts_resume_work` 为 GPIO 复位实现；`fts_crc16_calc_host` 同族仅 INFERRED。
+- 边界：仅静态/源码/反汇编对照；未改源码、未构建补齐版、未运行、未连接/写入/重启设备；公开检索未找到同源 ZTE V2_2 变体（GitHub code search；Sourcegraph 403），不代表不存在私有源（C-072/C-073/H-035）。
 
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
@@ -425,7 +437,7 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 原厂冷启动 dmesg/串口/pstore | MISSING | 当前 /sys/fs/pstore 只有 804 B 历史尾部；dmesg 环缓冲仅 t≈13161 s 后；需用户授权后只读冷重启/串口抓取 |
 | 恢复链确认（fastboot 槽位/分区、ResearchDownload eMMC XML、救砖审计） | UNKNOWN | 默认只读；未授权不写实机；PAC FDL2 含 eMMC 字符串但整包刷写/重分区/NV 行为未验证（C-025/C-026） |
 | aw87339 驱动源码 | PARTIAL（E-010 已重建构建；E-017 补回调链） | 按 stock 251 反汇编重写主驱动、新增 receiver 实例与 SPRD board hook（E-010），构建 0 warning、符号齐全（C-044/C-045）；设备 5-0059/5-0058 sysfs 匹配（C-042）；`/vendor/firmware` 无 aw87339 文件；E-016：0003 删除 0002 的 aw87339_abrcv/drcv/rcvspk_cfg_loaded 三个 firmware override 回调（stock/设备有、候选缺，C-055）；E-017：新增 0004 恢复 main+receiver 四阶段回调链，GCC 4.9 构建 0 warning/0 error、8 回调/4 固件名齐全（C-057/C-058；H-028），仍未复刻 stock 全局 BSS 写/日志细节；运行时/音频/I2C/固件加载 NOT_TESTED（H-020 静态确认；H-021 运行时 OPEN） |
-| focaltech FTS 实现/符号覆盖 | PARTIAL（E-022 修订：V2_2 血统，仍缺 8 符号） | E-022：设备/stock 12117 的 82 个 `fts_*` 文本符号双向差集 0，核心为 `focaltech_touch_V2_2` legacy 命名（`fts_ts_interrupt`/`fts_i2c_*`/`fts_gesture_init`），V3 的 `fts_irq_handler`/`fts_bus_*` 不在其中；E-008 V3 选型 SUPERSEDED。V2_2 构建 149 个 `fts_*`，设备 82 中缺 8（`fts_crc16_calc_host`、`fts_ft8006p_*` 5 个、`fts_lic_upgrade`、`fts_resume_work`）、多 75；`fts_i2c_read_reg` 54/54 助记符相同，其余函数差异大；`TOUCHSCREEN_ADAPTIVE=y` 与二进制矛盾机制 UNKNOWN；运行时 probe/IRQ/坐标/升级未测（C-069/C-070/C-071/H-034） |
+| focaltech FTS 实现/符号覆盖 | PARTIAL（E-022 修订：V2_2 血统，仍缺 8 符号） | E-022：设备/stock 12117 的 82 个 `fts_*` 文本符号双向差集 0，核心为 `focaltech_touch_V2_2` legacy 命名（`fts_ts_interrupt`/`fts_i2c_*`/`fts_gesture_init`），V3 的 `fts_irq_handler`/`fts_bus_*` 不在其中；E-008 V3 选型 SUPERSEDED。V2_2 构建 149 个 `fts_*`，设备 82 中缺 8（`fts_crc16_calc_host`、`fts_ft8006p_*` 5 个、`fts_lic_upgrade`、`fts_resume_work`）、多 75；`fts_i2c_read_reg` 54/54 助记符相同，其余函数差异大；`TOUCHSCREEN_ADAPTIVE=y` 与二进制矛盾机制 UNKNOWN；运行时 probe/IRQ/坐标/升级未测（C-069/C-070/C-071/H-034）；E-023 已静态把缺失 8 符号归因（lic 开关关闭、5 个 FT8006P 缺失、crc helper 同族、resume 不同实现；C-072/C-073/H-035），尚未补丁/构建 |
 | Windows ADB 空序列号（E-021） | CONFIRMED（运行时） | adb 37.0.0 因 gadget serialnumber 空（1 B newline）在 `usb_windows.cpp:603` 丢弃接口；root 写 `ro.serialno` 后 Windows 弹授权并上线（长度 20 B）；Linux adb 容忍并显示 `(no serial number)`；重启后 configfs 持久性未验证（C-065/H-032） |
 | 设备 built-in 符号覆盖差距 | OPEN（静态线索，E-016） | stock 12117 nm==设备 built-in（36,869）；E-010 缺 220（20 clone-suffix + 200 base-absent：FTS 26/MIR3DA 56/STK 65/SPIDEV 12/IR 9/F2FS 6/NSA 4/HEADSET 4/I2C 4/AW87339 3/VMA 2/未分类 9）/多 3,056；设备 spidev_* 12 与 config `SPI_SPIDEV=n` 矛盾；分组启发式，需源码/反汇编/运行时（C-053..C-056） |
 | boot.img 签名/AVB 与 bootloader 接受条件 | UNKNOWN | E-008 仅 unsigned 静态封装（无 AVB footer）；E-015 已确认 stock header id 遵循 AOSP mkbootimg 公式并对 E-015 重算（`6946c6ef…`，E-012 `109eb4b1…` 为前身、仅 id 20 B 不同，去嵌入 vbmeta/AVB footer）；bootloader 接受性仍 UNKNOWN；需恢复链确认与用户授权实机验证（C-040/C-049/C-052） |

@@ -1,0 +1,100 @@
+# E-023 static comparison: stock 12117 FTS gaps vs E-022 V2_2 build
+# date: 2026-12-21 UTC+8 (round 7)
+# script: scripts/fts_gap_compare.py sha256: 440c92160443ee751c53154455a6ac608f94a219073cfb525cbab7384f5b3567
+# inputs:
+57468574644541896b15fcc73a68d62dd04a4ff62a4ac2160eb44cc393a6b2e3  qin2pro-local/work/stock_12117_vmlinux.elf
+468eec660518a4925be2f99380ea66cf556d925d50241b87d077ecc621d608f2  qin2pro-local/work/e010_cmp/stock_12117_vmlinux.nm
+ce2765919eeecbf25d25ce7107f9bd434764834a042da55b8a47f3b57514a91a  qin2pro-local/E-022/E-022/Image
+1910733fb131daadc00f2442ae9ffd34158ea86403bc15a73c2f10513b9171d1  qin2pro-local/E-022/E-022/vmlinux.nm
+928c177a54c5998e5f1c0b018a1da59ca1020a5a36c088120e9e920641cc0c68  qin2pro-kernel-tree/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_flash/focaltech_upgrade_ft8006.c
+8f2891f1da2b550c5abe9c5fd85de847450e38adbe5c94750363325e3774cfb2  qin2pro-kernel-tree/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_v3/focaltech_flash/focaltech_upgrade_ft8006p.c
+# command: python scripts/fts_gap_compare.py --stock-elf stock_12117_vmlinux.elf --v22-image E-022/Image --v22-nm E-022/vmlinux.nm
+# rc: 0
+# ---
+== stock 12117 FT8006P-area function sizes (bytes from next STT_FUNC)
+fts_crc16_calc_host            addr=0xffffff80086164e0 bytes=468 insns=117
+fts_resume_work                addr=0xffffff8008614dac bytes=352 insns=88
+fts_lic_upgrade                addr=0xffffff8008617ecc bytes=808 insns=202
+cal_lcdinitcode_checksum       addr=0xffffff8008619d98 bytes=472 insns=118
+find_bank                      addr=0xffffff8008619f70 bytes=216 insns=54
+fts_ft8006p_get_hlic_ver       addr=0xffffff800861a048 bytes=176 insns=44
+print_data                     addr=0xffffff800861a0f8 bytes=136 insns=34
+cal_lcdinitcode_ecc            addr=0xffffff800861a180 bytes=1172 insns=293
+fts_ft8006p_upgrade_mode       addr=0xffffff800861a614 bytes=2716 insns=679
+fts_ft8006p_param_upgrade      addr=0xffffff800861b0b0 bytes=208 insns=52
+fts_ft8006p_upgrade            addr=0xffffff800861b180 bytes=208 insns=52
+fts_ft8006p_lic_upgrade        addr=0xffffff800861b250 bytes=580 insns=145
+
+== E-022 V2_2 build function sizes
+fts_ft8006_get_hlic_ver        addr=0xffffff800862108c bytes=176 insns=44
+cal_lcdinitcode_ecc            addr=0xffffff80086243b4 bytes=1260 insns=315
+print_data                     addr=0xffffff8008624308 bytes=172 insns=43
+cal_lcdinitcode_checksum.part.0 addr=0xffffff8008621764 bytes=456 insns=114
+fts_ft8006_write_ecc           addr=0xffffff800862113c bytes=188 insns=47
+fts_ft8006_init                addr=0xffffff800862192c bytes=172 insns=43
+fts_ft8006_force_upgrade       addr=0xffffff80086226c8 bytes=464 insns=116
+fts_ft8006_param_upgrade       addr=0xffffff8008622898 bytes=268 insns=67
+fts_ft8006_upgrade             addr=0xffffff80086229a4 bytes=596 insns=149
+fts_ft8006_lic_upgrade         addr=0xffffff80086219d8 bytes=2804 insns=701
+fts_tpd_resume_work_callback   addr=0xffffff800861b7d4 bytes=444 insns=111
+
+== normalized diff: stock fts_ft8006p_get_hlic_ver vs E-022 V2_2 fts_ft8006_get_hlic_ver
+000 EQ   
+001 EQ   
+002 EQ   
+003 EQ   
+004 EQ   
+005 EQ   
+006 DIFF 
+      stock: ldrb w19, [x20, #3]
+      v2_2 : ldrb w19, [x20, #2]
+007 DIFF 
+      stock: ldrb w1, [x20, #2]
+      v2_2 : ldrb w1, [x20, #3]
+008 EQ   
+009 EQ   
+010 EQ   
+011 EQ   
+012 EQ   
+013 EQ   
+014 EQ   
+015 EQ   
+016 EQ   
+017 EQ   
+018 EQ   
+019 EQ   
+020 EQ   
+021 EQ   
+022 EQ   
+023 EQ   
+024 EQ   
+025 EQ   
+026 EQ   
+027 EQ   
+028 EQ   
+029 EQ   
+030 EQ   
+031 EQ   
+032 EQ   
+033 EQ   
+034 EQ   
+035 EQ   
+036 EQ   
+037 EQ   
+038 EQ   
+039 EQ   
+040 EQ   
+041 EQ   
+042 EQ   
+043 EQ   
+insns stock=44 v2_2=44 normalized_equal=42
+
+== calls
+stock fts_ft8006p_upgrade: printk, fts_ft8006p_upgrade_mode, printk, printk, fts_fwupg_reset_in_boot, printk, printk
+stock fts_ft8006p_param_upgrade: printk, fts_ft8006p_upgrade_mode, printk, printk, fts_fwupg_reset_in_boot, printk, printk
+stock fts_ft8006p_lic_upgrade: printk, cal_lcdinitcode_checksum, printk, cal_lcdinitcode_ecc, printk, kmem_cache_alloc_trace, memcpy, fts_ft8006p_upgrade_mode, kfree, printk, printk, printk, __stack_chk_fail, printk, fts_fwupg_reset_in_boot, kfree, printk, printk, printk, printk, printk, printk
+stock fts_ft8006p_upgrade_mode: fts_fwupg_enter_into_boot, fts_i2c_write, msleep, fts_i2c_read, kmem_cache_alloc_trace, printk, fts_i2c_write, msleep, fts_i2c_read, printk, printk, kfree, printk, fts_i2c_write, fts_i2c_write, fts_fwupg_erase, fts_flash_write_buf, fts_fwupg_ecc_cal, printk, printk, fts_fwupg_reset_in_boot, msleep, printk, printk, printk, print_data, find_bank, memcpy, find_bank, memcpy, find_bank, memcpy, find_bank, print_data, cal_lcdinitcode_ecc, printk, find_bank, printk, cal_lcdinitcode_checksum, printk, kfree, printk, printk, kfree, printk, __stack_chk_fail, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk, printk
+stock fts_lic_upgrade: printk, fts_fwupg_check_fw_valid, fts_i2c_read_reg, fts_i2c_read_reg, printk, printk, printk, printk, printk, fts_fwupg_reset_in_boot, fts_i2c_read_reg, printk, printk, printk, printk, printk, fts_i2c_read_reg, printk, printk, printk, printk, printk, printk, printk, __stack_chk_fail, printk, printk, printk, printk
+stock fts_fwupg_auto_upgrade: printk, fts_fwupg_upgrade, printk, fts_lic_upgrade, printk, printk, printk, fts_lic_upgrade, printk, printk
+stock fts_resume_work: printk, irq_set_irq_type, gpio_to_desc, gpiod_direction_output_raw, msleep, gpio_to_desc, gpiod_direction_output_raw, mutex_lock, input_event, input_mt_report_slot_state, input_event, input_event, mutex_unlock, fts_tp_state_recovery, fts_gesture_resume, fts_irq_enable, fts_reset_proc
+v2_2 fts_tpd_resume_work_callback: printk, printk, printk, mutex_lock, input_event, input_mt_report_slot_state, input_event, input_event, mutex_unlock, printk, fts_power_source_ctrl, pinctrl_select_state, fts_tp_state_recovery, fts_gesture_resume, fts_reset_proc, printk, printk, fts_irq_enable, printk

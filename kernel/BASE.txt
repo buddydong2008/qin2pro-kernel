@@ -48,3 +48,8 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # Image=17,298,272 B sha256 ce2765919eeecbf25d25ce7107f9bd434764834a042da55b8a47f3b57514a91a；Image.gz=6,996,444 B sha256 59db833fb40bd48356ebcb9262e175c40383d8f1bdcbabd474303fc8631d6c4f
 # V2_2 149 fts_* 符号 vs 设备 82：缺 8（fts_crc16_calc_host/fts_ft8006p_*/fts_lic_upgrade/fts_resume_work）、多 75；fts_i2c_read_reg 助记符 54/54 相同，其余函数差异大；runtime NOT_TESTED
 # 证据=research/NOTES-022.md、logs/E-022/（17 文件+SHA256SUMS）、research/evidence/2026-12-21/e022_*；未写/刷写/重启设备
+
+# E-023（2026-12-21）V2_2 缺失 8 个 FTS 符号的静态来源定位（仅离线静态/反汇编；未构建）
+# 8 符号：fts_lic_upgrade 被 FTS_AUTO_LIC_UPGRADE_EN=0（focaltech_flash.c:1174-1360，call :1635-1636）关闭；5 个 fts_ft8006p_* 在 V2_2 无源码/IC 列表（:71-86 仅 ft8006/ft8006u）；fts_crc16_calc_host 与 static fts_pram_ecc_calc_host（:91）同族（INFERRED）；fts_resume_work 为 GPIO 复位实现，与 V2_2 callback（core.c:1592）不同
+# stock FT8006P 为 client API；fts_ft8006p_get_hlic_ver vs V2_2 fts_ft8006_get_hlic_ver 44/44 ins、归一化 42 同，仅 [2]/[3] 交换；stock upgrade_mode 679 ins vs V3 无 client 751 ins，不可直接照搬
+# 证据=research/NOTES-023.md、scripts/fts_gap_compare.py、research/evidence/2026-12-21/e023_fts_gap_analysis.txt；C-072/C-073/H-035；未构建/未运行/未写设备
