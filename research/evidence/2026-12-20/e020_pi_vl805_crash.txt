@@ -1,0 +1,90 @@
+E-020 Pi 4 VL805 xHCI Host System Error / USB over-current evidence
+采集窗口: 2026-12-20 00:04:41–00:10:10 UTC (Pi 本地时钟 CST=UTC+8)
+采集方式: 经 ssh pi@10.144.144.2 只读查询; 00:05:49 UTC 执行一次 Pi 重启; 未对 Qin 进行任何写入、刷写或重启。
+
+[平台]
+Raspberry Pi 4 Model B Rev 1.4
+kernel: Linux raspberry 6.18.33+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.18.33-1+rpt1 (2026-06-01) aarch64
+USB controller: 0000:01:00.0 VIA Technologies, Inc. VL805/806 xHCI USB 3.0 Controller (rev 01), driver xhci_hcd
+topology at 00:06:17 UTC: Bus 001 root_hub 1p -> 2109:3431 VIA Labs Hub 4p; Bus 002 root_hub 4p (no devices)
+
+[重启前，uptime 12 days 23:08 at 00:04:41 UTC]
+vcgencmd get_throttled -> throttled=0x0
+说明: dmesg 时间戳为相对本次启动的秒数; 以下为原始行（设备序列号已删除）。
+--- 1092800–1092832 s: port2 连续无法枚举（节选）
+usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+usb 1-1-port2: attempt power cycle
+usb 1-1-port2: unable to enumerate USB device
+--- 1092835.772906 usb 1-1.2: new high-speed USB device number 127 using xhci_hcd
+1092835.864511 usb 1-1.2: New USB device found, idVendor=18d1, idProduct=4ee7, bcdDevice= 4.19
+1092835.864533 usb 1-1.2: Product: Redmi 9T
+1092847.677047 usb 1-1.1: new high-speed USB device number 3 using xhci_hcd
+1092847.765954 usb 1-1.1: Product: Spreadtrum Phone
+1097309.704528 usb 1-1.1: USB disconnect, device number 3
+1098480.763365 usb 1-1.1: new high-speed USB device number 4 using xhci_hcd
+1098480.856065 usb 1-1.1: New USB device found, idVendor=18d1, idProduct=0fff, bcdDevice= 3.16
+1098480.856090 usb 1-1.1: Product: fastboot Gadget
+1099959.002351 xhci_hcd 0000:01:00.0: WARNING: Host System Error
+1099963.931673 usb 1-1.2: usbfs: usb_submit_urb returned -19
+(1099964.794161–1099968.890759 同串再出现 10 次)
+1099977.757067 xhci_hcd 0000:01:00.0: Abort failed to stop command ring: -110
+1099977.757091 xhci_hcd 0000:01:00.0: xHCI host controller not responding, assume dead
+1099977.757123 xhci_hcd 0000:01:00.0: HC died; cleaning up
+1099977.757297 usb 1-1: USB disconnect, device number 2
+1099977.757310 usb 1-1.1: USB disconnect, device number 4
+1099977.764347 usb 1-1.2: USB disconnect, device number 127
+时间推算: 00:04:41 UTC 时 uptime=12d23h08m ⇒ 本次启动约 2026-12-07 00:56:41 UTC；1099959 s ≈ 2026-12-19 18:29:20 UTC。
+
+[重启后，本次启动 FIRST ENTRY = 2026-12-20 00:05:49 UTC]
+00:06:17 UTC: uptime 0 min; lsusb: 1d6b:0002 root hub, 2109:3431 VIA hub, 18d1:4ee7 (Redmi), 1d6b:0003 root hub; fastboot devices 为空。
+启动 dmesg（原始行，序列号相关行已删除）:
+[3.237336] usb 1-1.1: new high-speed USB device number 3 using xhci_hcd
+[3.337870] usb 1-1.1: New USB device found, idVendor=18d1, idProduct=0fff, bcdDevice= 3.16
+[3.353811] usb 1-1.1: Product: fastboot Gadget
+[3.593222] usb 1-1.1: can't set config #1, error -71
+[3.811943] usb 1-1.1: USB disconnect, device number 3
+[5.165346] usb 1-1.1: new full-speed USB device number 5 using xhci_hcd
+[5.274485] usb 1-1.1: New USB device found, idVendor=1782, idProduct=4d00, bcdDevice=24.16
+[5.290483] usb 1-1.1: Product: Gadget Serial
+[5.294898] usb 1-1.1: Manufacturer: spreadtrum with musb-hdrc
+[10.848535] usb 1-1.1: USB disconnect, device number 5
+usb 1-1.2 为 Redmi 9T（18d1:4ee7）并保持。
+--- 88.678511 s 起出现 8 个端口 over-current change #1（节选）
+88.678511 usb usb2-port1: over-current change #1
+88.683156 usb 1-1-port1: over-current change #1
+88.886203 usb usb2-port2: over-current change #1
+88.894606 usb 1-1-port2: over-current change #1
+89.094077 usb usb2-port3: over-current change #1
+89.106481 usb 1-1-port3: over-current change #1
+89.302080 usb usb2-port4: over-current change #1
+89.318534 usb 1-1-port4: over-current change #1
+89.531022 usb 1-1.2: USB disconnect, device number 4
+96.643656 usb usb2-port1: over-current change #2
+96.876308 usb 1-1-port1: over-current change #2
+98.902844 usb 1-1.1: new high-speed USB device number 7 using xhci_hcd
+98.991776 usb 1-1.1: New USB device found, idVendor=18d1, idProduct=4ee7, bcdDevice= 4.04
+98.991820 usb 1-1.1: Product: Spreadtrum Phone
+99.210785 usb 1-1.2: Redmi 9T re-enumerated (device number 8)
+--- 96–147 s 期间 over-current 与设备断开/重连反复发生
+146.035557 usb 1-1-port1: over-current change #32
+146.247632 usb 1-1-port2: over-current change #34
+146.463190 usb 1-1.2: USB disconnect, device number 34
+147.015980 usb 1-1.1: USB disconnect, device number 35
+147.222627 usb 1-1.1: new high-speed USB device number 36 using xhci_hcd (18d1:4ee7 Spreadtrum Phone)
+147.526599 usb 1-1.2: new high-speed USB device number 37 using xhci_hcd (18d1:4ee7 Redmi 9T)
+dmesg over-current change 行总数: 265（截至 00:10:10 UTC；最后一次 burst 在 146–147 s，之后计数未再增加）。
+00:08:52 UTC: adb devices -l 同时出现 USB Qin (no serial number, usb:1-1.1, product:treble_arm64_bvN)、USB Redmi f9bb…(已脱敏) 与无线 PLK110。
+208.509393 usb 1-1.1: USB disconnect, device number 36。
+00:09:26 UTC: lsusb 仅剩 root hub + VIA hub + 一个 18d1:4ee7; adb 仅 Redmi + 无线 PLK110；Qin USB 不在线。
+00:10:10 UTC: ping 192.168.1.147 = PING_OK; adb connect 192.168.1.147:5555 -> connected; adb devices 显示 Qin 无线 192.168.1.147:5555 (product:treble_arm64_bvN)。
+
+[USB 供电与配置]
+hub 2109:3431 descriptor MaxPower = 100mA (bMaxPower=100mA); Redmi 9T bMaxPower=500mA。
+vcgencmd get_throttled: 重启前后均 0x0（不监控 USB VBUS 端口过流）。
+/boot/firmware/config.txt 与 /boot/config.txt 仅见注释 `#max_usb_current=1`；vcgencmd get_config usb_max_current_enable 返回 unknown。
+
+[结论与边界]
+1. 重启前故障是控制器级: xHCI HSE -> 命令环 abort 超时 -110 -> HC died；adb/usbfs 的 -19 出现在 HSE 之后，是结果而非触发原因。
+2. 重启后复现 265 次跨内部 VIA hub 端口与 VL805 USB2 root hub 端口的 over-current change，伴随两台手机反复断开/重枚举；这是 USB 供电/过流条件的直接日志证据。
+3. Pi 4 USB 端口总供电预算 + 内部 hub(100mA) + 两台手机各 500mA 的标称值已接近/超过预算；线缆、实际负载、电源适配器或端口保护器件的具体故障点尚未通过替换法隔离。
+4. 重启 Pi 恢复控制器与无线 ADB；Qin 当前可用无线 ADB 192.168.1.147:5555。未验证 USB 负载条件下的长期稳定性；在 any over-current/USB cycling 期间不得进行刷写。

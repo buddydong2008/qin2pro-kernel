@@ -1,6 +1,6 @@
 # MANIFEST.md — 材料清单（来源 / 版本 / 哈希 / 位置）
 
-更新：2026-12-20（E-019：公开 TWRP 设备树溯源 + ConfigFS USB 修复 overlay/静态 unsigned 候选 `dd55fa68…`，未刷写/未重启、runtime NOT_TESTED；此前 E-018：sign.pem = AOSP testkey_rsa4096（仅匹配顶层 vbmeta 7728e30f…，不匹配 recovery chain 64ed81bb…）；dis_avb 工具链在 Pi 就绪但未实机验证；未写设备/未重启。此前记录：2026-12-19 E-016 后：设备 built-in 文本符号 36,869 与 stock 12117 nm 完全相等（双向差集 0）；候选 E-010 缺 220/多 3,056；FTS 完整符号集不一致（82/155/common 56/missing 26/extra 99，H-010 降级）；0003 删 AW87339 三 cfg_loaded 回调；SPIDEV 12 符号与 config 矛盾；仅离线静态。此前 E-009：AW87339 v1.3.2 主驱动候选入树构建 0 warning、设备双驱动 sysfs 只读观测、stock board hook/receiver 字符串线索；E-008/E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
+更新：2026-12-20（E-020：Pi 4 VL805 xHCI 发生 HSE/command ring -110/HC died，重启 Pi 后恢复但 8 端口 265 行 over-current、Qin/Redmi 重枚举；机制 OBSERVED、具体部件 INCONCLUSIVE；仅重启 Pi 一次，未写/刷写/重启 Qin。此前 E-019：公开 TWRP 设备树溯源 + ConfigFS USB 修复 overlay/静态 unsigned 候选 `dd55fa68…`，未刷写/未重启、runtime NOT_TESTED；此前 E-018：sign.pem = AOSP testkey_rsa4096（仅匹配顶层 vbmeta 7728e30f…，不匹配 recovery chain 64ed81bb…）；dis_avb 工具链在 Pi 就绪但未实机验证；未写设备/未重启。此前记录：2026-12-19 E-016 后：设备 built-in 文本符号 36,869 与 stock 12117 nm 完全相等（双向差集 0）；候选 E-010 缺 220/多 3,056；FTS 完整符号集不一致（82/155/common 56/missing 26/extra 99，H-010 降级）；0003 删 AW87339 三 cfg_loaded 回调；SPIDEV 12 符号与 config 矛盾；仅离线静态。此前 E-009：AW87339 v1.3.2 主驱动候选入树构建 0 warning、设备双驱动 sysfs 只读观测、stock board hook/receiver 字符串线索；E-008/E-007/E-006 证据保持）。所有已入库文件哈希以 `research/evidence/2026-12-19/SHA256SUMS` 与本文为准；二进制原件保存在本机 `C:/Users/drq-b/dsh/qin2pro-local/`、Pi `/home/pi/spd-tools/qin2pro/` 与 `/home/pi/spd-tools/q2p-intl/`，不入公库（含 IMEI/MAC/序列号/专有二进制）。
 
 ## 1. 项目规范
 | 材料 | 来源 | 大小 | SHA-256 | 位置 |
@@ -363,6 +363,16 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 
 - 私有候选（不入公库）：`C:/Users/drq-b/dsh/qin2pro-local/E-019/recovery/recovery-qin2pro-e019-twrpconfigfs-unsigned.img`，41,943,040 B sha256 `dd55fa68632ec2914327a6a2612b9ef0c1d1fbb09c9ab6aecbd10516e76bbb09`；模板为当前 TWRP recovery（sha `44d3c87c…`），kernel `d33c86fa…`/dtbo `67523e7b…` 保留，ramdisk gzip 13,908,212 B；Pi `/home/pi/qin_twrp_e019/` 同名副本。
 - 边界：候选 unsigned、无 AVB footer；静态解包 INIT_MATCH/PROP_MATCH；未刷写/未重启/未采 TWRP 运行时日志；设备 2026-12-19 18:57 UTC 经 Pi 不在线。
+
+## 4p. E-020（2026-12-20，Pi 4 VL805 xHCI 崩溃与 USB 过流诊断；仅重启 Pi）
+| 文件 | 大小 (B) | SHA-256 | 说明 |
+|---|---:|---|---|
+| `research/NOTES-020.md` | 7,596 | `c1857cae1cbfb4366563ec172abe631742cf609a2182e8459c9cbc371c9e36e1` | E-020 实验记录（HSE 时序、重启恢复、over-current、局限/下一步） |
+| `research/evidence/2026-12-20/e020_pi_vl805_crash.txt` | 6,494 | `39e67a7a694cae9c2c3a2265f3a6785cb3963809ffec1792e4f4653540d9f48c` | 脱敏 dmesg 证据（重启前后关键行、265 行 over-current、Qin/Redmi 枚举） |
+| `research/evidence/2026-12-20/SHA256SUMS` | 566 | `f46cb9d3a8589f6b155ffea6dbcc8e6122bee0f0a37da275ffbe0d70dbcc4fc9` | 该目录 6 项证据清单；`sha256sum -c` 通过 |
+
+- 私有日志（不入库）：`C:/Users/drq-b/dsh/qin2pro-local/work/pi-xhci-2026-12-20/preboot-full.txt`（重启前完整 dmesg，2012 行，含其他设备序列号/网络标识，禁止提交）、`preboot.txt`。无镜像产物、无构建。
+- 边界：仅按用户 m05323 重启 Pi 一次，未改 `/boot/firmware/config.txt`、未改线缆/拓扑、未写/刷写/重启 Qin；Qin 在重启后仅早期短暂枚举，随后 USB 反复断开重枚举，最终无线 ADB 恢复。
 
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
