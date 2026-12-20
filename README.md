@@ -21,6 +21,7 @@
 - 重启 Pi（用户 m05323 同意，2026-12-20 00:05:49 UTC）：14 s 后 SSH 恢复，VL805/内部 VIA hub 重新上线；88.678511 s 起 8 个端口反复 `over-current change`，截至 00:10:10 UTC 共 265 行，Qin/Redmi 多次断开重枚举；00:10:10 UTC ping/无线 ADB `192.168.1.147:5555` 恢复。
 - 结论：HSE 是控制器级故障；`usbfs -19` 是结果；重启可恢复；over-current 支持供电/过流，但具体部件（两台手机负载/线缆/PSU/内部 hub/VL805 退化）未隔离，记 INCONCLUSIVE。`vcgencmd get_throttled=0x0` 不覆盖 VBUS 端口过流。
 - 边界与门禁：未改 `/boot/firmware/config.txt`、未改线缆/拓扑、未写/刷写/重启 Qin；仅重启 Pi 一次。刷写/fastboot 前先检查 Pi `dmesg | grep -c 'over-current change'` 与 `lsusb -t`，有过流或反复断开即停止。最小物理替换步骤见 `research/NOTES-020.md`。
+- 11:50 UTC 复查：Pi uptime 11:45，VIA Labs 4 端口 hub 以 Bus001 Port001 Dev002 枚举但无任何下游设备；`over-current change` 计数 1215，port2 在 42104–42112 s 反复无法枚举；本次启动未见新的 HSE/HC died 行；Qin USB 仍不在线，adb 仅见 Redmi 无线。hub 下游不可视为正常。
 
 ### E-019：TWRP 设备树重建与 ConfigFS USB 静态修复候选（2026-12-20，仅静态）
 - 当前 Qin TWRP 镜像的 kernel/dtbo 与公开 `depesh1977/Xiaomi-Qin-2` 的 `Qin/qin2pro` @`5365714` 的 `prebuilt/zImage`、`prebuilt/dtbo` 逐字节相同；`recovery.fstab` 仅 CRLF/空白差异；ramdisk 含该树 `recovery/root` 文件与 build 属性。该仓 README 描述的是另一款 Xiaomi Qin 2（SC9832E），其硬件说明不采用。

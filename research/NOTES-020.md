@@ -63,3 +63,9 @@
 3. 若单 Qin 直连仍出现过流，改同时只接一台设备 / 使用带外部供电的 USB hub（注意不要把外部 5V 反向灌入 Pi 端口）或更换 Pi 单独验证。
 4. 在 USB 稳定前，继续用无线 ADB `adb -s 192.168.1.147:5555 ...` 做 Qin 只读采集；需要 fastboot/刷写时优先修复物理链路。
 5. 若后续 USB 稳定，再回到 P3 的 AVB 约束路径（Plan B vbmeta+recovery 重签需用户明确授权；或用户提供 64ed81bb 私钥）。
+
+## 后续复查（2026-12-20 11:50:55 UTC，只读）
+- Pi uptime 11:45；`lsusb -t` 显示 VIA Labs 4 端口 hub 仍以 `Bus 001 Port 001 Dev 002`（`2109:3431`，`hub/4p`）枚举，但 hub 下没有任何下游设备；`lsusb` 仅 root hub + VIA Hub。
+- `over-current change` 计数已从开机初段的 265 增至 1215；最后一次计数时间 `42085.952538`，随后 `42104–42112 s` 端口 `1-1-port2` 反复 `Cannot enable. Maybe the USB cable is bad?` / `attempt power cycle` / `unable to enumerate USB device`。本次启动至复查时未在 dmesg 找到新的 `Host System Error` / `HC died` / `Abort failed` 行。
+- Qin USB 仍不在线；`adb devices -l` 仅见 Redmi 无线 `10.144.144.11:5555`。
+- 结论：hub 自身的枚举/驱动路径在线，但下游端口供电/过流问题持续存在，hub 下游不可视为正常工作；具体坏件仍未隔离。证据：`research/evidence/2026-12-20/e020_usb_hub_status_1150utc.txt`。

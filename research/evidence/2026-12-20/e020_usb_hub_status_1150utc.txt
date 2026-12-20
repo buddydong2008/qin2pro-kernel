@@ -1,0 +1,46 @@
+E-020 follow-up: Pi USB hub status at 2026-12-20 11:50:55 UTC (19:50:55 CST)
+Read-only SSH to Pi; source: live command outputs from this check.
+
+date -u: Sun 20 Dec 11:50:55 UTC 2026
+uptime: 11:45, 3 users, load average: 0.43, 1.56, 2.02
+
+lsusb -t:
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 480M
+    |__ Port 001: Dev 002, If 0, Class=Hub, Driver=hub/4p, 480M
+/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/4p, 5000M
+
+lsusb:
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 2109:3431 VIA Labs, Inc. Hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+dmesg | grep -c 'over-current change': 1215
+
+last over-current lines:
+[42085.340218] usb usb2-port2: over-current change #1983
+[42085.400693] usb 1-1-port4: over-current change #1406
+[42085.548223] usb usb2-port3: over-current change #1980
+[42085.613190] usb 1-1-port1: over-current change #1954
+[42085.760241] usb usb2-port4: over-current change #1961
+[42085.952538] usb 1-1-port2: over-current change #1888
+
+dmesg | grep -E 'Host System Error|HC died|Abort failed': no matches in this boot
+
+recent port errors:
+[42104.668935] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[42105.500942] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[42105.501405] usb 1-1-port2: attempt power cycle
+[42106.649007] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[42107.480957] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[42107.481432] usb 1-1-port2: unable to enumerate USB device
+[42109.461027] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[42110.293017] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[42110.293493] usb 1-1-port2: attempt power cycle
+[42111.436998] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[42112.273103] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+[42112.273609] usb 1-1-port2: unable to enumerate USB device
+
+adb devices -l:
+10.144.144.11:5555     device product:lineage_chime model:M2010J19SG device:lime transport_id:2
+
+Observation: VIA hub itself enumerates as Bus001 Port001 Dev002 (4 ports), but no downstream USB device is present; the hub ports continue to report over-current and port2 fails enumeration. No Host System Error/HC died line was found in this boot at the time of check. Qin USB was absent; only the Redmi wireless ADB entry was listed.

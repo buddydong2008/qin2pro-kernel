@@ -338,3 +338,4 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：`research/NOTES-020.md`、`research/evidence/2026-12-20/e020_pi_vl805_crash.txt`（已脱敏）、私有完整 dmesg `qin2pro-local/work/pi-xhci-2026-12-20/preboot-full.txt`（2012 行，不入库）。
 - 反证/局限：over-current 日志支持供电/过流，但未做替换法（仅 Qin/换线/PSU/外供电 hub），不能区分具体是负载、线缆/接口、电源适配器、内部 hub 还是 VL805/硬件退化；未保存重启前完整 journal；未写/刷写/重启 Qin。
 - 影响：USB 不稳定会威胁 fastboot/刷写的可靠性；刷写前必须在 Pi 上检查 `dmesg | grep -c 'over-current change'` 与 `lsusb -t`，出现过流或反复断开时停止刷写。E-020 只解释基础设施事故，不改变 P3 的 AVB/授权边界。
+- 后续复查（2026-12-20 11:50:55 UTC，只读）：Pi uptime 11:45；VIA Labs 4 端口 hub 仍以 Bus001 Port001 Dev002 枚举，但无下游设备；`over-current change` 计数 1215，最后计数约 42085.95 s，`1-1-port2` 在 42104–42112 s 反复无法枚举；本次启动未出现新的 HSE/HC died 行；Qin USB 仍不在线，adb 仅见 Redmi 无线。hub 下游不能视为正常（补证 C-064）。

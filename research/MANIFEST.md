@@ -367,9 +367,10 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 ## 4p. E-020（2026-12-20，Pi 4 VL805 xHCI 崩溃与 USB 过流诊断；仅重启 Pi）
 | 文件 | 大小 (B) | SHA-256 | 说明 |
 |---|---:|---|---|
-| `research/NOTES-020.md` | 7,596 | `c1857cae1cbfb4366563ec172abe631742cf609a2182e8459c9cbc371c9e36e1` | E-020 实验记录（HSE 时序、重启恢复、over-current、局限/下一步） |
+| `research/NOTES-020.md` | 8,554 | `04737e4bcc13c1d595bc213c09434f9a2042ed43e8e5b9c59f785669edc1cfd3` | E-020 实验记录（HSE 时序、重启恢复、over-current、局限/下一步、11:50 UTC 复查） |
 | `research/evidence/2026-12-20/e020_pi_vl805_crash.txt` | 6,494 | `39e67a7a694cae9c2c3a2265f3a6785cb3963809ffec1792e4f4653540d9f48c` | 脱敏 dmesg 证据（重启前后关键行、265 行 over-current、Qin/Redmi 枚举） |
-| `research/evidence/2026-12-20/SHA256SUMS` | 566 | `f46cb9d3a8589f6b155ffea6dbcc8e6122bee0f0a37da275ffbe0d70dbcc4fc9` | 该目录 6 项证据清单；`sha256sum -c` 通过 |
+| `research/evidence/2026-12-20/e020_usb_hub_status_1150utc.txt` | 2,414 | `056f66393b812007a0737f8d10ad889bccbaf5896a694e267183a84eb8103337` | 11:50 UTC 只读复查：VIA hub 枚举但无下游设备、over-current 计数 1215、port2 反复无法枚举 |
+| `research/evidence/2026-12-20/SHA256SUMS` | 664 | `bf351c6f5c72be7132cb44a404ef6eecbfc480fcc5a77ad314eaef21c3d8b984` | 该目录 7 项证据清单；`sha256sum -c` 通过 |
 
 - 私有日志（不入库）：`C:/Users/drq-b/dsh/qin2pro-local/work/pi-xhci-2026-12-20/preboot-full.txt`（重启前完整 dmesg，2012 行，含其他设备序列号/网络标识，禁止提交）、`preboot.txt`。无镜像产物、无构建。
 - 边界：仅按用户 m05323 重启 Pi 一次，未改 `/boot/firmware/config.txt`、未改线缆/拓扑、未写/刷写/重启 Qin；Qin 在重启后仅早期短暂枚举，随后 USB 反复断开重枚举，最终无线 ADB 恢复。
