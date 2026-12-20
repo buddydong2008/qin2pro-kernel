@@ -129,6 +129,7 @@
 - 刷写前门禁：在 Pi 上检查 `dmesg | grep -c 'over-current change'` 与 `lsusb -t`；出现过流或反复断开时停止刷写。无线 ADB 可用 `adb -s 192.168.1.147:5555` 继续只读采集。
 - 11:50:55 UTC 只读复查（`research/evidence/2026-12-20/e020_usb_hub_status_1150utc.txt`）：Pi uptime 11:45；VIA Labs 4 端口 hub 仍枚举为 Bus001 Port001 Dev002，但无下游设备；over-current 计数 1215，最后约 42085.95 s，port2 于 42104–42112 s 反复 unable to enumerate；本次启动未见新的 HSE/HC died 行；Qin USB 不在线，adb 仅见 Redmi 无线。hub 自身枚举正常、下游端口供电/过流异常。
 - 12:13:57–12:15:16 UTC 单 Redmi 复查（`research/evidence/2026-12-20/e020_single_redmi_status_1215utc.txt`）：仅连接 Redmi 时，端口2在 43635–43640 s 仍多次 Cannot enable/power cycle/unable enumerate，43644.242 s 最终枚举为 Bus001 Port002 Dev068（18d1:4ee7，usbfs，480M）；约 79 s 后复查仍为同一 Dev068、dmesg 无新增；11:50 之后未出现新的 over-current 时间戳（当前可检索计数 573 为环缓覆盖旧行）；Redmi USB ADB online，Qin 无线 ADB 仍 online。单 Redmi 可达枚举成功但插入初期不稳，需更长观察与 Qin-only 对照。
+- 13:31:20 UTC 单 Redmi 长时复查（`research/evidence/2026-12-20/e020_single_redmi_soak_1331utc.txt`）：uptime 13:25，同一 Dev068 已稳定约 77.6 分钟；无新 USB 断开/重枚举，最后 dmesg 为无关 Wi-Fi 消息；over-current 计数 572（旧行环缓覆盖），最后时间戳仍 42085.952538 s；HSE/HC died/Abort failed 计数 0。Redmi 负载导致 Hub 过流的假设被削弱；仍需 Qin-only 同口同线对照。
 
 ## 2. 请审计方重点核对
 1. **基线判定**：以 E-003 证据把 Hadenix 4.4.147 固定为工作基线（P1 条件性通过）是否成立？是否有更接近 Qin 原厂的公开 4.4.147 树（DuoQin/Unisoc/ODM）被遗漏？

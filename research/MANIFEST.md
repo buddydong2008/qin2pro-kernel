@@ -367,11 +367,12 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 ## 4p. E-020（2026-12-20，Pi 4 VL805 xHCI 崩溃与 USB 过流诊断；仅重启 Pi）
 | 文件 | 大小 (B) | SHA-256 | 说明 |
 |---|---:|---|---|
-| `research/NOTES-020.md` | 9,718 | `4bafcb3cc23b36d133ae0a7d524ed0c29e78e9dda3e59a962674134fde1079f8` | E-020 实验记录（HSE 时序、重启恢复、over-current、局限/下一步、11:50 UTC 复查、单 Redmi 复查） |
+| `research/NOTES-020.md` | 10,796 | `20fe7d41fd7c72861ab272c20b06eb20daf9758337f60402ea4b552e546fcfef` | E-020 实验记录（HSE 时序、重启恢复、over-current、局限/下一步、11:50 UTC 复查、单 Redmi 复查与 77.6 分钟长时复查） |
 | `research/evidence/2026-12-20/e020_pi_vl805_crash.txt` | 6,494 | `39e67a7a694cae9c2c3a2265f3a6785cb3963809ffec1792e4f4653540d9f48c` | 脱敏 dmesg 证据（重启前后关键行、265 行 over-current、Qin/Redmi 枚举） |
 | `research/evidence/2026-12-20/e020_usb_hub_status_1150utc.txt` | 2,414 | `056f66393b812007a0737f8d10ad889bccbaf5896a694e267183a84eb8103337` | 11:50 UTC 只读复查：VIA hub 枚举但无下游设备、over-current 计数 1215、port2 反复无法枚举 |
 | `research/evidence/2026-12-20/e020_single_redmi_status_1215utc.txt` | 3,084 | `9bccf727706f81cbe12d3a9cbb302c49f18e941028b0cec266431ae2da31a531` | 单 Redmi 复查：插入初期多次 Cannot enable，43644 s 枚举 Dev068；约 79 s 后仍为同一设备，无新过流 |
-| `research/evidence/2026-12-20/SHA256SUMS` | 767 | `9a28520e284f3e44ebbeb4982fd5029c8029b83d49519125fe2f0b4c700998a0` | 该目录 8 项证据清单；`sha256sum -c` 通过 |
+| `research/evidence/2026-12-20/e020_single_redmi_soak_1331utc.txt` | 2,038 | `d36614e98f8b1500bd3642039ed857cfbb9b5a70bd490a5076a48e354c3ef184` | 单 Redmi 长时复查：同一 Dev068 稳定约 77.6 分钟，无新过流/HSE |
+| `research/evidence/2026-12-20/SHA256SUMS` | 868 | `6f26e2f48faf6301fd56079f048bbb073ecd867a27281fd3a71145f480a76abf` | 该目录 9 项证据清单；`sha256sum -c` 通过 |
 
 - 私有日志（不入库）：`C:/Users/drq-b/dsh/qin2pro-local/work/pi-xhci-2026-12-20/preboot-full.txt`（重启前完整 dmesg，2012 行，含其他设备序列号/网络标识，禁止提交）、`preboot.txt`。无镜像产物、无构建。
 - 边界：仅按用户 m05323 重启 Pi 一次，未改 `/boot/firmware/config.txt`、未改线缆/拓扑、未写/刷写/重启 Qin；Qin 在重启后仅早期短暂枚举，随后 USB 反复断开重枚举，最终无线 ADB 恢复。

@@ -1,0 +1,29 @@
+E-020 follow-up: single-Redmi USB soak check
+Time: 2026-12-20 13:31:20 UTC (Pi uptime 13:25, ~48,300 s; read-only SSH)
+
+lsusb -t:
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 480M
+    |__ Port 001: Dev 002, If 0, Class=Hub, Driver=hub/4p, 480M
+        |__ Port 002: Dev 068, If 0, Class=Vendor Specific Class, Driver=usbfs, 480M
+/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/4p, 5000M
+
+lsusb:
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 2109:3431 VIA Labs, Inc. Hub
+Bus 001 Device 068: ID 18d1:4ee7 Google Inc. Nexus/Pixel Device (charging + debug)
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+adb devices -l (USB serial redacted):
+<redacted> device usb:1-1.2 product:lineage_chime model:M2010J19SG device:lime transport_id:295
+10.144.144.11:5555 device product:lineage_chime model:M2010J19SG device:lime transport_id:2
+192.168.1.147:5555 device product:treble_arm64_bvN model:Phh_Treble_vanilla device:phhgsi_arm64_ab transport_id:294
+
+USB stability:
+- Enumeration occurred at dmesg 43644.242496 s; uptime is ~48,300 s, so the device has stayed on the same Dev 068 for ~4656 s (~77.6 min).
+- No USB disconnect/re-enumeration lines after 43644.332821; latest dmesg line is [44741.941833] ieee80211 phy0: brcmf_p2p_send_action_frame (unrelated Wi-Fi message).
+- dmesg | grep -c 'over-current change' = 572 (was 573 at 12:15:16; count varies as dmesg ring buffer overwrites old lines). Last over-current timestamp is still 42085.952538 s.
+- dmesg | grep -Ec 'Host System Error|HC died|Abort failed' = 0.
+
+Qin wireless path: ping 192.168.1.147 = 1 transmitted, 1 received, 0% packet loss, rtt 127.876 ms.
+
+Observation: With only Redmi connected, USB remained enumerated on the same Dev 068 for ~77.6 min after the brief initial retry burst (43615-43640 s); no new over-current or xHCI error occurred. This makes Redmi load less likely to be the sole cause of the hub over-current, but a Qin-only test on the same port/cable is still needed.

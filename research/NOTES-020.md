@@ -75,3 +75,9 @@
 - `over-current change` 当前可检索计数 573（低于 11:50 的 1215；最后过流时间戳仍为 42085.952538，旧行被 dmesg 环形缓冲区覆盖，不是故障改善）。本次开机未出现新的 `Host System Error` / `HC died` / `Abort failed`。
 - 12:15:16 UTC 复查：`lsusb -t` 仍为同一 `Dev 068`，dmesg 未新增，Redmi USB ADB online（`usb:1-1.2`）；Qin 无线 `192.168.1.147:5555` 也 online。
 - 结论：单 Redmi 条件下最终枚举成功并在约 79 s 复查窗口内保持稳定、无新过流；但插入初期多次失败，仍需更长观察，不能据此判定 Hub 整体健康。下一步应做 Qin-only 对照（及换线/电源隔离）。证据：`research/evidence/2026-12-20/e020_single_redmi_status_1215utc.txt`。
+
+## 单 Redmi 长时复查（2026-12-20 13:31:20 UTC，只读）
+- 此时 Pi uptime 13:25（约 48,300 s），距 12:13:44 s 左右的枚举已约 4,656 s（77.6 分钟）。
+- `lsusb -t` 仍为 Bus001 Port001 Dev002 VIA Labs Hub -> Port002 Dev068（`18d1:4ee7`，usbfs，480M）；adb 仍见 Redmi USB（`usb:1-1.2`）、Redmi 无线和 Qin 无线 `192.168.1.147:5555` online；Qin ping 1/1 0% loss（127.876 ms）。
+- 43644.332821 s 之后 dmesg 无新的 USB 断开/重枚举；最后一行是无关的 `ieee80211 phy0: brcmf_p2p_send_action_frame`（44741.94 s）。`over-current change` 可检索计数 572（12:15 为 573，环缓覆盖旧行），最后时间戳仍为 42085.952538 s；`Host System Error|HC died|Abort failed` 计数 0。
+- 结论：单 Redmi 条件下，除了插入初期 43615–43640 s 的重试外，约 77.6 分钟保持同一 Dev068 无新增过流或 xHCI 错误，弱化了“Redmi 负载是 Hub 过流唯一原因”的假设；仍需同口同线 Qin-only 对照。证据：`research/evidence/2026-12-20/e020_single_redmi_soak_1331utc.txt`。
