@@ -1,0 +1,95 @@
+
+/home/pi/qin-re/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008614dac <fts_resume_work>:
+ffffff8008614dac:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+ffffff8008614db0:	d1056001 	sub	x1, x0, #0x158
+ffffff8008614db4:	b0002d80 	adrp	x0, ffffff8008bc5000 <_etext+0x217000>
+ffffff8008614db8:	910003fd 	mov	x29, sp
+ffffff8008614dbc:	a9025bf5 	stp	x21, x22, [sp, #32]
+ffffff8008614dc0:	a90153f3 	stp	x19, x20, [sp, #16]
+ffffff8008614dc4:	d0005d95 	adrp	x21, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008614dc8:	9113e000 	add	x0, x0, #0x4f8
+ffffff8008614dcc:	f9400021 	ldr	x1, [x1]
+ffffff8008614dd0:	f9406036 	ldr	x22, [x1, #192]
+ffffff8008614dd4:	97edce67 	bl	ffffff8008188770 <printk>
+ffffff8008614dd8:	f9479aa0 	ldr	x0, [x21, #3888]
+ffffff8008614ddc:	52800041 	mov	w1, #0x2                   	// #2
+ffffff8008614de0:	b941b800 	ldr	w0, [x0, #440]
+ffffff8008614de4:	97ebe731 	bl	ffffff800810eaa8 <irq_set_irq_type>
+ffffff8008614de8:	3946f2c0 	ldrb	w0, [x22, #444]
+ffffff8008614dec:	350000a0 	cbnz	w0, ffffff8008614e00 <fts_resume_work+0x54>
+ffffff8008614df0:	a94153f3 	ldp	x19, x20, [sp, #16]
+ffffff8008614df4:	a9425bf5 	ldp	x21, x22, [sp, #32]
+ffffff8008614df8:	a8c37bfd 	ldp	x29, x30, [sp], #48
+ffffff8008614dfc:	d65f03c0 	ret
+ffffff8008614e00:	f9479aa0 	ldr	x0, [x21, #3888]
+ffffff8008614e04:	52800013 	mov	w19, #0x0                   	// #0
+ffffff8008614e08:	f9400800 	ldr	x0, [x0, #16]
+ffffff8008614e0c:	b9400800 	ldr	w0, [x0, #8]
+ffffff8008614e10:	97f81779 	bl	ffffff800841abf4 <gpio_to_desc>
+ffffff8008614e14:	52800001 	mov	w1, #0x0                   	// #0
+ffffff8008614e18:	97f817d5 	bl	ffffff800841ad6c <gpiod_direction_output_raw>
+ffffff8008614e1c:	528000a0 	mov	w0, #0x5                   	// #5
+ffffff8008614e20:	97ec281b 	bl	ffffff800811ee8c <msleep>
+ffffff8008614e24:	f9479aa0 	ldr	x0, [x21, #3888]
+ffffff8008614e28:	f9400800 	ldr	x0, [x0, #16]
+ffffff8008614e2c:	b9400800 	ldr	w0, [x0, #8]
+ffffff8008614e30:	97f81771 	bl	ffffff800841abf4 <gpio_to_desc>
+ffffff8008614e34:	52800021 	mov	w1, #0x1                   	// #1
+ffffff8008614e38:	97f817cd 	bl	ffffff800841ad6c <gpiod_direction_output_raw>
+ffffff8008614e3c:	f9479aa1 	ldr	x1, [x21, #3888]
+ffffff8008614e40:	91064020 	add	x0, x1, #0x190
+ffffff8008614e44:	f9400434 	ldr	x20, [x1, #8]
+ffffff8008614e48:	940e3ca1 	bl	ffffff80089a40cc <mutex_lock>
+ffffff8008614e4c:	f9479aa0 	ldr	x0, [x21, #3888]
+ffffff8008614e50:	f9400800 	ldr	x0, [x0, #16]
+ffffff8008614e54:	b9404c00 	ldr	w0, [x0, #76]
+ffffff8008614e58:	34000200 	cbz	w0, ffffff8008614e98 <fts_resume_work+0xec>
+ffffff8008614e5c:	2a1303e3 	mov	w3, w19
+ffffff8008614e60:	52800061 	mov	w1, #0x3                   	// #3
+ffffff8008614e64:	528005e2 	mov	w2, #0x2f                  	// #47
+ffffff8008614e68:	aa1403e0 	mov	x0, x20
+ffffff8008614e6c:	11000673 	add	w19, w19, #0x1
+ffffff8008614e70:	97ffc376 	bl	ffffff8008605c48 <input_event>
+ffffff8008614e74:	aa1403e0 	mov	x0, x20
+ffffff8008614e78:	52800001 	mov	w1, #0x0                   	// #0
+ffffff8008614e7c:	52800002 	mov	w2, #0x0                   	// #0
+ffffff8008614e80:	97ffcb46 	bl	ffffff8008607b98 <input_mt_report_slot_state>
+ffffff8008614e84:	f9479aa0 	ldr	x0, [x21, #3888]
+ffffff8008614e88:	f9400800 	ldr	x0, [x0, #16]
+ffffff8008614e8c:	b9404c00 	ldr	w0, [x0, #76]
+ffffff8008614e90:	6b00027f 	cmp	w19, w0
+ffffff8008614e94:	54fffe43 	b.cc	ffffff8008614e5c <fts_resume_work+0xb0>  // b.lo, b.ul, b.last
+ffffff8008614e98:	52800021 	mov	w1, #0x1                   	// #1
+ffffff8008614e9c:	52802942 	mov	w2, #0x14a                 	// #330
+ffffff8008614ea0:	52800003 	mov	w3, #0x0                   	// #0
+ffffff8008614ea4:	aa1403e0 	mov	x0, x20
+ffffff8008614ea8:	97ffc368 	bl	ffffff8008605c48 <input_event>
+ffffff8008614eac:	aa1403e0 	mov	x0, x20
+ffffff8008614eb0:	52800001 	mov	w1, #0x0                   	// #0
+ffffff8008614eb4:	52800002 	mov	w2, #0x0                   	// #0
+ffffff8008614eb8:	52800003 	mov	w3, #0x0                   	// #0
+ffffff8008614ebc:	97ffc363 	bl	ffffff8008605c48 <input_event>
+ffffff8008614ec0:	f9479aa0 	ldr	x0, [x21, #3888]
+ffffff8008614ec4:	91064000 	add	x0, x0, #0x190
+ffffff8008614ec8:	940e3bf9 	bl	ffffff80089a3eac <mutex_unlock>
+ffffff8008614ecc:	394062c0 	ldrb	w0, [x22, #24]
+ffffff8008614ed0:	34000180 	cbz	w0, ffffff8008614f00 <fts_resume_work+0x154>
+ffffff8008614ed4:	f94002c0 	ldr	x0, [x22]
+ffffff8008614ed8:	97fffd93 	bl	ffffff8008614524 <fts_tp_state_recovery>
+ffffff8008614edc:	f94002c0 	ldr	x0, [x22]
+ffffff8008614ee0:	94001197 	bl	ffffff800861953c <fts_gesture_resume>
+ffffff8008614ee4:	3906f2df 	strb	wzr, [x22, #444]
+ffffff8008614ee8:	34fff840 	cbz	w0, ffffff8008614df0 <fts_resume_work+0x44>
+ffffff8008614eec:	97ffff9a 	bl	ffffff8008614d54 <fts_irq_enable>
+ffffff8008614ef0:	a94153f3 	ldp	x19, x20, [sp, #16]
+ffffff8008614ef4:	a9425bf5 	ldp	x21, x22, [sp, #32]
+ffffff8008614ef8:	a8c37bfd 	ldp	x29, x30, [sp], #48
+ffffff8008614efc:	d65f03c0 	ret
+ffffff8008614f00:	52801900 	mov	w0, #0xc8                  	// #200
+ffffff8008614f04:	97ffff1d 	bl	ffffff8008614b78 <fts_reset_proc>
+ffffff8008614f08:	17fffff3 	b	ffffff8008614ed4 <fts_resume_work+0x128>

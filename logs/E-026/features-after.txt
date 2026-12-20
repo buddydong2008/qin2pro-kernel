@@ -1,0 +1,5 @@
+113:#define FTS_DEBUG_EN                            0
+174:#define FTS_PINCTRL_EN                          0
+181:#define FTS_POWER_SOURCE_CUST_EN                0
+199:#define FTS_AUTO_UPGRADE_EN                     1
+204:#define FTS_AUTO_LIC_UPGRADE_EN                 1

@@ -1,0 +1,38 @@
+input_stock_sha256 fc53697802bf44c3c80de0920ac3807d02ee6dd533e91b47e63d29cadafd1e1e
+input_candidate_sha256 3dcbe9b9d1f6515bfcfdcd385d06f14e236a93e564ff4826782fa222305749c8
+stock_ins 88 candidate_ins 88
+same_mnemonic_seq 34
+same_norm_mnemonic+operands 11
+sequence_ratio 0.8864
+opcodes:
+ DIFF delete stock 1 3 cand 1 1
+  S 2 sub x1,x0,#NxX
+  S 3 adrp PAGE
+ DIFF replace stock 5 6 cand 3 5
+  S 6 stp x19,x20,[sp,#N]
+  C 4 mov x22,x0
+  C 5 adrp PAGE
+ DIFF replace stock 8 10 cand 7 8
+  S 9 ldr x1,[x1]
+  S 10 ldr x22,[x1,#N]
+  C 8 stp x19,x20,[sp,#N]
+ DIFF replace stock 15 16 cand 13 14
+  S 16 ldrb w0,[x22,#N]
+  C 14 ldurb w0,[x22,#N]
+ DIFF insert stock 63 63 cand 61 62
+  C 62 sub x19,x22,#NxX
+ DIFF replace stock 72 73 cand 71 72
+  S 73 ldrb w0,[x22,#N]
+  C 72 ldrb w0,[x19,#N]
+ DIFF replace stock 74 75 cand 73 74
+  S 75 ldr x0,[x22]
+  C 74 ldr x0,[x19]
+ DIFF replace stock 76 77 cand 75 77
+  S 77 ldr x0,[x22]
+  C 76 stur wzr,[x22,#N]
+  C 77 ldr x0,[x19]
+ DIFF replace stock 78 79 cand 78 79
+  S 79 strb wzr,[x22,#N]
+  C 79 sturb wzr,[x22,#N]
+stock_key_calls: ['<printk>', '<irq_set_irq_type>', '<gpio_to_desc>', '<gpiod_direction_output_raw>', '<msleep>', '<gpio_to_desc>', '<gpiod_direction_output_raw>', '<mutex_lock>', '<input_event>', '<input_mt_report_slot_state>', '<input_event>', '<input_event>', '<mutex_unlock>', '<fts_tp_state_recovery>', '<fts_gesture_resume>', '<fts_irq_enable>', '<fts_reset_proc>']
+cand_key_calls: ['<printk>', '<irq_set_irq_type>', '<gpio_to_desc>', '<gpiod_direction_output_raw>', '<msleep>', '<gpio_to_desc>', '<gpiod_direction_output_raw>', '<mutex_lock>', '<input_event>', '<input_mt_report_slot_state>', '<input_event>', '<input_event>', '<mutex_unlock>', '<fts_tp_state_recovery>', '<fts_gesture_resume>', '<fts_irq_enable>', '<fts_reset_proc>']

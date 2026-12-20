@@ -1,0 +1,40 @@
+E-026 build summary (2026-12-21)
+baseline: Hadenix/android_kernel_zte_sc9863a 4.4.147 @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+clean worktree: /home/drq-b/projects/qin2pro/clean-e026 (baseline + patches 0001..0007)
+patches:
+  0001-arm64-dts-sprd-qin2pro-board-and-touch-config.patch
+  0002-sound-soc-codecs-add-aw87339-driver.patch
+  0003-e010-aw87339-receiver-and-board-hook.patch
+  0004-aw87339-restore-chained-firmware-loading.patch
+  0005-fts-v22-enable-auto-lic-upgrade.patch
+  0006-fts-v22-add-ft8006p-support-and-export-crc16.patch
+  0007-fts-v22-align-stock-resume-work-and-features.patch (4,406 B, sha256 e8913a18c6a78390b62e54639fbcff07dfe303ace8f17eb937dafd1327140189, LF-only 0 CRLF)
+defconfig: qin2pro_fts_v22_defconfig (derived from qin2pro_aw87339_defconfig incl. 0001..0004; FTS_V2_2=y, FTS_V3=n)
+toolchain: /home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android- (GCC 4.9.x 20150123 prerelease; GNU objdump 2.27)
+env: ARCH=arm64; LOCALVERSION=; KBUILD_BUILD_TIMESTAMP=2026-12-21 00:00:00 UTC; KBUILD_BUILD_USER=builder; KBUILD_BUILD_HOST=qin2pro-build; KBUILD_BUILD_VERSION=1
+command: make O=$OUT LOCALVERSION= -j$(nproc) Image modules
+result: BUILD_RC=0; WARNINGS=0; ERRORS=0; FTS_TEXT_SYMBOLS=153
+
+resolved.config: 109171 B sha256 281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e (byte-identical to E-024/E-025)
+Image: 17302112 B sha256 e0a0bbbc31103e21ec802ef2caef61546b307f2a32b4ef92daedb6deb8d3c7ca
+Image.gz: 6997888 B sha256 f392b4f59ad32d22c97fe5251035ec4d8ebe8bcd4e45aba64925bad661fbefd0
+vmlinux: 192727096 B sha256 cd1118402c8b3c01baea7eaee08cb61fb47d161c6846655581a286a81cb6ee7d
+vmlinux.nm: 4048079 B sha256 54348c00f610481dc3b2b5fc31f983b664e4f50c47f09cdc0191af21202192ce
+module leds-sprd-bltc-rgb.ko: 266352 B sha256 846f4c814e85de785cbfea9abac6ff484cae5f408b7ec34c5a7c0b24094f6e97; vermagic 4.4.147 SMP preempt mod_unload modversions aarch64
+module sprd_vibrator.ko: 234280 B sha256 efdb300203da8e1c5c4f8234161063b35602b9ff63fc33f4954833c91f747dc5; vermagic 4.4.147 SMP preempt mod_unload modversions aarch64
+
+features after patch 0007 (focaltech_config.h): FTS_DEBUG_EN=0; FTS_PINCTRL_EN=0; FTS_POWER_SOURCE_CUST_EN=0; FTS_AUTO_UPGRADE_EN=1; FTS_AUTO_LIC_UPGRADE_EN=1
+key symbols:
+  fts_resume_work @ ffffff800861afec size 0x160 (352 B, 88 ins), type t
+  fts_crc16_calc_host @ ffffff800861c770 T
+  fts_lic_upgrade @ ffffff800861e0ec T
+  fts_ft8006p_get_hlic_ver @ ffffff80086265ac t
+  fts_ft8006p_lic_upgrade @ ffffff80086277c0 t
+  fts_ft8006p_param_upgrade @ ffffff8008627620 t
+  fts_ft8006p_upgrade @ ffffff80086276f0 t
+  fts_ft8006p_upgrade_mode @ ffffff8008626b84 t
+  absent: fts_ts_resume, fts_tpd_resume_work_callback, fts_power_source_ctrl, fts_pinctrl_select_normal
+symbol coverage: device built-in 36869 text unique; candidate 39752; missing 190 (clone-suffix-only 19 + base-absent 171; FTS group absent). FTS-specific: device 82, candidate 153, missing 0, candidate_only 71; stock 12117 82, device/stock bidirectional diff 0.
+resume static comparison: stock fts_resume_work @ ffffff8008614dac size 0x160/88 ins; candidate @ ffffff800861afec size 0x160/88 ins; normalized sequence ratio 0.8864; key call sequence identical (printk, irq_set_irq_type, gpio_to_desc, gpiod_direction_output_raw, msleep, gpio_to_desc, gpiod_direction_output_raw, mutex_lock, input_event, input_mt_report_slot_state, input_event, input_event, mutex_unlock, fts_tp_state_recovery, fts_gesture_resume, fts_irq_enable, fts_reset_proc). Candidate uses container_of(work, fb_tpd_resume_work) offset -0x208 vs stock client/drvdata path; candidate adds one fb_tpd_suspend_flag clear (stur wzr,[x22,#-8]); struct offsets/ldurb/sturb differ; not instruction-identical.
+build attempt note: initial variants hit -Werror=unused-function for fts_ts_resume (definition then forward declaration) because the V2_2 earlysuspend branch is disabled in this config; final patch 0007 guards both prototype/definition with #ifdef CONFIG_HAS_EARLYSUSPEND and builds clean.
+boundary: build/static only; modules not loaded, kernel not booted, touch probe/IRQ/coordinates/lic upgrade NOT_TESTED; boot.img not repacked for E-026; no device write/reboot/flash.

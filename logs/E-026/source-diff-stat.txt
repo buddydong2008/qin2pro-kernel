@@ -1,0 +1,12 @@
+ arch/arm64/boot/dts/sprd/Makefile                  |   2 +
+ arch/arm64/boot/dts/sprd/sharkl3.dtsi              |   5 +-
+ .../firmware_default/focaltech_config.h            |   8 +-
+ .../focaltech_touch_V2_2/focaltech_core.c          |  35 ++++-
+ .../focaltech_touch_V2_2/focaltech_flash.c         |   5 +-
+ .../focaltech_touch_V2_2/focaltech_flash.h         |   3 +
+ .../focaltech_touch_V2_2/focaltech_flash/Makefile  |   3 +-
+ sound/soc/codecs/Kconfig                           |   7 +
+ sound/soc/codecs/Makefile                          |   3 +
+ .../sprd/codec/sprd/sc2721/sprd-headset-sc2721.c   |   6 +
+ sound/soc/sprd/sprd-asoc-card-utils-hook.c         | 145 ++++++++++++++++-----
+ 11 files changed, 174 insertions(+), 48 deletions(-)

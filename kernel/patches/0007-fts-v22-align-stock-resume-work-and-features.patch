@@ -1,0 +1,114 @@
+diff --git a/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_core.c b/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_core.c
+--- a/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_core.c
++++ b/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_core.c
+@@ -75,7 +75,9 @@
+ *****************************************************************************/
+ static void fts_release_all_finger(void);
+ static int fts_ts_suspend(struct device *dev);
++#ifdef CONFIG_HAS_EARLYSUSPEND
+ static int fts_ts_resume(struct device *dev);
++#endif
+ 
+ /****************************************************************************
+ *				zhangjian add for common interface
+@@ -1589,13 +1591,30 @@
+ }
+ 
+ #if defined(CONFIG_ADF) || defined(CONFIG_FB)
+-static void fts_tpd_resume_work_callback(struct work_struct *work)
+-{
+-	struct fts_ts_data *fts_data = container_of(work, struct fts_ts_data, fb_tpd_resume_work);
+-
+-	FTS_FUNC_ENTER();
+-	fts_ts_resume(&fts_data->client->dev);
+-	fts_data->fb_tpd_suspend_flag = 0;
++static void fts_resume_work(struct work_struct *work)
++{
++	struct fts_ts_data *ts_data = container_of(work, struct fts_ts_data,
++						   fb_tpd_resume_work);
++
++	FTS_INFO("pull up ft800p ic en pin");
++	irq_set_irq_type(fts_data->irq, IRQ_TYPE_EDGE_FALLING);
++	if (!ts_data->suspended)
++		return;
++
++	gpio_direction_output(fts_data->pdata->reset_gpio, 0);
++	msleep(5);
++	gpio_direction_output(fts_data->pdata->reset_gpio, 1);
++	fts_release_all_finger();
++	if (!ts_data->ic_info.is_incell)
++		fts_reset_proc(200);
++	fts_tp_state_recovery(ts_data->client);
++	ts_data->fb_tpd_suspend_flag = 0;
++	if (fts_gesture_resume(ts_data->client) == 0) {
++		ts_data->suspended = false;
++		return;
++	}
++	ts_data->suspended = false;
++	fts_irq_enable();
+ }
+ #endif
+ 
+@@ -1905,7 +1924,7 @@
+ #if defined(CONFIG_ADF)
+ 	ts_data->fb_tpd_suspend_flag = 0;
+ 	ts_data->fb_tpd_resume_wq = create_singlethread_workqueue("Fts_touch_resume");
+-	INIT_WORK(&ts_data->fb_tpd_resume_work, fts_tpd_resume_work_callback);
++	INIT_WORK(&ts_data->fb_tpd_resume_work, fts_resume_work);
+ 	ts_data->adf_notifier.notifier_call = fts_adf_event_handler;
+ 	/* make sure we're the first to suspend/resume */
+ 	ts_data->adf_notifier.priority = 1000;
+@@ -1917,7 +1936,7 @@
+ #elif defined(CONFIG_FB)
+ 	ts_data->fb_tpd_suspend_flag = 0;
+ 	ts_data->fb_tpd_resume_wq = create_singlethread_workqueue("Fts_touch_resume");
+-	INIT_WORK(&ts_data->fb_tpd_resume_work, fts_tpd_resume_work_callback);
++	INIT_WORK(&ts_data->fb_tpd_resume_work, fts_resume_work);
+ 	ts_data->fb_notif.notifier_call = fb_notifier_callback;
+ 	ret = fb_register_client(&ts_data->fb_notif);
+ 	if (ret) {
+@@ -2117,6 +2136,7 @@
+ *  Output:
+ *  Return:
+ *****************************************************************************/
++#ifdef CONFIG_HAS_EARLYSUSPEND
+ static int fts_ts_resume(struct device *dev)
+ {
+ 	struct fts_ts_data *ts_data = dev_get_drvdata(dev);
+@@ -2174,6 +2194,7 @@
+ 	FTS_FUNC_EXIT();
+ 	return 0;
+ }
++#endif
+ 
+ /*****************************************************************************
+ * I2C Driver
+diff --git a/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h b/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h
+--- a/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h
++++ b/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h
+@@ -110,7 +110,7 @@
+  * show debug log info
+  * enable it for debug, disable it for release
+  */
+-#define FTS_DEBUG_EN                            1
++#define FTS_DEBUG_EN                            0
+ 
+ /*
+  * Linux MultiTouch Protocol
+@@ -171,14 +171,14 @@
+  * Pinctrl enable
+  * default: disable
+  */
+-#define FTS_PINCTRL_EN                          1
++#define FTS_PINCTRL_EN                          0
+ 
+ /*
+  * Customer power enable
+  * enable it when customer need control TP power
+  * default: disable
+  */
+-#define FTS_POWER_SOURCE_CUST_EN                1
++#define FTS_POWER_SOURCE_CUST_EN                0
+ 
+ /*****************************************************************************
+ *  Alternative mode (When something goes wrong, the modules may be able to solve the problem.)
