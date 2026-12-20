@@ -1,0 +1,39 @@
+E-024 build summary (2026-12-21 CST / 2026-12-20 UTC)
+
+Baseline: Hadenix android_kernel_zte_sc9863a 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+Patch series: 0001, 0002, 0003 (LF-only), 0004 all applied cleanly; E-024 adds ONE header line change (0005).
+Single causal variable: focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h:204
+  -#define FTS_AUTO_LIC_UPGRADE_EN 0
+  +#define FTS_AUTO_LIC_UPGRADE_EN 1
+Line 199 FTS_AUTO_UPGRADE_EN remains 1. No other source/config changes vs E-022.
+Defconfig: kernel/configs/qin2pro_fts_v22_defconfig (same as E-022; sha256 8bd9d5cfb5df1baa77a62790114ae71881f2a2ac97a3f259c799597b408ca951).
+
+Toolchain: LineageOS aarch64-linux-android-4.9 (GCC 4.9.x 20150123 prerelease), ARCH=arm64, LOCALVERSION=.
+Fixed env: KBUILD_BUILD_TIMESTAMP='2026-12-20 00:00:00 UTC', KBUILD_BUILD_USER=builder, KBUILD_BUILD_HOST=qin2pro-build, KBUILD_BUILD_VERSION=1.
+Worktree: /home/drq-b/projects/qin2pro/clean-e024; O=/home/drq-b/projects/qin2pro/out/e024-lic; E=/home/drq-b/projects/qin2pro/out/E-024.
+Commands: make O=$O qin2pro_fts_v22_defconfig; make O=$O olddefconfig; make O=$O -j$(nproc) Image modules; gzip -n -9.
+Result: BUILD_RC=0 WARNINGS=0 ERRORS=0; kernel release 4.4.147.
+
+Artifacts in VM out/E-024 (large binaries remain in VM, not committed):
+  Image            17,298,272 B  sha256 fd8a10901456f6f9efdcb41325c8ea9265cf19366a8e435d3614a2dfea0bc8ae
+  Image.gz          6,997,238 B  sha256 a4da663406c91375499414507a9009e4caf7831b97d49cf434ffdc213190909b
+  vmlinux         192,641,136 B  sha256 1b483f78d4f84989c9b9b5c679c6d9db21820bb3cbd8ebfaba4101e7c5a88fdf
+  resolved.config    109,171 B  sha256 281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e (cmp-identical to logs/E-022/resolved.config)
+  leds-sprd-bltc-rgb.ko           sha256 bc783d1cce157d441244fb49fea3da61435b2d3c325f94f39641941576b4ed83
+  sprd_vibrator.ko                sha256 66d7d77d22e51eb8b1ec28b5ea979a2d95ad6a61063315426bbad1685b1641b9
+  module vermagic: 4.4.147 SMP preempt mod_unload modversions aarch64
+
+Symbol results (vs device kallsyms/stock 12117 nm):
+  device fts_*: 82
+  candidate fts_* text: 150 (E-022 was 149; the only name-set addition is fts_lic_upgrade)
+  missing_in_candidate: 7
+    fts_crc16_calc_host, fts_ft8006p_get_hlic_ver, fts_ft8006p_lic_upgrade,
+    fts_ft8006p_param_upgrade, fts_ft8006p_upgrade, fts_ft8006p_upgrade_mode, fts_resume_work
+  candidate_only: 75
+
+Disassembly of fts_lic_upgrade (stock 12117 vs E-024 vmlinux):
+  stock 202 instructions / 808 B; E-024 215 instructions / 860 B.
+  mnemonic_equal=68; normalized_equal_offsets_preserved=58; normalized_equal_all_0x_masked=59.
+  Not instruction-equivalent; extra printk/offset differences observed. Runtime equivalence NOT_TESTED.
+
+No device access, flashing, reboot, or runtime test was performed.

@@ -1,0 +1,13 @@
+diff --git a/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h b/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h
+index 44a54e2f..74a146de 100644
+--- a/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h
++++ b/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/firmware_config/firmware_default/focaltech_config.h
+@@ -201,7 +201,7 @@
+ /*
+  * auto upgrade for lcd cfg
+  */
+-#define FTS_AUTO_LIC_UPGRADE_EN                 0
++#define FTS_AUTO_LIC_UPGRADE_EN                 1
+ 
+ /*
+  * Check vendor_id number

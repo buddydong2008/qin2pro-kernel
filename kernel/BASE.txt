@@ -53,3 +53,9 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # 8 符号：fts_lic_upgrade 被 FTS_AUTO_LIC_UPGRADE_EN=0（focaltech_flash.c:1174-1360，call :1635-1636）关闭；5 个 fts_ft8006p_* 在 V2_2 无源码/IC 列表（:71-86 仅 ft8006/ft8006u）；fts_crc16_calc_host 与 static fts_pram_ecc_calc_host（:91）同族（INFERRED）；fts_resume_work 为 GPIO 复位实现，与 V2_2 callback（core.c:1592）不同
 # stock FT8006P 为 client API；fts_ft8006p_get_hlic_ver vs V2_2 fts_ft8006_get_hlic_ver 44/44 ins、归一化 42 同，仅 [2]/[3] 交换；stock upgrade_mode 679 ins vs V3 无 client 751 ins，不可直接照搬
 # 证据=research/NOTES-023.md、scripts/fts_gap_compare.py、research/evidence/2026-12-21/e023_fts_gap_analysis.txt；C-072/C-073/H-035；未构建/未运行/未写设备
+
+# E-024（2026-12-21）FTS V2_2 单变量开启 LIC 升级构建（仅构建/静态）：
+# patch=0001..0005（新增 0005 仅改 focaltech_config.h:204 FTS_AUTO_LIC_UPGRADE_EN 0→1，sha fd9ae144…）；defconfig=qin2pro_fts_v22_defconfig；GCC 4.9 0 warning/0 error
+# resolved.config 109,171 B sha281b6eab…（与 E-022 逐字节相同）；Image 17,298,272 B sha fd8a10901456f6f9efdcb41325c8ea9265cf19366a8e435d3614a2dfea0bc8ae；Image.gz 6,997,238 B sha a4da663406c91375499414507a9009e4caf7831b97d49cf434ffdc213190909b
+# vmlinux 192,641,136 B sha 1b483f78…；模块 leds bc783d1c…/vibrator 66d7d77d…；fts_* 150 仅新增 fts_lic_upgrade，设备缺 8→7/多 75；反汇编 202/215 ins 非等价；runtime NOT_TESTED
+# 证据=research/NOTES-024.md、scripts/disasm_text_diff.py、research/evidence/2026-12-21/e024_*、logs/E-024/；未加载模块/未运行/未连接/未写/刷写/重启设备

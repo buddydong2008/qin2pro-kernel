@@ -1,0 +1,25 @@
+=== stock12117 vs E-024 fts_lic_upgrade
+instructions_a=202 instructions_b=215
+normalized_equal_offsets_preserved=58
+normalized_equal_all_0x_masked=59
+mnemonic_equal=68
+#11 A=add	x0, x0, #0xd30 || B=add	x0, x0, #0x250
+#28 A=ldr	x0, [x24,#3952] || B=ldr	x0, [x24,#4064]
+#40 A=ldr	x1, [x25,#3888] || B=ldr	x1, [x25,#3984]
+#55 A=ldr	x1, [x25,#3888] || B=ldr	x1, [x25,#3984]
+#59 A=ldrh	w0, [x29,#96] || B=ldrh	w19, [x29,#96]
+#60 A=cmp	w20, w0 || B=adrp	x0, ffffff8008be7000 <kallsyms_token_index+0x7bd00>
+#61 A=b.ne	0xffffff80086181a4 || B=add	x0, x0, #0x3a8
+#62 A=ldr	x0, [x24,#3952] || B=mov	w2, w20
+#63 A=cbz	x0, 0xffffff80086180f8 || B=mov	w1, w19
+#64 A=ldr	x1, [x0,#32] || B=bl	ffffff8008188b34 <printk>
+#65 A=cbz	x1, 0xffffff80086180f8 || B=cmp	w20, w19
+#66 A=ldr	x1, [x1,#104] || B=b.ne	ffffff800861ed04 <fts_lic_upgrade+0x34c>
+#67 A=cbz	x1, 0xffffff80086180f8 || B=ldr	x0, [x24,#4064]
+#68 A=ldr	x0, [x0,#16] || B=cbz	x0, ffffff800861ec50 <fts_lic_upgrade+0x298>
+#69 A=cbz	x0, 0xffffff80086180f8 || B=ldr	x1, [x0,#32]
+#70 A=blr	x1 || B=cbz	x1, ffffff800861ec50 <fts_lic_upgrade+0x298>
+#71 A=mov	w3, w0 || B=ldr	x1, [x1,#104]
+#72 A=tbnz	w3, #31, 0xffffff80086181e4 || B=cbz	x1, ffffff800861ec50 <fts_lic_upgrade+0x298>
+#73 A=mov	x0, x21 || B=ldr	x0, [x0,#16]
+#74 A=mov	w1, #0xffffffe4            	// #-28 || B=cbz	x0, ffffff800861ec50 <fts_lic_upgrade+0x298>
