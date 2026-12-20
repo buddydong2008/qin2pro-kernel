@@ -1,0 +1,37 @@
+E-020 follow-up: Qin-only USB test on the same port/cable
+Time: 2026-12-20 14:03:55-14:04:17 UTC (Pi uptime 13:58; read-only SSH)
+
+lsusb -t at 14:03:55:
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 480M
+    |__ Port 001: Dev 002, If 0, Class=Hub, Driver=hub/4p, 480M
+/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/4p, 5000M
+(No downstream device under the VIA hub.)
+
+adb devices -l:
+10.144.144.11:5555 device product:lineage_chime model:M2010J19SG device:lime transport_id:2
+192.168.1.147:5555 device product:treble_arm64_bvN model:Phh_Treble_vanilla device:phhgsi_arm64_ab transport_id:294
+
+Qin USB gadget state over wireless ADB:
+sys.usb.config=adb
+sys.usb.state=adb
+persist.sys.usb.config=adb
+sys.usb.controller=musb-hdrc.0.auto
+sys.usb.ffs.ready=1
+init.svc.adbd=running
+(cat /sys/class/udc/*/state produced no readable output; not interpreted.)
+
+Pi dmesg:
+- Continuous port2 failure from 50235 s through past 50303 s, in the repeating pattern:
+  [50235.119042] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+  [50235.119521] usb 1-1-port2: attempt power cycle
+  ...
+  [50257.534826] usb 1-1.2: new high-speed USB device number 28 using xhci_hcd
+  [50258.367375] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+  ...
+  [50303.528045] usb 1-1-port2: Cannot enable. Maybe the USB cable is bad?
+- dmesg | grep -c 'over-current change' = 449 (ring buffer overwrite of older lines); last timestamp remains 42085.952538 s.
+- dmesg | grep -Ec 'Host System Error|HC died|Abort failed' = 0.
+
+Qin wireless path: ping 192.168.1.147 = 1 transmitted, 1 received, 0% packet loss, rtt 171.588 ms.
+
+Observation: With only Qin connected on the same port/cable where single Redmi enumerated and stayed stable ~77.6 min, Qin stays invisible in lsusb; the host sees one brief high-speed device (number 28) and then repeated port2 Cannot enable/power cycle/unable enumerate. No new over-current and no xHCI controller error. The failure follows the Qin device/cable/connector combination rather than Redmi load; next isolation is direct Pi port / alternate known-good cable / other Qin USB mode.

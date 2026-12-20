@@ -81,3 +81,11 @@
 - `lsusb -t` 仍为 Bus001 Port001 Dev002 VIA Labs Hub -> Port002 Dev068（`18d1:4ee7`，usbfs，480M）；adb 仍见 Redmi USB（`usb:1-1.2`）、Redmi 无线和 Qin 无线 `192.168.1.147:5555` online；Qin ping 1/1 0% loss（127.876 ms）。
 - 43644.332821 s 之后 dmesg 无新的 USB 断开/重枚举；最后一行是无关的 `ieee80211 phy0: brcmf_p2p_send_action_frame`（44741.94 s）。`over-current change` 可检索计数 572（12:15 为 573，环缓覆盖旧行），最后时间戳仍为 42085.952538 s；`Host System Error|HC died|Abort failed` 计数 0。
 - 结论：单 Redmi 条件下，除了插入初期 43615–43640 s 的重试外，约 77.6 分钟保持同一 Dev068 无新增过流或 xHCI 错误，弱化了“Redmi 负载是 Hub 过流唯一原因”的假设；仍需同口同线 Qin-only 对照。证据：`research/evidence/2026-12-20/e020_single_redmi_soak_1331utc.txt`。
+
+## 单 Qin 同口同线对照（2026-12-20 14:03:55–14:04:17 UTC，只读）
+- 用户按要求拔掉 Redmi、在同一 USB 口和同一根线上只插 Qin。
+- 14:03:55 UTC：Pi 的 VIA Hub 下无下游设备；`lsusb` 仅 root hub ×2 与 VIA Hub（Dev002）；`adb` 只剩 Redmi 无线与 Qin 无线 `192.168.1.147:5555`。
+- Qin 无线侧只读属性：`sys.usb.config=adb`、`sys.usb.state=adb`、`persist.sys.usb.config=adb`、`sys.usb.controller=musb-hdrc.0.auto`、`sys.usb.ffs.ready=1`、`init.svc.adbd=running`（`cat /sys/class/udc/*/state` 无输出，未作解释）。
+- Pi dmesg 50235–50303 s 持续出现 `usb 1-1-port2: Cannot enable` / `attempt power cycle` / `unable to enumerate USB device`；其中 50257.534826 s 短暂出现 `usb 1-1.2: new high-speed USB device number 28`，随后继续失败。
+- `over-current change` 可检索计数 449（旧行环缓覆盖，最后时间戳仍 42085.952538 s），无新过流；`Host System Error|HC died|Abort failed` 计数 0；Qin ping 1/1，0% loss，171.588 ms。
+- 结论：同口同线下单 Redmi 可枚举且稳定 77.6 分钟，单 Qin 停留在端口2重试，故障跟随 Qin 设备/线缆/接口组合，而非 Redmi 负载或 hub 过流；下一步隔离直接插 Pi 端口、换已知良好线、其他 Qin USB 模式。证据：`research/evidence/2026-12-20/e020_single_qin_status_1404utc.txt`。
