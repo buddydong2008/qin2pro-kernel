@@ -541,3 +541,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：scripts/mir3da_step_compare.py（2,354 B sha 002b9c83…）对照候选 vs stock：get_step_enable 26、set_step_enable 86、get_sm_enable 26、set_sm_enable 75、get_tilt_enable 26、set_tilt_enable 52、step_show 26、step_clean_show 11、step_clean_store 12 指令数与助记符序列完全一致；mir3da_irq_init 134 vs 131 ins（17 次 mask_write 调用同序，差异来自 debug 日志/封装）；get_step_data 34 vs 45 ins（stock 失败路径多 debug 日志，成功读 0x0d/0x0e 2 字节、steps=((b0<<8)|b1)>>1、返回 0/-1）；clear_step_data 46 vs 34 ins（候选 SPRD mask_write 多一次 read-modify-write 读，stock 单读后直接写 0x2e|0x80，净效果一致但不指令等价）。
 - 证据：research/evidence/2026-12-21/e041_static_compare.txt（3,409 B sha 81719dd0…）、logs/E-041/e041_newfuncs.dis、e041_stockfuncs.dis。
 - 反证/局限：9 个助记符一致不等于逐字节/行为等价；W250/stock 混源；DT 无 mir3da 节点（E-038），runtime NOT_TESTED。
+
+## C-104 [CONFIRMED（运行时，Android/Magisk）] 重启后 USB gadget serialnumber 回到空；Magisk service.d 脚本在开机后重写并重新枚举，Pi adb 恢复显示非空序列号
+- 主张：`/data/adb/service.d/92-qin-usb-serial.sh`（仓库副本 `scripts/qin_usb_serial_service.sh`）在重启后执行，日志 `serialnumber written (len 19)`、`done UDC=musb-hdrc.0.auto`；`sys.boot_completed=1`；Pi `adb devices -l` 显示 `Qin2ProSM… device usb:1-1.2`；`SERIAL_LEN=20`、`UDC=musb-hdrc.0.auto`。
+- 证据：research/NOTES-021.md §4；设备端 `/data/local/tmp/qin_usb_serial_persist.log`（不入库）；脚本内容见仓库 `scripts/qin_usb_serial_service.sh`。
+- 反证/局限：仅验证 Android 启动与 Pi USB adb 的序列号非空；Windows 端重启后换插复测 NOT_TESTED；不修改 /vendor、/boot、/recovery；TWRP 不运行 Magisk，其无 ADB 问题仍由 E-019 候选处理。

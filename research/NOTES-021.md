@@ -39,3 +39,10 @@
 - B：scheme B 的 recovery 与 vbmeta 在 AVB 静态格式/自洽签名层面全部通过，且除 recovery chain 公钥外未改动任何 descriptor（CONFIRMED，静态）。
 - 未验证：展讯 bootloader 是否接受重签 vbmeta、DHTB trailer 的强制校验、flags=2 行为、写入恢复链风险、TWRP ConfigFS USB 运行时（H-030/H-033 runtime OPEN）。未写/刷写/重启设备，未进 fastboot。
 - 用户 m04849 的恢复链要求仍有效：刷写前需设备处于可恢复状态并明确写 recovery+vbmeta 的授权/窗口；boot 镜像不写。
+
+## 4. 2026-12-22 重启后持久化验证（Windows ADB serial）
+- 重启后实测 `serialnumber` 再次为空（1 B newline），确认 E-021 的运行时写入不持久。
+- 已安装设备端 `/data/adb/service.d/92-qin-usb-serial.sh`（root:root 0755，内容与仓库 `scripts/qin_usb_serial_service.sh` 相同）：等待 `sys.boot_completed=1` 与 `/config/usb_gadget/g1` 就绪，将 `ro.serialno` 写入 `strings/0x409/serialnumber`，再 `echo > UDC` 触发重新枚举；若 UDC 未自动回绑则写回 `/sys/class/udc` 控制器名。
+- 重启验证：`adb reboot` 后脚本日志 `serialnumber written (len 19)` / `done UDC=musb-hdrc.0.auto`；`sys.boot_completed=1`；Pi `adb devices -l` 显示 `Qin2ProSM… device usb:1-1.2`（序列号值不入库）；`SERIAL_LEN=20`（19 字符+换行）、`UDC=musb-hdrc.0.auto`。
+- 边界：该脚本位于 /data，删除即可回退，不改 `/vendor`、`/boot`、`/recovery`；Windows 端重启后未换插复测（当前接 Pi USB），Windows adb 行为待换插 Windows 确认。
+- 不通过 Magisk 的持久化需改 `/vendor/etc/init/hw/init.s9863a1h10.usb.rc`（现有 `on init write … serialnumber $ro.serialno` 实测未生效，可移至更晚触发；属永久 /vendor 改动且 vendor 在 AVB 链内，未做）或改内核/恢复 ramdisk。TWRP 无 ADB 的根因是 legacy `android_usb` init 与内核仅 `CONFIG_USB_CONFIGFS` 不匹配，不是序列号；E-019 候选已含 configfs gadget 与 `serialnumber qin2pro`，待方案 B 刷写验证。
