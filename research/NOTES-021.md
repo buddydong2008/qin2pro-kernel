@@ -53,3 +53,9 @@
 - 复核候选文件仍存在且哈希一致：signed recovery `80a13671…`（41,943,040 B，AVB footer pubkey sha256 `7728e30f…`）、new vbmeta `b8e0bf43…`（1,048,576 B，recovery descriptor pubkey sha256 `7728e30f…`，其余 10 个 descriptor 不变）。
 - 复核 active vbmeta（`2c4b4561…`）recovery/boot chain descriptor 公钥均为 `64ed81bb…`；E-021 将 recovery descriptor 改为 sign.pem 公钥 `7728e30f…`，boot descriptor 保持 `64ed81bb…`。
 - 用户已确认 recovery→Android 重启循环可用（m11038）；Windows fastboot.exe 37.0.0-14910828 已存在；当前设备在 Windows Android 模式，尚未进 bootloader 做 fastboot 只读探测。实机写入窗口仍待用户明确指令。
+
+## 6. 方案 B 回退矩阵（2026-12-22）
+- fastboot 可用：刷回原 recovery（`44d3c87c…`，41,943,040 B）与原 vbmeta（`2c4b4561…`，1,048,576 B），逐字节恢复。
+- 写入中断/仍停留在 fastboot、或新 vbmeta 导致启动失败但 fastboot 可进：同上。
+- fastboot 不可进：Pi `spd_dump` 支持 `write_part`，国内/国际 PAC 与 ResearchDownload 可用；下载模式仅写 recovery+vbmeta 的路径未实机验证，整包 PAC 涉及重分区/NV 风险。
+- 建议预检：先做一次只读 fastboot 往返（`adb reboot bootloader` → `fastboot devices/getvar` → `fastboot reboot`），确认救援通道；写入前核对当前分区 sha256 与备份一致；一次会话写 recovery+vbmeta，不中途重启；先重启 Android 验证 boot，再进 recovery 测 TWRP。
