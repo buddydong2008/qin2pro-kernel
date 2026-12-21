@@ -65,3 +65,11 @@
 - `adb reboot bootloader` 成功；Windows `fastboot devices` 返回 `Qin2ProSM… fastboot`；该 bootloader 对 `getvar current-slot`/`partition-size:*`/`getvar all` 返回空值，`oem device-info` 返回 `FAILED (remote: 'unknown cmd.')`，`fastboot reboot` 尚未测试。
 - 发出 `fastboot flash recovery …` + `fastboot flash vbmeta …` 后，工具调用被中断；Windows 于 2026-12-22 07:18:27 重启（事件日志 07:17:55 停止/07:18:40 启动，未见 6008/41 记录，触发原因未确认）。
 - 重启后复查：Qin 已启动 Android 11（Phh-Treble vanilla，`sys.boot_completed=1`），Windows ADB 在线；设备端 `sha256sum /dev/block/by-name/recovery` 仍为 `44d3c87c…`，`vbmeta` 仍为 `2c4b4561…`。结论：本次 flash 未写入任何分区，设备保持原状态；方案 B 仍未实机验证。
+
+## 8. 2026-12-22 方案 B 实机写入：先 vbmeta 后 recovery 成功
+- 第二次尝试（先刷 recovery）结果：`fastboot flash recovery` 在写入阶段挂起 120 s 被超时终止；设备仍停留 fastboot 但 `fastboot devices` 变为 `????????????`，命令通道无响应；用户长按电源重启后回到 Android 11，分区哈希仍为原厂 `44d3c87c…` / `2c4b4561…`，确认未写入。
+- 联网核实（Hovatek）：Unisoc/Spreadtrum SC9863A 的 fastboot 对镜像有签名/AVB 校验；`fastboot flash recovery` 卡在 `Writing 'recovery'` 的公开案例（Itel L6005 SC9863A）答复为 TWRP 必须签名并使用 custom signed vbmeta；Hovatek 教程明确要求先把 custom signed vbmeta 刷入，否则设备不会接受新签名的 recovery。来源：https://www.hovatek.com/forum/thread-32674.html 、https://www.hovatek.com/forum/thread-32664.html 、https://www.hovatek.com/forum/archive/index.php/thread-46895.html 、https://www.hovatek.com/forum/post-244165.html 。
+- 按“先 vbmeta 后 recovery”执行（boot 未写）：`fastboot flash vbmeta vbmeta-qin2pro-e021.img` → `Sending 1024 KB OKAY [0.044s]`、`Writing OKAY [0.377s]`、RC=0；随后 `fastboot flash recovery recovery-qin2pro-e021-signed.img` → `Sending 40960 KB OKAY [1.758s]`、`Writing OKAY [1.604s]`、RC=0。两条命令均出现 fastboot 客户端提示 `Warning: skip copying … image avb footer (… partition size: 0, …)`，因该 bootloader 不返回 `partition-size`；镜像仍按完整大小发送。
+- 重启 Android：ADB 在线（`Qin2ProSM2001021418`，Phh-Treble vanilla，`sys.boot_completed=1`，`ro.boot.verifiedbootstate=green`）；设备端 `sha256sum` 实测 `recovery=80a1367160ca92aa7530d756d1e886d7e5d340f51003aa3ada6fd9a98ab484f9`、`vbmeta=b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2`，与 E-021 产物一致。结论：方案 B 的写入与 Android 启动已 PASS。
+- `adb reboot recovery` 后等待约 2 分钟：Windows `adb devices` 为空、`fastboot devices` 为空、PnP 未见 `VID_18D1/VID_1782/VID_0000` 设备；TWRP 是否已启动、屏幕内容、USB gadget 是否枚举待用户观察；TWRP 运行验证状态 UNKNOWN。
+- 回退路径仍有效：fastboot 可用时刷回原 recovery `44d3c87c…` 与原 vbmeta `2c4b4561…`（逐字节恢复）。
