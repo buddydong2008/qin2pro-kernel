@@ -684,3 +684,22 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | logs/E-038/e038_build.sh | 5,060 | 47edae0af580b468b0bb6a50852f0ebb91a3c770215b667d16b59ec1a9dc998d | VM 构建脚本 |
 - 大产物不入公库：Image 17,286,880 B sha a8d2b533dd0082d9476927702ecdf347c4f32589d407221c7fd32b44eadd950b、Image.gz 6,995,860 B sha e5b98c984d756158bfbc6f4cf56f192ff09605ebf7dd4c17757aee4f1d544a5b、vmlinux 192,874,248 B sha 6045bde3de469c45ac97424406b3e3b7a2c82e8ab1b66427c06d1e255fd58e14、leds 266,352 B sha 9a8eb7fc…、vibrator 234,280 B sha 5501efd2…；留 VM /home/drq-b/projects/qin2pro/out/E-038/ 与 out/e038-mir3da/。
 - 构建/静态：clean-e038（Hadenix 02656cbf + 0001..0013）、qin2pro_fts_v22_defconfig、GCC 4.9、BUILD_RC=0/WARNINGS=0/ERRORS=0、release 4.4.147；mir3da_* 41/56、NSA 4/4、helper 7/8、built-in missing 171→119、candidate text 39,814；dev_runtime.dts 无 mir3da 节点/probe 路径 UNKNOWN；未加载/运行/启动/测量/重封 boot/写设备，runtime NOT_TESTED（C-096/C-097/H-049）。
+
+## 4ah. E-039（2026-12-21，STK3x3x ALS/PS 驱动移植与 clean 云端构建；仅构建/静态，无设备操作）
+| 文件 | 字节 | SHA-256 | 说明 |
+|---|---:|---|---|
+| kernel/patches/0014-input-misc-add-stk3x3x-als-ps-driver.patch | 163,467 | 2a6afc4e6e255100dcf7c767e1c0105d144da92f9980347abf786d17291b7c20 | LF-only/0 CRLF，5500 行，9 files +5440；Nubia STK3x3x+sensor_common，poll_delay 参考 ASUS，misc/ioctl/delay 按 stock 反汇编重建 |
+| research/NOTES-039.md | 12,526 | a7188e81dfd870734c85310db7c8aaa989b59ca6fddef8bf2e0360b8e30fc1f0 | 实验记录 |
+| scripts/stk_symbol_check.py | 7,580 | 3806002843f36d9b63c7ea02363639cd64da0014e099f7c8512d1dadfa641927 | STK/STK3X3X 符号/配置/DT 静态核对脚本 |
+| research/evidence/2026-12-21/e039_build_summary.txt | 4,310 | 96f8d3736933e24d0764ffc63c8f60a524a7e6e860a18cf6a9724b953ea49001 | 构建摘要 |
+| research/evidence/2026-12-21/e039_symbol_check.txt | 7,524 | 01336e6e8a6ecf58e9a56a1702c0271c720fc7e2e1f4ec9a9fe566df6d802e6a | 覆盖 STK 47/47 + STK3X3X 18/18，raw 缺 6 clone 变体 |
+| research/evidence/2026-12-21/e039_missing_reconcile.txt | 6,587 | d70f4984bf3530bfde868da3d6d9a22ba288ea0b105b2e51850997b83c3de51f | 缺失对账 119→60 |
+| research/evidence/2026-12-21/SHA256SUMS | 4,479 | cfc5694cbb57a3afa043617710964154c7c779af27eb7da3644a5f29a9e3627b | 49 项全过 |
+| logs/E-039/SHA256SUMS | 1,669 | 0f4bc150bdd3896471099b994486c784504b2f31a7c19e384be41f437a693f26 | 20 文件全过（目录 21 文件含 SHA256SUMS） |
+| logs/E-039/build.log | 120,254 | 9da015682e8857af8549642301099d40df0a788e2066fa467cad0cd327577fcf | GCC 4.9 最终构建 0 warning/0 error（早先失败日志已覆盖） |
+| logs/E-039/resolved.config | 109,209 | 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff | 相对 E-038 仅多第 1620 行 CONFIG_INPUT_STK3X3X=y |
+| logs/E-039/vmlinux.nm | 4,060,810 | ce7b80883eebd25f205ae4ec0fe0e387a2e0141fc419c5ca66dce7a3dd2adb94 | 96,060 行 |
+| logs/E-039/e039_build.sh | 4,892 | fe0a0136d178f22f09564f113207a81d28cbb62e1b64845357d87c8912560c0c | VM 构建脚本 |
+
+- 大产物不入公库：Image 17,354,848 B sha 5b46a1f80bb899903df2cf4d0ca0fba127c68e1dd707aad873dfa71ca19361c4、Image.gz 7,021,265 B sha 84343a5c37f6717ed3c8894bfafcaba60642bff2979c6d7e1d10ce922ec6e6c9、vmlinux 193,159,864 B sha 1a28d2087af453e76a9d006dfe0412c52bedf0848670a4844d0c50db6f0f7514、leds 266,344 B sha 0921afce0495bf61061ecfa33fbb2c0d01412a670afb42f38807878339053c75、vibrator 234,272 B sha af5be2808d41aa0a1e012c8f01193859d3cbbf003ef581b33fc0e324d75c430d；留 VM /home/drq-b/projects/qin2pro/out/E-039/ 与 out/e039-stk/。
+- 构建/静态：clean-e039（Hadenix 02656cbf + 0001..0014）、qin2pro_fts_v22_defconfig、GCC 4.9、BUILD_RC=0/WARNINGS=0/ERRORS=0、release 4.4.147；候选 STK 文本符号 111（stk_ 81 + stk3x3x_ 30），基名覆盖 stock/设备 STK 47/47 + STK3X3X 18/18，raw 缺 6 个 clone 变体，额外 34+12；built-in missing 119→60（clone 21→26、base-absent 98→34：F2FS6/HEADSET4/I2C1/MIR3DA15/STK1/UNCLASSIFIED5/VMA2）；candidate text unique 39,930。已知差异：未实现 stock delay_store 对 +636/+640/+632 三 int 清零；dev_runtime.dts 无 STK/als_ps 节点（i2c4 tcs3430@39 disabled，compatible ams,tcs3430），device_modules 仅 tcs3430 Live，device_input_devices 无 STK/als_ps；未加载/运行/启动/测 ALS/PS/重封 boot/操作设备，runtime NOT_TESTED（C-098/C-099/H-050）。

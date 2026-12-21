@@ -1,0 +1,103 @@
+E-039 STK3x3x ALS/PS port static reconciliation
+input stock_nm               C:\Users\drq-b\dsh\qin2pro-local\work\e010_cmp\stock_12117_vmlinux.nm
+  sha256=468eec660518a4925be2f99380ea66cf556d925d50241b87d077ecc621d608f2
+input device_kallsyms        C:\Users\drq-b\dsh\qin2pro-local\logs\device\kallsyms
+  sha256=e5a5bd998a954c5364d76348422ad1ddf8c779c41ed7a8589b10e38f37ad77a7
+input E-038_nm               C:\Users\drq-b\dsh\qin2pro-kernel\logs\E-038\vmlinux.nm
+  sha256=8bc4a31174ffc997da6acaea36144a6c4d60e2926f1b007828ca1a951e6be8b5
+input E-039_nm               C:\Users\drq-b\dsh\qin2pro-kernel\logs\E-039\vmlinux.nm
+  sha256=ce7b80883eebd25f205ae4ec0fe0e387a2e0141fc419c5ca66dce7a3dd2adb94
+input resolved_config        C:\Users\drq-b\dsh\qin2pro-kernel\logs\E-039\resolved.config
+  sha256=2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff
+input patch_0014             C:\Users\drq-b\dsh\qin2pro-kernel\kernel\patches\0014-input-misc-add-stk3x3x-als-ps-driver.patch
+  sha256=2a6afc4e6e255100dcf7c767e1c0105d144da92f9980347abf786d17291b7c20
+input dev_runtime.dts        C:\Users\drq-b\dsh\qin2pro-kernel\research\evidence\2026-12-19\dev_runtime.dts
+  sha256=c2a24bb9b6de7704aca576e6509bde80b1d03fa6fe3684c6e4ac01f279c92d7d
+input device_modules         C:\Users\drq-b\dsh\qin2pro-kernel\research\evidence\2026-12-19\device_modules.txt
+  sha256=bbef1fc12e7559dc6049a09785fd2a237097b0550664e0d4824e2d6ae69eb9ca
+input device_input_devices   C:\Users\drq-b\dsh\qin2pro-kernel\research\evidence\2026-12-19\device_input_devices.txt
+  sha256=7daa18566ef9a941a46e2bffad2f9f7480c3d0a53ecf174188334befdab2d762
+
+[1] STK family text symbol coverage (T/t/W/w)
+stock12117: stk_=47 stk3x3x_=18 total=65
+device: stk_=47 stk3x3x_=18 total=65
+E-038: stk_=0 stk3x3x_=0 total=0
+E-039: stk_=81 stk3x3x_=30 total=111
+stock==device exact: True
+STK: stock=47 device=47 candidate_raw=81
+  raw_missing=1: ['stk_ps_val.isra.18']
+  base_missing=0: []
+  base_covered=47/47
+  candidate_extra_base=34: ['stk_als_calibrate_show', 'stk_als_calibrate_store', 'stk_als_chip_id_show', 'stk_als_dev_init_show', 'stk_als_dev_init_store', 'stk_als_fac_cal_show', 'stk_als_fac_calibrate_show', 'stk_als_fac_calibrate_store', 'stk_als_factory_lux_show', 'stk_als_flush_show', 'stk_als_poll_work_func', 'stk_als_report', 'stk_als_timer_func', 'stk_code_debug_show', 'stk_code_debug_store', 'stk_prox_chip_id_show', 'stk_prox_debug_show', 'stk_prox_debug_store', 'stk_prox_dev_init_show', 'stk_prox_dev_init_store', 'stk_prox_max_data_show', 'stk_prox_max_thres_show', 'stk_prox_min_thres_show', 'stk_prox_thres_show', 'stk_prox_thres_store', 'stk_prox_thres_to_persist_store', 'stk_prox_uncover_cal_show', 'stk_prox_uncover_cal_store', 'stk_prox_uncover_data_max_show', 'stk_prox_uncover_data_min_show', 'stk_ps_cali_timer_func', 'stk_ps_cali_work_func', 'stk_ps_distance_flush_show', 'stk_ps_report']
+    raw stk_ps_val.isra.18 -> candidate variants: ['stk_ps_val']
+STK3X3X: stock=18 device=18 candidate_raw=30
+  raw_missing=5: ['stk3x3x_enable_als', 'stk3x3x_enable_ps.isra.22', 'stk3x3x_i2c_read_data.isra.14', 'stk3x3x_set_ps_thd_h.isra.12', 'stk3x3x_set_ps_thd_l.isra.13']
+  base_missing=0: []
+  base_covered=18/18
+  candidate_extra_base=12: ['stk3x3x_als_calibration', 'stk3x3x_als_fast_report_init', 'stk3x3x_als_set_poll_delay', 'stk3x3x_dump_reg', 'stk3x3x_exit', 'stk3x3x_get_flag', 'stk3x3x_get_ps_thd_h', 'stk3x3x_get_state', 'stk3x3x_ps_calibration_thres', 'stk3x3x_ps_calibration_uncover', 'stk3x3x_set_als_ctrl', 'stk3x3x_set_state']
+    raw stk3x3x_enable_als -> candidate variants: ['stk3x3x_enable_als.part.23']
+    raw stk3x3x_enable_ps.isra.22 -> candidate variants: ['stk3x3x_enable_ps.isra.30']
+    raw stk3x3x_i2c_read_data.isra.14 -> candidate variants: ['stk3x3x_i2c_read_data.isra.13']
+    raw stk3x3x_set_ps_thd_h.isra.12 -> candidate variants: ['stk3x3x_set_ps_thd_h.isra.11']
+    raw stk3x3x_set_ps_thd_l.isra.13 -> candidate variants: ['stk3x3x_set_ps_thd_l.isra.12']
+
+[2] E-038 vs E-039 symbol delta
+added raw lines=220 types=[('t', 109), ('r', 86), ('b', 9), ('T', 7), ('d', 4), ('B', 3), ('D', 2)]
+added unique name,type=218; removed raw lines=0
+added text=116
+raw delta duplicates beyond first count: 2 (module metadata symbols)
+candidate STK family text count=111 (stk_=81 stk3x3x_=30)
+  added t __initcall_stk3x3x_init6
+  added t stk3x3x_exit
+  added r stk3x3x_fops
+  added t stk3x3x_init
+  added d stk3x3x_miscdev
+  added t stk3x3x_open
+  added t stk3x3x_probe
+  added t stk3x3x_release
+  added t stk3x3x_remove
+  added t stk3x3x_resume
+  added t stk3x3x_suspend
+  added t stk3x3x_unlocked_ioctl
+  added D stk_als_attrs
+  added t stk_als_delay_show
+  added t stk_als_delay_store
+  added d stk_match_table
+  added D stk_prox_attrs
+  added d stk_ps_driver
+
+[3] Patch 0014 markers
+patch lines=5500 bytes=163467 CR=0
+CONFIG_INPUT_STK3X3X=y                                                             lines=[9]
+config INPUT_STK3X3X                                                               lines=[19, 44]
+obj-$(CONFIG_INPUT_STK3X3X)                                                        lines=[37, 56]
+stk3x3x-y := stk3x3x_main.o sensor_common.o                                        lines=[57]
+stk,stk3x3x                                                                        lines=[5460]
+miscdevice stk3x3x_miscdev                                                         lines=[2779]
+.name = "als_ps"                                                                   lines=[2781]
+MISC_DYNAMIC_MINOR                                                                 lines=[2780]
+misc_register(&stk3x3x_miscdev)                                                    lines=[5295]
+stk_als_delay_show                                                                 lines=[2682, 2788]
+stk_als_delay_store                                                                lines=[2694, 2788]
+stk3x3x_unlocked_ioctl                                                             lines=[2730, 2776]
+MIN_ALS_POLL_DELAY_NS                                                              lines=[531, 2706, 2707]
+stk_alscode2lux                                                                    lines=[1026, 2437, 2609, 2675, 4251, 4362]
+(unsigned long long)lux                                                            lines=[1034, 1039, 1044]
+ktime_add(stk_data->ps_tune0_delay                                                 lines=[3898]
+ret = stk3x3x_i2c_smbus_read_byte_data(stk_data->client, STK_ALSCTRL_REG)          lines=[1886]
+SENSOR_LOG_ERROR("write i2c error\n")                                              lines=[1140, 1145, 1150, 1155, 1160, 1172]
+sensor_create_sysfs_interfaces                                                     lines=[154, 267, 5136, 5151]
+
+[4] Resolved config and runtime binding
+CONFIG_INPUT_STK3X3X lines: [1620]
+CONFIG_STK3310 lines: [3401]
+CONFIG_INPUT_MIR3DA_I2C lines: [1618]
+runtime DT stk,stk3x3x=0 stk3337=0 stk3x3x=0 als_ps=0
+runtime DT tcs3430 occurrences=4 disabled_count=20
+device_modules key=tcs3430 hits=1 [(5, 'tcs3430 24576 0 - Live 0x0000000000000000 (O)')]
+device_modules key=stk hits=0 []
+device_modules key=als_ps hits=0 []
+device_input_devices key=stk hits=0 []
+device_input_devices key=als_ps hits=0 []
+device_input_devices key=fts_ts hits=1 [(2, 'N: Name="fts_ts"')]
+binding conclusion: runtime DT has no STK node; STK driver builds but probe/binding runtime NOT_TESTED

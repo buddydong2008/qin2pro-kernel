@@ -1,0 +1,48 @@
+E-039 build summary — STK3x3x ALS/PS port on clean baseline
+Experiment: E-039 (Round 21/24); date: 2026-12-21 UTC (build timestamp 2026-12-22 00:00:00 UTC).
+
+[1] Inputs
+baseline: Hadenix/android_kernel_zte_sc9863a 4.4.147 commit 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+patches: 0001..0014 (0001-0003 e013, 0004 e017, 0005-0007 e025, 0008 e028, 0009 e029, 0010 e032, 0011 e034, 0012 e036, 0013 e038, 0014 e039)
+patch 0014: kernel/patches/0014-input-misc-add-stk3x3x-als-ps-driver.patch
+  5500 lines, 163467 bytes, 0 CRLF, sha256 2a6afc4e6e255100dcf7c767e1c0105d144da92f9980347abf786d17291b7c20
+  9 files changed, 5440 insertions(+); new drivers/input/misc/stk3x3x/{Kconfig,Makefile,sensor_common.c,sensor_common.h,stk3x3x.h,stk3x3x_main.c}
+  plus CONFIG_INPUT_STK3X3X=y in qin2pro_aw87339_defconfig, Kconfig/Makefile wiring in drivers/input/misc/
+defconfig: arch/arm64/configs/qin2pro_fts_v22_defconfig derived from qin2pro_aw87339_defconfig with FTS_V2_2=y/FTS_V3=n
+toolchain: aarch64-linux-android-4.9 (GCC 4.9.x), ARCH=arm64, LOCALVERSION=
+env: KBUILD_BUILD_TIMESTAMP='2026-12-22 00:00:00 UTC', KBUILD_BUILD_USER=builder, KBUILD_BUILD_HOST=qin2pro-build, KBUILD_BUILD_VERSION=1
+build dir: out/e039-stk; worktree: clean-e039 (VM); wrapper: cloud-idle/project-build.sh --project qin2pro
+
+[2] Build result
+BUILD_RC=0, WARNINGS=0, ERRORS=0, kernel release 4.4.147
+resolved config: logs/E-039/resolved.config, 109209 bytes, sha256 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff
+config delta vs E-038: only +CONFIG_INPUT_STK3X3X=y (resolved.config line 1620); CONFIG_STK3310=n; CONFIG_INPUT_MIR3DA_I2C=y unchanged
+
+[3] Artifacts (VM /home/drq-b/projects/qin2pro/out/E-039 and .../out/e039-stk)
+Image                      17354848  sha256 5b46a1f80bb899903df2cf4d0ca0fba127c68e1dd707aad873dfa71ca19361c4
+Image.gz                    7021265  sha256 84343a5c37f6717ed3c8894bfafcaba60642bff2979c6d7e1d10ce922ec6e6c9
+vmlinux                   193159864  sha256 1a28d2087af453e76a9d006dfe0412c52bedf0848670a4844d0c50db6f0f7514
+vmlinux.nm                  4060810  sha256 ce7b80883eebd25f205ae4ec0fe0e387a2e0141fc419c5ca66dce7a3dd2adb94  (96060 lines)
+resolved.config              109209  sha256 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff
+leds-sprd-bltc-rgb.ko         266344  sha256 0921afce0495bf61061ecfa33fbb2c0d01412a670afb42f38807878339053c75
+sprd_vibrator.ko              234272  sha256 af5be2808d41aa0a1e012c8f01193859d3cbbf003ef581b33fc0e324d75c430d
+module vermagic (both): 4.4.147 SMP preempt mod_unload modversions aarch64
+
+[4] Symbol delta E-038 -> E-039
+raw type/name lines added=220 types={t:109, r:86, b:9, T:7, d:4, B:3, D:2}; removed raw lines=0
+added text (T/t/W/w) unique=116; added unique name/type=218 (2 raw duplicate increments are module metadata symbols ___modver_attr and __modver_attr)
+candidate STK family text symbols=111 (stk_=81, stk3x3x_=30); E-038 had 0
+new key symbols include stk3x3x_open ffffff800863c5bc, stk3x3x_release ffffff800863b574, stk3x3x_unlocked_ioctl ffffff8008641a1c,
+stk_als_delay_show ffffff800863bf88, stk_als_delay_store ffffff800863c2cc, stk3x3x_miscdev ffffff80090a7b98, stk3x3x_fops ffffff8008a52aa0, stk3x3x_probe ffffff800863e534
+
+[5] STK/STK3X3X symbol coverage (see e039_symbol_check.txt for full script output)
+stock12117 text: stk_=47 stk3x3x_=18 total=65; device kallsyms identical set (stock==device True); E-038=0; E-039 stk_=81 stk3x3x_=30 total=111
+normalized base coverage: STK 47/47, STK3X3X 18/18; base_missing=[]
+raw exact-name differences: stk_ps_val.isra.18 -> candidate stk_ps_val; stk3x3x_enable_als -> stk3x3x_enable_als.part.23;
+stk3x3x_enable_ps.isra.22 -> .isra.30; stk3x3x_i2c_read_data.isra.14 -> .isra.13; stk3x3x_set_ps_thd_h.isra.12 -> .isra.11; stk3x3x_set_ps_thd_l.isra.13 -> .isra.12
+candidate extra base names: 34 stk_ and 12 stk3x3x_ (see evidence)
+
+[6] Runtime / binding boundary
+runtime DT (dev_runtime.dts) has no stk,stk3x3x / stk3337 / stk3x3x / als_ps node (occurrences 0)
+i2c4 tcs3430@39 is disabled (compatible ams,tcs3430); device_modules has tcs3430 Live; device_input_devices has no stk/als_ps, only fts_ts / gpio-keys / headset / keyboard
+therefore STK driver builds and exports expected symbols, but real probe/IRQ/ALS/PS behavior is runtime NOT_TESTED and binding is UNKNOWN

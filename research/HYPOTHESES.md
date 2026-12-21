@@ -104,3 +104,13 @@
 ## E-038 已否证 / 降级
 - 「E-038 MIR3DA 符号 41/56 + NSA 4/4 补齐并构建成功即代表加速度计/计步/休眠唤醒可用」→ 不成立为运行时结论：仅构建/静态，DT 无 mir3da 节点、probe 路径 UNKNOWN，未加载/运行/启动/测传感器，runtime NOT_TESTED（C-096/C-097/H-049）。
 - 「SPRD SC9832E MIR3DA 源与 stock 是同一实现」→ 不成立：覆盖 41/56、缺 15 个（含步数/休眠/中断 init 等），候选额外 9 个，非指令/行为等价。
+
+## H-050 [CONFIRMED（构建/静态，runtime NOT_TESTED）] E-039：Nubia STK3x3x + stock 反汇编补全的 misc/delay 逻辑适配进 Hadenix 4.4.147 可 clean 构建并补齐 STK/STK3X3X 文本符号
+- 假设：把公开 Nubia STK3x3x 驱动（补 sensor_common、ASUS poll_delay 逻辑与按 stock 反汇编补的 misc fops）适配进 Hadenix 4.4.147 基线并启用 CONFIG_INPUT_STK3X3X=y，可以在 clean 基线上编译通过，并补齐 stock/设备的 STK/STK3X3X 内置文本符号。
+- 支持证据：补丁 kernel/patches/0014-input-misc-add-stk3x3x-als-ps-driver.patch（5500 行/163,467 B/LF-only/0 CRLF sha 2a6afc4e…）在 clean-e039（Hadenix 02656cbf + 0001..0014）全部 APPLIED；GCC 4.9 BUILD_RC=0 WARNINGS=0 ERRORS=0，release 4.4.147；resolved.config 109,209 B sha 2289553f… 相对 E-038 仅多 CONFIG_INPUT_STK3X3X=y；候选 STK 文本符号 111，基名覆盖 stock/设备 STK 47/47 与 STK3X3X 18/18，raw 缺 6 个均为 clone 后缀变体；built-in missing 119→60；产物 Image sha 5b46a1f8…、vmlinux.nm sha ce7b8088…；见 research/NOTES-039.md、research/evidence/2026-12-21/e039_*、logs/E-039/。
+- 反证/局限/否证条件：候选额外基名 STK 34 + STK3X3X 12，非指令/行为等价；未实现 stock delay_store 三个 int 清零；设备 DT 无 STK/als_ps 节点（i2c4 仅 tcs3430 disabled，设备模块 tcs3430 Live），真实 probe 路径 UNKNOWN；未加载/运行/启动、未测 ALS/PS/IRQ/suspend-resume，未重封 boot/未操作设备，runtime NOT_TESTED；若后续实机/DTS 复核显示设备使用其他传感器或无 STK 节点，本移植仍只是符号补齐而非功能恢复。
+- 影响范围：STK 传感器驱动、E-039 构建产物、剩余 base-absent 34 与 E-040 计划。
+
+## E-039 已否证 / 降级
+- 「E-039 符号 47/47 + 18/18 补齐并构建成功即代表 ALS/PS 传感器可用」→ 不成立为运行时结论：仅构建/静态，DT 无 STK 节点，未加载/运行/测传感器，runtime NOT_TESTED（C-098/C-099/H-050）。
+- 「Nubia STK3x3x 源与 stock 是同一实现」→ 不成立：候选额外 46 个基名，misc fops/delay 为 stock 反汇编重建，且 delay_store 缺三字段清零差异，非指令/行为等价。
