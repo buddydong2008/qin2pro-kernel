@@ -1,0 +1,152 @@
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff800861b250 <fts_ft8006p_lic_upgrade>:
+ffffff800861b250:	a9ba7bfd 	stp	x29, x30, [sp,#-96]!
+ffffff800861b254:	910003fd 	mov	x29, sp
+ffffff800861b258:	a9025bf5 	stp	x21, x22, [sp,#32]
+ffffff800861b25c:	f0004e35 	adrp	x21, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff800861b260:	aa0003f6 	mov	x22, x0
+ffffff800861b264:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff800861b268:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b26c:	aa0103f3 	mov	x19, x1
+ffffff800861b270:	f9474aa1 	ldr	x1, [x21,#3728]
+ffffff800861b274:	91268000 	add	x0, x0, #0x9a0
+ffffff800861b278:	f90027a2 	str	x2, [x29,#72]
+ffffff800861b27c:	f9001bf7 	str	x23, [sp,#48]
+ffffff800861b280:	f9002fa1 	str	x1, [x29,#88]
+ffffff800861b284:	97edb53b 	bl	ffffff8008188770 <printk>
+ffffff800861b288:	f94027a2 	ldr	x2, [x29,#72]
+ffffff800861b28c:	b4000d73 	cbz	x19, ffffff800861b438 <fts_ft8006p_lic_upgrade+0x1e8>
+ffffff800861b290:	529fdc03 	mov	w3, #0xfee0                	// #65248
+ffffff800861b294:	51048040 	sub	w0, w2, #0x120
+ffffff800861b298:	72a00023 	movk	w3, #0x1, lsl #16
+ffffff800861b29c:	6b03001f 	cmp	w0, w3
+ffffff800861b2a0:	54000de8 	b.hi	ffffff800861b45c <fts_ft8006p_lic_upgrade+0x20c>
+ffffff800861b2a4:	39400e61 	ldrb	w1, [x19,#3]
+ffffff800861b2a8:	39400a60 	ldrb	w0, [x19,#2]
+ffffff800861b2ac:	53185c21 	lsl	w1, w1, #8
+ffffff800861b2b0:	7900afbf 	strh	wzr, [x29,#86]
+ffffff800861b2b4:	0b000021 	add	w1, w1, w0
+ffffff800861b2b8:	53003c21 	uxth	w1, w1
+ffffff800861b2bc:	51048420 	sub	w0, w1, #0x121
+ffffff800861b2c0:	53003c00 	uxth	w0, w0
+ffffff800861b2c4:	713b781f 	cmp	w0, #0xede
+ffffff800861b2c8:	54000908 	b.hi	ffffff800861b3e8 <fts_ft8006p_lic_upgrade+0x198>
+ffffff800861b2cc:	51000821 	sub	w1, w1, #0x2
+ffffff800861b2d0:	91000a60 	add	x0, x19, #0x2
+ffffff800861b2d4:	97fffab1 	bl	ffffff8008619d98 <cal_lcdinitcode_checksum>
+ffffff800861b2d8:	39400674 	ldrb	w20, [x19,#1]
+ffffff800861b2dc:	39400261 	ldrb	w1, [x19]
+ffffff800861b2e0:	53003c17 	uxth	w23, w0
+ffffff800861b2e4:	53185e94 	lsl	w20, w20, #8
+ffffff800861b2e8:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b2ec:	0b010294 	add	w20, w20, w1
+ffffff800861b2f0:	9128e000 	add	x0, x0, #0xa38
+ffffff800861b2f4:	2a1703e1 	mov	w1, w23
+ffffff800861b2f8:	53003e94 	uxth	w20, w20
+ffffff800861b2fc:	2a1403e2 	mov	w2, w20
+ffffff800861b300:	97edb51c 	bl	ffffff8008188770 <printk>
+ffffff800861b304:	6b1402ff 	cmp	w23, w20
+ffffff800861b308:	54000a21 	b.ne	ffffff800861b44c <fts_ft8006p_lic_upgrade+0x1fc>
+ffffff800861b30c:	aa1303e0 	mov	x0, x19
+ffffff800861b310:	91015ba1 	add	x1, x29, #0x56
+ffffff800861b314:	97fffb9b 	bl	ffffff800861a180 <cal_lcdinitcode_ecc>
+ffffff800861b318:	37f80580 	tbnz	w0, #31, ffffff800861b3c8 <fts_ft8006p_lic_upgrade+0x178>
+ffffff800861b31c:	39401674 	ldrb	w20, [x19,#5]
+ffffff800861b320:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b324:	39401262 	ldrb	w2, [x19,#4]
+ffffff800861b328:	912a8000 	add	x0, x0, #0xaa0
+ffffff800861b32c:	53185e94 	lsl	w20, w20, #8
+ffffff800861b330:	7940afa1 	ldrh	w1, [x29,#86]
+ffffff800861b334:	0b020294 	add	w20, w20, w2
+ffffff800861b338:	53003e94 	uxth	w20, w20
+ffffff800861b33c:	2a1403e2 	mov	w2, w20
+ffffff800861b340:	97edb50c 	bl	ffffff8008188770 <printk>
+ffffff800861b344:	7940afa0 	ldrh	w0, [x29,#86]
+ffffff800861b348:	6b14001f 	cmp	w0, w20
+ffffff800861b34c:	54000941 	b.ne	ffffff800861b474 <fts_ft8006p_lic_upgrade+0x224>
+ffffff800861b350:	f0005b00 	adrp	x0, ffffff800917e000 <_einittext+0x493a1c>
+ffffff800861b354:	52901801 	mov	w1, #0x80c0                	// #32960
+ffffff800861b358:	72a04801 	movk	w1, #0x240, lsl #16
+ffffff800861b35c:	d2820002 	mov	x2, #0x1000                	// #4096
+ffffff800861b360:	f943d800 	ldr	x0, [x0,#1968]
+ffffff800861b364:	97eef631 	bl	ffffff80081d8c28 <kmem_cache_alloc_trace>
+ffffff800861b368:	aa0003f4 	mov	x20, x0
+ffffff800861b36c:	b40005c0 	cbz	x0, ffffff800861b424 <fts_ft8006p_lic_upgrade+0x1d4>
+ffffff800861b370:	aa1303e1 	mov	x1, x19
+ffffff800861b374:	d2820002 	mov	x2, #0x1000                	// #4096
+ffffff800861b378:	97f6fce2 	bl	ffffff80083da700 <__memcpy>
+ffffff800861b37c:	aa1603e0 	mov	x0, x22
+ffffff800861b380:	52800021 	mov	w1, #0x1                   	// #1
+ffffff800861b384:	aa1403e2 	mov	x2, x20
+ffffff800861b388:	52820003 	mov	w3, #0x1000                	// #4096
+ffffff800861b38c:	97fffca2 	bl	ffffff800861a614 <fts_ft8006p_upgrade_mode>
+ffffff800861b390:	2a0003f3 	mov	w19, w0
+ffffff800861b394:	37f80353 	tbnz	w19, #31, ffffff800861b3fc <fts_ft8006p_lic_upgrade+0x1ac>
+ffffff800861b398:	aa1403e0 	mov	x0, x20
+ffffff800861b39c:	97eef0f6 	bl	ffffff80081d7774 <kfree>
+ffffff800861b3a0:	52800000 	mov	w0, #0x0                   	// #0
+ffffff800861b3a4:	f9402fa2 	ldr	x2, [x29,#88]
+ffffff800861b3a8:	f9474aa1 	ldr	x1, [x21,#3728]
+ffffff800861b3ac:	eb01005f 	cmp	x2, x1
+ffffff800861b3b0:	54000241 	b.ne	ffffff800861b3f8 <fts_ft8006p_lic_upgrade+0x1a8>
+ffffff800861b3b4:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff800861b3b8:	a9425bf5 	ldp	x21, x22, [sp,#32]
+ffffff800861b3bc:	f9401bf7 	ldr	x23, [sp,#48]
+ffffff800861b3c0:	a8c67bfd 	ldp	x29, x30, [sp],#96
+ffffff800861b3c4:	d65f03c0 	ret
+ffffff800861b3c8:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b3cc:	91154000 	add	x0, x0, #0x550
+ffffff800861b3d0:	97edb4e8 	bl	ffffff8008188770 <printk>
+ffffff800861b3d4:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b3d8:	912de000 	add	x0, x0, #0xb78
+ffffff800861b3dc:	97edb4e5 	bl	ffffff8008188770 <printk>
+ffffff800861b3e0:	128002a0 	mov	w0, #0xffffffea            	// #-22
+ffffff800861b3e4:	17fffff0 	b	ffffff800861b3a4 <fts_ft8006p_lic_upgrade+0x154>
+ffffff800861b3e8:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b3ec:	91062000 	add	x0, x0, #0x188
+ffffff800861b3f0:	97edb4e0 	bl	ffffff8008188770 <printk>
+ffffff800861b3f4:	17fffff8 	b	ffffff800861b3d4 <fts_ft8006p_lic_upgrade+0x184>
+ffffff800861b3f8:	97ea2790 	bl	ffffff80080a5238 <__stack_chk_fail>
+ffffff800861b3fc:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b400:	912cc000 	add	x0, x0, #0xb30
+ffffff800861b404:	97edb4db 	bl	ffffff8008188770 <printk>
+ffffff800861b408:	aa1603e0 	mov	x0, x22
+ffffff800861b40c:	97ffed66 	bl	ffffff80086169a4 <fts_fwupg_reset_in_boot>
+ffffff800861b410:	37f803a0 	tbnz	w0, #31, ffffff800861b484 <fts_ft8006p_lic_upgrade+0x234>
+ffffff800861b414:	aa1403e0 	mov	x0, x20
+ffffff800861b418:	97eef0d7 	bl	ffffff80081d7774 <kfree>
+ffffff800861b41c:	2a1303e0 	mov	w0, w19
+ffffff800861b420:	17ffffe1 	b	ffffff800861b3a4 <fts_ft8006p_lic_upgrade+0x154>
+ffffff800861b424:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b428:	912c0000 	add	x0, x0, #0xb00
+ffffff800861b42c:	97edb4d1 	bl	ffffff8008188770 <printk>
+ffffff800861b430:	128002a0 	mov	w0, #0xffffffea            	// #-22
+ffffff800861b434:	17ffffdc 	b	ffffff800861b3a4 <fts_ft8006p_lic_upgrade+0x154>
+ffffff800861b438:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b43c:	91274000 	add	x0, x0, #0x9d0
+ffffff800861b440:	97edb4cc 	bl	ffffff8008188770 <printk>
+ffffff800861b444:	128002a0 	mov	w0, #0xffffffea            	// #-22
+ffffff800861b448:	17ffffd7 	b	ffffff800861b3a4 <fts_ft8006p_lic_upgrade+0x154>
+ffffff800861b44c:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b450:	9129c000 	add	x0, x0, #0xa70
+ffffff800861b454:	97edb4c7 	bl	ffffff8008188770 <printk>
+ffffff800861b458:	17ffffdf 	b	ffffff800861b3d4 <fts_ft8006p_lic_upgrade+0x184>
+ffffff800861b45c:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b460:	2a0203e1 	mov	w1, w2
+ffffff800861b464:	91280000 	add	x0, x0, #0xa00
+ffffff800861b468:	97edb4c2 	bl	ffffff8008188770 <printk>
+ffffff800861b46c:	128002a0 	mov	w0, #0xffffffea            	// #-22
+ffffff800861b470:	17ffffcd 	b	ffffff800861b3a4 <fts_ft8006p_lic_upgrade+0x154>
+ffffff800861b474:	b0002d60 	adrp	x0, ffffff8008bc8000 <_etext+0x21a000>
+ffffff800861b478:	912b4000 	add	x0, x0, #0xad0
+ffffff800861b47c:	97edb4bd 	bl	ffffff8008188770 <printk>
+ffffff800861b480:	17ffffd5 	b	ffffff800861b3d4 <fts_ft8006p_lic_upgrade+0x184>
+ffffff800861b484:	f0002d40 	adrp	x0, ffffff8008bc6000 <_etext+0x218000>
+ffffff800861b488:	91284000 	add	x0, x0, #0xa10
+ffffff800861b48c:	97edb4b9 	bl	ffffff8008188770 <printk>
+ffffff800861b490:	17ffffe1 	b	ffffff800861b414 <fts_ft8006p_lic_upgrade+0x1c4>

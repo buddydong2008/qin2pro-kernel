@@ -1,0 +1,69 @@
+E-030 FT8006P static comparison (stock_12117 vs E-029 candidate)
+== function instruction comparison ==
+fts_ft8006p_upgrade_mode: stock_ins=679 cand_ins=679 mnemonic_eq=679/679 addr_norm_eq=679/679 imm_norm_eq=679/679
+fts_ft8006p_upgrade: stock_ins=52 cand_ins=52 mnemonic_eq=52/52 addr_norm_eq=51/52 imm_norm_eq=52/52
+  addr_norm_diff #21: stock=ldr	w3, [x2,#2172] | cand=ldr	w3, [x2,#3532]
+fts_ft8006p_param_upgrade: stock_ins=52 cand_ins=52 mnemonic_eq=52/52 addr_norm_eq=51/52 imm_norm_eq=52/52
+  addr_norm_diff #21: stock=ldr	w3, [x2,#2180] | cand=ldr	w3, [x2,#3540]
+fts_ft8006p_lic_upgrade: stock_ins=145 cand_ins=145 mnemonic_eq=145/145 addr_norm_eq=145/145 imm_norm_eq=145/145
+fts_ft8006p_get_hlic_ver: stock_ins=44 cand_ins=44 mnemonic_eq=44/44 addr_norm_eq=44/44 imm_norm_eq=44/44
+== struct dump comparison ==
+[stock] struct_base=0xffffff80090a7850 dumped_bytes=136
+  ctype0_u64         off=0x00 value=0x11
+  newmode            off=0x20 value=0x1
+  fwveroff           off=0x24 value=0x210e
+  fwcfgoff           off=0x28 value=0x1f80
+  appoff             off=0x2c value=0x2000
+  licoff             off=0x30 value=0x0
+  paramcfgoff        off=0x34 value=0x12000
+  paramcfgveroff     off=0x38 value=0x12004
+  paramcfg2off       off=0x3c value=0x0
+  hid_supported      off=0x40 value=0x0
+  byte_41            off=0x41 value=0x0
+  byte_42            off=0x42 value=0x0
+  byte_43            off=0x43 value=0x0
+  byte_44            off=0x44 value=0x0
+  byte_45            off=0x45 value=0x0
+  byte_46            off=0x46 value=0x1
+  byte_47            off=0x47 value=0x0
+  pramboot_ptr       off=0x48 value=0xffffff80090a78d8
+  pb_length          off=0x50 value=0xdf8
+  init               off=0x58 value=0x0
+  upgrade            off=0x60 value=0xffffff800861b180
+  get_hlic_ver       off=0x68 value=0xffffff800861a048
+  lic_upgrade        off=0x70 value=0xffffff800861b250
+  param_upgrade      off=0x78 value=0xffffff800861b0b0
+  force_upgrade      off=0x80 value=0x0
+[candidate] struct_base=0xffffff8009091da0 dumped_bytes=136
+  ctype0_u64         off=0x00 value=0x11
+  newmode            off=0x20 value=0x1
+  fwveroff           off=0x24 value=0x210e
+  fwcfgoff           off=0x28 value=0x1f80
+  appoff             off=0x2c value=0x2000
+  licoff             off=0x30 value=0x0
+  paramcfgoff        off=0x34 value=0x12000
+  paramcfgveroff     off=0x38 value=0x12004
+  paramcfg2off       off=0x3c value=0x0
+  hid_supported      off=0x40 value=0x0
+  byte_41            off=0x41 value=0x1
+  byte_42            off=0x42 value=0x0
+  byte_43            off=0x43 value=0x0
+  byte_44            off=0x44 value=0x0
+  byte_45            off=0x45 value=0x0
+  byte_46            off=0x46 value=0x0
+  byte_47            off=0x47 value=0x0
+  pramboot_ptr       off=0x48 value=0xffffff8009091e28
+  pb_length          off=0x50 value=0xdf8
+  init               off=0x58 value=0x0
+  upgrade            off=0x60 value=0xffffff80086276e8
+  get_hlic_ver       off=0x68 value=0xffffff80086265a4
+  lic_upgrade        off=0x70 value=0xffffff80086277b8
+  param_upgrade      off=0x78 value=0xffffff8008627618
+  force_upgrade      off=0x80 value=0x0
+struct_offset_diffs(0x00..0x87): ['0x41', '0x46', '0x48', '0x49', '0x4a', '0x60', '0x61', '0x62', '0x68', '0x69', '0x6a', '0x70', '0x71', '0x72', '0x78', '0x79', '0x7a']
+== FT8006P boot-id / valid-id accepted pairs ==
+candidate VALID match: ['8622']
+stock VALID match: [8622]
+candidate INVALID match: ['8622', '86a2']
+stock INVALID match: ['8622', '86a2']
+INVALID pair sets equal: True

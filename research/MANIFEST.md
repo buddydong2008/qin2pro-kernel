@@ -518,6 +518,19 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 - 产物：resolved.config 109,171 B sha `281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e`（同 E-026/E-028）；Image 17,269,088 B sha `f8634798d948103895a3f8c2cb2603c930513ee095b9ce9bf2e1507a10c934f9`；Image.gz 6,981,025 B sha `2e6373e3c729e62ec49554bb1de0ed7b3fd5e5244a8318f89f8ee5277071fc93`；vmlinux 192,649,048 B sha `5fd6ac677b9cf39571d29dad40ba6bd31e390352e6e3c0d48d513ba6283f1fb3`；模块 leds `16f8106f…`、vibrator `5fdf8694…`。候选 pramboot `pb_file_ft8006p` @ `0xffffff8009091e28` 0xdf8（3,576）提取 sha `c26b1a67…` == stock；`fts_*` 153（不变），设备/stock 82 个 missing 0/extra 71；`fts_get_chip_types.isra.3` @ `0xffffff8008619418` 机器码/rodata type 0x11 `86 22 86 22 86 a2 00 00` 验证在位。
 - 边界：公开表与 stock 字节一致仅数据级；boot-id 0x7f/0x86A2、`fts_ft8006p_upgrade_mode` 696 vs 679 ins 与 `upgrade_func_ft8006p` bool 结构布局差异仍未消除；未加载/未运行/未测触摸/升级/未重封 boot/未连接/写/刷写/重启设备；runtime NOT_TESTED（C-079/C-080/C-081/H-040；私有 stock pramboot 二进制在 `qin2pro-local/work/e027/`，不入库）。
 
+### 4z. E-030（FT8006P upgrade/struct/boot-id 静态对照；无新构建）
+| 文件 | 字节 | SHA-256 | 说明 |
+|---|---|---|---|
+| `research/NOTES-030.md` | 5,037 | `96f7cea2698b388971203534a9da3f4e1c5a105d54c5f9f5c6b34be569eefe3a` | E-030 实验记录（静态 PASS，runtime NOT_TESTED） |
+| `scripts/ft8006p_upgrade_compare.py` | 5,313 | `04c19ecbb166d113689491574a63c2b918dd3da7e9ecf13d566f52a8acd74d10` | 解析 objdump 指令行、归一化对照 5 个 FT8006P 函数、struct 0x88 B 字段/差异、VALID/INVALID 集合枚举 |
+| `research/evidence/2026-12-21/e030_ft8006p_static_compare.txt` | 3,511 | `2bca0435699d2884d56eebeef5fa3171003c7ca0a58a762b5bc32f567112f2f4` | 脚本实测输出（69 行） |
+| `logs/E-030/README.md` | 1,120 | `f89530a591287a9564c61091a89508d8e198dfe1c77dd14816652d8799a97592` | E-030 日志说明 |
+| `logs/E-030/SHA256SUMS` | 1,346 | `5be403aea6ec5dbea87c7d54c683321b009a432e52b274a283f4995db6122025` | `logs/E-030/` 14 文件清单；14/14 OK |
+
+- 输入：stock 12117 vmlinux ELF（私有 `qin2pro-local/work/e027/stock_12117_vmlinux.elf`）与 E-029 候选 vmlinux（VM `/home/drq-b/projects/qin2pro/work/e029-pramboot/vmlinux`，sha `5fd6ac677b9cf39571d29dad40ba6bd31e390352e6e3c0d48d513ba6283f1fb3`；VM 工作副本 `/home/drq-b/projects/qin2pro/work/e030/`）；GCC 4.9 aarch64 objdump/nm；本次无新构建、无设备操作。
+- 结论：5 个 FT8006P 函数指令数 679/52/52/145/44 与 stock 相同；`upgrade_mode` 679/679 全等，`lic_upgrade` 145/145、`get_hlic_ver` 44/44 全等；`upgrade`/`param_upgrade` 各仅 1 条 struct 页立即数差（mask 后 52/52 全等）；E-029 报告 696 vs 679 为 E-025 旧读数。boot-id 0x7f VALID/INVALID 集合与 stock 相等；struct stock `pramboot_supported`@0x46 vs V2_2@0x41 差异保留 UNKNOWN；残差 `fts_fwupg_enter_into_boot` stock 0x138/78 vs cand 0xe4/57 ins 未深究；runtime NOT_TESTED（C-082/C-083/H-041）。
+- 边界：`logs/E-030/` 含 10 个 `.dis`、2 个 `.hex`、`e030_extract.py`、README 与 SHA256SUMS；大 ELF 只留 VM `/home/drq-b/projects/qin2pro/work/e030/`；私有 stock ELF 不入库。
+
 ## 5. 本地源码克隆
 | 树 | 位置 | commit | 文件数 | 体积 |
 |---|---|---|---|---|
@@ -541,3 +554,5 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | P3 最小启动/实机测试授权 | BLOCKED（等待恢复链确认与操作窗口） | 用户 m04849 已授权方案 B（仅写 recovery+vbmeta，boot 不动），并要求实际刷机前先完成 recovery→Android 重启循环确认；截至 E-021 尚未完成该循环、未写/未重启/未进 fastboot；E-015 boot 候选仍备；Windows adb 已可用（E-021） |
 | recovery-only 签名路径（E-018）→ scheme B 候选（E-021） | 静态 PASS；实机待确认 | sign.pem = AOSP testkey_rsa4096 仅匹配顶层 vbmeta；recovery chain 64ed81bb 私钥缺失。E-021 已静态生成并验证 scheme B：signed recovery sha `80a13671…`、new vbmeta sha `b8e0bf43…`（11/11 chain descriptor 匹配，除 recovery 公钥外 10 个 raw-equal，DHTB trailer 重建，verify RC=0）；未写设备/未重启/未进 fastboot；bootloader 接受性与写入恢复链 UNTESTED |
 | TWRP USB 修复（E-019） | signed 候选静态就绪；实机待确认 | 设备树溯源 C-062；USB 根因 legacy init vs ConfigFS-only 内核（C-063/H-030）；新 overlay init + unsigned 候选 `dd55fa68…`；E-021 已签名（`80a13671…`）并配新 vbmeta（`b8e0bf43…`），init 自带 serialnumber `qin2pro`（C-066）；Windows adb 可用但等待恢复链确认/操作窗口；TWRP 运行时 NOT_TESTED |
+
+**E-030 对 FTS 行的状态更新**：E-029 候选 5 个 FT8006P 函数与 stock 指令级一致（`upgrade_mode` 679/679；696 是 E-025 旧候选读数）；boot-id 0x7f 的 VALID/INVALID 集合静态相等（VALID {8622}、INVALID {8622,86a2}）；struct `pramboot_supported` stock@0x46 vs V2_2@0x41 差异 UNKNOWN；仅静态/反汇编，runtime NOT_TESTED（C-082/C-083/H-041，NOTES-030）。

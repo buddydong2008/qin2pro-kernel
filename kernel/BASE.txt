@@ -97,3 +97,9 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # 模块 leds sha 16f8106f5e73b202d4b708f5ab66d935bf235c2e6e99019630e2b48cfd0d6f7c / vibrator sha 5fdf8694c4de69cceb412e3884510396711555f8278e22a32b27a1a1b4843a5c；vermagic 4.4.147 SMP preempt mod_unload modversions aarch64
 # 候选 pb_file_ft8006p @ ffffff8009091e28 size 0xdf8（3,576），提取 sha c26b1a67… 与 stock/公开 V1.3 相同；fts_get_chip_types.isra.3 @ ffffff8008619418 范围反汇编 19×16 table copy，rodata 0xffffff8008a42af8 entry 0x11 = 86 22 86 22 86 a2 00 00；fts_* 153，device/stock 82 个 missing 0/extra 71；全量 built-in missing 190
 # 证据=research/NOTES-029.md、research/evidence/2026-12-21/e029_*、logs/E-029/（22 文件+SHA256SUMS）；未加载模块/未运行/未测触摸或升级/未重封 boot/未连接/写/刷写/重启设备；runtime NOT_TESTED（C-079/C-080/C-081）
+
+# E-030（2026-12-21）FT8006P upgrade/struct/boot-id 静态对照（无新构建、未操作设备）：
+# 输入：stock 12117 ELF 与 E-029 候选 vmlinux（sha 5fd6ac677b9cf39571d29dad40ba6bd31e390352e6e3c0d48d513ba6283f1fb3）；GCC 4.9 nm -S + objdump 地址范围；不产生新 Image。
+# 结论：5 个 FT8006P 函数 679/52/52/145/44 ins 与 stock 相同；upgrade_mode 679/679、lic_upgrade 145/145、get_hlic_ver 44/44 全等；upgrade/param_upgrade 各仅 1 条 struct 页立即数差，mask 后 52/52 全等；E-029 696 vs 679 为 E-025 旧读数。
+# boot-id：stock (id_l&0x7f)==0x22 与候选 type 0x11 mapping VALID {8622}/INVALID {8622,86a2} 集合相等；struct pramboot_supported stock@0x46 vs V2_2@0x41 差异 UNKNOWN；fts_fwupg_enter_into_boot stock 0x138/78 vs cand 0xe4/57 ins 未深究。
+# 证据=research/NOTES-030.md、scripts/ft8006p_upgrade_compare.py（sha 04c19ecbb166d113689491574a63c2b918dd3da7e9ecf13d566f52a8acd74d10）、research/evidence/2026-12-21/e030_ft8006p_static_compare.txt、logs/E-030/（14 文件+SHA256SUMS）；runtime NOT_TESTED（C-082/C-083/H-041）。

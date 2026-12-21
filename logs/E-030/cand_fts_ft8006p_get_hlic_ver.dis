@@ -1,0 +1,51 @@
+
+/home/drq-b/projects/qin2pro/out/e029-pramboot/vmlinux:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+ffffff80086265a4 <fts_ft8006p_get_hlic_ver>:
+ffffff80086265a4:	a9be7bfd 	stp	x29, x30, [sp,#-32]!
+ffffff80086265a8:	910003fd 	mov	x29, sp
+ffffff80086265ac:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff80086265b0:	aa0003f4 	mov	x20, x0
+ffffff80086265b4:	f0002dc0 	adrp	x0, ffffff8008be1000 <kallsyms_token_index+0x7c200>
+ffffff80086265b8:	913c2000 	add	x0, x0, #0xf08
+ffffff80086265bc:	39400e93 	ldrb	w19, [x20,#3]
+ffffff80086265c0:	39400a81 	ldrb	w1, [x20,#2]
+ffffff80086265c4:	53185e73 	lsl	w19, w19, #8
+ffffff80086265c8:	0b010273 	add	w19, w19, w1
+ffffff80086265cc:	53003e73 	uxth	w19, w19
+ffffff80086265d0:	2a1303e1 	mov	w1, w19
+ffffff80086265d4:	97ed8958 	bl	ffffff8008188b34 <printk>
+ffffff80086265d8:	51048660 	sub	w0, w19, #0x121
+ffffff80086265dc:	53003c00 	uxth	w0, w0
+ffffff80086265e0:	713b781f 	cmp	w0, #0xede
+ffffff80086265e4:	54000228 	b.hi	ffffff8008626628 <fts_ft8006p_get_hlic_ver+0x84>
+ffffff80086265e8:	53003e73 	uxth	w19, w19
+ffffff80086265ec:	f0002dc0 	adrp	x0, ffffff8008be1000 <kallsyms_token_index+0x7c200>
+ffffff80086265f0:	8b130281 	add	x1, x20, x19
+ffffff80086265f4:	913da000 	add	x0, x0, #0xf68
+ffffff80086265f8:	38736a94 	ldrb	w20, [x20,x19]
+ffffff80086265fc:	39400433 	ldrb	w19, [x1,#1]
+ffffff8008626600:	2a1403e1 	mov	w1, w20
+ffffff8008626604:	2a1303e2 	mov	w2, w19
+ffffff8008626608:	0b130293 	add	w19, w20, w19
+ffffff800862660c:	97ed894a 	bl	ffffff8008188b34 <printk>
+ffffff8008626610:	7103fe7f 	cmp	w19, #0xff
+ffffff8008626614:	54000161 	b.ne	ffffff8008626640 <fts_ft8006p_get_hlic_ver+0x9c>
+ffffff8008626618:	2a1403e0 	mov	w0, w20
+ffffff800862661c:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008626620:	a8c27bfd 	ldp	x29, x30, [sp],#32
+ffffff8008626624:	d65f03c0 	ret
+ffffff8008626628:	f0002dc0 	adrp	x0, ffffff8008be1000 <kallsyms_token_index+0x7c200>
+ffffff800862662c:	2a1303e1 	mov	w1, w19
+ffffff8008626630:	913cc000 	add	x0, x0, #0xf30
+ffffff8008626634:	128002b4 	mov	w20, #0xffffffea            	// #-22
+ffffff8008626638:	97ed893f 	bl	ffffff8008188b34 <printk>
+ffffff800862663c:	17fffff7 	b	ffffff8008626618 <fts_ft8006p_get_hlic_ver+0x74>
+ffffff8008626640:	f0002dc0 	adrp	x0, ffffff8008be1000 <kallsyms_token_index+0x7c200>
+ffffff8008626644:	128002b4 	mov	w20, #0xffffffea            	// #-22
+ffffff8008626648:	913e6000 	add	x0, x0, #0xf98
+ffffff800862664c:	97ed893a 	bl	ffffff8008188b34 <printk>
+ffffff8008626650:	17fffff2 	b	ffffff8008626618 <fts_ft8006p_get_hlic_ver+0x74>
