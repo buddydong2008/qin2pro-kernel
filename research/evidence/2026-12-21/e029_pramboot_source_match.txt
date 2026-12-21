@@ -1,0 +1,20 @@
+# E-029 public-source pramboot provenance and match
+source_repo=https://github.com/HelloVolla/android_kernel_volla_mt6763
+source_commit=e14904901fe526651e09c85acee63401bc445024
+source_date=2023-11-29T20:55:56Z
+source_path=drivers/input/touchscreen/mediatek/focaltech_touch/include/pramboot/FT8006P_Pramboot_V1.3_20180921.i
+source_raw_url=https://raw.githubusercontent.com/HelloVolla/android_kernel_volla_mt6763/e14904901fe526651e09c85acee63401bc445024/drivers/input/touchscreen/mediatek/focaltech_touch/include/pramboot/FT8006P_Pramboot_V1.3_20180921.i
+parent_driver=drivers/input/touchscreen/mediatek/focaltech_touch/focaltech_flash/focaltech_upgrade_ft8006p.c (includes V1.3; GPL-2.0 header)
+label=Volla_V1.3
+table_file=C:/Users/drq-b/dsh/qin2pro-local/work/e029/FT8006P_Pramboot_V1.3_20180921.i
+table_file_size=18103
+table_file_sha256=136caef0136b2a4756a11a2dd5dac95c7b90198acd15fd1ae76f818e47b9ec29
+table_parsed_len=3576
+table_parsed_sha256=c26b1a6748e65f07cf60ca6d9711aa10003d7b63581ac6a5a82d71435b7cbec2
+stock_bin=C:/Users/drq-b/dsh/qin2pro-local/work/e027/stock_pramboot_ft8006p.bin
+stock_len=3576
+stock_sha256=c26b1a6748e65f07cf60ca6d9711aa10003d7b63581ac6a5a82d71435b7cbec2
+equal=True
+differing_bytes=0
+first16=020b5b22ffffffffffffff020d6a6d11
+last16=00020256000000040258000000000000

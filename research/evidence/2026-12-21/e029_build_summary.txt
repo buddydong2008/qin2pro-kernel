@@ -1,0 +1,40 @@
+# E-029 build summary (Qin 2 Pro FTS V2_2 stock-match pramboot)
+date=2026-12-21
+base=Hadenix/android_kernel_zte_sc9863a 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+patches=0001..0008 + 0009-fts-v22-use-stock-match-ft8006p-pramboot-v1-3.patch
+patch_0009_sha256=32dfd4e0772c17dfb2896d80e23ff952e9f46199ef158891881fb1ff5ac51b30
+defconfig=kernel/configs/qin2pro_fts_v22_defconfig
+toolchain=LineageOS AOSP GCC 4.9 (aarch64-linux-android-4.9)
+build_env=ARCH=arm64 LOCALVERSION= KBUILD_BUILD_TIMESTAMP='2026-12-21 00:00:00 UTC' KBUILD_BUILD_USER=builder KBUILD_BUILD_HOST=qin2pro-build KBUILD_BUILD_VERSION=1
+applied=0001 0002 0003 0004 0005 0006 0007 0008 0009 all APPLIED
+BUILD_RC=0
+WARNINGS=0
+ERRORS=0
+FTS_TEXT_SYMBOLS=153
+resolved_config_bytes=109171
+resolved_config_sha256=281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e
+Image_bytes=17269088
+Image_sha256=f8634798d948103895a3f8c2cb2603c930513ee095b9ce9bf2e1507a10c934f9
+Image_gz_bytes=6981025
+Image_gz_sha256=2e6373e3c729e62ec49554bb1de0ed7b3fd5e5244a8318f89f8ee5277071fc93
+vmlinux_bytes=192649048
+vmlinux_sha256=5fd6ac677b9cf39571d29dad40ba6bd31e390352e6e3c0d48d513ba6283f1fb3
+module_leds_sprd_bltc_rgb_sha256=16f8106f5e73b202d4b708f5ab66d935bf235c2e6e99019630e2b48cfd0d6f7c
+module_sprd_vibrator_sha256=5fdf8694c4de69cceb412e3884510396711555f8278e22a32b27a1a1b4843a5c
+module_vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+pramboot_symbol=pb_file_ft8006p @0xffffff8009091e28 size=0xdf8 (3576)
+pramboot_candidate_sha256=c26b1a6748e65f07cf60ca6d9711aa10003d7b63581ac6a5a82d71435b7cbec2
+pramboot_candidate_first16=020b5b22ffffffffffffff020d6a6d11
+pramboot_candidate_last16=00020256000000040258000000000000
+pramboot_stock_sha256=c26b1a6748e65f07cf60ca6d9711aa10003d7b63581ac6a5a82d71435b7cbec2
+pramboot_stock_bytes=3576
+pramboot_equal_to_stock=True
+pramboot_equal_to_public_V1_3_table=True
+chip_types_symbol=fts_get_chip_types.isra.3 @0xffffff8008619418
+chip_types_table_rodata=0xffffff8008a429f8 entries=19 entry_stride=16 (copied 0x130 bytes; loop cmp #0x13)
+chip_types_entry_0x11=0xffffff8008a42af8: 11000000 00000000 86228622 86a20000
+chip_types_entry_0x11_mapping=0x86 0x22 0x86 0x22 0x86 0xa2 0x00 0x00
+symbol_coverage_fts=device=82 candidate=153 common=82 missing=0 candidate_extra=71
+symbol_coverage_builtin_missing=190 (19 clone-suffix-only + 171 base-absent)
+runtime=NOT_TESTED
+notes=build/static only; no device write, reboot, module load, or runtime touch test

@@ -1,0 +1,7 @@
+make[1]: Entering directory '/home/drq-b/projects/qin2pro/out/e029-pramboot'
+  GEN     ./Makefile
+scripts/kconfig/conf  --olddefconfig Kconfig
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/drq-b/projects/qin2pro/out/e029-pramboot'

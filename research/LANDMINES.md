@@ -146,3 +146,9 @@
 115. **E-028 配置/mapping 可达性只是静态前提**：补丁 0008 添加 `_FT8006P=0x86220811`、`FTS_CHIP_TYPE _FT8006P`、type 0x11 mapping 后构建成功且设备/stock 82 个 `fts_*` missing 0；这不等同 `fts_get_chip_types` 机器码正确或硬件 probe 成功。GCC 4.9 objdump `--disassemble=<sym>` 报 `option '--disassemble' doesn't allow an argument`，候选反汇编为空（非构建失败）；需用地址范围反汇编或运行时验证（C-078）。
 116. **E-028 未解决 boot-id 0x7f 与 pramboot 数据差异**：V2_2 INVALID 精确匹配能否接受 stock `id_l&0x7f` 下的 0x86A2 未验证；0006 仍引用 V3 FT8006P pramboot 3682 B，而 stock 12117 的 `pb_length=3576` 且数据不一致。不得因 missing 0 或配置改动宣称触摸/LIC 升级可用（C-077/C-078）。
 117. **E-028 日志边界**：`logs/E-028/` 只有文本日志/配置/符号/nm 与构建脚本（含空 objdump 输出），大二进制 Image/Image.gz/vmlinux 仅留 VM `/home/drq-b/projects/qin2pro/out/E-028/`、`out/e028-chip/`；未加载模块、未运行/启动、未重封 boot、未连接/写/刷写/重启设备，runtime NOT_TESTED。
+
+118. **E-029 pramboot 数据对齐不等于升级/触摸运行时等价**：公开 Volla V1.3 表解析出的 3,576 B 与 stock 12117 pramboot 逐字节一致，补丁 0009 后候选 `pb_file_ft8006p`（0xdf8，sha `c26b1a67…`）也一致（C-079/C-080）；但这只消除数据字节差异，不等于 bootloader 进入/固件升级/触摸 probe 成功，runtime 未测。
+119. **E-029 `fts_get_chip_types` 反汇编方法**：GCC 4.9 objdump 的 `--disassemble=<sym>` 会报 option 不支持；必须以 `nm` 取 `fts_get_chip_types.isra.3` 地址再按 `--start-address/--stop-address` 范围反汇编，并用 `objdump -s` 核对 rodata 表（E-029 logs）；不得引用空 dis 文件作为失败或成功证据（C-081）。
+120. **E-029 仅证明 type 0x11 mapping 静态在位**：19×16 table copy 与 entry 0x11 值匹配 `86 22 86 22 86 a2 00 00`，但真实硬件 chip-id/boot-id（`id_l&0x7f`/0x86A2）路径、INVALID 精确匹配兼容性仍未验证（C-081/C-077）。
+121. **E-029 仍未消化的静态差异**：`fts_ft8006p_upgrade_mode` 候选 696 vs stock 679 条指令（归一化 23/93 等，非等价），`upgrade_func_ft8006p` struct bool 区布局差异、`fts_crc16_calc_host`/`get_hlic_ver` 等函数并非全部指令等价；不得宣称与 stock 二进制等价。
+122. **E-029 日志边界**：`logs/E-029/` 只含文本脚本/日志/配置/nm/反汇编/哈希，tar 排除了 Image/Image.gz/candidate_pramboot_ft8006p.bin，公有仓库不提交原厂 pramboot 二进制；候选大产物留 VM `/home/drq-b/projects/qin2pro/out/E-029`、`out/e029-pramboot`；未加载模块、未运行/启动、未重封 boot、未连接/写/刷写/重启设备，runtime NOT_TESTED。

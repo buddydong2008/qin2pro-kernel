@@ -1,0 +1,4 @@
+25:ffffff800861945c:	340006d3 	cbz	w19, ffffff8008619534 <fts_get_chip_types.isra.3+0x11c>
+28:ffffff8008619468:	34000676 	cbz	w22, ffffff8008619534 <fts_get_chip_types.isra.3+0x11c>
+169:ffffff8008619694:	91044021 	add	x1, x1, #0x110
+217:ffffff8008619754:	91088021 	add	x1, x1, #0x220

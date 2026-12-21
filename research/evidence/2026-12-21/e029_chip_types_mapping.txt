@@ -1,0 +1,21 @@
+# E-029 fts_get_chip_types mapping verification (static)
+candidate_vmlinux_sha256=5fd6ac677b9cf39571d29dad40ba6bd31e390352e6e3c0d48d513ba6283f1fb3
+symbol=fts_get_chip_types.isra.3 @0xffffff8008619418
+disassembly_source=logs/E-029/chip_types_disasm_range.txt (range 0xffffff8008619418..+0x400)
+rodata_table_dump=logs/E-029/chip_types_table_dump.txt (0xffffff8008a429f8..0xffffff8008a42b28)
+
+code_facts:
+- ffffff8008619430: adrp x1, ffffff8008a42000; ffffff8008619438: add x1, x1, #0x9f8 (source table ffffff8008a429f8)
+- ffffff800861944c: mov x2, #0x130 (304 bytes = 19 entries x 16 bytes)
+- ffffff8008619458: bl __memcpy (copies table to stack)
+- ffffff8008619484: cmp w1, #0x13; b.ne loop (19 entries maximum)
+- per-entry byte comparisons at offsets +8..+15 (ldrb w2,[x0,#8] ... [x0,#15]) against w19/w22 chip-id bytes
+
+entry_facts:
+- table dump line at 0xffffff8008a42af8: 11000000 00000000 86228622 86a20000
+- decoded type byte=0x11; mapping bytes=86 22 86 22 86 a2 00 00
+- matches kernel/configs qin2pro_fts_v22_defconfig + patch 0008 source values: _FT8006P 0x86220811 and mapping type 0x11
+
+limits:
+- static disassembly/rodata dump only; no runtime chip-id read, probe, IRQ, firmware upgrade or touch test
+- objdump used --start-address/--stop-address because GCC 4.9 objdump -d --disassemble= does not support named symbol selection
