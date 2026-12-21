@@ -46,3 +46,5 @@
 - 重启验证：`adb reboot` 后脚本日志 `serialnumber written (len 19)` / `done UDC=musb-hdrc.0.auto`；`sys.boot_completed=1`；Pi `adb devices -l` 显示 `Qin2ProSM… device usb:1-1.2`（序列号值不入库）；`SERIAL_LEN=20`（19 字符+换行）、`UDC=musb-hdrc.0.auto`。
 - 边界：该脚本位于 /data，删除即可回退，不改 `/vendor`、`/boot`、`/recovery`；Windows 端重启后未换插复测（当前接 Pi USB），Windows adb 行为待换插 Windows 确认。
 - 不通过 Magisk 的持久化需改 `/vendor/etc/init/hw/init.s9863a1h10.usb.rc`（现有 `on init write … serialnumber $ro.serialno` 实测未生效，可移至更晚触发；属永久 /vendor 改动且 vendor 在 AVB 链内，未做）或改内核/恢复 ramdisk。TWRP 无 ADB 的根因是 legacy `android_usb` init 与内核仅 `CONFIG_USB_CONFIGFS` 不匹配，不是序列号；E-019 候选已含 configfs gadget 与 `serialnumber qin2pro`，待方案 B 刷写验证。
+
+- 2026-12-22 Windows 复测：重启后把 USB 换插到 Windows，`C:/platform-tools/adb.exe devices -l` 列出 Qin `device product:treble_arm64_bvN model:Phh_Treble_vanilla device:phhgsi_arm64_ab transport_id:2`；`getprop sys.boot_completed`=1；`SERIAL_LEN=20`。确认 Magisk service.d 持久化在 Windows adb 37.0.0-14910828 下生效（序列号值不入库）。

@@ -546,3 +546,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：`/data/adb/service.d/92-qin-usb-serial.sh`（仓库副本 `scripts/qin_usb_serial_service.sh`）在重启后执行，日志 `serialnumber written (len 19)`、`done UDC=musb-hdrc.0.auto`；`sys.boot_completed=1`；Pi `adb devices -l` 显示 `Qin2ProSM… device usb:1-1.2`；`SERIAL_LEN=20`、`UDC=musb-hdrc.0.auto`。
 - 证据：research/NOTES-021.md §4；设备端 `/data/local/tmp/qin_usb_serial_persist.log`（不入库）；脚本内容见仓库 `scripts/qin_usb_serial_service.sh`。
 - 反证/局限：仅验证 Android 启动与 Pi USB adb 的序列号非空；Windows 端重启后换插复测 NOT_TESTED；不修改 /vendor、/boot、/recovery；TWRP 不运行 Magisk，其无 ADB 问题仍由 E-019 候选处理。
+
+## C-105 [CONFIRMED（运行时，Windows）] 重启后换插 Windows，Qin ADB 在线
+- 主张：Magisk service.d 持久化脚本执行后，Windows `C:/platform-tools/adb.exe devices -l` 列出 Qin 为 `device`（model `Phh_Treble_vanilla`，device `phhgsi_arm64_ab`），`sys.boot_completed=1`，`SERIAL_LEN=20`。
+- 证据：research/NOTES-021.md §4 2026-12-22 Windows 复测；`adb devices -l` 与设备 shell 只读查询。
+- 局限：Windows 端后续若停用/删除该脚本会回到空序列号；不改 /vendor、/boot、/recovery。
