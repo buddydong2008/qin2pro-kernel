@@ -1,0 +1,104 @@
+E-035 SPI SPIDEV static reconciliation
+repo_head=724638cbab45065bdb4941e472e31cc2f5aaa2e1
+input dev_runtime.dts    C:\Users\drq-b\dsh\qin2pro-kernel\research\evidence\2026-12-19\dev_runtime.dts sha256=c2a24bb9b6de7704aca576e6509bde80b1d03fa6fe3684c6e4ac01f279c92d7d
+input spidev.c           C:\Users\drq-b\dsh\qin2pro-kernel-tree\drivers\spi\spidev.c sha256=766c8dc56ea0e25f1bd332b70d1f2a3f6f3161012f6f9b7e325e95c425709b64
+input stock_nm           C:\Users\drq-b\dsh\qin2pro-local\work\e010_cmp\stock_12117_vmlinux.nm sha256=468eec660518a4925be2f99380ea66cf556d925d50241b87d077ecc621d608f2
+input device_kallsyms    C:\Users\drq-b\dsh\qin2pro-local\logs\device\kallsyms sha256=e5a5bd998a954c5364d76348422ad1ddf8c779c41ed7a8589b10e38f37ad77a7
+input E-034_vmlinux_nm   C:\Users\drq-b\dsh\qin2pro-kernel\logs\E-034\vmlinux.nm sha256=39afd67e4f0b28cac8da5ac302819084ab412de8e2a763d9e4e61048f22643cd
+
+[1] Baseline spidev DT match table
+spidev.c:695 spidev_dt_ids[] ids=['rohm,dh2228fv', 'lineartechnology,ltc2488']
+spidev.c:705 probe; :716 of_match_device check; :824 register driver; :831 module_init
+Makefile line: obj-$(CONFIG_SPI_SPIDEV)		+= spidev.o
+
+[2] Device runtime DT SPI nodes and compatibles
+NODE <root>/soc/ap-apb/spi@70a00000 status="okay" compatible="sprd,spi-r4p0"
+  children: none
+NODE <root>/soc/ap-apb/spi@70b00000 status="okay" compatible="sprd,spi-r4p0"
+  CHILD spi-ir reg=<0x00> compatible="Silead,silead_fp"
+NODE <root>/soc/ap-apb/spi@70c00000 status="disabled" compatible="sprd,spi-r4p0"
+  children: none
+NODE <root>/soc/ap-apb/spi@71400000 status="disabled" compatible="sprd,spi-r4p0"
+  children: none
+NODE <root>/soc/aon/spi@41800000 status=<absent> compatible="sprd,r4p0-adi"
+  CHILD pmic@0 reg=<0x00> compatible="sprd,sc2721"
+DT nodes compatible with spidev driver of_match: NONE
+All DT compatibles containing spidev (case-insensitive): 0
+Silead spi_fp DT nodes: [('<root>/soc/ap-apb/spi@70b00000/spi-ir', '"Silead,silead_fp"')]
+
+[3] Baseline DTS scan for spidev bound nodes
+baseline DTS files containing spidev/rohm/ltc compatible: 0 []
+
+[4] Config values
+CFG qin2pro-device-config
+  qin2pro-device-4.4.147.config:1725 CONFIG_SPI_MASTER=y
+  qin2pro-device-4.4.147.config:1740 CONFIG_SPI_SPRD=y
+  qin2pro-device-4.4.147.config:1741 CONFIG_SPI_SPRD_ADI=y
+  qin2pro-device-4.4.147.config:1750 # CONFIG_SPI_SPIDEV is not set
+CFG qin2pro_stock_defconfig
+  qin2pro_stock_defconfig:1725 CONFIG_SPI_MASTER=y
+  qin2pro_stock_defconfig:1740 CONFIG_SPI_SPRD=y
+  qin2pro_stock_defconfig:1741 CONFIG_SPI_SPRD_ADI=y
+  qin2pro_stock_defconfig:1750 # CONFIG_SPI_SPIDEV is not set
+CFG E-034-resolved
+  resolved.config:1737 CONFIG_SPI_MASTER=y
+  resolved.config:1752 CONFIG_SPI_SPRD=y
+  resolved.config:1753 CONFIG_SPI_SPRD_ADI=y
+  resolved.config:1762 CONFIG_SPI_SPIDEV=y
+
+[5] spidev symbols: stock vs device vs E-034 candidate
+stock12117 lines=14 unique_names=13
+  ffffff800856e9ec t spidev_release
+  ffffff8008571e10 t spidev_remove
+  ffffff8008571ec0 t spidev_release
+  ffffff8008571f84 t spidev_sync
+  ffffff8008572308 t spidev_open
+  ffffff8008572438 t spidev_write
+  ffffff800857258c t spidev_message
+  ffffff8008572ad4 t spidev_get_ioc_message.part.7
+  ffffff8008572b80 t spidev_ioctl.part.8
+  ffffff8008573308 t spidev_ioctl
+  ffffff8008573368 t spidev_compat_ioctl
+  ffffff8008573524 t spidev_read
+  ffffff80085737dc t spidev_probe
+  ffffff8008cc4d80 t spidev_init
+device lines=14 unique_names=13
+  0000000000000000 t spidev_release
+  0000000000000000 t spidev_remove
+  0000000000000000 t spidev_release
+  0000000000000000 t spidev_sync
+  0000000000000000 t spidev_open
+  0000000000000000 t spidev_write
+  0000000000000000 t spidev_message
+  0000000000000000 t spidev_get_ioc_message.part.7
+  0000000000000000 t spidev_ioctl.part.8
+  0000000000000000 t spidev_ioctl
+  0000000000000000 t spidev_compat_ioctl
+  0000000000000000 t spidev_read
+  0000000000000000 t spidev_probe
+  0000000000000000 t spidev_init
+E-034 lines=15 unique_names=14
+  ffffff80085785d0 t spidev_compat_ioctl
+  ffffff8008d0ce24 t spidev_exit
+  ffffff8008577d3c t spidev_get_ioc_message.part.4
+  ffffff8008ce5c88 t spidev_init
+  ffffff8008578570 t spidev_ioctl
+  ffffff8008577de8 t spidev_ioctl.part.5
+  ffffff80085779dc t spidev_message
+  ffffff80085776b8 t spidev_open
+  ffffff80085774f0 t spidev_probe
+  ffffff800857878c t spidev_read
+  ffffff8008573f58 t spidev_release
+  ffffff800857742c t spidev_release
+  ffffff800857737c t spidev_remove
+  ffffff80085777e8 t spidev_sync
+  ffffff8008577888 t spidev_write
+stock-vs-device normalized set equal: True
+E-034 unique names not in stock normalized: ['spidev_exit', 'spidev_get_ioc_message.part.4', 'spidev_ioctl.part.5']
+E-034 normalized names not in stock normalized: ['spidev_exit']
+stock normalized names not in E-034 normalized: []
+
+[6] Baseline driver source matches for Silead spi_fp compatible
+C/H files matching exact compatible Silead,silead_fp or sil,silead_fp: 0 []
+C/H lines mentioning silead_fp (lowercase match): 1
+  drivers\power\zte_misc.c:220 bool is_silead_fp(void)

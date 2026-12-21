@@ -56,6 +56,8 @@
 
 | H-045 | E-034：仅将 defconfig `CONFIG_SPI_SPIDEV` 置 y，clean 构建 0 warning/0 error，resolved config 仅 1 行变化，SPIDEV 完整符号出现、E-033 的 SPIDEV 缺失组消失；不预设运行时 | 高 | 补丁 0011 clean apply；clean-e034 GCC 4.9 构建；resolved config diff vs E-032；SPIDEV nm 与 E-033 脚本重跑；Image cmp 汇总 | 构建失败/warning；config 多键漂移；SPIDEV 符号缺失或 missing 未下降；或据此宣称 boot/触摸可用 | **CONFIRMED（构建/静态；runtime NOT_TESTED）**：0 warning/0 error，config 单键 1762 行变化，Image 17,269,344 B sha `9d6e0cc8…`，SPIDEV 文本符号 15，symbols added 27/removed 0，missing 190→180（clone 21+base-absent 159）、SPIDEV 组消失；未加载/运行/未重封 boot/未操作设备（C-089，NOTES-034） |
 
+| H-046 | E-035：设备 runtime DT/基线 DTS 无 spidev of_match 节点（rohm/ltc），`spi@70b00000/spi-ir` 为 `Silead,silead_fp`，故 E-034 `CONFIG_SPI_SPIDEV=y` 只编入/注册 spidev 驱动，不会 probe spi-ir、不创建 /dev/spidev、不修复 IR；基线也无 Silead SPI 驱动源码 | 高 | `scripts/spi_spidev_static.py` 只读扫描 dev_runtime.dts、基线 DTS/spidev.c、configs、stock/设备/E-034 nm 与 C/H compatible；输出 `e035_spidev_dts_static.txt` | 发现任一 DT 节点匹配 spidev of_match；或 spi-ir compatible 匹配 spidev；或基线含 Silead SPI 驱动源码；或 E-034 与 stock spidev 符号等价 | **CONFIRMED（静态；runtime NOT_TESTED）**：DT 绑定匹配 NONE、含 spidev compatible 0、基线 DTS 命中 0；`spidev_dt_ids` 仅 rohm/ltc；Silead exact compatible 源命中 0；stock/设备 14 行/13 唯一名，E-034 15 行/14 唯一名多 `spidev_exit`；stock n 与符号矛盾仍 UNKNOWN；无构建、无设备操作（C-090/C-091，NOTES-035） |
+
 ## 已否证 / 降级
 - 「nos1609/qin2pro_devicetree_recovery 是 Qin 设备树」→ 否证（C-006）。
 - 「PAC v1.1.8 为第三方非原厂内容」→ 否证（C-014 改为 REFUTED as stated；C-023 证实为原厂构建 251）。「PAC 可整包直刷」仍为 UNKNOWN（C-026，未验证，不等于否证）。
@@ -82,3 +84,4 @@
 - 「E-032 msleep(1) 静态对齐 stock 且 config/符号/Image 差可归因即代表 ECC/pramboot/LIC 升级或触摸可用」→ 不成立为运行时结论：仅构建/静态/反汇编，未加载/运行/启动、未测硬件 ECC/pramboot/LIC/触摸 probe/IRQ/坐标；`msleep(1)` 是否足够及既有 struct/入口差异的影响均未验证（C-086/C-087/H-043，runtime NOT_TESTED）。
 - 「E-032 缺失 190 符号可由单一 config 开关全部补齐」→ 不成立为整体解释：E-033 静态核对显示仅 SPIDEV 组（12）有基线源码且配置关闭，其余多为厂商私有驱动缺失或版本/内联/日志字符串差异；SPIDEV 与 stock 配置矛盾机制 UNKNOWN（C-088/H-044）。
 - 「E-034 启用 CONFIG_SPI_SPIDEV=y 即代表 spidev 在 Qin 2 Pro 上可用或 boot/触摸恢复」→ 不成立为运行时结论：仅构建/静态，未加载/未运行、未核对设备树 spidev 节点/实际 probe/传输，未重封 boot/未操作设备，runtime NOT_TESTED（C-089/H-045）。
+- 「E-034 的 `CONFIG_SPI_SPIDEV=y` 会让设备实际 SPI 客户端 `spi-ir` 绑定 spidev 或恢复 IR」→ 否证（E-035 静态）：runtime DT/基线 DTS 无 spidev of_match 节点（rohm/ltc），`spi-ir` compatible 为 `Silead,silead_fp`，spidev 不会 probe；基线也无该 compatible 的 SPI 驱动源码（C-090/C-091/H-046）。
