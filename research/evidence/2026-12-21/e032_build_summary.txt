@@ -1,0 +1,28 @@
+E-032 build summary (2026-12-21)
+=================================
+experiment: E-032 single-variable ECC polling delay alignment (msleep 20 -> 1)
+baseline source: Hadenix/android_kernel_zte_sc9863a 4.4.147 commit 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+clean worktree : /home/drq-b/projects/qin2pro/clean-e032 (baseline + patches 0001..0010)
+defconfig      : arch/arm64/configs/qin2pro_fts_v22_defconfig
+toolchain      : LineageOS AOSP GCC 4.9 (aarch64-linux-android-4.9, commit 5e030eafe024784a73cdf47e6936ac0dbfc763dc)
+build env      : ARCH=arm64, LOCALVERSION=, KBUILD_BUILD_TIMESTAMP='2026-12-21 00:00:00 UTC',
+                 KBUILD_BUILD_USER=builder, KBUILD_BUILD_HOST=qin2pro-build, KBUILD_BUILD_VERSION=1
+build command  : make O=/home/drq-b/projects/qin2pro/out/e032-ecc LOCALVERSION= -j$(nproc) Image modules
+result         : BUILD_RC=0 WARNINGS=0 ERRORS=0
+kernel release : 4.4.147
+
+Products (VM los-b1 /home/drq-b/projects/qin2pro/out/...):
+Image          17,269,088 B  sha256 7c0c822235d1b2992052982e7540fd9520611c076a2de33195fa436b50ccf992
+Image.gz        6,981,023 B  sha256 fdbe419cb94cc2c1f69dd4ffd145b0bf1e3d910b3642d9c4be843435f84ce723 (gzip -n -9)
+vmlinux       192,648,880 B  sha256 62b7ae4e65a4f1068fc62981ba3a651b31ac098da65ffaac06b6c0ee3d357fec
+leds-sprd-bltc-rgb.ko 266,344 B  sha256 4f4b5ef2a5726ebd67a47ed2a9138133f651bf2416e2cfd33cb1e86efb57fc37
+sprd_vibrator.ko      234,272 B  sha256 cf51bf984bb2c378a05d9f421878ec6865f53b427dc79dd9c346ede081c1c0b2
+module vermagic: 4.4.147 SMP preempt mod_unload modversions aarch64 (both modules)
+resolved config: 109,171 B  sha256 281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e
+                 (byte-identical to E-026/E-028/E-029 resolved.config)
+FTS text symbols (grep -E ' [tT] fts_' vmlinux.nm): 153
+patch          : kernel/patches/0010-fts-v22-align-ecc-poll-delay-with-stock.patch
+                 579 B, LF-only, 0 CRLF, sha256 c7fdb1eae27a537f552b4ac71fef06b9b20f3767c8b57f8a03b74a17c79e273b
+scope boundary : build/static only; no module loading, no boot/runtime test, no touch probe/IRQ/coordinates/upgrade test,
+                 no boot.img repack, no device write/flash/reboot, runtime NOT_TESTED
+logs           : logs/E-032/ (SHA256SUMS verifies README, build script, build.log, nm, config, diffs, disassembly pair)

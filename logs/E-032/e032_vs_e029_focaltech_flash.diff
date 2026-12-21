@@ -1,0 +1,11 @@
+--- /home/drq-b/projects/qin2pro/clean-e029/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_flash.c	2026-12-21 00:39:04.397596189 +0000
++++ drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_flash.c	2026-12-21 03:19:34.787640570 +0000
+@@ -140,7 +140,7 @@
+ 
+ 	cmd[0] = FTS_ROMBOOT_CMD_ECC_FINISH;
+ 	for (i = 0; i < 100; i++) {
+-		msleep(20);
++		msleep(1);
+ 		ret = fts_i2c_read(client, cmd, 1, val, 1);
+ 		if (ret < 0) {
+ 			FTS_ERROR("ecc_finish read cmd fail");

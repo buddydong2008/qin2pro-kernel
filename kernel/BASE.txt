@@ -108,3 +108,8 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # 结论：fts_fwupg_enter_into_boot 78 vs 57 ins；stock 额外 fts_fwupg_check_state/fts_fwupg_reset_in_boot 对 FT8006P（byte0x44=0、pramboot_supported=1 stock@0x46/V2_2@0x41）不可达；两侧都走 fts_pram_write_init。
 # pram_write_init 365/365 ins，mnemonic 全同，68 调用序相同；7 处字面差（5 地址重定位 + 1 struct flag + 1 msleep）；ECC 轮询 cmd 0xCE/100 次：候选 msleep(20) 最长约 2000 ms vs stock msleep(1) 最长约 100 ms，20× 时序差。
 # 证据=research/NOTES-031.md、research/evidence/2026-12-21/e031_upgrade_entry_compare.txt（sha 7798bead…）、logs/E-031/、scripts/upgrade_entry_compare.py；runtime NOT_TESTED（C-084/C-085/H-042）。
+# E-032（2026-12-21）FTS V2_2 ECC 轮询 msleep(20)→msleep(1) 单变量 clean 构建/反汇编（仅云端构建+静态，未操作设备）：
+# 补丁 kernel/patches/0010-fts-v22-align-ecc-poll-delay-with-stock.patch（579 B LF-only sha c7fdb1ea…）仅改 focaltech_flash.c:143；clean-e032 @Hadenix 02656cbf + 0001..0010、qin2pro_fts_v22_defconfig、GCC 4.9。
+# 结果：BUILD_RC=0 WARNINGS=0 ERRORS=0；Image 17,269,088 B sha 7c0c8222…、Image.gz 6,981,023 B sha fdbe419c…、vmlinux 192,648,880 B sha 62b7ae4e…；resolved config 109,171 B sha 281b6eab… 同 E-029；fts_* 153、vmlinux.nm 93,513 唯一符号 name/address/type 0 差。
+# 静态验证：fts_pram_write_init 均 @ ffffff800861ce30 size 0x5b4，仅 ffffff800861d1e4 52800280(mov #0x14)→52800020(mov #0x1)，随后 msleep 调用相同；Image cmp 122 B = 2 B 立即数 + 100 B 路径字符串 + 20 B build-id。
+# 证据=research/NOTES-032.md（sha 39c7b2c9…）、research/evidence/2026-12-21/e032_*、logs/E-032/（21 文件含 SHA256SUMS）；未加载/运行/启动/测 ECC 升级/触摸/未重封 boot/未连接写刷写重启设备，runtime NOT_TESTED（C-086/C-087/H-043）。

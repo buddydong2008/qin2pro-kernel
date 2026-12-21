@@ -1,0 +1,12 @@
+diff --git a/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_flash.c b/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_flash.c
+--- a/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_flash.c
++++ b/drivers/input/touchscreen/zte_touchscreen/focaltech_touch_V2_2/focaltech_flash.c
+@@ -140,7 +140,7 @@
+ 
+ 	cmd[0] = FTS_ROMBOOT_CMD_ECC_FINISH;
+ 	for (i = 0; i < 100; i++) {
+-		msleep(20);
++		msleep(1);
+ 		ret = fts_i2c_read(client, cmd, 1, val, 1);
+ 		if (ret < 0) {
+ 			FTS_ERROR("ecc_finish read cmd fail");

@@ -1,0 +1,24 @@
+E-032 symbol/config/single-variable check
+==========================================
+source diff E-029(clean-e029) -> E-032(clean-e032), focaltech_flash.c:
+  only change: @@ -140,7 +140,7 @@ msleep(20) -> msleep(1)
+  evidence: logs/E-032/e032_vs_e029_focaltech_flash.diff
+  after-edit excerpt: logs/E-032/ecc-loop-after.txt (cmd 0xCE, for i<100 at lines 141-143)
+
+resolved config: 109,171 B sha256 281b6eab... (same as E-026/E-028/E-029; 0 diff bytes)
+
+vmlinux.nm comparison (logs/E-029/vmlinux.nm vs logs/E-032/vmlinux.nm):
+  lines parsed: 95,682 each; unique symbol names: 93,513 each
+  names only in E-029: 0; names only in E-032: 0
+  common names: 93,513; address/type differences: 0
+key symbols (same address/type in both):
+  fts_pram_write_init        ffffff800861ce30 T
+  fts_fwupg_ecc_cal          ffffff800861d5d0 T
+  fts_ft8006p_upgrade_mode   ffffff8008626b7c t
+  pb_file_ft8006p            ffffff8009091e28 D
+  upgrade_func_ft8006p       ffffff8009091da0 D
+
+FTS text symbol list: 153 entries, logs/E-032/fts-symbols.txt (same count as E-029)
+modules: leds-sprd-bltc-rgb.ko / sprd_vibrator.ko, vermagic 4.4.147 SMP preempt mod_unload modversions aarch64
+
+Boundary: symbol/config equality is build/static only; runtime NOT_TESTED.

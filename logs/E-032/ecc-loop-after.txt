@@ -1,0 +1,5 @@
+141-	cmd[0] = FTS_ROMBOOT_CMD_ECC_FINISH;
+142-	for (i = 0; i < 100; i++) {
+143:		msleep(1);
+144-		ret = fts_i2c_read(client, cmd, 1, val, 1);
+145-		if (ret < 0) {

@@ -1,0 +1,22 @@
+E-032 single-variable instruction and Image comparison
+======================================================
+Inputs:
+  E-029 candidate: /home/drq-b/projects/qin2pro/out/e029-pramboot/vmlinux (sha256 5fd6ac677b9cf39571d29dad40ba6bd31e390352e6e3c0d48d513ba6283f1fb3)
+  E-032 candidate: /home/drq-b/projects/qin2pro/out/e032-ecc/vmlinux  (sha256 62b7ae4e65a4f1068fc62981ba3a651b31ac098da65ffaac06b6c0ee3d357fec)
+
+Disassembly (GCC 4.9 aarch64 objdump; logs/E-032/pram_write_init_disasm_e029_vs_e032.txt):
+  both: fts_pram_write_init @ ffffff800861ce30, size 0x5b4 (365 instructions), 68 call sequence identical
+  E-029: ffffff800861d1d0 mov w20,#0x64 (#100); d1dc subs w20,w20,#0x1; d1e4 mov w0,#0x14 (#20); d1e8 bl msleep
+  E-032: ffffff800861d1d0 mov w20,#0x64 (#100); d1dc subs w20,w20,#0x1; d1e4 mov w0,#0x1  (#1);  d1e8 bl msleep
+  only changed instruction: ffffff800861d1e4: 52800280 (mov w0,#0x14) -> 52800020 (mov w0,#0x1)
+
+Image binary comparison (cmp -l E-029/Image E-032/Image; full list logs/E-032/image_cmp_e029.txt):
+  total differing bytes: 122
+  1) offsets 5,886,437..5,886,438 (1-based, 2 bytes): old octal 200/002 -> new 040/000
+     corresponds to immediate encoding 0x52800280 -> 0x52800020 at fts_pram_write_init+0x3b4
+  2) offsets 11,449,742..12,325,359 (100 bytes, 50 pairs): all old 062/071 -> new 063/062 (ASCII '2','9' -> '3','2'),
+     clean-e029 -> clean-e032 build-worktree path string copies; no code semantics
+  3) offsets 12,790,417..12,790,436 (20 bytes): GNU build-id note change
+  no other differing bytes in Image
+
+Boundary: static build/instruction/Image evidence only; ECC polling/upgrade success at runtime NOT_TESTED.

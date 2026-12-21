@@ -1,0 +1,2 @@
+/home/drq-b/projects/qin2pro/out/e032-ecc/drivers/leds/leds-sprd-bltc-rgb.ko
+/home/drq-b/projects/qin2pro/out/e032-ecc/drivers/soc/sprd/sprd_vibrator.ko
