@@ -1,5 +1,7 @@
 # NOTES-039 — STK3x3x ALS/PS 传感器驱动移植与隔离构建（E-039）
 
+> **历史更正（2026-12-21，E-040）**：本记录第 11/16/18 行关于候选 `stk_als_delay_store` 下限为 110 ms、仅缺三 int 清零的描述不准确。E-040 对 E-039 产物反汇编实测：E-039 候选阈值为 `0x39386ff/0x3938700`（60,000,000 ns，60 ms），且缺 FIR 三字段清零；stock 为 110,000,000 ns 并清 `fir.sum/number/idx`。E-040 补丁 0015 已修正，详见 `research/NOTES-040.md`、C-100/C-101。以下原始记录保留作历史。
+
 - 实验 ID：E-039 / 日期：2026-12-21（UTC 构建时间戳 2026-12-22 00:00:00）/ 当前基线：Hadenix 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144 + 补丁 0001..0014
 - 主假设（H-050）：把公开 Nubia STK3x3x 驱动（补 sensor_common、ASUS poll_delay 逻辑与按 stock 反汇编补的 misc fops）适配进 Hadenix 4.4.147 基线并启用 CONFIG_INPUT_STK3X3X=y，可以在 clean 基线上编译通过，并补齐 stock/设备的 STK/STK3X3X 内置文本符号。
 - 可证伪条件：若补丁 0014 不能在 clean baseline 应用/构建；或 vmlinux.nm 未出现 stk3x3x_open/release/unlocked_ioctl、stk_als_delay_show/store；或符号基名覆盖 STK 47/47、STK3X3X 18/18 失败；或引入 CONFIG_INPUT_STK3X3X 以外的配置差异，则假设降级/拆分。
@@ -8,14 +10,14 @@
 - 对照候选：E-038 产物（clean-e038 @02656cbf + 0001..0013，GCC 4.9）：Image 17,286,880 B sha a8d2b533…、vmlinux.nm 4,052,216 B sha 8bc4a31174ffc997da6acaea36144a6c4d60e2926f1b007828ca1a951e6be8b5、resolved.config 109,186 B sha b3fcdd9e…；候选相对设备 built-in missing=119（clone-only 21 + base-absent 98），其中 STK 65、MIR3DA 15 等缺口；E-038 候选 stk_*/stk3x3x_* 文本符号均为 0。
 - 符号 oracle：stock 12117 nm（私有 qin2pro-local/work/e010_cmp/stock_12117_vmlinux.nm sha 468eec66…）与设备 kallsyms（sha e5a5bd99…）的 STK 家族文本符号集合逐项相等：stk_ 47、stk3x3x_ 18，共 65。
 - 候选源（私有，不入库）：qin2pro-local/work/e039/nubia/（公开 ztemt/NX659J_Q_kernel @6384c171bcca6dc0f01324a50ef8b77748f71cad 的 drivers/nubia/sensors/{sensor_common.c,sensor_common.h,Kconfig,Makefile} 与 stk3337/{stk3x3x.c,stk3x3x.h,Makefile}）、qin2pro-local/work/e039/asus/（LineageOS android_kernel_asus_sdm660 lineage-18.1 @e26f265140972b3fc24b583790d7910d907eb580 的 stk3x3x.c/.h，仅作 poll_delay 逻辑对照）；本地 staging qin2pro-local/work/e039/stage/stk3x3x/。
-- stock 12117 ELF（私有 qin2pro-local/work/e030/stock_12117_vmlinux.elf sha 57468574…）反汇编佐证：misc_register（minor 0xff，name als_ps，fops 含 open/release/unlocked_ioctl）；ioctl 命令 0x40041c04 SET_LFLAG、0x40041c03 SET_PFLAG、0x80041c01 GET_PFLAG、0x80041c02 GET_LFLAG、0x40011c05 GET_DATA；poll_delay show 为互斥锁下读 ktime_t 并按 %lld 输出，store 为 kstrtoull(...,10,...)，小于 110,000,000 ns 时夹到 110,000,000 ns，并清 stk_data+636/+640/+632 三个 int。
+- stock 12117 ELF（私有 qin2pro-local/work/e030/stock_12117_vmlinux.elf sha 57468574…）反汇编佐证：misc_register（minor 0xff，name als_ps，fops 含 open/release/unlocked_ioctl）；ioctl 命令 0x40041c04 SET_LFLAG、0x40041c03 SET_PFLAG、0x80041c01 GET_PFLAG、0x80041c02 GET_LFLAG、0x40011c05 GET_DATA；poll_delay show 为互斥锁下读 ktime_t 并按 %lld 输出，store 为 kstrtoull(...,10,...)，小于 110,000,000 ns 时夹到 110,000,000 ns，并清 stk_data+636/+640/+632 三个 int（E-040 已把这三个 int 映射为 `struct data_filter.fir` 的 number/idx/sum；候选 E-040 偏移 +796/+800/+792）。
 
 ## 唯一因果变量
 - 只新增补丁 kernel/patches/0014-input-misc-add-stk3x3x-als-ps-driver.patch（5500 行 / 163,467 B / LF-only 0 CRLF / sha256 2a6afc4e6e255100dcf7c767e1c0105d144da92f9980347abf786d17291b7c20 / 9 files +5440）。
 - 补丁改动：arch/arm64/configs/qin2pro_aw87339_defconfig 追加 CONFIG_INPUT_STK3X3X=y；drivers/input/misc/Kconfig 新增 INPUT_STK3X3X（tristate, depends on I2C, default n）；drivers/input/misc/Makefile 增加 obj-$(CONFIG_INPUT_STK3X3X) += stk3x3x/；新增 drivers/input/misc/stk3x3x/{Kconfig,Makefile,sensor_common.c,sensor_common.h,stk3x3x.h,stk3x3x_main.c}（5176 行主驱动）。
-- 适配/重建内容：主驱动由 Nubia stk3x3x.c 改名/修改，include 本地 sensor_common.h 与 <linux/miscdevice.h>；移植 sensor_common.c（sysfs helpers）；按 stock 反汇编补 stk3x3x_open/release/unlocked_ioctl、global_stk3x3x_i2c_client、miscdevice als_ps（MISC_DYNAMIC_MINOR）及 stk_als_delay_show/store（poll_delay 属性，NS 单位、%lld、110 ms 下限）；probe 中 misc_register 并设置全局 client，错误/remove 路径清理。
+- 适配/重建内容：主驱动由 Nubia stk3x3x.c 改名/修改，include 本地 sensor_common.h 与 <linux/miscdevice.h>；移植 sensor_common.c（sysfs helpers）；按 stock 反汇编补 stk3x3x_open/release/unlocked_ioctl、global_stk3x3x_i2c_client、miscdevice als_ps（MISC_DYNAMIC_MINOR）及 stk_als_delay_show/store（poll_delay 属性，NS 单位、%lld；**E-040 历史更正：E-039 候选实际为 60 ms 下限，E-040 才改为 110 ms**）；probe 中 misc_register 并设置全局 client，错误/remove 路径清理。
 - 4.4 编译适配（仅本地 stage，重新上传生成最终补丁）：stk_alscode2lux 两处 64 位打印改 %llu + (unsigned long long)；去掉日志串中误写 %write 的 %；stk3x3x_get_als_reading 未初始化 ret 改为先赋值再判错；int64_t 打印改 %lld；ps_tune0_delay*2 改 ktime_add(...)；ktime_to_ns 打印加 (long long) 转换。
-- 已知与 stock 的差异（必须保留）：未实现 stock stk_als_delay_store 对 stk_data+636/+640/+632 三个 int 的清零（Nubia struct 字段映射未确定，不按猜测改结构）；Nubia 源并非 stock 权威源，misc fops 是从 stock 反汇编重建；未做逐指令等价或全行为等价声明。
+- 已知与 stock 的差异（必须保留）：未实现 stock stk_als_delay_store 对 stk_data+636/+640/+632 三个 int 的清零（**E-040 历史更正：E-039 候选还实际使用 60 ms 下限；E-040 已按 stock 映射/修正为 110 ms 并清零 fir.sum/number/idx**）；Nubia 源并非 stock 权威源，misc fops 是从 stock 反汇编重建；未做逐指令等价或全行为等价声明。
 - 其余组件是否哈希相同：项目 kernel/configs/qin2pro_fts_v22_defconfig 不动；clean 副本内由 post-0011 aw87339 defconfig 复制后再 sed 设置 FTS_V2_2=y/FTS_V3=n，实际以 resolved config 核对。
 ## 构建环境、命令、退出码
 - VM：los-b1（johnsmith gcloud / project cloud-engine-4999），经 cloud-idle/project-build.sh --project qin2pro 执行；项目根 /home/drq-b/projects/qin2pro。

@@ -689,12 +689,12 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | 文件 | 字节 | SHA-256 | 说明 |
 |---|---:|---|---|
 | kernel/patches/0014-input-misc-add-stk3x3x-als-ps-driver.patch | 163,467 | 2a6afc4e6e255100dcf7c767e1c0105d144da92f9980347abf786d17291b7c20 | LF-only/0 CRLF，5500 行，9 files +5440；Nubia STK3x3x+sensor_common，poll_delay 参考 ASUS，misc/ioctl/delay 按 stock 反汇编重建 |
-| research/NOTES-039.md | 12,526 | a7188e81dfd870734c85310db7c8aaa989b59ca6fddef8bf2e0360b8e30fc1f0 | 实验记录 |
+| research/NOTES-039.md | 13,277 | 907067f963b411479aa3b505aedca1b8040ac394f16d03bf79ee1eb86ca4050e | 实验记录（E-040 历史更正） |
 | scripts/stk_symbol_check.py | 7,580 | 3806002843f36d9b63c7ea02363639cd64da0014e099f7c8512d1dadfa641927 | STK/STK3X3X 符号/配置/DT 静态核对脚本 |
 | research/evidence/2026-12-21/e039_build_summary.txt | 4,310 | 96f8d3736933e24d0764ffc63c8f60a524a7e6e860a18cf6a9724b953ea49001 | 构建摘要 |
 | research/evidence/2026-12-21/e039_symbol_check.txt | 7,524 | 01336e6e8a6ecf58e9a56a1702c0271c720fc7e2e1f4ec9a9fe566df6d802e6a | 覆盖 STK 47/47 + STK3X3X 18/18，raw 缺 6 clone 变体 |
 | research/evidence/2026-12-21/e039_missing_reconcile.txt | 6,587 | d70f4984bf3530bfde868da3d6d9a22ba288ea0b105b2e51850997b83c3de51f | 缺失对账 119→60 |
-| research/evidence/2026-12-21/SHA256SUMS | 4,479 | cfc5694cbb57a3afa043617710964154c7c779af27eb7da3644a5f29a9e3627b | 49 项全过 |
+| research/evidence/2026-12-21/SHA256SUMS | 4,751 | c42dca9acb0e64e4503aa051b31b7e857e962d0d1ec1409dc18b2be0d6300815 | 52 项全过（E-040 后更新；E-039 时为 49 项 4,479 B cfc5694c…） |
 | logs/E-039/SHA256SUMS | 1,669 | 0f4bc150bdd3896471099b994486c784504b2f31a7c19e384be41f437a693f26 | 20 文件全过（目录 21 文件含 SHA256SUMS） |
 | logs/E-039/build.log | 120,254 | 9da015682e8857af8549642301099d40df0a788e2066fa467cad0cd327577fcf | GCC 4.9 最终构建 0 warning/0 error（早先失败日志已覆盖） |
 | logs/E-039/resolved.config | 109,209 | 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff | 相对 E-038 仅多第 1620 行 CONFIG_INPUT_STK3X3X=y |
@@ -702,4 +702,23 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | logs/E-039/e039_build.sh | 4,892 | fe0a0136d178f22f09564f113207a81d28cbb62e1b64845357d87c8912560c0c | VM 构建脚本 |
 
 - 大产物不入公库：Image 17,354,848 B sha 5b46a1f80bb899903df2cf4d0ca0fba127c68e1dd707aad873dfa71ca19361c4、Image.gz 7,021,265 B sha 84343a5c37f6717ed3c8894bfafcaba60642bff2979c6d7e1d10ce922ec6e6c9、vmlinux 193,159,864 B sha 1a28d2087af453e76a9d006dfe0412c52bedf0848670a4844d0c50db6f0f7514、leds 266,344 B sha 0921afce0495bf61061ecfa33fbb2c0d01412a670afb42f38807878339053c75、vibrator 234,272 B sha af5be2808d41aa0a1e012c8f01193859d3cbbf003ef581b33fc0e324d75c430d；留 VM /home/drq-b/projects/qin2pro/out/E-039/ 与 out/e039-stk/。
-- 构建/静态：clean-e039（Hadenix 02656cbf + 0001..0014）、qin2pro_fts_v22_defconfig、GCC 4.9、BUILD_RC=0/WARNINGS=0/ERRORS=0、release 4.4.147；候选 STK 文本符号 111（stk_ 81 + stk3x3x_ 30），基名覆盖 stock/设备 STK 47/47 + STK3X3X 18/18，raw 缺 6 个 clone 变体，额外 34+12；built-in missing 119→60（clone 21→26、base-absent 98→34：F2FS6/HEADSET4/I2C1/MIR3DA15/STK1/UNCLASSIFIED5/VMA2）；candidate text unique 39,930。已知差异：未实现 stock delay_store 对 +636/+640/+632 三 int 清零；dev_runtime.dts 无 STK/als_ps 节点（i2c4 tcs3430@39 disabled，compatible ams,tcs3430），device_modules 仅 tcs3430 Live，device_input_devices 无 STK/als_ps；未加载/运行/启动/测 ALS/PS/重封 boot/操作设备，runtime NOT_TESTED（C-098/C-099/H-050）。
+- 构建/静态：clean-e039（Hadenix 02656cbf + 0001..0014）、qin2pro_fts_v22_defconfig、GCC 4.9、BUILD_RC=0/WARNINGS=0/ERRORS=0、release 4.4.147；候选 STK 文本符号 111（stk_ 81 + stk3x3x_ 30），基名覆盖 stock/设备 STK 47/47 + STK3X3X 18/18，raw 缺 6 个 clone 变体，额外 34+12；built-in missing 119→60（clone 21→26、base-absent 98→34：F2FS6/HEADSET4/I2C1/MIR3DA15/STK1/UNCLASSIFIED5/VMA2）；candidate text unique 39,930。已知差异：未实现 stock delay_store 对 +636/+640/+632 三 int 清零（E-040 历史更正：E-039 另外实际用 60 ms 下限；E-040 补丁 0015 修正为 110 ms 并清 fir.sum/number/idx）；dev_runtime.dts 无 STK/als_ps 节点（i2c4 tcs3430@39 disabled，compatible ams,tcs3430），device_modules 仅 tcs3430 Live，device_input_devices 无 STK/als_ps；未加载/运行/启动/测 ALS/PS/重封 boot/操作设备，runtime NOT_TESTED（C-098/C-099/H-050）。
+
+## 4ai. E-040（2026-12-21，STK delay_store 110ms/FIR 对齐与 clean 云端构建；仅构建/静态，无设备操作）
+| 文件 | 字节 | SHA-256 | 说明 |
+|---|---:|---|---|
+| kernel/patches/0015-align-stk-delay-and-fir-reset.patch | 717 | 71c193404993e1136ee3ebe464357def9f29feca9fd6b7d7d661ef13c361a2ff | LF-only/0 CRLF，22 行；仅改 stk3x3x_main.c：MIN_ALS_POLL_DELAY_NS 60000000→110000000；delay_store 清 fir.sum/number/idx |
+| research/NOTES-040.md | 9,797 | f94916d3ed6a204953c157cbd8ea7c3a1736592e27159de497e5b745c41c91c7 | 实验记录 |
+| scripts/stk_delay_check.py | 2,646 | b0d3ca838198303ccccabb59e55ac9994a560d1375e91d759e9d84237511de3c | STK delay_store/show 静态核对脚本，输出 STATIC_CHECK_PASS |
+| research/evidence/2026-12-21/e040_build_summary.txt | 4,667 | 1b59c2a450368ea83a1271ea65205172338dc8c23bbef46a3c224b4f5699232a | 构建摘要 |
+| research/evidence/2026-12-21/e040_static_check.txt | 1,939 | 4585eb8bfbb46c3e2ece76e3834eb02dcd4f573bd47c8408a74045b7e4bc4fa5 | 反汇编静态核对（阈值/FIR/指令数） |
+| research/evidence/2026-12-21/e040_symbol_config_check.txt | 1,479 | bed89c720f3edee0fbea67bb15c4cced148ed8d2d8eb5ae84fd423a53a2796dd | 配置/符号/补丁/边界摘要 |
+| research/evidence/2026-12-21/SHA256SUMS | 4,751 | c42dca9acb0e64e4503aa051b31b7e857e962d0d1ec1409dc18b2be0d6300815 | 52 项全过（含 E-040） |
+| logs/E-040/SHA256SUMS | 2,244 | 068b072469dd853681b4c4f896b1539ac8995cebdb394f3bc35bd03063ce81ab | 26 项全过（README 已含 stock_stk3x3x_get_als_reading.dis） |
+| logs/E-040/e040_build.sh | 4,975 | c1778161a9afbf6c4234846d035002b697bc341a0e3a718ae246f03dc24f7fa2 | VM 构建脚本（必须 bash 执行，VM sh 为 dash） |
+| logs/E-040/build.log | 120,254 | 97f03b43cb1009dc80e11412793ea9450bcbf59b9dad2592a8f4899e1ae5dafd | GCC 4.9 clean 构建 0 warning/0 error |
+| logs/E-040/resolved.config | 109,209 | 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff | 与 E-039 逐字节相同（config_vs_e039.diff 0 B） |
+| logs/E-040/vmlinux.nm | 4,060,810 | 898348fada7b61fc9a7c286db33407aa5d2226838c055ab5a4806e7a4d56e7df | 96,060 行 |
+
+- 大产物不入公库：Image 17,354,848 B sha 1f251c182d009b3c093087185554ef00569e9fa53dfb8d2ee7514d77c82abd15、Image.gz 7,020,952 B sha 35021eef5d8ed7c3fdcaa7749731f31965bf166c77434e0921d575658d05e8f5、vmlinux 193,159,864 B sha 6ebc352ae9f16ca83b5bb9278ea568237b36c09cd87d7e863bb6aba2b4ad7b96、leds 266,344 B sha d9ff63ae…、vibrator 234,272 B sha 80818b18…；留 VM /home/drq-b/projects/qin2pro/out/E-040/ 与 out/e040-stk/。
+- 构建/静态：clean-e040（Hadenix 02656cbf + 0001..0015）、qin2pro_fts_v22_defconfig、GCC 4.9、BUILD_RC=0/WARNINGS=0/ERRORS=0、release 4.4.147；nm 96,060 行 name/type added 0 removed 0，12,812 unique type+name 地址平移；E-039 delay_store 实际 60ms/236B/无 FIR 零写 → E-040 110ms/248B/写 [x19,#792/#796/#800]；stock 110ms/256B/写 [#632/#640/#636]；delay_show 两侧各 23 条指令序列相同；残余日志差异（stock 2 次 printk vs E-040 1 次 dev_err、clamp 无日志）与 struct 偏移 +160 仍在；未加载/运行/启动/测 ALS/PS/IRQ/suspend-resume、未重封 boot/未操作设备，runtime NOT_TESTED（C-100/C-101/H-051）。

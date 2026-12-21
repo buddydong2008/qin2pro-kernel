@@ -1,0 +1,30 @@
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008624674 <stk_als_delay_show>:
+ffffff8008624674:	a9bd7bfd 	stp	x29, x30, [sp,#-48]!
+ffffff8008624678:	910003fd 	mov	x29, sp
+ffffff800862467c:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff8008624680:	f9405014 	ldr	x20, [x0,#160]
+ffffff8008624684:	f90013a2 	str	x2, [x29,#32]
+ffffff8008624688:	91016293 	add	x19, x20, #0x58
+ffffff800862468c:	aa1303e0 	mov	x0, x19
+ffffff8008624690:	940dfe8f 	bl	ffffff80089a40cc <mutex_lock>
+ffffff8008624694:	f940c283 	ldr	x3, [x20,#384]
+ffffff8008624698:	aa1303e0 	mov	x0, x19
+ffffff800862469c:	f90017a3 	str	x3, [x29,#40]
+ffffff80086246a0:	940dfe03 	bl	ffffff80089a3eac <mutex_unlock>
+ffffff80086246a4:	f94013a2 	ldr	x2, [x29,#32]
+ffffff80086246a8:	d2820001 	mov	x1, #0x1000                	// #4096
+ffffff80086246ac:	f94017a3 	ldr	x3, [x29,#40]
+ffffff80086246b0:	aa0203e0 	mov	x0, x2
+ffffff80086246b4:	90002ec2 	adrp	x2, ffffff8008bfc000 <_etext+0x24e000>
+ffffff80086246b8:	91318042 	add	x2, x2, #0xc60
+ffffff80086246bc:	97f718d6 	bl	ffffff80083eaa14 <scnprintf>
+ffffff80086246c0:	93407c00 	sxtw	x0, w0
+ffffff80086246c4:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff80086246c8:	a8c37bfd 	ldp	x29, x30, [sp],#48
+ffffff80086246cc:	d65f03c0 	ret

@@ -108,9 +108,16 @@
 ## H-050 [CONFIRMED（构建/静态，runtime NOT_TESTED）] E-039：Nubia STK3x3x + stock 反汇编补全的 misc/delay 逻辑适配进 Hadenix 4.4.147 可 clean 构建并补齐 STK/STK3X3X 文本符号
 - 假设：把公开 Nubia STK3x3x 驱动（补 sensor_common、ASUS poll_delay 逻辑与按 stock 反汇编补的 misc fops）适配进 Hadenix 4.4.147 基线并启用 CONFIG_INPUT_STK3X3X=y，可以在 clean 基线上编译通过，并补齐 stock/设备的 STK/STK3X3X 内置文本符号。
 - 支持证据：补丁 kernel/patches/0014-input-misc-add-stk3x3x-als-ps-driver.patch（5500 行/163,467 B/LF-only/0 CRLF sha 2a6afc4e…）在 clean-e039（Hadenix 02656cbf + 0001..0014）全部 APPLIED；GCC 4.9 BUILD_RC=0 WARNINGS=0 ERRORS=0，release 4.4.147；resolved.config 109,209 B sha 2289553f… 相对 E-038 仅多 CONFIG_INPUT_STK3X3X=y；候选 STK 文本符号 111，基名覆盖 stock/设备 STK 47/47 与 STK3X3X 18/18，raw 缺 6 个均为 clone 后缀变体；built-in missing 119→60；产物 Image sha 5b46a1f8…、vmlinux.nm sha ce7b8088…；见 research/NOTES-039.md、research/evidence/2026-12-21/e039_*、logs/E-039/。
-- 反证/局限/否证条件：候选额外基名 STK 34 + STK3X3X 12，非指令/行为等价；未实现 stock delay_store 三个 int 清零；设备 DT 无 STK/als_ps 节点（i2c4 仅 tcs3430 disabled，设备模块 tcs3430 Live），真实 probe 路径 UNKNOWN；未加载/运行/启动、未测 ALS/PS/IRQ/suspend-resume，未重封 boot/未操作设备，runtime NOT_TESTED；若后续实机/DTS 复核显示设备使用其他传感器或无 STK 节点，本移植仍只是符号补齐而非功能恢复。
+- 反证/局限/否证条件：候选额外基名 STK 34 + STK3X3X 12，非指令/行为等价；未实现 stock delay_store 三个 int 清零（E-040 更正：E-039 还实际用 60 ms 下限，E-040 补齐）；设备 DT 无 STK/als_ps 节点（i2c4 仅 tcs3430 disabled，设备模块 tcs3430 Live），真实 probe 路径 UNKNOWN；未加载/运行/启动、未测 ALS/PS/IRQ/suspend-resume，未重封 boot/未操作设备，runtime NOT_TESTED；若后续实机/DTS 复核显示设备使用其他传感器或无 STK 节点，本移植仍只是符号补齐而非功能恢复。
 - 影响范围：STK 传感器驱动、E-039 构建产物、剩余 base-absent 34 与 E-040 计划。
 
 ## E-039 已否证 / 降级
 - 「E-039 符号 47/47 + 18/18 补齐并构建成功即代表 ALS/PS 传感器可用」→ 不成立为运行时结论：仅构建/静态，DT 无 STK 节点，未加载/运行/测传感器，runtime NOT_TESTED（C-098/C-099/H-050）。
 - 「Nubia STK3x3x 源与 stock 是同一实现」→ 不成立：候选额外 46 个基名，misc fops/delay 为 stock 反汇编重建，且 delay_store 缺三字段清零差异，非指令/行为等价。
+- 「E-039 的 delay_store 已实现 stock 的 110 ms 下限」→ 被 E-040 反汇编否证：E-039 实际阈值立即数 0x39386ff/0x3938700（60,000,000 ns）且无 FIR 清零；E-040 补丁 0015 才对齐为 0x68e777f/0x68e7780（110,000,000 ns）并清零 fir.sum/number/idx（C-101/H-051）。
+
+## H-051 [CONFIRMED（构建/静态，runtime NOT_TESTED）] E-040：补丁 0015 将 STK delay_store 的 110 ms 下限与 FIR 三字段清零对齐 stock，可 clean 构建
+- 假设：在 clean baseline + 0001..0014 上仅追加补丁 0015（stk3x3x_main.c 的 MIN_ALS_POLL_DELAY_NS 60000000→110000000；delay_store 清 fir.sum/number/idx），GCC 4.9 clean 构建应 0 warning/0 error、配置与符号 name/type 不变，且反汇编阈值/FIR 清零与 stock 语义一致。
+- 支持证据：clean-e040 全部 apply 0001..0015，BUILD_RC=0 WARNINGS=0 ERRORS=0，release 4.4.147；resolved.config 109,209 B sha 2289553f… 同 E-039（config diff 0 B）；vmlinux.nm 96,060 行 name/type added 0 removed 0，12,812 unique type+name 地址平移；E-040 stk_als_delay_store 阈值 0x68e777f/0x68e7780（110 ms）并写 [x19,#792/#796/#800]（= stock #632/#636/#640 +160）；delay_show 两侧各 23 条指令序列相同；stk_delay_check.py STATIC_CHECK_PASS；research/NOTES-040.md、evidence e040_*、logs/E-040/。
+- 反证/局限/否证条件：残余日志差异（stock delay_store 2 次 printk vs E-040 1 次 dev_err，clamp 无日志）、函数 256 vs 248 B、struct 偏移不同；仅构建/静态/反汇编，未加载/运行/启动、未测 ALS/PS/IRQ/suspend-resume，未重封 boot/未操作设备，runtime NOT_TESTED；若运行时 ALS 采样/轮询延迟或 FIR 行为异常，需按 E-041 另立假设。
+- 影响范围：E-040 产物、STK 驱动行为对齐、剩余 base-absent 34 符号分析与 E-041。

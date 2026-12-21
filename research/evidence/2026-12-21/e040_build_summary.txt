@@ -1,0 +1,43 @@
+E-040 build summary — STK delay 110 ms clamp and FIR counter reset (single-variable patch 0015)
+Experiment: E-040 (Round 22/24); date: 2026-12-21 UTC (build timestamp 2026-12-22 00:00:00 UTC).
+
+[1] Inputs
+baseline: Hadenix/android_kernel_zte_sc9863a 4.4.147 commit 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+patches: 0001..0015 (0001-0003 e013, 0004 e017, 0005-0007 e025, 0008 e028, 0009 e029, 0010 e032, 0011 e034, 0012 e036, 0013 e038, 0014 e039, 0015 e040)
+patch 0015: kernel/patches/0015-align-stk-delay-and-fir-reset.patch
+  22 lines, 717 bytes, 0 CRLF, sha256 71c193404993e1136ee3ebe464357def9f29feca9fd6b7d7d661ef13c361a2ff
+  only drivers/input/misc/stk3x3x/stk3x3x_main.c: MIN_ALS_POLL_DELAY_NS 60000000 -> 110000000; reset fir.sum/fir.number/fir.idx in stk_als_delay_store after delay update, before mutex_unlock
+clean worktree: clean-e040 = baseline + 0001..0015, all git apply --whitespace=nowarn APPLIED (built under cloud-idle/project-build.sh --project qin2pro on los-b1)
+toolchain: aarch64-linux-android-4.9 (GCC 4.9.x), ARCH=arm64, LOCALVERSION=
+env: KBUILD_BUILD_TIMESTAMP='2026-12-22 00:00:00 UTC', KBUILD_BUILD_USER=builder, KBUILD_BUILD_HOST=qin2pro-build, KBUILD_BUILD_VERSION=1
+defconfig: arch/arm64/configs/qin2pro_fts_v22_defconfig (qin2pro_aw87339_defconfig + FTS_V2_2=y/FTS_V3=n)
+build dir: out/e040-stk; build script logs/E-040/e040_build.sh (sha256 c1778161a9afbf6c4234846d035002b697bc341a0e3a718ae246f03dc24f7fa2)
+
+[2] Build result
+BUILD_RC=0, WARNINGS=0, ERRORS=0, kernel release 4.4.147
+resolved config: logs/E-040/resolved.config, 109209 bytes, sha256 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff
+config delta vs E-039: empty (config_vs_e039.diff 0 bytes; CONFIG_INPUT_STK3X3X=y line 1620 unchanged)
+vmlinux.nm: 96060 lines, sha256 898348fada7b61fc9a7c286db33407aa5d2226838c055ab5a4806e7a4d56e7df
+symbol name/type delta vs E-039: added 0, removed 0 (symbols_added_vs_e039.txt and symbols_removed_vs_e039.txt are 0 bytes); 12,812 unique type+name symbols shifted addresses due to the 12-byte code growth/relinked layout
+
+[3] Artifacts (VM /home/drq-b/projects/qin2pro/out/E-040 and .../out/e040-stk)
+Image                      17354848  sha256 1f251c182d009b3c093087185554ef00569e9fa53dfb8d2ee7514d77c82abd15
+Image.gz                    7020952  sha256 35021eef5d8ed7c3fdcaa7749731f31965bf166c77434e0921d575658d05e8f5
+vmlinux                   193159864  sha256 6ebc352ae9f16ca83b5bb9278ea568237b36c09cd87d7e863bb6aba2b4ad7b96
+vmlinux.nm                  4060810  sha256 898348fada7b61fc9a7c286db33407aa5d2226838c055ab5a4806e7a4d56e7df
+resolved.config              109209  sha256 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff
+leds-sprd-bltc-rgb.ko         266344  sha256 d9ff63aebf37daf16d3a8edddd66c110a78dbec87b062718d02ae9512b81977b
+sprd_vibrator.ko              234272  sha256 80818b18bbe457a277109871663f685ad778c97affe1f62b10583f895e0eca7d
+module vermagic (both): 4.4.147 SMP preempt mod_unload modversions aarch64
+E-039 comparison: Image 17354848 B sha 5b46a1f8…; Image.gz 7021265 B sha 84343a5c…; vmlinux 193159864 B sha 1a28d208…; vmlinux.nm sha ce7b8088… (same size, different bytes)
+
+[4] Static code verification (see e040_static_check.txt and logs/E-040/*.dis)
+E-039 stk_als_delay_store @ ffffff800863c2cc, size 0xec (236 B; next symbol stk_send_store @ ffffff800863c3b8): threshold 0x39386ff/0x3938700 (60,000,000 ns), no FIR zero stores
+E-040 stk_als_delay_store @ ffffff800863c2cc, size 0xf8 (248 B; next symbol stk_send_store @ ffffff800863c3c4): threshold 0x68e777f/0x68e7780 (110,000,000 ns); three stores str wzr,[x19,#792/#796/#800] for fir.sum/number/idx
+stock stk_als_delay_store @ ffffff8008624574, size 0x100 (256 B): same 0x68e777f/0x68e7780 threshold and three str wzr,[x19,#636/#640/#632] (set {632,636,640})
+candidate FIR offsets 792/796/800 = stock 632/636/640 + 160 (candidate struct layout differs: als_poll_delay +408 vs stock +384, mutex +0x68 vs +0x58)
+stk_als_delay_show E-040 @ ffffff800863bf88..bfe4 (23 instructions) vs stock @ ffffff8008624674..46d0 (23 instructions): same lock/read/scnprintf/unlock sequence; differences are struct offsets and relocated format-string address only
+residual logging difference (static): stock delay_store has 2 printk calls (kstrtoull failure path and clamp-path warning); E-040 has 1 dev_err for kstrtoull failure and no printk on clamp; functional clamp/reset semantics now aligned but text output differs
+
+[5] Runtime / device boundary
+runtime NOT_TESTED: driver not loaded/run; no ALS/PS probe, IRQ, suspend-resume, sysfs delay_store/show runtime test; no boot repack, no flash, no write/reboot/device operation

@@ -1,0 +1,71 @@
+
+/home/drq-b/projects/qin2pro/out/e039-stk/vmlinux:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+ffffff800863c2cc <stk_als_delay_store>:
+ffffff800863c2cc:	a9bb7bfd 	stp	x29, x30, [sp,#-80]!
+ffffff800863c2d0:	52800141 	mov	w1, #0xa                   	// #10
+ffffff800863c2d4:	910003fd 	mov	x29, sp
+ffffff800863c2d8:	910143a4 	add	x4, x29, #0x50
+ffffff800863c2dc:	f9001bf7 	str	x23, [sp,#48]
+ffffff800863c2e0:	a9025bf5 	stp	x21, x22, [sp,#32]
+ffffff800863c2e4:	d0004ef5 	adrp	x21, ffffff800901a000 <nf_conntrack_locks+0x600>
+ffffff800863c2e8:	aa0003f7 	mov	x23, x0
+ffffff800863c2ec:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff800863c2f0:	f81f0c9f 	str	xzr, [x4,#-16]!
+ffffff800863c2f4:	aa0303f3 	mov	x19, x3
+ffffff800863c2f8:	f9474aa3 	ldr	x3, [x21,#3728]
+ffffff800863c2fc:	aa0203e0 	mov	x0, x2
+ffffff800863c300:	aa0403e2 	mov	x2, x4
+ffffff800863c304:	f90027a3 	str	x3, [x29,#72]
+ffffff800863c308:	f94052f4 	ldr	x20, [x23,#160]
+ffffff800863c30c:	97f713b5 	bl	ffffff80084011e0 <kstrtoull>
+ffffff800863c310:	2a0003f6 	mov	w22, w0
+ffffff800863c314:	37f803d6 	tbnz	w22, #31, ffffff800863c38c <stk_als_delay_store+0xc0>
+ffffff800863c318:	d290dfe0 	mov	x0, #0x86ff                	// #34559
+ffffff800863c31c:	f94023a1 	ldr	x1, [x29,#64]
+ffffff800863c320:	f2a07260 	movk	x0, #0x393, lsl #16
+ffffff800863c324:	eb00003f 	cmp	x1, x0
+ffffff800863c328:	540002a9 	b.ls	ffffff800863c37c <stk_als_delay_store+0xb0>
+ffffff800863c32c:	9101a296 	add	x22, x20, #0x68
+ffffff800863c330:	aa1603e0 	mov	x0, x22
+ffffff800863c334:	940e3194 	bl	ffffff80089c8984 <mutex_lock>
+ffffff800863c338:	f94023a0 	ldr	x0, [x29,#64]
+ffffff800863c33c:	f940ce81 	ldr	x1, [x20,#408]
+ffffff800863c340:	eb00003f 	cmp	x1, x0
+ffffff800863c344:	54000040 	b.eq	ffffff800863c34c <stk_als_delay_store+0x80>
+ffffff800863c348:	f900ce80 	str	x0, [x20,#408]
+ffffff800863c34c:	aa1603e0 	mov	x0, x22
+ffffff800863c350:	940e3105 	bl	ffffff80089c8764 <mutex_unlock>
+ffffff800863c354:	aa1303e0 	mov	x0, x19
+ffffff800863c358:	f94027a2 	ldr	x2, [x29,#72]
+ffffff800863c35c:	f9474aa1 	ldr	x1, [x21,#3728]
+ffffff800863c360:	eb01005f 	cmp	x2, x1
+ffffff800863c364:	54000281 	b.ne	ffffff800863c3b4 <stk_als_delay_store+0xe8>
+ffffff800863c368:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff800863c36c:	a9425bf5 	ldp	x21, x22, [sp,#32]
+ffffff800863c370:	f9401bf7 	ldr	x23, [sp,#48]
+ffffff800863c374:	a8c57bfd 	ldp	x29, x30, [sp],#80
+ffffff800863c378:	d65f03c0 	ret
+ffffff800863c37c:	d290e000 	mov	x0, #0x8700                	// #34560
+ffffff800863c380:	f2a07260 	movk	x0, #0x393, lsl #16
+ffffff800863c384:	f90023a0 	str	x0, [x29,#64]
+ffffff800863c388:	17ffffe9 	b	ffffff800863c32c <stk_als_delay_store+0x60>
+ffffff800863c38c:	d00020a2 	adrp	x2, ffffff8008a52000 <mir3da_misc_fops+0x40>
+ffffff800863c390:	d0002dc1 	adrp	x1, ffffff8008bf6000 <kallsyms_token_index+0x80c00>
+ffffff800863c394:	91084042 	add	x2, x2, #0x210
+ffffff800863c398:	aa1703e0 	mov	x0, x23
+ffffff800863c39c:	913d6021 	add	x1, x1, #0xf58
+ffffff800863c3a0:	9103a042 	add	x2, x2, #0xe8
+ffffff800863c3a4:	2a1603e3 	mov	w3, w22
+ffffff800863c3a8:	97fa2818 	bl	ffffff80084c6408 <dev_err>
+ffffff800863c3ac:	93407ec0 	sxtw	x0, w22
+ffffff800863c3b0:	17ffffea 	b	ffffff800863c358 <stk_als_delay_store+0x8c>
+ffffff800863c3b4:	97e9a3a1 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+ffffff800863c3b8 <stk_send_store>:
+ffffff800863c3b8:	a9b97bfd 	stp	x29, x30, [sp,#-112]!
+ffffff800863c3bc:	910003fd 	mov	x29, sp
+ffffff800863c3c0:	a9025bf5 	stp	x21, x22, [sp,#32]

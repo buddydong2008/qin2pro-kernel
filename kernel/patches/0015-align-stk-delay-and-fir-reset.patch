@@ -1,0 +1,22 @@
+diff --git a/drivers/input/misc/stk3x3x/stk3x3x_main.c b/drivers/input/misc/stk3x3x/stk3x3x_main.c
+--- a/drivers/input/misc/stk3x3x/stk3x3x_main.c
++++ b/drivers/input/misc/stk3x3x/stk3x3x_main.c
+@@ -204,7 +204,7 @@
+ #define STK_FLG2_GS01_MASK      0x10
+ 
+ /* misc define */
+-#define MIN_ALS_POLL_DELAY_NS   60000000
++#define MIN_ALS_POLL_DELAY_NS   110000000
+ 
+ #define STK_IT_ALS_25MS   0x00
+ #define STK_IT_ALS_50MS   0x01
+@@ -2384,6 +2384,9 @@
+ 	mutex_lock(&stk_data->io_lock);
+ 	if (ktime_to_ns(stk_data->als_poll_delay) != value)
+ 		stk_data->als_poll_delay = ns_to_ktime(value);
++	stk_data->fir.sum = 0;
++	stk_data->fir.number = 0;
++	stk_data->fir.idx = 0;
+ 	mutex_unlock(&stk_data->io_lock);
+ 	return size;
+ }

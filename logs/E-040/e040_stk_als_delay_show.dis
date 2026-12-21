@@ -1,0 +1,30 @@
+
+/home/drq-b/projects/qin2pro/out/e040-stk/vmlinux:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+ffffff800863bf88 <stk_als_delay_show>:
+ffffff800863bf88:	a9bd7bfd 	stp	x29, x30, [sp,#-48]!
+ffffff800863bf8c:	910003fd 	mov	x29, sp
+ffffff800863bf90:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff800863bf94:	f9405014 	ldr	x20, [x0,#160]
+ffffff800863bf98:	f90013a2 	str	x2, [x29,#32]
+ffffff800863bf9c:	9101a293 	add	x19, x20, #0x68
+ffffff800863bfa0:	aa1303e0 	mov	x0, x19
+ffffff800863bfa4:	940e327a 	bl	ffffff80089c898c <mutex_lock>
+ffffff800863bfa8:	f940ce83 	ldr	x3, [x20,#408]
+ffffff800863bfac:	aa1303e0 	mov	x0, x19
+ffffff800863bfb0:	f90017a3 	str	x3, [x29,#40]
+ffffff800863bfb4:	940e31ee 	bl	ffffff80089c876c <mutex_unlock>
+ffffff800863bfb8:	f94013a2 	ldr	x2, [x29,#32]
+ffffff800863bfbc:	d2820001 	mov	x1, #0x1000                	// #4096
+ffffff800863bfc0:	f94017a3 	ldr	x3, [x29,#40]
+ffffff800863bfc4:	aa0203e0 	mov	x0, x2
+ffffff800863bfc8:	90002fa2 	adrp	x2, ffffff8008c2f000 <kallsyms_token_index+0xb9c00>
+ffffff800863bfcc:	9114c042 	add	x2, x2, #0x530
+ffffff800863bfd0:	97f6dd71 	bl	ffffff80083f3594 <scnprintf>
+ffffff800863bfd4:	93407c00 	sxtw	x0, w0
+ffffff800863bfd8:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff800863bfdc:	a8c37bfd 	ldp	x29, x30, [sp],#48
+ffffff800863bfe0:	d65f03c0 	ret

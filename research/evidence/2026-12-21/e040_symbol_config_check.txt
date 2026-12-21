@@ -1,0 +1,22 @@
+E-040 config and symbol reconciliation (clean-e040 vs E-039)
+date: 2026-12-21 UTC
+baseline: Hadenix 4.4.147 02656cbf2b9dfde4bbfc8fe584a02e25943d2144 + patches 0001..0015
+
+[1] Config
+resolved.config: 109209 bytes sha256 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff
+E-039 resolved.config: 109209 bytes sha256 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff
+diff bytes: 0 (config_vs_e039.diff empty); CONFIG_INPUT_STK3X3X=y at line 1620
+
+[2] Symbol table
+E-040 vmlinux.nm: 96060 lines, 4060810 bytes, sha256 898348fada7b61fc9a7c286db33407aa5d2226838c055ab5a4806e7a4d56e7df
+E-039 vmlinux.nm: 96060 lines, 4060810 bytes, sha256 ce7b80883eebd25f205ae4ec0fe0e387a2e0141fc419c5ca66dce7a3dd2adb94
+symbol name/type delta (sorted comm): added 0, removed 0
+unique type+name address changes: 12812 (layout shift after delay_store +12 B; e.g. stk_send_store ffffff800863c3b8 -> ffffff800863c3c4)
+key symbols E-040: stk_als_delay_show ffffff800863bf88, stk_als_delay_store ffffff800863c2cc, stk_send_store ffffff800863c3c4, stk3x3x_open ffffff800863c5c8, stk3x3x_unlocked_ioctl ffffff8008641a28
+
+[3] Patch check
+patch 0015: 22 lines, 717 bytes, 0 CRLF, sha256 71c193404993e1136ee3ebe464357def9f29feca9fd6b7d7d661ef13c361a2ff
+applied on clean-e040: APPLIED:0015-align-stk-delay-and-fir-reset.patch; BUILD_RC=0 WARNINGS=0 ERRORS=0
+
+[4] Boundary
+runtime NOT_TESTED; no driver load/run, no DT/probe/IRQ/ALS/PS test, no boot repack, no device write/flash/reboot

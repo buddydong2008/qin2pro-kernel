@@ -1,0 +1,104 @@
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff80086281bc <stk3x3x_get_als_reading>:
+ffffff80086281bc:	a9b87bfd 	stp	x29, x30, [sp,#-128]!
+ffffff80086281c0:	910003fd 	mov	x29, sp
+ffffff80086281c4:	a9025bf5 	stp	x21, x22, [sp,#32]
+ffffff80086281c8:	aa0003f5 	mov	x21, x0
+ffffff80086281cc:	d0004dd6 	adrp	x22, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff80086281d0:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff80086281d4:	a90363f7 	stp	x23, x24, [sp,#48]
+ffffff80086281d8:	f9474ac1 	ldr	x1, [x22,#3728]
+ffffff80086281dc:	52800020 	mov	w0, #0x1                   	// #1
+ffffff80086281e0:	f94002b8 	ldr	x24, [x21]
+ffffff80086281e4:	91013fa2 	add	x2, x29, #0x4f
+ffffff80086281e8:	f9003fa1 	str	x1, [x29,#120]
+ffffff80086281ec:	52800261 	mov	w1, #0x13                  	// #19
+ffffff80086281f0:	39013fa1 	strb	w1, [x29,#79]
+ffffff80086281f4:	528000b3 	mov	w19, #0x5                   	// #5
+ffffff80086281f8:	79400701 	ldrh	w1, [x24,#2]
+ffffff80086281fc:	b94286b7 	ldr	w23, [x21,#644]
+ffffff8008628200:	7900aba0 	strh	w0, [x29,#84]
+ffffff8008628204:	7900c7a0 	strh	w0, [x29,#98]
+ffffff8008628208:	52800040 	mov	w0, #0x2                   	// #2
+ffffff800862820c:	7900a3a1 	strh	w1, [x29,#80]
+ffffff8008628210:	7900cba0 	strh	w0, [x29,#100]
+ffffff8008628214:	9101c3a0 	add	x0, x29, #0x70
+ffffff8008628218:	7900a7bf 	strh	wzr, [x29,#82]
+ffffff800862821c:	f9002fa2 	str	x2, [x29,#88]
+ffffff8008628220:	7900c3a1 	strh	w1, [x29,#96]
+ffffff8008628224:	f90037a0 	str	x0, [x29,#104]
+ffffff8008628228:	f9400f00 	ldr	x0, [x24,#24]
+ffffff800862822c:	910143a1 	add	x1, x29, #0x50
+ffffff8008628230:	52800042 	mov	w2, #0x2                   	// #2
+ffffff8008628234:	9400216e 	bl	ffffff80086307ec <i2c_transfer>
+ffffff8008628238:	7100081f 	cmp	w0, #0x2
+ffffff800862823c:	2a0003f4 	mov	w20, w0
+ffffff8008628240:	540003e0 	b.eq	ffffff80086282bc <stk3x3x_get_als_reading+0x100>
+ffffff8008628244:	51000673 	sub	w19, w19, #0x1
+ffffff8008628248:	d295d700 	mov	x0, #0xaeb8                	// #44728
+ffffff800862824c:	f2a028e0 	movk	x0, #0x147, lsl #16
+ffffff8008628250:	53001e73 	uxtb	w19, w19
+ffffff8008628254:	97f6c86b 	bl	ffffff80083da400 <__const_udelay>
+ffffff8008628258:	35fffe93 	cbnz	w19, ffffff8008628228 <stk3x3x_get_als_reading+0x6c>
+ffffff800862825c:	b0002021 	adrp	x1, ffffff8008a2d000 <_etext+0x7f000>
+ffffff8008628260:	d0002d00 	adrp	x0, ffffff8008bca000 <_etext+0x21c000>
+ffffff8008628264:	91264021 	add	x1, x1, #0x990
+ffffff8008628268:	2a1403e2 	mov	w2, w20
+ffffff800862826c:	91062021 	add	x1, x1, #0x188
+ffffff8008628270:	910cc000 	add	x0, x0, #0x330
+ffffff8008628274:	97ed813f 	bl	ffffff8008188770 <printk>
+ffffff8008628278:	b0002021 	adrp	x1, ffffff8008a2d000 <_etext+0x7f000>
+ffffff800862827c:	d0002d00 	adrp	x0, ffffff8008bca000 <_etext+0x21c000>
+ffffff8008628280:	9130e021 	add	x1, x1, #0xc38
+ffffff8008628284:	910d4000 	add	x0, x0, #0x350
+ffffff8008628288:	91088021 	add	x1, x1, #0x220
+ffffff800862828c:	12800082 	mov	w2, #0xfffffffb            	// #-5
+ffffff8008628290:	97ed8138 	bl	ffffff8008188770 <printk>
+ffffff8008628294:	12800080 	mov	w0, #0xfffffffb            	// #-5
+ffffff8008628298:	f9403fa2 	ldr	x2, [x29,#120]
+ffffff800862829c:	f9474ac1 	ldr	x1, [x22,#3728]
+ffffff80086282a0:	eb01005f 	cmp	x2, x1
+ffffff80086282a4:	540004c1 	b.ne	ffffff800862833c <stk3x3x_get_als_reading+0x180>
+ffffff80086282a8:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff80086282ac:	a9425bf5 	ldp	x21, x22, [sp,#32]
+ffffff80086282b0:	a94363f7 	ldp	x23, x24, [sp,#48]
+ffffff80086282b4:	a8c87bfd 	ldp	x29, x30, [sp],#128
+ffffff80086282b8:	d65f03c0 	ret
+ffffff80086282bc:	b9427ea2 	ldr	w2, [x21,#636]
+ffffff80086282c0:	3941c3a1 	ldrb	w1, [x29,#112]
+ffffff80086282c4:	3941c7a0 	ldrb	w0, [x29,#113]
+ffffff80086282c8:	6b0202ff 	cmp	w23, w2
+ffffff80086282cc:	2a012001 	orr	w1, w0, w1, lsl #8
+ffffff80086282d0:	540001ad 	b.le	ffffff8008628304 <stk3x3x_get_als_reading+0x148>
+ffffff80086282d4:	8b22c6a0 	add	x0, x21, w2, sxtw #1
+ffffff80086282d8:	79047001 	strh	w1, [x0,#568]
+ffffff80086282dc:	11000442 	add	w2, w2, #0x1
+ffffff80086282e0:	2a0103e0 	mov	w0, w1
+ffffff80086282e4:	b9427aa4 	ldr	w4, [x21,#632]
+ffffff80086282e8:	b94282a3 	ldr	w3, [x21,#640]
+ffffff80086282ec:	0b010081 	add	w1, w4, w1
+ffffff80086282f0:	b9027ea2 	str	w2, [x21,#636]
+ffffff80086282f4:	11000463 	add	w3, w3, #0x1
+ffffff80086282f8:	b9027aa1 	str	w1, [x21,#632]
+ffffff80086282fc:	b90282a3 	str	w3, [x21,#640]
+ffffff8008628300:	17ffffe6 	b	ffffff8008628298 <stk3x3x_get_als_reading+0xdc>
+ffffff8008628304:	b94282a3 	ldr	w3, [x21,#640]
+ffffff8008628308:	b9427aa0 	ldr	w0, [x21,#632]
+ffffff800862830c:	11000464 	add	w4, w3, #0x1
+ffffff8008628310:	1ad70c62 	sdiv	w2, w3, w23
+ffffff8008628314:	1b178c42 	msub	w2, w2, w23, w3
+ffffff8008628318:	8b22c6a2 	add	x2, x21, w2, sxtw #1
+ffffff800862831c:	79447043 	ldrh	w3, [x2,#568]
+ffffff8008628320:	79047041 	strh	w1, [x2,#568]
+ffffff8008628324:	4b030000 	sub	w0, w0, w3
+ffffff8008628328:	b90282a4 	str	w4, [x21,#640]
+ffffff800862832c:	0b000020 	add	w0, w1, w0
+ffffff8008628330:	b9027aa0 	str	w0, [x21,#632]
+ffffff8008628334:	1ad70c00 	sdiv	w0, w0, w23
+ffffff8008628338:	17ffffd8 	b	ffffff8008628298 <stk3x3x_get_als_reading+0xdc>
+ffffff800862833c:	97e9f3bf 	bl	ffffff80080a5238 <__stack_chk_fail>

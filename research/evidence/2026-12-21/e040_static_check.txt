@@ -1,0 +1,34 @@
+E-040 STK delay_store static check (stock vs E-040)
+date: 2026-12-21 UTC
+
+files:
+f22eb2d5604e1eaa2b7b5def5ebb2aa578398cd1311c11d6b2d6f796e8dccde7  logs/E-040/stock_stk_als_delay_store.dis
+eb0ed80c437162fc3de9e4d13fee2a44c8db25dbdc6423ba518d2d9a5bdd6ef9  logs/E-040/e040_stk_als_delay_store.dis
+ccaf0729bf36c8d80f4b99c02d4337e6503d82b2414fea0131365ad6f7b90aaf  logs/E-040/e039_stk_als_delay_store.dis
+c97eebae13a37643f094c413f3e0e8421036f3fb4cbf6df02f3296f9adc105d6  logs/E-040/stock_stk_als_delay_show.dis
+975e4b92eb4ba6f10453b2eb8909cc4cde0f16277920ee2f8f15549366c2e944  logs/E-040/e040_stk_als_delay_show.dis
+
+script: scripts/stk_delay_check.py
+b0d3ca838198303ccccabb59e55ac9994a560d1375e91d759e9d84237511de3c  scripts/stk_delay_check.py
+
+[stock] path=stock_stk_als_delay_store.dis ins=64
+[stock] threshold_immediates=['0x68e777f', '0x68e7780']
+[stock] fir_zero_offsets=[632, 636, 640]
+[stock] calls=['kstrtoull', 'mutex_lock', 'mutex_unlock', 'printk', 'stk_als_delay_store+0x90', '__stack_chk_fail', 'printk', 'stk_als_delay_store+0x58']
+[e040] path=e040_stk_als_delay_store.dis ins=62
+[e040] threshold_immediates=['0x68e777f', '0x68e7780']
+[e040] fir_zero_offsets=[792, 796, 800]
+[e040] calls=['kstrtoull', 'mutex_lock', 'mutex_unlock', 'stk_als_delay_store+0x60', 'dev_err', 'stk_als_delay_store+0x98', '__stack_chk_fail']
+fir_mapping stock(+632,+636,+640)=sum/number/idx cand(+792,+796,+800) delta=+160
+residual_calls stock_printk=2 cand_dev_err=1 cand_printk=0 (clamp-path logging differs)
+STATIC_CHECK_PASS
+
+E-039 previous candidate delay_store disassembly (same address range c2cc..c3c4, bytes 0xec + padding):
+ffffff800863c318:	d290dfe0 	mov	x0, #0x86ff                	// #34559
+ffffff800863c320:	f2a07260 	movk	x0, #0x393, lsl #16
+ffffff800863c380:	f2a07260 	movk	x0, #0x393, lsl #16
+
+E-040 delay_show instruction count (excluding symbol header):
+23
+stock delay_show instruction count (excluding symbol header):
+23
