@@ -1,0 +1,9 @@
+ffffff8008578ab8 T get_ir_dts_info
+ffffff8008577e28 t ir_resume
+ffffff80085777f0 t ir_show
+ffffff80085774f0 t ir_store
+ffffff8008577e8c t ir_suspend
+ffffff8008577750 t ir_thread_func
+ffffff8008577628 t test_ir
+ffffff80085777d8 t test_show
+ffffff80085777b8 t test_store

@@ -1,0 +1,29 @@
+E-036 build summary (single variable: Silead SPI IR extension in drivers/spi/spidev.c)
+date: 2026-12-21
+baseline commit: 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+patches: 0001..0012 (0012-spi-spidev-add-silead-ir-extension.patch 6412 B LF-only sha256 1f42734a61e7283c93f5167b9d49ac96f1c43b1d04b581568f5a3a010f219f91)
+defconfig: qin2pro_fts_v22_defconfig = qin2pro_aw87339_defconfig + FTS_V2_2=y / FTS_V3=n (same as E-034; CONFIG_SPI_SPIDEV=y)
+toolchain: LineageOS AOSP GCC 4.9 (aarch64-linux-android-4.9), ARCH=arm64
+env: LOCALVERSION= KBUILD_BUILD_TIMESTAMP="2026-12-22 00:00:00 UTC" KBUILD_BUILD_USER=builder KBUILD_BUILD_HOST=qin2pro-build KBUILD_BUILD_VERSION=1
+command: make O=$OUT LOCALVERSION= qin2pro_fts_v22_defconfig; make O=$OUT LOCALVERSION= olddefconfig; make O=$OUT LOCALVERSION= -j$(nproc) Image modules
+exit: BUILD_RC=0 WARNINGS=0 ERRORS=0; defconfig.log warning count 0
+kernel release: 4.4.147
+config: resolved.config 109160 B sha256 9ac7f0b2e1ee745d9d0209154bc9e0fe0944d11c6d810020ab3bf65008f89751; identical to E-034/E-032; resolved line 1762 CONFIG_SPI_SPIDEV=y; diff vs E-032 only SPI_SPIDEV
+
+artifacts:
+Image size=17269472 sha256=17e6bf01e29c174e3dc5907d37ce888ea4c22a8da62e95a3c23e1ddff115c946
+Image.gz size=6986989 sha256=e962729e2fdbe60d2e72dae5cc86d2731ce02435f80f952b629c781b711123a4
+vmlinux size=192743648 sha256=a4a9ab2c3d38842e11459f77b513fd793adeaa66e47d07998cd74a85eb4de853
+vmlinux.nm size=4048059 sha256=17aad888ba66772089e1e7f7fcded0d04b8eb92823026ccb64953ca5d052ef0c
+resolved.config size=109160 sha256=9ac7f0b2e1ee745d9d0209154bc9e0fe0944d11c6d810020ab3bf65008f89751
+leds-sprd-bltc-rgb.ko size=266344 sha256=1b8cbf138db815b323a66bf965cd70960597bbb546601199f2340c014d59c199 vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+sprd_vibrator.ko size=234272 sha256=c8368e118886eec5392e8bf41cbc4b6727033676942599f29f268a8849e19287 vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+
+symbols:
+IR_EXTENSION_TEXT_SYMBOLS=9 (get_ir_dts_info T; ir_resume ir_show ir_store ir_suspend ir_thread_func test_ir test_show test_store t)
+SPIDEV_TEXT_SYMBOLS=14 lines / 13 unique names / 12 normalized (stock/device identical normalized set; missing [] extra [])
+part suffix difference vs stock: spidev_get_ioc_message.part.6 / spidev_ioctl.part.7 vs stock .part.7 / .part.8; spidev_exit removed vs E-034
+SYMBOLS_ADDED_vs_E-034=23 SYMBOLS_REMOVED_vs_E-034=5
+reconcile E-036 vs device built-in: candidate text unique 39752; missing total 171 = clone-suffix-only 21 + base-absent 150; IR group eliminated; remaining groups F2FS-heuristic 6, HEADSET 4, I2C 4, MIR3DA 56, NSA 4, STK 65, UNCLASSIFIED 9, VMA 2
+
+limits: build/static only; IR probe/test/thread/sysfs/GPIO/regulator runtime NOT_TESTED; candidate adds safe -ENOMEM early return in test_ir where stock continues after kmalloc failure; no instruction-level equivalence claim; bootloader acceptance NOT_TESTED; no boot rebuild, no device write/reboot.

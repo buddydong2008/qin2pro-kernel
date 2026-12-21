@@ -1,0 +1,5 @@
+b __key.28892
+b __key.28907
+t spidev_exit
+t spidev_get_ioc_message.part.4
+t spidev_ioctl.part.5

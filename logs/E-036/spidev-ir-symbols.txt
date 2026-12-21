@@ -1,0 +1,15 @@
+ffffff8008578ab8 T get_ir_dts_info
+ffffff8008578760 t spidev_compat_ioctl
+ffffff8008577ecc t spidev_get_ioc_message.part.6
+ffffff8008ce6c88 t spidev_init
+ffffff8008578700 t spidev_ioctl
+ffffff8008577f78 t spidev_ioctl.part.7
+ffffff8008577ac8 t spidev_message
+ffffff8008577844 t spidev_open
+ffffff8008578bd4 t spidev_probe
+ffffff800857891c t spidev_read
+ffffff8008573f58 t spidev_release
+ffffff800857742c t spidev_release
+ffffff800857737c t spidev_remove
+ffffff8008577588 t spidev_sync
+ffffff8008577974 t spidev_write

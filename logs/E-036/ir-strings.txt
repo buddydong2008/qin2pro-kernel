@@ -1,0 +1,11 @@
+3Unable to get ir en gpio
+3failed to create thread,err %ld
+3kmalloc err!
+ir_en_gpio
+ir_led_test_count
+ir_led_test_count=%lld
+ir_power
+ir_red_test
+ir_wakelock
+silead_fp_dev
+sileadfp

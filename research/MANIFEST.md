@@ -634,3 +634,21 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | `research/evidence/2026-12-21/e035_spidev_dts_static.txt` | 5,122 | `e1a8cc7b6b68fb83f3ba25a2de76af645c385d4126b83a37c82e3029154fd54e` | E-035 脚本输出（104 行） |
 
 - E-035（静态/无构建/无设备操作）：输入 `dev_runtime.dts`（sha `c2a24bb9…`）、`drivers/spi/spidev.c`（sha `766c8dc5…`）、stock nm（sha `468eec66…`）、设备 kallsyms（sha `e5a5bd99…`）、E-034 vmlinux.nm（sha `39afd67e…`）。runtime DT 唯一 SPI 客户端 `spi@70b00000/spi-ir`（reg `<0x00>`，compatible `Silead,silead_fp`）；`spi@70a00000`/`70b00000` 为 `sprd,spi-r4p0`，`70c00000`/`71400000` disabled，`41800000` 子节点 `sprd,sc2721`。`spidev_dt_ids[]` 仅 `rohm,dh2228fv`/`lineartechnology,ltc2488`（`spidev.c:695`；`:705/:716/:824/:831`），DT 匹配 NONE、含 spidev compatible 0、基线 DTS 命中 0；故 `CONFIG_SPI_SPIDEV=y` 不会 probe `spi-ir`、不会创建 `/dev/spidev`、不修复 IR。基线 C/H exact compatible `Silead,silead_fp`/`sil,silead_fp` 命中 0，仅 `drivers/power/zte_misc.c:220 bool is_silead_fp(void)` fingerprint helper。符号：stock/设备均 14 行/13 唯一文本名且规范化相等；E-034 15 行/14 唯一名（多 `spidev_exit` @`ffffff8008d0ce24`，part `.part.4/.part.5` vs stock `.part.7/.part.8`）。config：设备/stock defconfig 1750 `# CONFIG_SPI_SPIDEV is not set`；E-034 resolved 1762 `CONFIG_SPI_SPIDEV=y`；stock config n 与含 spidev 符号矛盾仍 UNKNOWN。证据校验：`research/evidence/2026-12-21/SHA256SUMS` 36/36 OK（sha `bc1d3c70…`）。结论仅静态，未加载/运行/测 spidev probe/传输/IR、未重封 boot，runtime NOT_TESTED（C-090/C-091/H-046，NOTES-035）。
+
+### 4ae. E-036（2026-12-21，构建/静态）
+| 文件 | 大小 | SHA-256 | 说明 |
+|---|---|---|---|
+| `kernel/patches/0012-spi-spidev-add-silead-ir-extension.patch` | 6,412 | `1f42734a61e7283c93f5167b9d49ac96f1c43b1d04b581568f5a3a010f219f91` | E-036 单文件补丁（LF-only，0 CRLF） |
+| `research/NOTES-036.md` | 9,393 | `3e766c131951e804da84edd10bb9a99d35f36a55762bfd80290cec2e344419c3` | E-036 实验记录 |
+| `scripts/ir_extension_static.py` | 4,746 | `872613116d169b3515d771d761e950e444f5b47d3c7c44d5d80f6200b07212de` | E-036 IR/spidev 静态分析脚本 |
+| `research/evidence/2026-12-21/e036_build_summary.txt` | 2,939 | `95a73d1ce59d1a706d88810ed65efdc64e692ae9c48de4e4988a1143f375d16c` | E-036 构建摘要 |
+| `research/evidence/2026-12-21/e036_symbol_diff.txt` | 2,110 | `2f49f4087966b25fe7f84898034d8fdd66e47c6880a1bc86309744b401cbf2f6` | 符号增删 |
+| `research/evidence/2026-12-21/e036_ir_extension_static.txt` | 6,819 | `10c65f550a7dc4ab025164e781f3f51574b9f4502485f191e760f400b29d8c12` | IR 扩展静态核对 |
+| `research/evidence/2026-12-21/e036_missing_reconcile.txt` | 9,912 | `a0973fc33248de09a379d79c36f01ed5c37c3079a542ad3b12ecd8ee3116e9d6` | 缺失符号重跑（180→171） |
+| `logs/E-036/SHA256SUMS` | 1,931 | `af0806bc3118c8a66a59b908afe97f60d8df794a68ccd13a95e168fd4398ee6a` | logs/E-036 清单（全过） |
+| `logs/E-036/build.log` | 119,860 | `f24f4720608c9bf0613b69d8642fafb5963ad1b233d65bf6bdf9b37f48c95e58` | 构建日志 |
+| `logs/E-036/resolved.config` | 109,160 | `9ac7f0b2e1ee745d9d0209154bc9e0fe0944d11c6d810020ab3bf65008f89751` | 同 E-034 |
+| `logs/E-036/vmlinux.nm` | 4,048,059 | `17aad888ba66772089e1e7f7fcded0d04b8eb92823026ccb64953ca5d052ef0c` | 候选符号表 |
+| `research/evidence/2026-12-21/SHA256SUMS` | 3,651 | `b94b1de8fd9ae6b91551ce3c84c667e1295217d1da4bce112913e32ed7c88434` | 40 项全过 |
+
+- E-036（构建/静态，无设备操作）：补丁 0012 在 `drivers/spi/spidev.c` 按 stock 12117 反汇编重建 Silead IR 厂商扩展（`Silead,silead_fp`、`get_ir_dts_info` GPIO/`en_gpio` 与 2.8V `ir_power`、`test`/`ir` sysfs、`test_ir`/`ir_thread_func`/`ir_store`/`ir_show`、`ir_suspend`/`ir_resume` pm_ops、`silead_fp_dev`、`sileadfp` chardev，移除 `spidev_exit`）；clean-e036 = Hadenix `02656cbf` + 0001..0012、`qin2pro_fts_v22_defconfig`、GCC 4.9，`BUILD_RC=0 WARNINGS=0 ERRORS=0`，release 4.4.147；9 个 IR 符号全部出现（`get_ir_dts_info` T，其余 t），spidev 文本符号 14 行/13 唯一名/12 归一化集合与 stock 相等（part 后缀 `.part.6/.part.7` vs stock `.part.7/.part.8`），symbols added 23/removed 5，缺失 180→171（clone 21 + base-absent 150）、IR/SPIDEV 组消失；产物 Image 17,269,472 B sha `17e6bf01…`、Image.gz 6,986,989 B sha `e962729e…`、vmlinux 192,743,648 B sha `a4a9ab2c…`、leds `1b8cbf13…`、vibrator `c8368e11…`。`test_ir` 在 kmalloc 失败时候选安全早退 `-ENOMEM`（stock 继续 NULL 写，已知偏差）；仅构建/静态/反汇编，未加载/运行/测 IR GPIO/regulator/SPI 传输/sysfs/触摸/LIC 升级、未重封 boot/未操作设备，runtime NOT_TESTED（C-092/C-093/H-047，NOTES-036）。

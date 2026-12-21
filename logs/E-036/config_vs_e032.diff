@@ -1,0 +1,11 @@
+--- /home/drq-b/projects/qin2pro/out/E-032/resolved.config	2026-12-21 03:22:44.051736107 +0000
++++ /home/drq-b/projects/qin2pro/out/E-036/resolved.config	2026-12-21 06:38:26.473478787 +0000
+@@ -1759,7 +1759,7 @@
+ #
+ # SPI Protocol Masters
+ #
+-# CONFIG_SPI_SPIDEV is not set
++CONFIG_SPI_SPIDEV=y
+ # CONFIG_SPI_TLE62X0 is not set
+ # CONFIG_SPMI is not set
+ # CONFIG_HSI is not set

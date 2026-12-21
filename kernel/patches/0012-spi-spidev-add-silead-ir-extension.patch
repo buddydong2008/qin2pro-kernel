@@ -1,0 +1,246 @@
+--- a/drivers/spi/spidev.c
++++ b/drivers/spi/spidev.c
+@@ -29,6 +29,13 @@
+ #include <linux/compat.h>
+ #include <linux/of.h>
+ #include <linux/of_device.h>
++#include <linux/of_gpio.h>
++#include <linux/gpio.h>
++#include <linux/gpio/consumer.h>
++#include <linux/regulator/consumer.h>
++#include <linux/kthread.h>
++#include <linux/delay.h>
++#include <linux/sched.h>
+ 
+ #include <linux/spi/spi.h>
+ #include <linux/spi/spidev.h>
+@@ -695,11 +702,163 @@
+ static const struct of_device_id spidev_dt_ids[] = {
+ 	{ .compatible = "rohm,dh2228fv" },
+ 	{ .compatible = "lineartechnology,ltc2488" },
++	{ .compatible = "Silead,silead_fp" },
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, spidev_dt_ids);
+ #endif
+ 
++/*
++ * Silead SPI IR extension (reconstructed from the stock 12117 vmlinux).
++ * The stock spidev variant also binds "Silead,silead_fp", creates a fixed
++ * "silead_fp_dev" node, exposes test/ir sysfs attributes and controls the
++ * IR enable GPIO or regulator across suspend/resume.
++ */
++static struct spi_device *ir_dev;
++static long long ir_led_test_count;
++static struct task_struct *ir_thread;
++static struct wakeup_source ir_wakelock;
++static int ir_en_gpio;
++static struct regulator *ir_power;
++
++void get_ir_dts_info(struct spi_device *spi)
++{
++	struct regulator *rdev;
++	int gpio;
++	int ret;
++
++	gpio = of_get_named_gpio_flags(spi->dev.of_node, "en_gpio", 0, NULL);
++	ir_en_gpio = gpio;
++	if (gpio < 0) {
++		printk(KERN_ERR "Unable to get ir en gpio\n");
++	} else {
++		ret = gpio_request(gpio, "ir_en_gpio");
++		if (ret < 0) {
++			printk(KERN_INFO "request ir en gpio err!\n");
++		} else {
++			gpiod_direction_output_raw(gpio_to_desc(gpio), 1);
++		}
++	}
++
++	rdev = regulator_get_exclusive(NULL, "ir_power");
++	ir_power = rdev;
++	if (IS_ERR(rdev)) {
++		printk(KERN_INFO "cat not found ir power\n");
++		return;
++	}
++	printk(KERN_ERR "found ir power\n");
++	ret = regulator_set_voltage(rdev, 2800000, 2800000);
++	if (ret)
++		printk(KERN_ERR "regulator_set_voltage status=%d\n", ret);
++	ret = regulator_enable(rdev);
++	if (ret)
++		printk(KERN_ERR "regulator_enable status=%d\n", ret);
++}
++
++static int ir_suspend(struct device *dev)
++{
++	if (ir_en_gpio > 0)
++		return gpiod_direction_output_raw(gpio_to_desc(ir_en_gpio), 0);
++	return regulator_disable(ir_power);
++}
++
++static int ir_resume(struct device *dev)
++{
++	if (ir_en_gpio > 0)
++		return gpiod_direction_output_raw(gpio_to_desc(ir_en_gpio), 1);
++	regulator_set_voltage(ir_power, 2800000, 2800000);
++	return regulator_enable(ir_power);
++}
++
++static const struct dev_pm_ops spidev_pm_ops = {
++	.suspend = ir_suspend,
++	.resume = ir_resume,
++};
++
++static int test_ir(void)
++{
++	u8 *buf;
++	struct spi_device *spi;
++	struct spi_transfer t = {
++		.len = 8,
++		.bits_per_word = 8,
++	};
++	struct spi_message m;
++	int ret;
++
++	buf = kmalloc(8000, GFP_KERNEL);
++	if (!buf) {
++		printk(KERN_ERR "kmalloc err!\n");
++		return -ENOMEM;
++	}
++	*(u64 *)buf = 0xffffffffffffffffULL;
++	spi = ir_dev;
++	spi->max_speed_hz = 30400;
++	spi_setup(spi);
++	t.tx_buf = buf;
++	spi_message_init(&m);
++	spi_message_add_tail(&t, &m);
++	ret = spi_sync(spi, &m);
++	if (ret)
++		printk(KERN_ERR "%s error status %d\n", __func__, ret);
++	kfree(buf);
++	return ret;
++}
++
++static int ir_thread_func(void *data)
++{
++	do {
++		printk(KERN_INFO "ir_thread_func: %lld times\n", ir_led_test_count);
++		test_ir();
++		msleep(500);
++		ir_led_test_count++;
++	} while (!kthread_should_stop());
++	ir_thread = NULL;
++	return 0;
++}
++
++static ssize_t test_store(struct device *dev, struct device_attribute *attr,
++			  const char *buf, size_t count)
++{
++	test_ir();
++	return count;
++}
++
++static ssize_t test_show(struct device *dev, struct device_attribute *attr,
++			 char *buf)
++{
++	return (ssize_t)test_ir();
++}
++
++static ssize_t ir_store(struct device *dev, struct device_attribute *attr,
++			const char *buf, size_t count)
++{
++	simple_strtoul(buf, NULL, 10);
++	ir_thread = kthread_create_on_node(ir_thread_func, NULL, -1, "ir_red_test");
++	if (!IS_ERR(ir_thread)) {
++		wake_up_process(ir_thread);
++		__pm_stay_awake(&ir_wakelock);
++	} else {
++		printk(KERN_ERR "failed to create thread,err %ld\n",
++		       PTR_ERR(ir_thread));
++		ir_thread = NULL;
++		__pm_relax(&ir_wakelock);
++	}
++	return count;
++}
++
++static ssize_t ir_show(struct device *dev, struct device_attribute *attr,
++			char *buf)
++{
++	if (ir_thread)
++		kthread_stop(ir_thread);
++	__pm_relax(&ir_wakelock);
++	return sprintf(buf, "ir_led_test_count=%lld\n", ir_led_test_count);
++}
++
++static DEVICE_ATTR(test, 0640, test_show, test_store);
++static DEVICE_ATTR(ir, 0640, ir_show, ir_store);
++
+ /*-------------------------------------------------------------------------*/
+ 
+ static int spidev_probe(struct spi_device *spi)
+@@ -708,6 +867,9 @@
+ 	int			status;
+ 	unsigned long		minor;
+ 
++	get_ir_dts_info(spi);
++	ir_dev = spi;
++
+ 	/*
+ 	 * spidev should never be referenced in DT without a specific
+ 	 * compatible string, it is a Linux implementation thing
+@@ -741,8 +903,11 @@
+ 
+ 		spidev->devt = MKDEV(SPIDEV_MAJOR, minor);
+ 		dev = device_create(spidev_class, &spi->dev, spidev->devt,
+-				    spidev, "spidev%d.%d",
+-				    spi->master->bus_num, spi->chip_select);
++				    spidev, "silead_fp_dev");
++		if (!IS_ERR(dev)) {
++			device_create_file(dev, &dev_attr_test);
++			device_create_file(dev, &dev_attr_ir);
++		}
+ 		status = PTR_ERR_OR_ZERO(dev);
+ 	} else {
+ 		dev_dbg(&spi->dev, "no minor number available!\n");
+@@ -761,6 +926,9 @@
+ 	else
+ 		kfree(spidev);
+ 
++	wakeup_source_prepare(&ir_wakelock, "ir_wakelock");
++	wakeup_source_add(&ir_wakelock);
++
+ 	return status;
+ }
+ 
+@@ -789,6 +957,7 @@
+ 	.driver = {
+ 		.name =		"spidev",
+ 		.of_match_table = of_match_ptr(spidev_dt_ids),
++		.pm = &spidev_pm_ops,
+ 	},
+ 	.probe =	spidev_probe,
+ 	.remove =	spidev_remove,
+@@ -811,7 +980,7 @@
+ 	 * the driver which manages those device numbers.
+ 	 */
+ 	BUILD_BUG_ON(N_SPI_MINORS > 256);
+-	status = register_chrdev(SPIDEV_MAJOR, "spi", &spidev_fops);
++	status = register_chrdev(SPIDEV_MAJOR, "sileadfp", &spidev_fops);
+ 	if (status < 0)
+ 		return status;
+ 
+@@ -829,14 +998,6 @@
+ 	return status;
+ }
+ module_init(spidev_init);
+-
+-static void __exit spidev_exit(void)
+-{
+-	spi_unregister_driver(&spidev_spi_driver);
+-	class_destroy(spidev_class);
+-	unregister_chrdev(SPIDEV_MAJOR, spidev_spi_driver.driver.name);
+-}
+-module_exit(spidev_exit);
+ 
+ MODULE_AUTHOR("Andrea Paterniani, <a.paterniani@swapp-eng.it>");
+ MODULE_DESCRIPTION("User mode SPI device interface");

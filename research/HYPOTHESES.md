@@ -85,3 +85,7 @@
 - 「E-032 缺失 190 符号可由单一 config 开关全部补齐」→ 不成立为整体解释：E-033 静态核对显示仅 SPIDEV 组（12）有基线源码且配置关闭，其余多为厂商私有驱动缺失或版本/内联/日志字符串差异；SPIDEV 与 stock 配置矛盾机制 UNKNOWN（C-088/H-044）。
 - 「E-034 启用 CONFIG_SPI_SPIDEV=y 即代表 spidev 在 Qin 2 Pro 上可用或 boot/触摸恢复」→ 不成立为运行时结论：仅构建/静态，未加载/未运行、未核对设备树 spidev 节点/实际 probe/传输，未重封 boot/未操作设备，runtime NOT_TESTED（C-089/H-045）。
 - 「E-034 的 `CONFIG_SPI_SPIDEV=y` 会让设备实际 SPI 客户端 `spi-ir` 绑定 spidev 或恢复 IR」→ 否证（E-035 静态）：runtime DT/基线 DTS 无 spidev of_match 节点（rohm/ltc），`spi-ir` compatible 为 `Silead,silead_fp`，spidev 不会 probe；基线也无该 compatible 的 SPI 驱动源码（C-090/C-091/H-046）。
+
+## H-047 [CONFIRMED（构建/静态，runtime NOT_TESTED）] E-036：在 spidev 驱动中重建 stock 的 Silead IR/SPI 厂商扩展即可补回 9 个 IR 符号并与 stock spidev 符号集对齐
+- 依据：stock spidev ELF 反汇编显示 `Silead,silead_fp` of_match 项、`get_ir_dts_info` GPIO/regulator、test/ir sysfs、`test_ir`/`ir_thread_func`/`ir_suspend`/`ir_resume`、`sileadfp` chardev 与 `silead_fp_dev` 设备名；补丁 0012 精确重建这些符号与逻辑。clean-e036 GCC 4.9 0 warning/0 error；9 个 IR 符号全部出现；spidev 规范化名集合与 stock 相等（14 行/13 唯一名/12 归一化）；missing 180→171、IR 组消失；Image sha `17e6bf01…`。
+- 局限/否证条件：runtime NOT_TESTED；候选 `test_ir` 对 kmalloc 失败采用安全早退（与 stock 的 NULL 写不同）；part 后缀不同；未验证 GPIO/regulator 供电与 spi-ir probe/传输、sysfs test/ir 或 suspend/resume；若实机 probe 不触发、供电失败、SPI 传输失败或触摸/IR 不工作则须回到 E-036 边界重新归因。
