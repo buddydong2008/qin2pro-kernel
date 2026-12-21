@@ -59,3 +59,9 @@
 - 写入中断/仍停留在 fastboot、或新 vbmeta 导致启动失败但 fastboot 可进：同上。
 - fastboot 不可进：Pi `spd_dump` 支持 `write_part`，国内/国际 PAC 与 ResearchDownload 可用；下载模式仅写 recovery+vbmeta 的路径未实机验证，整包 PAC 涉及重分区/NV 风险。
 - 建议预检：先做一次只读 fastboot 往返（`adb reboot bootloader` → `fastboot devices/getvar` → `fastboot reboot`），确认救援通道；写入前核对当前分区 sha256 与备份一致；一次会话写 recovery+vbmeta，不中途重启；先重启 Android 验证 boot，再进 recovery 测 TWRP。
+
+## 7. 2026-12-22 方案 B 首次实机尝试中断记录
+- 写入前核对：设备 `/dev/block/by-name/recovery` sha256 `44d3c87c…`、`vbmeta` sha256 `2c4b4561…`，与备份一致。
+- `adb reboot bootloader` 成功；Windows `fastboot devices` 返回 `Qin2ProSM… fastboot`；该 bootloader 对 `getvar current-slot`/`partition-size:*`/`getvar all` 返回空值，`oem device-info` 返回 `FAILED (remote: 'unknown cmd.')`，`fastboot reboot` 尚未测试。
+- 发出 `fastboot flash recovery …` + `fastboot flash vbmeta …` 后，工具调用被中断；Windows 于 2026-12-22 07:18:27 重启（事件日志 07:17:55 停止/07:18:40 启动，未见 6008/41 记录，触发原因未确认）。
+- 重启后复查：Qin 已启动 Android 11（Phh-Treble vanilla，`sys.boot_completed=1`），Windows ADB 在线；设备端 `sha256sum /dev/block/by-name/recovery` 仍为 `44d3c87c…`，`vbmeta` 仍为 `2c4b4561…`。结论：本次 flash 未写入任何分区，设备保持原状态；方案 B 仍未实机验证。
