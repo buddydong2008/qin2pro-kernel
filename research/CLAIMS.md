@@ -490,3 +490,15 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：补丁 0012 是 `drivers/spi/spidev.c` 的单文件厂商扩展重建，不是上游 spidev 行为；候选的 `test_ir` 在 `kmalloc(8000,GFP_KERNEL)` 失败时直接 `return -ENOMEM`，stock 仅 printk 后继续（可能 NULL 写），此为有意安全偏差；候选移除 `spidev_exit` 与 `module_exit` 以对齐 stock 符号（避免 `-Werror=unused-function`）；`spidev_get_ioc_message`/`spidev_ioctl` 的 `.part.N` 后缀不同（候选 .part.6/.part.7 vs stock .part.7/.part.8），未做逐指令等价声明。E-036 仅构建/静态 PASS，resolved config 与 E-034 相同（SPIDEV=y 由 0011 提供），未产生新 defconfig 变化；未加载模块/未运行/未测硬件、未重封 boot、未连接/写/刷写/重启设备，runtime NOT_TESTED。
 - 证据：`research/NOTES-036.md`、`research/evidence/2026-12-21/e036_* `、`logs/E-036/`（含 `stock_ir_disassembly.txt`、`ir-symbols.txt`、`symbols_added_vs_e034.txt`、`symbols_removed_vs_e034.txt`、`build.log`、`vmlinux.nm`）。
 - 反证/局限：运行时行为、GPIO/regulator 供电、SPI 客户端 probe、板级 DT（`Silead,silead_fp`）实际匹配均未验证；stock 二进制扩展的完整语义（例如 `ir_wakelock` 生命周期）只按反汇编近似重建；stock config 矛盾未解。
+
+## C-094 [INCONCLUSIVE/PARTIAL（静态来源核对）] E-037：公开 GPL-2.0 厂商树可覆盖 MIR3DA/NSA 与 STK 大部分缺失符号，但无单一源与 stock 完全重合
+- 主张：E-036 后剩余 base-absent 传感器组中，15 个公开 GPL-2.0 候选源（SPRD SC9832E @0575b83b、W250 @1b799281、Nubia NX659J @6384c171、Samsung universal7885 @ae3bd5ae、Volla mt6763 @e1490490 等）并集覆盖 MIR3DA 50/56、NSA 4/4、helper 7/8、STK3X3X 18/18、STK 45/47；缺 `mir3da_clear_step_data`、`mir3da_get_step_data`、`mir3da_pm_resume`、`mir3da_pm_suspend`、`mir3da_step_clean_show`、`mir3da_step_work_func`、`register_step_count_input`、`stk_als_delay_show`、`stk_als_delay_store`。无单一公共源与 stock 符号集完全重合，非指令/行为等价。
+- 支持证据：`research/NOTES-037.md`、`scripts/sensor_source_provenance.py`（8,892 B sha `286b4a78…`）、`research/evidence/2026-12-21/e037_sensor_source_provenance.txt`（17,844 B sha `f3c3e125…`）；候选源位于私有 `qin2pro-local/work/e037/cand/`（保留 GPL-2.0 头，不入库）。
+- 反证/替代解释/下一验证：覆盖统计为符号名正则启发式，脚本解析 e036_missing_reconcile 得 143 个唯一基名，与 E-036 150 base-absent 的口径差异来自 ABSENT 行解析/去重/分组，不替换 E-036 数字；需在 E-038/E-039 实际移植/隔离构建并对照 stock 反汇编，runtime 未测。
+- 影响范围：MIR3DA/NSA/STK 厂商传感器源与 P2 符号缺口、E-038/E-039 移植计划。
+
+## C-095 [OBSERVED（静态）] stock 12117 ELF 含 MIR3DA/STK 厂商路径与日志字符串，基线树缺相关源码且配置未启用
+- 主张：stock ELF（私有 `qin2pro-local/work/e027/stock_12117_vmlinux.elf`，19,019,574 B sha `57468574644541896b15fcc73a68d62dd04a4ff62a4ac2160eb44cc393a6b2e3`）嵌入路径 `/build/proj/qin2/kernel4.4/drivers/input/misc/mir3da/mir3da_cust.c`，含 MIR3DA 与 STK 的日志/DT 字符串（如 `stk,transmittance`、`stk,irq-gpio`、`stk,stk3x3x`、`stk3x3x_proc_plat_data`）；基线树无 `drivers/input/misc/mir3da`、`stk3x3x.c/stk3x1x.c`，设备 config 中 `# CONFIG_ZTE_SENSOR_COMMON is not set`、`# CONFIG_STK3310 is not set`。
+- 支持证据：`research/evidence/2026-12-21/e037_sensor_source_provenance.txt`（ELF 字符串匹配、baseline 目录与 config keys）；`research/NOTES-037.md`。
+- 反证/局限/下一验证：字符串/路径匹配为静态线索，不能证明源码与 stock 二进制等价；需 E-038/E-039 移植与反汇编对照。
+- 影响范围：基线缺口来源、MIR3DA/STK 移植范围。

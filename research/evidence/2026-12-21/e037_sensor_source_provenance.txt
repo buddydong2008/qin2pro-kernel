@@ -1,0 +1,149 @@
+E-037 sensor source provenance (static)
+inputs:
+  stock_nm: C:\Users\drq-b\dsh\qin2pro-local\work\e010_cmp\stock_12117_vmlinux.nm size=1486094 sha256=468eec660518a4925be2f99380ea66cf556d925d50241b87d077ecc621d608f2
+  candidate_nm: C:\Users\drq-b\dsh\qin2pro-kernel\logs\E-036\vmlinux.nm size=4048059 sha256=17aad888ba66772089e1e7f7fcded0d04b8eb92823026ccb64953ca5d052ef0c
+  missing_report: C:\Users\drq-b\dsh\qin2pro-kernel\research\evidence\2026-12-21\e036_missing_reconcile.txt size=9912 sha256=a0973fc33248de09a379d79c36f01ed5c37c3079a542ad3b12ecd8ee3116e9d6
+  stock_elf: C:\Users\drq-b\dsh\qin2pro-local\work\e027\stock_12117_vmlinux.elf size=19019574 sha256=57468574644541896b15fcc73a68d62dd04a4ff62a4ac2160eb44cc393a6b2e3
+missing names total: 143
+  group AW87339_HELPER: 1
+  group F2FS: 4
+  group MIR3DA: 56
+  group MIR3DA_HELPER: 8
+  group NSA: 4
+  group OTHER_SOURCE_PRESENT_OR_UNKNOWN: 5
+  group STK: 47
+  group STK3X3X: 18
+candidate source files:
+  sprd_mir3da_core.c: repo=kanadenadi/android_kernel_sprd_sc9832e commit=0575b83dbee83f9bed0d0ab7b71c3876e47ab6d5 path=drivers/input/misc/mir3da/mir3da_core.c size=55590 sha256=65a3fd7f2c8eb09af4633840b01330782483fc47a8464954c0a774ef2d26b1e4 gpl_header=True
+    symbol_defs=29 / 133 literal_substrings_in_stock_elf=11
+      lit: ---------start---------
+      lit: Can't find Mir3da gsensor!!
+      lit: Can't parse Mir3da gsensor chipinfo!!
+      lit: Do softreset failed !
+      lit: Found Gsensor MIR3DA !
+  sprd_mir3da_cust.c: repo=kanadenadi/android_kernel_sprd_sc9832e commit=0575b83dbee83f9bed0d0ab7b71c3876e47ab6d5 path=drivers/input/misc/mir3da/mir3da_cust.c size=39617 sha256=719596f8d21206e8e6eca3dbdb8a64bc5b8c2f86f0f52bbb9e0a7c3cf5018301 gpl_header=True
+    symbol_defs=38 / 133 literal_substrings_in_stock_elf=4
+      lit: %s: mir3da_dev register failed
+      lit: /productinfo/
+      lit: accelerometer
+      lit: reading failed!
+  w250_mir3da_core.c: repo=linhui200699/w250 commit=1b7992815c9fddc215e5d455bd95a665d7af21d5 path=kernel-4.4/drivers/misc/mediatek/sensors-1.0/accelerometer/mir3da/mir3da_core.c size=62583 sha256=d59f8ccf60838484fa3b392355443aa298d35a72f3da7fe3991c3895733db28a gpl_header=True
+    symbol_defs=36 / 133 literal_substrings_in_stock_elf=13
+      lit: ---------start---------
+      lit: Can't find Mir3da gsensor!!
+      lit: Can't parse Mir3da gsensor chipinfo!!
+      lit: Do softreset failed !
+      lit: Found Gsensor MIR3DA !
+  w250_mir3da_cust.c: repo=linhui200699/w250 commit=1b7992815c9fddc215e5d455bd95a665d7af21d5 path=kernel-4.4/drivers/misc/mediatek/sensors-1.0/accelerometer/mir3da/mir3da_cust.c size=32698 sha256=14ce6a0a8b33b5cbc999fee98d58bd78bf98e74ad10236e46befbed65ff5d7fa gpl_header=True
+    symbol_defs=33 / 133 literal_substrings_in_stock_elf=3
+      lit: %04x %04x %04x
+      lit: kzalloc failed!
+      lit: reading failed!
+  friendly_mir3da_core.c: repo=friendlyarm/h3_lichee commit=ff3ae597eb9350d19a20f04f6b5a548e644a59e4 path=linux-3.4/drivers/hwmon/da380/mir3da_core.c size=81388 sha256=f75335ecbd1b82fe7f9a03c51c29ea7a9bf7d876f07ed8304ee61a1640f4e11a gpl_header=True
+    symbol_defs=27 / 133 literal_substrings_in_stock_elf=11
+      lit: ---------start---------
+      lit: Can't find Mir3da gsensor!!
+      lit: Do softreset failed !
+      lit: Found Gsensor MIR3DA !
+      lit: Probe gsensor module: %s
+  friendly_mir3da_cust.c: repo=friendlyarm/h3_lichee commit=ff3ae597eb9350d19a20f04f6b5a548e644a59e4 path=linux-3.4/drivers/hwmon/da380/mir3da_cust.c size=37491 sha256=38ee832f4bb26409c0e738f801acb479d883179577b47b50cdb8458093994d40 gpl_header=True
+    symbol_defs=33 / 133 literal_substrings_in_stock_elf=3
+      lit: %s: mir3da_dev register failed
+      lit: Can't find Mir3da gsensor!!
+      lit: reading failed!
+  xapp_mir3da_core.c: repo=xapp-le/kernel commit=59dbf6a4998e967eb9c6bdcc9b506c0d96acb26b path=drivers/input/misc/gsensor/mir3da/mir3da_core.c size=79126 sha256=f4f7118f7df0b9b1fd1b4ca699ccec8f6b4a2ad6872d4f2d652e9b50a82403c2 gpl_header=True
+    symbol_defs=26 / 133 literal_substrings_in_stock_elf=10
+      lit: ---------start---------
+      lit: Can't find Mir3da gsensor!!
+      lit: Do softreset failed !
+      lit: Found Gsensor MIR3DA !
+      lit: Probe gsensor module: %s
+  xapp_mir3da_cust.c: repo=xapp-le/kernel commit=59dbf6a4998e967eb9c6bdcc9b506c0d96acb26b path=drivers/input/misc/gsensor/mir3da/mir3da_cust.c size=35868 sha256=7d5062515cbacd355298c1243d5b24b092ef051dd7253638c2f32e56086b9494 gpl_header=True
+    symbol_defs=31 / 133 literal_substrings_in_stock_elf=1
+      lit: reading failed!
+  lenovo_mir3da_core.c: repo=Lehkeda/kernel_lenovo_sp7731gea commit=719192a3b5bf9ec5b83f5370ed268a4a3f2ca0bd path=drivers/ontim/gsensor/mir3da_core.c size=80219 sha256=9fcc20ced9ecc448af3ef586599293a933b604b9cbececda303f9585bec8cdc3 gpl_header=True
+    symbol_defs=27 / 133 literal_substrings_in_stock_elf=10
+      lit: ---------start---------
+      lit: Can't find Mir3da gsensor!!
+      lit: Do softreset failed !
+      lit: Found Gsensor MIR3DA !
+      lit: Probe gsensor module: %s
+  lenovo_mir3da_cust.c: repo=Lehkeda/kernel_lenovo_sp7731gea commit=719192a3b5bf9ec5b83f5370ed268a4a3f2ca0bd path=drivers/ontim/gsensor/mir3da_cust.c size=34858 sha256=9f64c0adc489690a653bb2cbf65285d033a7422ec36d11b6e13e2fc5bd197444 gpl_header=True
+    symbol_defs=39 / 133 literal_substrings_in_stock_elf=3
+      lit: %s: mir3da_dev register failed
+      lit: accelerometer
+      lit: reading failed!
+  rk_da223_core.c: repo=rockchip-linux/kernel commit=77168c8d5ab82399f65a80e9f807b50ba37cf483 path=drivers/input/sensors/accel/da223_core.c size=62009 sha256=ea43bf53166177a717d9904ddae820a0c2db4ad291bbb07f85d64d6cfd16309e gpl_header=True
+    symbol_defs=36 / 133 literal_substrings_in_stock_elf=13
+      lit: ---------start---------
+      lit: Can't find Mir3da gsensor!!
+      lit: Can't parse Mir3da gsensor chipinfo!!
+      lit: Do softreset failed !
+      lit: Found Gsensor MIR3DA !
+  rk_da223_cust.c: repo=rockchip-linux/kernel commit=77168c8d5ab82399f65a80e9f807b50ba37cf483 path=drivers/input/sensors/accel/da223_cust.c size=28548 sha256=fe0e0829afa458face852066e78a53a2685f20290746aa17941fe7ec6a8d0517 gpl_header=True
+    symbol_defs=15 / 133 literal_substrings_in_stock_elf=1
+      lit: reading failed!
+  nubia_stk3x3x.c: repo=ztemt/NX659J_Q_kernel commit=6384c171bcca6dc0f01324a50ef8b77748f71cad path=drivers/nubia/sensors/stk3337/stk3x3x.c size=145482 sha256=1a79d29ad10000e506a61bdc41a0a0e0158788aab057063dd03947060eb52c30 gpl_header=True
+    symbol_defs=60 / 133 literal_substrings_in_stock_elf=15
+      lit:  probe successfully
+      lit: fail, err=0x%x
+      lit: fail, ret=%d
+      lit: fail, ret=0x%x
+      lit: gpio_direction_input, err=%d
+  samsung_stk3x3x.c: repo=topser9/kernel_samsung_universal7885 commit=ae3bd5aef8fd81bff8c8807fa9a16ef47970b9c3 path=drivers/sensors/stk3x3x.c size=53065 sha256=d63a3f088169e0157e5c8192217823a2e33351556b060b71362592cc1a362870 gpl_header=True
+    symbol_defs=16 / 133 literal_substrings_in_stock_elf=3
+      lit: fail, ret=0x%x
+      lit: failed, ret=%d
+      lit: failed, ret=0x%x
+  volla_stk3x3x.c: repo=HelloVolla/android_kernel_volla_mt6763 commit=e14904901fe526651e09c85acee63401bc445024 path=drivers/misc/mediatek/sensors-1.0/alsps/stk3x3x/stk3x3x.c size=120820 sha256=9fa2b54500dff95cdf3e1443c7fd4da01e7a72989e36a7239251ec10599128a9 gpl_header=True
+    symbol_defs=9 / 133 literal_substrings_in_stock_elf=3
+      lit: %d %d %d %d %d %d
+      lit: %s fail, err=0x%x
+      lit: stk_ps_tune0_wq
+union coverage:
+  SPRD_MIR3DA: found=52 missing_names=81
+    MIR3DA: 41/56 not_found=['mir3da_clear_step_data', 'mir3da_get_sm_enable', 'mir3da_get_step_data', 'mir3da_get_step_enable', 'mir3da_get_tilt_enable', 'mir3da_irq_init', 'mir3da_pm_resume', 'mir3da_pm_suspend', 'mir3da_set_sm_enable', 'mir3da_set_step_enable', 'mir3da_set_tilt_enable', 'mir3da_step_clean_show', 'mir3da_step_clean_store', 'mir3da_step_show', 'mir3da_step_work_func']
+    NSA: 4/4 not_found=[]
+    STK3X3X: 0/18 not_found=['stk3x3x_enable_als', 'stk3x3x_enable_ps', 'stk3x3x_get_als_reading', 'stk3x3x_get_ir_reading', 'stk3x3x_get_ps_reading', 'stk3x3x_i2c_read_data', 'stk3x3x_i2c_smbus_read_byte_data', 'stk3x3x_i2c_write_data', 'stk3x3x_init', 'stk3x3x_open', 'stk3x3x_probe', 'stk3x3x_release', 'stk3x3x_remove', 'stk3x3x_resume', 'stk3x3x_set_ps_thd_h', 'stk3x3x_set_ps_thd_l', 'stk3x3x_suspend', 'stk3x3x_unlocked_ioctl']
+    STK: 0/47 not_found=['stk_all_reg_show', 'stk_als_code_show', 'stk_als_delay_show', 'stk_als_delay_store', 'stk_als_enable_show', 'stk_als_enable_store', 'stk_als_firlen_show', 'stk_als_firlen_store', 'stk_als_ir_code_show', 'stk_als_lux_show', 'stk_als_lux_store', 'stk_als_set_new_thd', 'stk_als_transmittance_show', 'stk_als_transmittance_store', 'stk_alscode2lux', 'stk_lux2alscode', 'stk_oss_irq_handler', 'stk_ps_cali_show', 'stk_ps_code_show', 'stk_ps_code_thd_h_show', 'stk_ps_code_thd_h_store', 'stk_ps_code_thd_l_show', 'stk_ps_code_thd_l_store', 'stk_ps_distance_show', 'stk_ps_distance_store', 'stk_ps_enable_aso_show', 'stk_ps_enable_aso_store', 'stk_ps_enable_show', 'stk_ps_enable_store', 'stk_ps_htnct_show', 'stk_ps_htnct_store', 'stk_ps_ltnct_show', 'stk_ps_ltnct_store', 'stk_ps_maxdiff_show', 'stk_ps_maxdiff_store', 'stk_ps_offset_show', 'stk_ps_offset_store', 'stk_ps_tune0_timer_func', 'stk_ps_tune0_work_func', 'stk_ps_tune_zero_final', 'stk_ps_val', 'stk_recv_show', 'stk_recv_store', 'stk_send_show', 'stk_send_store', 'stk_status_show', 'stk_work_func']
+    MIR3DA_HELPER: 7/8 not_found=['register_step_count_input']
+  W250_MIR3DA: found=54 missing_names=79
+    MIR3DA: 43/56 not_found=['mir3da_clear_step_data', 'mir3da_detect', 'mir3da_direction_remap_show', 'mir3da_direction_remap_store', 'mir3da_get_step_data', 'mir3da_misc_ioctl', 'mir3da_misc_open', 'mir3da_misc_release', 'mir3da_pm_resume', 'mir3da_pm_suspend', 'mir3da_step_clean_show', 'mir3da_step_work_func', 'mir3da_work_func']
+    NSA: 4/4 not_found=[]
+    STK3X3X: 0/18 not_found=['stk3x3x_enable_als', 'stk3x3x_enable_ps', 'stk3x3x_get_als_reading', 'stk3x3x_get_ir_reading', 'stk3x3x_get_ps_reading', 'stk3x3x_i2c_read_data', 'stk3x3x_i2c_smbus_read_byte_data', 'stk3x3x_i2c_write_data', 'stk3x3x_init', 'stk3x3x_open', 'stk3x3x_probe', 'stk3x3x_release', 'stk3x3x_remove', 'stk3x3x_resume', 'stk3x3x_set_ps_thd_h', 'stk3x3x_set_ps_thd_l', 'stk3x3x_suspend', 'stk3x3x_unlocked_ioctl']
+    STK: 0/47 not_found=['stk_all_reg_show', 'stk_als_code_show', 'stk_als_delay_show', 'stk_als_delay_store', 'stk_als_enable_show', 'stk_als_enable_store', 'stk_als_firlen_show', 'stk_als_firlen_store', 'stk_als_ir_code_show', 'stk_als_lux_show', 'stk_als_lux_store', 'stk_als_set_new_thd', 'stk_als_transmittance_show', 'stk_als_transmittance_store', 'stk_alscode2lux', 'stk_lux2alscode', 'stk_oss_irq_handler', 'stk_ps_cali_show', 'stk_ps_code_show', 'stk_ps_code_thd_h_show', 'stk_ps_code_thd_h_store', 'stk_ps_code_thd_l_show', 'stk_ps_code_thd_l_store', 'stk_ps_distance_show', 'stk_ps_distance_store', 'stk_ps_enable_aso_show', 'stk_ps_enable_aso_store', 'stk_ps_enable_show', 'stk_ps_enable_store', 'stk_ps_htnct_show', 'stk_ps_htnct_store', 'stk_ps_ltnct_show', 'stk_ps_ltnct_store', 'stk_ps_maxdiff_show', 'stk_ps_maxdiff_store', 'stk_ps_offset_show', 'stk_ps_offset_store', 'stk_ps_tune0_timer_func', 'stk_ps_tune0_work_func', 'stk_ps_tune_zero_final', 'stk_ps_val', 'stk_recv_show', 'stk_recv_store', 'stk_send_show', 'stk_send_store', 'stk_status_show', 'stk_work_func']
+    MIR3DA_HELPER: 7/8 not_found=['register_step_count_input']
+  MIR3DA_ALL: found=61 missing_names=72
+    MIR3DA: 50/56 not_found=['mir3da_clear_step_data', 'mir3da_get_step_data', 'mir3da_pm_resume', 'mir3da_pm_suspend', 'mir3da_step_clean_show', 'mir3da_step_work_func']
+    NSA: 4/4 not_found=[]
+    STK3X3X: 0/18 not_found=['stk3x3x_enable_als', 'stk3x3x_enable_ps', 'stk3x3x_get_als_reading', 'stk3x3x_get_ir_reading', 'stk3x3x_get_ps_reading', 'stk3x3x_i2c_read_data', 'stk3x3x_i2c_smbus_read_byte_data', 'stk3x3x_i2c_write_data', 'stk3x3x_init', 'stk3x3x_open', 'stk3x3x_probe', 'stk3x3x_release', 'stk3x3x_remove', 'stk3x3x_resume', 'stk3x3x_set_ps_thd_h', 'stk3x3x_set_ps_thd_l', 'stk3x3x_suspend', 'stk3x3x_unlocked_ioctl']
+    STK: 0/47 not_found=['stk_all_reg_show', 'stk_als_code_show', 'stk_als_delay_show', 'stk_als_delay_store', 'stk_als_enable_show', 'stk_als_enable_store', 'stk_als_firlen_show', 'stk_als_firlen_store', 'stk_als_ir_code_show', 'stk_als_lux_show', 'stk_als_lux_store', 'stk_als_set_new_thd', 'stk_als_transmittance_show', 'stk_als_transmittance_store', 'stk_alscode2lux', 'stk_lux2alscode', 'stk_oss_irq_handler', 'stk_ps_cali_show', 'stk_ps_code_show', 'stk_ps_code_thd_h_show', 'stk_ps_code_thd_h_store', 'stk_ps_code_thd_l_show', 'stk_ps_code_thd_l_store', 'stk_ps_distance_show', 'stk_ps_distance_store', 'stk_ps_enable_aso_show', 'stk_ps_enable_aso_store', 'stk_ps_enable_show', 'stk_ps_enable_store', 'stk_ps_htnct_show', 'stk_ps_htnct_store', 'stk_ps_ltnct_show', 'stk_ps_ltnct_store', 'stk_ps_maxdiff_show', 'stk_ps_maxdiff_store', 'stk_ps_offset_show', 'stk_ps_offset_store', 'stk_ps_tune0_timer_func', 'stk_ps_tune0_work_func', 'stk_ps_tune_zero_final', 'stk_ps_val', 'stk_recv_show', 'stk_recv_store', 'stk_send_show', 'stk_send_store', 'stk_status_show', 'stk_work_func']
+    MIR3DA_HELPER: 7/8 not_found=['register_step_count_input']
+  NUBIA_STK: found=60 missing_names=73
+    MIR3DA: 0/56 not_found=['mir3da_axis_data_show', 'mir3da_calibrate', 'mir3da_chip_resume', 'mir3da_clear_step_data', 'mir3da_core_init', 'mir3da_detect', 'mir3da_direction_remap', 'mir3da_direction_remap_show', 'mir3da_direction_remap_store', 'mir3da_enable_show', 'mir3da_enable_store', 'mir3da_get_enable', 'mir3da_get_primary_offset', 'mir3da_get_reg_data', 'mir3da_get_sm_enable', 'mir3da_get_step_data', 'mir3da_get_step_enable', 'mir3da_get_tilt_enable', 'mir3da_init', 'mir3da_install_general_ops', 'mir3da_interrupt_ops', 'mir3da_irq_init', 'mir3da_log_level_show', 'mir3da_log_level_store', 'mir3da_misc_ioctl', 'mir3da_misc_open', 'mir3da_misc_release', 'mir3da_module_detect', 'mir3da_parse_chip_info', 'mir3da_pm_resume', 'mir3da_pm_suspend', 'mir3da_primary_offset_show', 'mir3da_probe', 'mir3da_read_data', 'mir3da_read_offset', 'mir3da_read_raw_data', 'mir3da_reg_data_show', 'mir3da_reg_data_store', 'mir3da_register_mask_write', 'mir3da_register_read', 'mir3da_register_read_continuously', 'mir3da_register_write', 'mir3da_remove', 'mir3da_set_enable', 'mir3da_set_odr', 'mir3da_set_sm_enable', 'mir3da_set_step_enable', 'mir3da_set_tilt_enable', 'mir3da_step_clean_show', 'mir3da_step_clean_store', 'mir3da_step_show', 'mir3da_step_work_func', 'mir3da_vendor_show', 'mir3da_version_show', 'mir3da_work_func', 'mir3da_write_offset']
+    NSA: 0/4 not_found=['NSA_NTO_auto_calibrate', 'NSA_NTO_calibrate', 'NSA_get_reg_data', 'NSA_interrupt_ops']
+    STK3X3X: 15/18 not_found=['stk3x3x_open', 'stk3x3x_release', 'stk3x3x_unlocked_ioctl']
+    STK: 45/47 not_found=['stk_als_delay_show', 'stk_als_delay_store']
+    MIR3DA_HELPER: 0/8 not_found=['cycle_read_xyz', 'get_address', 'i2c_smbus_read', 'i2c_smbus_read_block', 'i2c_smbus_write', 'msdelay', 'register_step_count_input', 'squareRoot']
+  STK_ALL: found=63 missing_names=70
+    MIR3DA: 0/56 not_found=['mir3da_axis_data_show', 'mir3da_calibrate', 'mir3da_chip_resume', 'mir3da_clear_step_data', 'mir3da_core_init', 'mir3da_detect', 'mir3da_direction_remap', 'mir3da_direction_remap_show', 'mir3da_direction_remap_store', 'mir3da_enable_show', 'mir3da_enable_store', 'mir3da_get_enable', 'mir3da_get_primary_offset', 'mir3da_get_reg_data', 'mir3da_get_sm_enable', 'mir3da_get_step_data', 'mir3da_get_step_enable', 'mir3da_get_tilt_enable', 'mir3da_init', 'mir3da_install_general_ops', 'mir3da_interrupt_ops', 'mir3da_irq_init', 'mir3da_log_level_show', 'mir3da_log_level_store', 'mir3da_misc_ioctl', 'mir3da_misc_open', 'mir3da_misc_release', 'mir3da_module_detect', 'mir3da_parse_chip_info', 'mir3da_pm_resume', 'mir3da_pm_suspend', 'mir3da_primary_offset_show', 'mir3da_probe', 'mir3da_read_data', 'mir3da_read_offset', 'mir3da_read_raw_data', 'mir3da_reg_data_show', 'mir3da_reg_data_store', 'mir3da_register_mask_write', 'mir3da_register_read', 'mir3da_register_read_continuously', 'mir3da_register_write', 'mir3da_remove', 'mir3da_set_enable', 'mir3da_set_odr', 'mir3da_set_sm_enable', 'mir3da_set_step_enable', 'mir3da_set_tilt_enable', 'mir3da_step_clean_show', 'mir3da_step_clean_store', 'mir3da_step_show', 'mir3da_step_work_func', 'mir3da_vendor_show', 'mir3da_version_show', 'mir3da_work_func', 'mir3da_write_offset']
+    NSA: 0/4 not_found=['NSA_NTO_auto_calibrate', 'NSA_NTO_calibrate', 'NSA_get_reg_data', 'NSA_interrupt_ops']
+    STK3X3X: 18/18 not_found=[]
+    STK: 45/47 not_found=['stk_als_delay_show', 'stk_als_delay_store']
+    MIR3DA_HELPER: 0/8 not_found=['cycle_read_xyz', 'get_address', 'i2c_smbus_read', 'i2c_smbus_read_block', 'i2c_smbus_write', 'msdelay', 'register_step_count_input', 'squareRoot']
+stock ELF path/string evidence:
+  /build/proj/qin2/kernel4.4/drivers/input/misc/mir3da/mir3da_cust.c: present=True
+  [MIR3DA] Found Gsensor MIR3DA !: present=True
+  stk,transmittance: present=True
+  stk,irq-gpio: present=True
+  stk,stk3x3x: present=True
+  stk3x3x_proc_plat_data: present=True
+baseline tree presence:
+  drivers/input/misc/mir3da: exists=False
+  drivers/input/misc/stk3x3x.c: exists=False
+  drivers/input/misc/stk3x1x.c: exists=False
+  CONFIG_ZTE_SENSOR_COMMON: ['# CONFIG_ZTE_SENSOR_COMMON is not set']
+  CONFIG_STK3310: ['# CONFIG_STK3310 is not set']
+  CONFIG_SPRD_SENSOR_HUB: ['CONFIG_SPRD_SENSOR_HUB=y']
+  CONFIG_INPUT_MISC: ['CONFIG_INPUT_MISC=y']
+  CONFIG_IIO: ['CONFIG_IIO=y']

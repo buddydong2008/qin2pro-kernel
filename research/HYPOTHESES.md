@@ -89,3 +89,8 @@
 ## H-047 [CONFIRMED（构建/静态，runtime NOT_TESTED）] E-036：在 spidev 驱动中重建 stock 的 Silead IR/SPI 厂商扩展即可补回 9 个 IR 符号并与 stock spidev 符号集对齐
 - 依据：stock spidev ELF 反汇编显示 `Silead,silead_fp` of_match 项、`get_ir_dts_info` GPIO/regulator、test/ir sysfs、`test_ir`/`ir_thread_func`/`ir_suspend`/`ir_resume`、`sileadfp` chardev 与 `silead_fp_dev` 设备名；补丁 0012 精确重建这些符号与逻辑。clean-e036 GCC 4.9 0 warning/0 error；9 个 IR 符号全部出现；spidev 规范化名集合与 stock 相等（14 行/13 唯一名/12 归一化）；missing 180→171、IR 组消失；Image sha `17e6bf01…`。
 - 局限/否证条件：runtime NOT_TESTED；候选 `test_ir` 对 kmalloc 失败采用安全早退（与 stock 的 NULL 写不同）；part 后缀不同；未验证 GPIO/regulator 供电与 spi-ir probe/传输、sysfs test/ir 或 suspend/resume；若实机 probe 不触发、供电失败、SPI 传输失败或触摸/IR 不工作则须回到 E-036 边界重新归因。
+
+## H-048 [PARTIAL（静态来源核对；移植/构建/运行时未测）] E-037：公开 GPL-2.0 厂商树可作 MIR3DA/NSA/STK 缺失符号的移植输入，但无单一等价源
+- 假设：E-036 后剩余传感器缺失符号可由公开 GPL-2.0 厂商内核源码高覆盖供 E-038/E-039 移植。
+- 依据：15 个公开候选文件并集覆盖 MIR3DA 50/56、NSA 4/4、helper 7/8、STK3X3X 18/18、STK 45/47；stock ELF 路径/字符串与基线缺失/config 未设（C-094/C-095）。
+- 局限/否证条件：仍缺 6 个 mir3da 步数/休眠符号、`register_step_count_input`、`stk_als_delay_show/store`；无单一源完整重合；未移植/未构建/未加载/未运行/未操作设备，runtime NOT_TESTED；若移植后符号或 stock 反汇编差异不可收敛或构建失败，则假设需降级/拆分。
