@@ -1,0 +1,15 @@
+ffffff80085785d0 t spidev_compat_ioctl
+ffffff8008d0ce24 t spidev_exit
+ffffff8008577d3c t spidev_get_ioc_message.part.4
+ffffff8008ce5c88 t spidev_init
+ffffff8008578570 t spidev_ioctl
+ffffff8008577de8 t spidev_ioctl.part.5
+ffffff80085779dc t spidev_message
+ffffff80085776b8 t spidev_open
+ffffff80085774f0 t spidev_probe
+ffffff800857878c t spidev_read
+ffffff8008573f58 t spidev_release
+ffffff800857742c t spidev_release
+ffffff800857737c t spidev_remove
+ffffff80085777e8 t spidev_sync
+ffffff8008577888 t spidev_write

@@ -1,0 +1,12 @@
+diff --git a/arch/arm64/configs/qin2pro_aw87339_defconfig b/arch/arm64/configs/qin2pro_aw87339_defconfig
+--- a/arch/arm64/configs/qin2pro_aw87339_defconfig
++++ b/arch/arm64/configs/qin2pro_aw87339_defconfig
+@@ -1752,6 +1752,6 @@
+ #
+ # SPI Protocol Masters
+ #
+-# CONFIG_SPI_SPIDEV is not set
++CONFIG_SPI_SPIDEV=y
+ # CONFIG_SPI_TLE62X0 is not set
+ # CONFIG_SPMI is not set
+ # CONFIG_HSI is not set

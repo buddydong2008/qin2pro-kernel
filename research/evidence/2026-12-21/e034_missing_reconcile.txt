@@ -1,0 +1,99 @@
+E-033 missing built-in symbol source/config reconciliation
+method: device built-in text symbols minus E-032 candidate text symbols;
+        base-absent names are those not explained by a clone suffix already present in candidate.
+inputs:
+  device_kallsyms: C:\Users\drq-b\dsh\qin2pro-local\logs\device\kallsyms size=1906498 sha256=e5a5bd998a954c5364d76348422ad1ddf8c779c41ed7a8589b10e38f37ad77a7
+  candidate_nm: C:\Users\drq-b\dsh\qin2pro-local\work\e034\remote\E-034\vmlinux.nm size=4047509 sha256=39afd67e4f0b28cac8da5ac302819084ab412de8e2a763d9e4e61048f22643cd
+  stock_nm: C:\Users\drq-b\dsh\qin2pro-local\work\e010_cmp\stock_12117_vmlinux.nm size=1486094 sha256=468eec660518a4925be2f99380ea66cf556d925d50241b87d077ecc621d608f2
+  resolved_config: C:\Users\drq-b\dsh\qin2pro-local\work\e034\remote\E-034\resolved.config size=109160 sha256=9ac7f0b2e1ee745d9d0209154bc9e0fe0944d11c6d810020ab3bf65008f89751
+  baseline_tree: C:\Users\drq-b\dsh\qin2pro-kernel-tree HEAD=02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+
+counts:
+  device built-in text unique: 36869
+  candidate text unique: 39744
+  missing total: 180
+  missing clone-suffix-only: 21
+  missing base-absent: 159
+  base-absent groups: F2FS-heuristic=6, HEADSET=4, I2C=4, IR-heuristic=9, MIR3DA=56, NSA=4, STK=65, UNCLASSIFIED=9, VMA=2
+
+candidate clone-suffix matches among base-absent names:
+  __submit_merged_write_cond -> __submit_merged_write_cond.part.41
+
+source presence in baseline HEAD (02656cbf2b9dfde4bbfc8fe584a02e25943d2144), relevant path filter per group:
+[F2FS-heuristic] symbols=6 base=6 source_present=2 source_absent=4
+  PRESENT __submit_merged_write_cond: fs/f2fs/data.c:416, fs/f2fs/data.c:437, fs/f2fs/data.c:444
+  PRESENT f2fs_ioc_flush_device: fs/f2fs/file.c:2541, fs/f2fs/file.c:2781
+  ABSENT: __f2fs_submit_read_bio, f2fs_dio_end_io, f2fs_dio_submit_bio, get_data_block_dio_write
+[HEADSET] symbols=4 base=4 source_present=3 source_absent=1
+  PRESENT headset_button_irq_threshold: sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c:1391, sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c:1590, sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c:1673 ...
+  PRESENT headset_detect_work_func: sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c:1412, sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c:1500, sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c:1605 ...
+  PRESENT headset_irq_detect_mic_enable: sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c:1888, sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c:1893, sound/soc/sprd/codec/sprd/sc2721/sprd-headset-sc2721.c:722 ...
+  ABSENT: headset_detect_mic_work_func
+[I2C] symbols=4 base=4 source_present=0 source_absent=4
+  ABSENT: i2c_smbus_read, i2c_smbus_read_block, i2c_smbus_write, i2c_write_reg
+[IR-heuristic] symbols=9 base=9 source_present=0 source_absent=9
+  ABSENT: get_ir_dts_info, ir_resume, ir_show, ir_store, ir_suspend, ir_thread_func, test_ir, test_show, test_store
+[MIR3DA] symbols=56 base=56 source_present=0 source_absent=56
+  ABSENT: mir3da_axis_data_show, mir3da_calibrate, mir3da_chip_resume, mir3da_clear_step_data, mir3da_core_init, mir3da_detect, mir3da_direction_remap, mir3da_direction_remap_show, mir3da_direction_remap_store, mir3da_enable_show, mir3da_enable_store, mir3da_get_enable, mir3da_get_primary_offset, mir3da_get_reg_data, mir3da_get_sm_enable, mir3da_get_step_data, mir3da_get_step_enable, mir3da_get_tilt_enable, mir3da_init, mir3da_install_general_ops, mir3da_interrupt_ops, mir3da_irq_init, mir3da_log_level_show, mir3da_log_level_store, mir3da_misc_ioctl, mir3da_misc_open, mir3da_misc_release, mir3da_module_detect, mir3da_parse_chip_info, mir3da_pm_resume, mir3da_pm_suspend, mir3da_primary_offset_show, mir3da_probe, mir3da_read_data, mir3da_read_offset, mir3da_read_raw_data, mir3da_reg_data_show, mir3da_reg_data_store, mir3da_register_mask_write, mir3da_register_read, mir3da_register_read_continuously, mir3da_register_write, mir3da_remove, mir3da_set_enable, mir3da_set_odr, mir3da_set_sm_enable, mir3da_set_step_enable, mir3da_set_tilt_enable, mir3da_step_clean_show, mir3da_step_clean_store, mir3da_step_show, mir3da_step_work_func, mir3da_vendor_show, mir3da_version_show, mir3da_work_func, mir3da_write_offset
+[NSA] symbols=4 base=4 source_present=0 source_absent=4
+  ABSENT: NSA_NTO_auto_calibrate, NSA_NTO_calibrate, NSA_get_reg_data, NSA_interrupt_ops
+[STK] symbols=65 base=65 source_present=0 source_absent=65
+  ABSENT: stk3x3x_enable_als, stk3x3x_enable_ps, stk3x3x_get_als_reading, stk3x3x_get_ir_reading, stk3x3x_get_ps_reading, stk3x3x_i2c_read_data, stk3x3x_i2c_smbus_read_byte_data, stk3x3x_i2c_write_data, stk3x3x_init, stk3x3x_open, stk3x3x_probe, stk3x3x_release, stk3x3x_remove, stk3x3x_resume, stk3x3x_set_ps_thd_h, stk3x3x_set_ps_thd_l, stk3x3x_suspend, stk3x3x_unlocked_ioctl, stk_all_reg_show, stk_als_code_show, stk_als_delay_show, stk_als_delay_store, stk_als_enable_show, stk_als_enable_store, stk_als_firlen_show, stk_als_firlen_store, stk_als_ir_code_show, stk_als_lux_show, stk_als_lux_store, stk_als_set_new_thd, stk_als_transmittance_show, stk_als_transmittance_store, stk_alscode2lux, stk_lux2alscode, stk_oss_irq_handler, stk_ps_cali_show, stk_ps_code_show, stk_ps_code_thd_h_show, stk_ps_code_thd_h_store, stk_ps_code_thd_l_show, stk_ps_code_thd_l_store, stk_ps_distance_show, stk_ps_distance_store, stk_ps_enable_aso_show, stk_ps_enable_aso_store, stk_ps_enable_show, stk_ps_enable_store, stk_ps_htnct_show, stk_ps_htnct_store, stk_ps_ltnct_show, stk_ps_ltnct_store, stk_ps_maxdiff_show, stk_ps_maxdiff_store, stk_ps_offset_show, stk_ps_offset_store, stk_ps_tune0_timer_func, stk_ps_tune0_work_func, stk_ps_tune_zero_final, stk_ps_val, stk_recv_show, stk_recv_store, stk_send_show, stk_send_store, stk_status_show, stk_work_func
+[UNCLASSIFIED] symbols=9 base=9 source_present=2 source_absent=7
+  PRESENT ion_system_heap_create_pools: drivers/staging/android/ion/ion_system_heap.c:488, drivers/staging/android/ion/ion_system_heap.c:494, drivers/staging/android/ion/ion_system_heap.c:541 ...
+  PRESENT sprd_camdrv_compat_get_set_statis_buf: drivers/misc/sprd_camera/dcam_if_r5p0_isp_r6p12/src/cam_drv_compat.c:16, drivers/misc/sprd_camera/dcam_if_r5p0_isp_r6p12/src/cam_drv_compat.c:207
+  ABSENT: cycle_read_xyz, get_address, msdelay, register_step_count_input, sprdchg_psc5415a_cur2reg, sprdchg_psc5415a_reg2cur, squareRoot
+[VMA] symbols=2 base=2 source_present=0 source_absent=2
+  ABSENT: __vma_adjust, __vma_rb_erase
+
+selected resolved-config entries:
+  CONFIG_SPRD_CAMERA_DCAM_IF_R5P0_ISP_R6P12=y
+  CONFIG_SPI_SPIDEV=y
+  CONFIG_SND_SOC_SPRD_CODEC_SC2721=y
+  CONFIG_ION_SPRD=y
+  CONFIG_F2FS_FS=y
+
+stock nm neighborhood for missing base-absent symbols (address, prev, next):
+  [F2FS-heuristic] 0xffffff8008332fe4 __f2fs_submit_read_bio prev=__read_end_io next=f2fs_write_end
+  [F2FS-heuristic] 0xffffff8008333f0c __submit_merged_write_cond prev=f2fs_write_end_io next=f2fs_release_page
+  [F2FS-heuristic] 0xffffff8008333988 f2fs_dio_end_io prev=f2fs_migrate_page next=f2fs_dio_submit_bio
+  [F2FS-heuristic] 0xffffff80083339fc f2fs_dio_submit_bio prev=f2fs_dio_end_io next=f2fs_set_data_page_dirty
+  [F2FS-heuristic] 0xffffff8008312a90 f2fs_ioc_flush_device prev=f2fs_file_flush next=__roll_back_blkaddrs
+  [F2FS-heuristic] 0xffffff8008338d78 get_data_block_dio_write prev=get_data_block_bmap next=get_data_block_dio
+  [HEADSET] 0xffffff80087d37b8 headset_button_irq_threshold prev=headset_adc_get_ideal next=headset_get_adc_value
+  [HEADSET] 0xffffff80087d2174 headset_detect_mic_work_func prev=headset_detect_work_func next=headset_detect_all_work_func
+  [HEADSET] 0xffffff80087d1458 headset_detect_work_func prev=__vbc_close_fm_dggain next=headset_detect_mic_work_func
+  [HEADSET] 0xffffff80087cfe38 headset_irq_detect_mic_enable prev=headset_register_notifier next=headset_irq_detect_all_enable
+  [I2C] 0xffffff800862016c i2c_smbus_read prev=mir3da_misc_release next=i2c_smbus_read_block
+  [I2C] 0xffffff8008620190 i2c_smbus_read_block prev=i2c_smbus_read next=i2c_smbus_write
+  [I2C] 0xffffff80086201a4 i2c_smbus_write prev=i2c_smbus_read_block next=msdelay
+  [I2C] 0xffffff800854e920 i2c_write_reg prev=aw87339_get_update next=aw87339_i2c_remove
+  [IR-heuristic] 0xffffff80085736c0 get_ir_dts_info prev=spidev_read next=spidev_probe
+  [IR-heuristic] 0xffffff8008572a30 ir_resume prev=spidev_message next=ir_suspend
+  [IR-heuristic] 0xffffff80085722b4 ir_show prev=ir_store next=spidev_open
+  [IR-heuristic] 0xffffff80085721fc ir_store prev=test_show next=ir_show
+  [IR-heuristic] 0xffffff8008572a94 ir_suspend prev=ir_resume next=spidev_get_ioc_message.part.7
+  [IR-heuristic] 0xffffff800857215c ir_thread_func prev=test_ir next=test_store
+  [IR-heuristic] 0xffffff8008572024 test_ir prev=spidev_sync next=ir_thread_func
+  [IR-heuristic] 0xffffff80085721e4 test_show prev=test_store next=ir_store
+  [IR-heuristic] 0xffffff80085721c4 test_store prev=ir_thread_func next=test_show
+  [MIR3DA] address range 0xffffff8008620160..0xffffff8008cc6ad0 prev=uinput_dev_set_autocenter next=stk3x3x_init
+  [NSA] 0xffffff8008621560 NSA_NTO_auto_calibrate prev=NSA_NTO_calibrate next=NSA_get_reg_data
+  [NSA] 0xffffff8008621558 NSA_NTO_calibrate prev=mir3da_read_raw_data next=NSA_NTO_auto_calibrate
+  [NSA] 0xffffff8008621568 NSA_get_reg_data prev=NSA_NTO_auto_calibrate next=squareRoot
+  [NSA] 0xffffff80086219b0 NSA_interrupt_ops prev=mir3da_register_mask_write next=mir3da_direction_remap
+  [STK] address range 0xffffff8008623fd4..0xffffff8008cc6b3c prev=mir3da_get_step_data next=keyreset_init
+  [UNCLASSIFIED] 0xffffff8008621c64 cycle_read_xyz prev=mir3da_direction_remap next=mir3da_read_offset
+  [UNCLASSIFIED] 0xffffff8008620df4 get_address prev=mir3da_work_func next=mir3da_pm_suspend
+  [UNCLASSIFIED] 0xffffff8008707bc0 ion_system_heap_create_pools prev=ion_system_heap_destroy_pools next=ion_system_contig_heap_free
+  [UNCLASSIFIED] 0xffffff80086201b8 msdelay prev=i2c_smbus_write next=mir3da_vendor_show
+  [UNCLASSIFIED] 0xffffff8008620ee8 register_step_count_input prev=mir3da_misc_open next=mir3da_probe
+  [UNCLASSIFIED] 0xffffff80085086b4 sprd_camdrv_compat_get_set_statis_buf prev=sprd_cam_queue_deinit next=sprd_cam_drv_compat_ioctl
+  [UNCLASSIFIED] 0xffffff800865ebb4 sprdchg_psc5415a_cur2reg prev=sprdchg_tq24157_reg2cur next=sprdchg_psc5415a_reg2cur
+  [UNCLASSIFIED] 0xffffff800865ec00 sprdchg_psc5415a_reg2cur prev=sprdchg_psc5415a_cur2reg next=sprdchg_tq24157_cur2reg
+  [UNCLASSIFIED] 0xffffff8008621688 squareRoot prev=NSA_get_reg_data next=mir3da_register_read
+  [VMA] 0xffffff80081bd908 __vma_adjust prev=vma_link next=__split_vma.isra.46
+  [VMA] 0xffffff80081bd168 __vma_rb_erase prev=vma_wants_writenotify.part.49 next=vma_set_page_prot
+
+limits: source presence is text-token matching in baseline HEAD, not build proof;
+        stock neighborhood is contextual inference from symbol ordering/addresses; runtime NOT_TESTED.

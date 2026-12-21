@@ -52,6 +52,10 @@
 
 | H-043 | E-032：在 clean baseline+0001..0009 上仅改 V2_2 `focaltech_flash.c:143` `msleep(20)`→`msleep(1)`（补丁 0010），构建 0 warning、config/符号表与 E-029 不漂移，且 `fts_pram_write_init` 仅一条立即数指令变化、Image 差异仅立即数/路径/build-id；不预设运行时 ECC/pramboot/LIC 或触摸可用 | 高 | clean-e032 + `qin2pro_fts_v22_defconfig`、GCC 4.9 构建；对比 E-029 resolved.config / vmlinux.nm；objdump 地址范围反汇编 `fts_pram_write_init`；cmp -l Image 并分类差异；核对源码单行 diff | 构建失败或 warning/error；config 或符号/地址漂移；出现除 `ffffff800861d1e4` 立即数外的指令差；Image 有未解释字节差；或据此宣称硬件 ECC/升级/触摸成功 | **CONFIRMED（构建/静态；runtime NOT_TESTED）**：0 warning/0 error，config 109,171 B sha `281b6eab…` 同 E-029，93,513 唯一符号 name/address/type 0 差，`fts_*` 153；仅 `52800280`→`52800020`；Image 17,269,088 B sha `7c0c8222…`，cmp 122 B = 2 B 立即数 + 100 B 路径 + 20 B build-id（C-086/C-087，NOTES-032） |
 
+| H-044 | E-033：E-032 设备 built-in 缺失 190 符号（19 clone + 171 base-absent）中，SPIDEV 有基线源码但 CONFIG_SPI_SPIDEV 关闭；其余多为厂商私有驱动缺失、版本/内联/日志字符串差异；不预设可用 | 高 | `missing_source_reconcile.py` 对 E-032 nm、设备 kallsyms、stock nm、resolved config 做符号/源码/配置核对；grep 基线源码与配置 | 任一缺失组找不到源码/配置归因；SPIDEV 配置与符号矛盾被误判为已解释；或据此宣称功能等价 | **INCONCLUSIVE/PARTIAL（静态）**：190=19 clone+171 base-absent；分组 F2FS6/HEADSET4/I2C4/IR9/MIR3DA56/NSA4/SPIDEV12/STK65/UNCLASSIFIED9/VMA2；SPIDEV 源在 `drivers/spi/spidev.c` 但 config n 与 stock/设备含 13/14 `spidev_*` 矛盾 UNKNOWN；IR/MIR3DA/STK/NSA 等基线无源推断厂商私有；未运行（C-088，NOTES-033） |
+
+| H-045 | E-034：仅将 defconfig `CONFIG_SPI_SPIDEV` 置 y，clean 构建 0 warning/0 error，resolved config 仅 1 行变化，SPIDEV 完整符号出现、E-033 的 SPIDEV 缺失组消失；不预设运行时 | 高 | 补丁 0011 clean apply；clean-e034 GCC 4.9 构建；resolved config diff vs E-032；SPIDEV nm 与 E-033 脚本重跑；Image cmp 汇总 | 构建失败/warning；config 多键漂移；SPIDEV 符号缺失或 missing 未下降；或据此宣称 boot/触摸可用 | **CONFIRMED（构建/静态；runtime NOT_TESTED）**：0 warning/0 error，config 单键 1762 行变化，Image 17,269,344 B sha `9d6e0cc8…`，SPIDEV 文本符号 15，symbols added 27/removed 0，missing 190→180（clone 21+base-absent 159）、SPIDEV 组消失；未加载/运行/未重封 boot/未操作设备（C-089，NOTES-034） |
+
 ## 已否证 / 降级
 - 「nos1609/qin2pro_devicetree_recovery 是 Qin 设备树」→ 否证（C-006）。
 - 「PAC v1.1.8 为第三方非原厂内容」→ 否证（C-014 改为 REFUTED as stated；C-023 证实为原厂构建 251）。「PAC 可整包直刷」仍为 UNKNOWN（C-026，未验证，不等于否证）。
@@ -76,3 +80,5 @@
 - 「E-030 静态指令/boot-id 集合等价即代表 FT8006P 触摸与升级可在 Qin 2 Pro 上工作」→ 不成立为运行时结论：未运行内核/加载模块、未测硬件 chip-id/boot-id、probe/IRQ/坐标/LIC 升级/pramboot 进入；`fts_resume_work` 等其它函数与 `fts_fwupg_enter_into_boot` 仍存差异；需实机验证（C-082/C-083/H-041）。
 - 「E-031 的升级入口与 pram_write_init 静态解释/助记符等价即代表 FT8006P pramboot 或 LIC 升级可用」→ 不成立为运行时结论：仅反汇编/源码/hexdump 静态对照，ECC 轮询 msleep(20) vs stock 1 ms 的 20× 时序差未实机验证，stock 额外 bool 字节语义 UNKNOWN，未运行/未加载/未测升级，runtime NOT_TESTED（C-084/C-085/H-042）。
 - 「E-032 msleep(1) 静态对齐 stock 且 config/符号/Image 差可归因即代表 ECC/pramboot/LIC 升级或触摸可用」→ 不成立为运行时结论：仅构建/静态/反汇编，未加载/运行/启动、未测硬件 ECC/pramboot/LIC/触摸 probe/IRQ/坐标；`msleep(1)` 是否足够及既有 struct/入口差异的影响均未验证（C-086/C-087/H-043，runtime NOT_TESTED）。
+- 「E-032 缺失 190 符号可由单一 config 开关全部补齐」→ 不成立为整体解释：E-033 静态核对显示仅 SPIDEV 组（12）有基线源码且配置关闭，其余多为厂商私有驱动缺失或版本/内联/日志字符串差异；SPIDEV 与 stock 配置矛盾机制 UNKNOWN（C-088/H-044）。
+- 「E-034 启用 CONFIG_SPI_SPIDEV=y 即代表 spidev 在 Qin 2 Pro 上可用或 boot/触摸恢复」→ 不成立为运行时结论：仅构建/静态，未加载/未运行、未核对设备树 spidev 节点/实际 probe/传输，未重封 boot/未操作设备，runtime NOT_TESTED（C-089/H-045）。

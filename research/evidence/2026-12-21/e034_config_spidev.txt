@@ -1,0 +1,20 @@
+E-034 CONFIG_SPI_SPIDEV single-variable evidence
+patch: kernel/patches/0011-arm64-config-enable-spi-spidev.patch (396 B, sha256 1d221f0f51071180143c7652fe411078c500a7ec3feb2d2d035a341f060fbfd5)
+patch content change: replace "# CONFIG_SPI_SPIDEV is not set" with "CONFIG_SPI_SPIDEV=y" in arch/arm64/configs/qin2pro_aw87339_defconfig
+qin2pro_fts_v22_defconfig line 1755: CONFIG_SPI_SPIDEV=y (defconfig.log warning count 0)
+resolved.config line 1762: CONFIG_SPI_SPIDEV=y
+resolved config sha256 E-032=281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e (109171 B)
+resolved config sha256 E-034=9ac7f0b2e1ee745d9d0209154bc9e0fe0944d11c6d810020ab3bf65008f89751 (109160 B)
+
+config_vs_e032.diff:
+--- /home/drq-b/projects/qin2pro/out/E-032/resolved.config
++++ /home/drq-b/projects/qin2pro/out/E-034/resolved.config
+@@ -1759,7 +1759,7 @@
+ #
+ # SPI Protocol Masters
+ #
+-# CONFIG_SPI_SPIDEV is not set
++CONFIG_SPI_SPIDEV=y
+ # CONFIG_SPI_TLE62X0 is not set
+ # CONFIG_SPMI is not set
+ # CONFIG_HSI is not set

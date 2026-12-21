@@ -1,0 +1,52 @@
+E-034 SPIDEV symbol and missing-symbol diff evidence
+SPIDEV_TEXT_SYMBOLS=15:
+ffffff80085785d0 t spidev_compat_ioctl
+ffffff8008d0ce24 t spidev_exit
+ffffff8008577d3c t spidev_get_ioc_message.part.4
+ffffff8008ce5c88 t spidev_init
+ffffff8008578570 t spidev_ioctl
+ffffff8008577de8 t spidev_ioctl.part.5
+ffffff80085779dc t spidev_message
+ffffff80085776b8 t spidev_open
+ffffff80085774f0 t spidev_probe
+ffffff800857878c t spidev_read
+ffffff8008573f58 t spidev_release
+ffffff800857742c t spidev_release
+ffffff800857737c t spidev_remove
+ffffff80085777e8 t spidev_sync
+ffffff8008577888 t spidev_write
+
+symbols added vs E-032 (27), removed: 0:
+b __key.28892
+b __key.28907
+b minors
+b spidev_class
+d bufsiz
+d device_list
+d device_list_lock
+d spidev_spi_driver
+r __param_bufsiz
+r __param_str_bufsiz
+r spidev_dt_ids
+r spidev_fops
+t __initcall_spidev_init6
+t spidev_compat_ioctl
+t spidev_exit
+t spidev_get_ioc_message.part.4
+t spidev_init
+t spidev_ioctl
+t spidev_ioctl.part.5
+t spidev_message
+t spidev_open
+t spidev_probe
+t spidev_read
+t spidev_release
+t spidev_remove
+t spidev_sync
+t spidev_write
+
+E-034 missing-built-in symbol summary (full output in e034_missing_reconcile.txt):
+device built-in text unique 36869; candidate text unique 39744; missing total 180; clone-suffix-only 21; base-absent 159
+base-absent groups: F2FS-heuristic=6, HEADSET=4, I2C=4, IR-heuristic=9, MIR3DA=56, NSA=4, STK=65, UNCLASSIFIED=9, VMA=2 (SPIDEV=0)
+clone-suffix match example: __submit_merged_write_cond -> __submit_merged_write_cond.part.41
+spidev part-number difference: candidate spidev_get_ioc_message.part.4 / spidev_ioctl.part.5 vs stock/device .part.7 / .part.8 (base names covered; not instruction-identical claims).

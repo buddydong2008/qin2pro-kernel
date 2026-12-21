@@ -1,0 +1,27 @@
+E-034 build summary (single variable: CONFIG_SPI_SPIDEV=y)
+date: 2026-12-21
+baseline commit: 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+patches: 0001..0011 (0011-arm64-config-enable-spi-spidev.patch 396 B sha256 1d221f0f51071180143c7652fe411078c500a7ec3feb2d2d035a341f060fbfd5)
+defconfig: qin2pro_fts_v22_defconfig = qin2pro_aw87339_defconfig + FTS_V2_2=y / FTS_V3=n (same as E-032) + CONFIG_SPI_SPIDEV=y
+toolchain: LineageOS AOSP GCC 4.9 (aarch64-linux-android-4.9), ARCH=arm64
+env: LOCALVERSION= KBUILD_BUILD_TIMESTAMP="2026-12-22 00:00:00 UTC" KBUILD_BUILD_USER=builder KBUILD_BUILD_HOST=qin2pro-build KBUILD_BUILD_VERSION=1
+command: make O=$OUT LOCALVERSION= qin2pro_fts_v22_defconfig; make O=$OUT LOCALVERSION= olddefconfig; make O=$OUT LOCALVERSION= -j$(nproc) Image modules
+exit: BUILD_RC=0 WARNINGS=0 ERRORS=0; defconfig.log warning count 0 (corrected patch replaces # CONFIG_SPI_SPIDEV is not set)
+kernel release: 4.4.147
+config diff vs E-032: only CONFIG_SPI_SPIDEV not set -> CONFIG_SPI_SPIDEV=y (resolved line 1762; defconfig line 1755)
+
+artifacts:
+Image size=17269344 sha256=9d6e0cc84ce0bd349db6a1e58d98215ef9328c2f2070daa63e6ce08d834177e4
+Image.gz size=6986179 sha256=f444eb00db495ee533948b2e37666150ea52d933a8d49da9d75f12bfc2b78556
+vmlinux size=192738288 sha256=a9b3eac8a303b216b2ec3299b9540a3584d6001586744f797b018a2abad18106
+vmlinux.nm size=4047509 sha256=39afd67e4f0b28cac8da5ac302819084ab412de8e2a763d9e4e61048f22643cd
+resolved.config size=109160 sha256=9ac7f0b2e1ee745d9d0209154bc9e0fe0944d11c6d810020ab3bf65008f89751
+leds-sprd-bltc-rgb.ko size=266352 sha256=1e492c1317e8905a95bb93b270a0f67068ddda94265f2c1068a9a8ba9d77de16 vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+sprd_vibrator.ko size=234280 sha256=dd1edaa35de638ca01cb4b464ee309dd4b142386ec4fc4f327f62caa26eef2b0 vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+
+symbols:
+SPIDEV_TEXT_SYMBOLS=15 (spidev_compat_ioctl spidev_exit spidev_get_ioc_message.part.4 spidev_init spidev_ioctl spidev_ioctl.part.5 spidev_message spidev_open spidev_probe spidev_read spidev_release x2 spidev_remove spidev_sync spidev_write)
+SYMBOLS_ADDED_vs_E-032=27 SYMBOLS_REMOVED_vs_E-032=0
+reconcile E-034 vs device built-in: text unique 39744; missing total 180 = clone-suffix-only 21 + base-absent 159; SPIDEV base-absent group eliminated; remaining groups F2FS-heuristic 6, HEADSET 4, I2C 4, IR-heuristic 9, MIR3DA 56, NSA 4, STK 65, UNCLASSIFIED 9, VMA 2
+
+limits: build/static only; spidev runtime/probe/transfer NOT_TESTED; bootloader acceptance NOT_TESTED; no boot rebuild, no device write/reboot; stock IKCONFIG contradiction mechanism UNKNOWN.

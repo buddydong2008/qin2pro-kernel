@@ -1,0 +1,40 @@
+E-034 Image vs E-032 Image byte-diff summary
+E-032 Image size: 17269088 B (sha256 7c0c822235d1b2992052982e7540fd9520611c076a2de33195fa436b50ccf992)
+E-034 Image size: 17269344 B (sha256 9d6e0cc84ce0bd349db6a1e58d98215ef9328c2f2070daa63e6ce08d834177e4)
+cmp command: cmp -l E-032/Image E-034/Image > image_cmp_e032.txt
+cmp stderr: cmp: EOF on /home/drq-b/projects/qin2pro/out/E-032/Image after byte 17269088
+differing byte positions reported (within old file): 9611981
+contiguous-ish ranges (gap > 64 merged): 18002
+min offset (1-based): 96 max reported offset: 17269088
+full cmp text: 163403677 bytes sha256 245e5ff5bfe79ac2ffac5ffdd42062672219dcd5fe9ac13ae854268d345da6b9 (private qin2pro-local copy only)
+first 30 ranges (start-end inclusive, 1-based):
+  96-96 (1 bytes)
+  212-216 (5 bytes)
+  304-304 (1 bytes)
+  515-563 (49 bytes)
+  688-750 (63 bytes)
+  4541-4542 (2 bytes)
+  4645-4703 (59 bytes)
+  4892-4966 (75 bytes)
+  5196-5196 (1 bytes)
+  5313-5351 (39 bytes)
+  5449-5463 (15 bytes)
+  5560-5663 (104 bytes)
+  5769-5811 (43 bytes)
+  6032-6059 (28 bytes)
+  6416-6416 (1 bytes)
+  6496-6507 (12 bytes)
+  6700-7010 (311 bytes)
+  7199-7231 (33 bytes)
+  7658-7658 (1 bytes)
+  7804-7875 (72 bytes)
+  8008-8015 (8 bytes)
+  8112-8243 (132 bytes)
+  8337-8483 (147 bytes)
+  8557-8675 (119 bytes)
+  9037-9092 (56 bytes)
+  9236-9236 (1 bytes)
+  9476-9543 (68 bytes)
+  9640-9704 (65 bytes)
+  9788-9791 (4 bytes)
+  10120-10120 (1 bytes)
