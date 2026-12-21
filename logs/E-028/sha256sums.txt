@@ -1,0 +1,4 @@
+159dfd642de3bf8bc78ff808df176b4ae33a92ed90053c1dcf24ee5e737c075e  /home/drq-b/projects/qin2pro/out/E-028/Image
+6d2f0010384af52408ffc4108d8cbb295dacf7beff38f29ebf57add0f1d21140  /home/drq-b/projects/qin2pro/out/E-028/Image.gz
+d02689560e494892ba47c4f3118cb6a02c7282afec7a6ca7aa92f3c48de611d4  /home/drq-b/projects/qin2pro/out/e028-chip/vmlinux
+281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e  /home/drq-b/projects/qin2pro/out/E-028/resolved.config

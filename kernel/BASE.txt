@@ -81,3 +81,11 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # V2_2 focaltech_config.h:104 FTS_CHIP_TYPE _FT3427（0x34270402）、无 _FT8006P；focaltech_common.h:57-76 mapping 无 type 0x11；fts_get_chip_types 未命中 -ENODATA；0006 upgrade_func_ft8006p ctype 0x11 不可达；V3 有 _FT8006P=0x86220811/config:48:117/mapping common:72
 # stock upgrade_func_ft8006p @ ffffff80090a7850 struct sha 32d7725e79b8667ac5e96b3d6d42163e857a7246521caa6ae6782cc9f43e409f；pb_length=3576（0xdf8）；pramboot_ptr=ffffff80090a78d8；pramboot sha c26b1a6748e65f07cf60ca6d9711aa10003d7b63581ac6a5a82d71435b7cbec2；首32 020b5b22…；与 V3 3682 B/V2_2 4568 B/2880 B 表均不一致
 # 证据=research/NOTES-027.md、research/evidence/2026-12-21/e027_*、scripts/stock_ft8006p_inspect.py；私有 stock ELF/pramboot 在 qin2pro-local/work/e027/（不入公库）；未构建/未运行/未测触摸或升级/未连接/写/刷写/重启设备（C-077/H-039）
+
+# E-028（2026-12-21）FTS V2_2 增加 FT8006P 芯片配置与 mapping（仅云端构建/静态）：
+# patch=0001..0007 + 0008（1,829 B，LF-only/0 CRLF，sha 63ced19311ea58129447f63f3b5805c08870e00148fb86d61e8d06c32c042b14；focaltech_config.h 加 _FT8006P=0x86220811 并把 FTS_CHIP_TYPE 改为 _FT8006P；focaltech_common.h mapping 加 type 0x11）
+# build=clean-e028 @Hadenix 02656cbf + 0001..0008，GCC 4.9，qin2pro_fts_v22_defconfig；BUILD_RC=0 WARNINGS=0 ERRORS=0；resolved.config 109,171 B sha 281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e（同 E-024..E-026）
+# Image=17,269,216 B sha 159dfd642de3bf8bc78ff808df176b4ae33a92ed90053c1dcf24ee5e737c075e；Image.gz=6,981,016 B sha 6d2f0010384af52408ffc4108d8cbb295dacf7beff38f29ebf57add0f1d21140；vmlinux=192,649,040 B sha d02689560e494892ba47c4f3118cb6a02c7282afec7a6ca7aa92f3c48de611d4
+# 模块 leds 266,344 B sha d8e6281536928272d8474978a61247cc0b0464b452fd9c31a367e232f92886cc / vibrator 234,272 B sha 24d6af55a82146f63df74b2090b4a15aeca89a8746779b360583eb87d75bf7d0；vermagic 4.4.147 SMP preempt mod_unload modversions aarch64
+# fts_* 153；设备/stock 82 个 missing 0、candidate_only 71；pb_file_ft8006p ffffff8009091e28 D、upgrade_func_ft8006p ffffff8009091da0 D；GCC 4.9 objdump --disassemble=<sym> 不支持，fts_get_chip_types 机器码未验；pramboot 3576 vs 3682 B 未对齐
+# 证据=research/NOTES-028.md、research/evidence/2026-12-21/e028_*、logs/E-028/（20 文件+SHA256SUMS）、kernel/patches/0008-fts-v22-add-ft8006p-chip-config-and-mapping.patch；未加载模块/未运行/未测触摸或升级/未重封 boot/未连接/写/刷写/重启设备；runtime NOT_TESTED（C-078/H-039）

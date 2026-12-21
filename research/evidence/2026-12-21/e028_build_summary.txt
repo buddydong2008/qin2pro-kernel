@@ -1,0 +1,18 @@
+E-028 build summary (2026-12-21)
+baseline: Hadenix android_kernel_zte_sc9863a @02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+patches applied: 0001..0008 (clean-e028); patch 0008 sha256 63ced19311ea58129447f63f3b5805c08870e00148fb86d61e8d06c32c042b14
+defconfig: kernel/configs/qin2pro_fts_v22_defconfig; ARCH=arm64; GCC 4.9.x 20150123 prerelease
+env: KBUILD_BUILD_TIMESTAMP='2026-12-21 00:00:00 UTC' KBUILD_BUILD_USER=builder KBUILD_BUILD_HOST=qin2pro-build KBUILD_BUILD_VERSION=1 LOCALVERSION=
+BUILD_RC=0 WARNINGS=0 ERRORS=0
+resolved.config: 109171 bytes sha256 281b6eabcd9acd4137d1b42531204bb48f13f251354f1e0b8da89921958be73e
+resolved flags: CONFIG_TOUCHSCREEN_FTS_V2_2=y; # CONFIG_TOUCHSCREEN_FTS_V3 is not set; # CONFIG_TOUCHSCREEN_ADAPTIVE is not set
+Image: 17269216 bytes sha256 159dfd642de3bf8bc78ff808df176b4ae33a92ed90053c1dcf24ee5e737c075e
+Image.gz: 6981016 bytes sha256 6d2f0010384af52408ffc4108d8cbb295dacf7beff38f29ebf57add0f1d21140
+vmlinux: 192649040 bytes sha256 d02689560e494892ba47c4f3118cb6a02c7282afec7a6ca7aa92f3c48de611d4
+leds-sprd-bltc-rgb.ko: 266344 bytes sha256 d8e6281536928272d8474978a61247cc0b0464b452fd9c31a367e232f92886cc
+sprd_vibrator.ko: 234272 bytes sha256 24d6af55a82146f63df74b2090b4a15aeca89a8746779b360583eb87d75bf7d0
+vermagic: 4.4.147 SMP preempt mod_unload modversions aarch64; kernel release 4.4.147
+fts_* text symbols: candidate 153; device 82; missing_in_candidate 0; candidate_only 71; device_minus_stock 0; stock_minus_device 0
+key symbols: fts_crc16_calc_host ffffff800861c768 T; fts_ft8006p_get_hlic_ver ffffff80086265a4 t; fts_ft8006p_lic_upgrade ffffff80086277b8 t; fts_ft8006p_param_upgrade ffffff8008627618 t; fts_ft8006p_upgrade ffffff80086276e8 t; fts_ft8006p_upgrade_mode ffffff8008626b7c t; fts_lic_upgrade ffffff800861e0e4 T; fts_resume_work ffffff800861afe4 t; pb_file_ft8006p ffffff8009091e28 D; upgrade_func_ft8006p ffffff8009091da0 D
+objdump note: GCC 4.9 objdump does not accept --disassemble=fts_get_chip_types (option doesn't allow an argument); candidate_get_chip_types.dis and chip_types_disasm_grep.txt are empty; no machine-code-level get_chip_types verification
+runtime/device: NOT_TESTED; no module load, boot, reboot, write or flash performed

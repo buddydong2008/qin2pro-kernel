@@ -1,0 +1,2 @@
+49:#define _FT8006P            0x86220811
+105:#define FTS_CHIP_TYPE   _FT8006P
