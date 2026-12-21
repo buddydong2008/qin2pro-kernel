@@ -530,3 +530,14 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：logs/E-040/{stock,e039,e040}_stk_als_delay_store.dis、stock/e040_stk_als_delay_show.dis、stock_stk3x3x_get_als_reading.dis；scripts/stk_delay_check.py（2,646 B sha b0d3ca83…）输出 STATIC_CHECK_PASS；research/evidence/2026-12-21/e040_static_check.txt（1,939 B sha 4585eb8b…）。
 - 残余/反证/局限：stock delay_store 有 2 次 printk（kstrtoull 失败路径 + clamp 告警），E-040 仅 1 次 dev_err 且 clamp 路径无 printk；函数大小 256 vs 248 B；clamp 条件语义一致。仅静态，未运行/测 ALS/PS/IRQ/suspend-resume，runtime NOT_TESTED。
 - 影响范围：STK 驱动行为对齐、后续可能日志对齐/其余 base-absent 符号分析。
+
+## C-102 [CONFIRMED（构建/静态） / runtime NOT_TESTED] E-041：MIR3DA step/enable 缺失函数移植补丁 0016 在 clean 基线+GCC 4.9 构建通过，设备 built-in 缺失 60→48
+- 主张：kernel/patches/0016-mir3da-add-step-and-enable-functions.patch（234 行/7,992 B/LF-only 0 CRLF/sha b9fea2ad…）在 clean-e041（Hadenix 02656cbf + 0001..0016）全部 APPLIED；qin2pro_fts_v22_defconfig、GCC 4.9 BUILD_RC=0 WARNINGS=0 ERRORS=0，release 4.4.147；resolved.config 109,209 B sha 2289553f… 与 E-040 逐字节相同（config diff 0 B）。新增 12 个 mir3da 函数符号（symbols_added=32/removed=17，多为 clone/BSS 后缀迁移）；设备 built-in text unique 36,869，candidate text unique 39,942，missing 60→48 = clone-suffix-only 26 + base-absent 22（F2FS 6/HEADSET 4/I2C 1/MIR3DA 3/STK 1/UNCLASSIFIED 5/VMA 2）；MIR3DA 仅剩 mir3da_pm_resume/pm_suspend/step_work_func，helper register_step_count_input 仍缺。
+- 证据：research/NOTES-041.md（7,169 B sha f8b9d99b…）、research/evidence/2026-12-21/e041_build_summary.txt（2,112 B sha 508806d9…）、e041_missing_reconcile.txt（6,320 B sha d47e57b7…）、logs/E-041/（18 文件+SHA256SUMS 1,501 B sha 99d9c270…，全过）、evidence SHA256SUMS 55 项 5,023 B sha e52f646e…；大产物留 VM out/E-041 与 out/e041-mir3da。
+- 反证/局限：仅构建/静态/反汇编，未加载/运行/启动、未测 probe/IRQ/xyz/计步/suspend-resume/sysfs、未重封 boot、未写/刷/重启设备，runtime NOT_TESTED。
+- 影响范围：MIR3DA 驱动补齐、E-042 剩余函数与 helper 分析。
+
+## C-103 [CONFIRMED（静态反汇编） / runtime NOT_TESTED] E-041 新增 12 个 MIR3DA 函数中 9 个助记符序列与 stock 相同，3 个存在已知差异
+- 主张：scripts/mir3da_step_compare.py（2,354 B sha 002b9c83…）对照候选 vs stock：get_step_enable 26、set_step_enable 86、get_sm_enable 26、set_sm_enable 75、get_tilt_enable 26、set_tilt_enable 52、step_show 26、step_clean_show 11、step_clean_store 12 指令数与助记符序列完全一致；mir3da_irq_init 134 vs 131 ins（17 次 mask_write 调用同序，差异来自 debug 日志/封装）；get_step_data 34 vs 45 ins（stock 失败路径多 debug 日志，成功读 0x0d/0x0e 2 字节、steps=((b0<<8)|b1)>>1、返回 0/-1）；clear_step_data 46 vs 34 ins（候选 SPRD mask_write 多一次 read-modify-write 读，stock 单读后直接写 0x2e|0x80，净效果一致但不指令等价）。
+- 证据：research/evidence/2026-12-21/e041_static_compare.txt（3,409 B sha 81719dd0…）、logs/E-041/e041_newfuncs.dis、e041_stockfuncs.dis。
+- 反证/局限：9 个助记符一致不等于逐字节/行为等价；W250/stock 混源；DT 无 mir3da 节点（E-038），runtime NOT_TESTED。

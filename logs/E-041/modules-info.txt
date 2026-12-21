@@ -1,0 +1,6 @@
+filename:       /home/drq-b/projects/qin2pro/out/e041-mir3da/drivers/leds/leds-sprd-bltc-rgb.ko
+vermagic:       4.4.147 SMP preempt mod_unload modversions aarch64
+693d968d9f112b6a327a006399b4720e9d212cda085833740188caece229b036  /home/drq-b/projects/qin2pro/out/e041-mir3da/drivers/leds/leds-sprd-bltc-rgb.ko
+filename:       /home/drq-b/projects/qin2pro/out/e041-mir3da/drivers/soc/sprd/sprd_vibrator.ko
+vermagic:       4.4.147 SMP preempt mod_unload modversions aarch64
+2dc4d1d917eca318c682237779c8eefbb457d323844e1abeb1087d79b7799de3  /home/drq-b/projects/qin2pro/out/e041-mir3da/drivers/soc/sprd/sprd_vibrator.ko

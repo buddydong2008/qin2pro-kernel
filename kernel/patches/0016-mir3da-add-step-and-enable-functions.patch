@@ -1,0 +1,234 @@
+--- a/drivers/input/misc/mir3da/mir3da_core.h
++++ b/drivers/input/misc/mir3da/mir3da_core.h
+@@ -183,6 +183,16 @@
+ #define NSA_REG_INTERRUPT_MAPPING3      0x1b
+ #define NSA_REG_INT_PIN_CONFIG          0x20
+ #define NSA_REG_INT_LATCH               0x21
++#define NSA_REG_STEPS_MSB               0x0D
++#define NSA_REG_STEPS_LSB               0x0E
++#define NAS_REG_INT_SET0                0x15
++#define NSA_REG_RESET_STEP_CLEAN        0x2E
++#define NSA_REG_STEP_CONFIG1            0x2F
++#define NSA_REG_STEP_CONFIG2            0x30
++#define NSA_REG_STEP_CONFIG3            0x31
++#define NSA_REG_STEP_CONFIG4            0x32
++#define NSA_REG_STEP_FILTER             0x33
++#define NSA_REG_SM_THRESHOLD            0x34
+ #define NSA_REG_ACTIVE_DURATION         0x27
+ #define NSA_REG_ACTIVE_THRESHOLD        0x28
+ #define NSA_REG_TAP_DURATION            0x2A
+@@ -288,7 +298,16 @@
+ int mir3da_direction_remap(short *x,short *y, short *z, int direction);
+ 
+ int mir3da_chip_resume(MIR_HANDLE handle);
++int mir3da_irq_init(MIR_HANDLE handle);
++int mir3da_get_step_enable(MIR_HANDLE handle, char *enable);
++int mir3da_set_step_enable(MIR_HANDLE handle, char enable);
++int mir3da_get_sm_enable(MIR_HANDLE handle, char *enable);
++int mir3da_set_sm_enable(MIR_HANDLE handle, char enable);
++int mir3da_get_tilt_enable(MIR_HANDLE handle, char *enable);
++int mir3da_set_tilt_enable(MIR_HANDLE handle, char enable);
+ int mir3da_get_primary_offset(MIR_HANDLE handle,int *x,int *y,int *z);
++int mir3da_get_step_data(MIR_HANDLE handle, short *step_data);
++int mir3da_clear_step_data(MIR_HANDLE handle);
+ int mir3da_temp_calibrate(int *x,int *y, int *z);
+ #endif    /* __MIR3DA_CORE_H__ */
+ 
+--- a/drivers/input/misc/mir3da/mir3da_core.c
++++ b/drivers/input/misc/mir3da/mir3da_core.c
+@@ -1892,3 +1892,146 @@
+ 		return -1;
+ }
+ 
++/* Step-count, significant-motion and tilt register controls.
++ * Reconstructed from the W250 MIR3DA interface and aligned with the
++ * Qin 2 Pro stock 12117 disassembly (see E-041 NOTES). */
++int mir3da_irq_init(MIR_HANDLE handle)
++{
++	int res = 0;
++
++	res |= mir3da_register_mask_write(handle, NSA_REG_INT_LATCH, 0x0F, 0x00);
++	res |= mir3da_register_mask_write(handle, NSA_REG_STEP_CONFIG1, 0xff, 0x01);
++	res |= mir3da_register_mask_write(handle, NSA_REG_STEP_CONFIG2, 0xff, 0x62);
++	res |= mir3da_register_mask_write(handle, NSA_REG_STEP_CONFIG3, 0xff, 0x46);
++	res |= mir3da_register_mask_write(handle, NSA_REG_STEP_CONFIG4, 0xff, 0x32);
++	res |= mir3da_register_mask_write(handle, NSA_REG_STEP_FILTER, 0xff, 0x22);
++	res |= mir3da_register_mask_write(handle, NSA_REG_INTERRUPT_MAPPING1, 0x02, 0x02);
++	res |= mir3da_register_mask_write(handle, NAS_REG_INT_SET0, 0x01, 0x00);
++	res |= mir3da_register_mask_write(handle, NSA_REG_INTERRUPT_MAPPING1, 0x80, 0x80);
++	res |= mir3da_register_mask_write(handle, NAS_REG_INT_SET0, 0x02, 0x00);
++	res |= mir3da_register_mask_write(handle, NSA_REG_SM_THRESHOLD, 0x0A, 0x0A);
++	res |= mir3da_register_mask_write(handle, NSA_REG_INTERRUPT_MAPPING1, 0x08, 0x08);
++	res |= mir3da_register_mask_write(handle, NAS_REG_INT_SET0, 0x10, 0x00);
++	res |= mir3da_register_mask_write(handle, NSA_REG_INTERRUPT_MAPPING1, 0x04, 0x04);
++	res |= mir3da_register_mask_write(handle, NSA_REG_INTERRUPT_SETTINGS1, 0xC7, 0x80);
++	res |= mir3da_register_mask_write(handle, NSA_REG_ACTIVE_DURATION, 0xff, 0x01);
++	res |= mir3da_register_mask_write(handle, NSA_REG_ACTIVE_THRESHOLD, 0xff, 0x14);
++
++	if (res) {
++		MI_ERR("irq init error");
++	} else {
++		MI_MSG("irq init ok");
++	}
++
++	return res;
++}
++
++int mir3da_get_step_enable(MIR_HANDLE handle, char *enable)
++{
++	int res = 0;
++	unsigned char reg_data = 0;
++
++	res = mir3da_register_read(handle, NSA_REG_STEP_FILTER, &reg_data);
++	if (res != 0)
++		return res;
++
++	*enable = (reg_data & 0x80) ? 1 : 0;
++	return res;
++}
++
++int mir3da_set_step_enable(MIR_HANDLE handle, char enable)
++{
++	int res = 0;
++
++	if (enable) {
++		res |= mir3da_register_mask_write(handle, 0x0F, 0x03, 0x01);
++		res |= mir3da_register_mask_write(handle, 0x11, 0xff, 0x04);
++		res |= mir3da_register_mask_write(handle, NSA_REG_STEP_FILTER, 0x80, 0x80);
++		res |= mir3da_register_mask_write(handle, NAS_REG_INT_SET0, 0x01, 0x01);
++	} else {
++		res |= mir3da_register_mask_write(handle, NSA_REG_STEP_FILTER, 0x80, 0x00);
++		res |= mir3da_register_mask_write(handle, NAS_REG_INT_SET0, 0x01, 0x00);
++	}
++
++	return res;
++}
++
++int mir3da_get_sm_enable(MIR_HANDLE handle, char *enable)
++{
++	int res = 0;
++	unsigned char reg_data = 0;
++
++	res = mir3da_register_read(handle, NSA_REG_STEP_FILTER, &reg_data);
++	if (res != 0)
++		return res;
++
++	*enable = (reg_data & 0x80) ? 1 : 0;
++	return res;
++}
++
++int mir3da_set_sm_enable(MIR_HANDLE handle, char enable)
++{
++	int res = 0;
++
++	if (enable) {
++		res |= mir3da_register_mask_write(handle, NSA_REG_STEP_FILTER, 0x80, 0x80);
++		res |= mir3da_register_mask_write(handle, NAS_REG_INT_SET0, 0x02, 0x02);
++	} else {
++		res |= mir3da_register_mask_write(handle, NSA_REG_STEP_FILTER, 0x80, 0x00);
++		res |= mir3da_register_mask_write(handle, NAS_REG_INT_SET0, 0x02, 0x00);
++	}
++
++	return res;
++}
++
++int mir3da_get_tilt_enable(MIR_HANDLE handle, char *enable)
++{
++	int res = 0;
++	unsigned char reg_data = 0;
++
++	res = mir3da_register_read(handle, NAS_REG_INT_SET0, &reg_data);
++	if (res != 0)
++		return res;
++
++	*enable = (reg_data & 0x10) ? 1 : 0;
++	return res;
++}
++
++int mir3da_set_tilt_enable(MIR_HANDLE handle, char enable)
++{
++	int res = 0;
++
++	if (enable)
++		res |= mir3da_register_mask_write(handle, NAS_REG_INT_SET0, 0x10, 0x10);
++	else
++		res |= mir3da_register_mask_write(handle, NAS_REG_INT_SET0, 0x10, 0x00);
++
++	return res;
++}
++
++int mir3da_get_step_data(MIR_HANDLE handle, short *step_data)
++{
++	unsigned char step_temp[2] = {0, 0};
++	int res;
++
++	res = mir3da_register_read_continuously(handle, NSA_REG_STEPS_MSB, 2, step_temp);
++	if (res != 0)
++		return -1;
++
++	*step_data = (short)((((unsigned int)step_temp[0] << 8) | step_temp[1]) >> 1);
++	return 0;
++}
++
++int mir3da_clear_step_data(MIR_HANDLE handle)
++{
++	unsigned char reg_data = 0;
++	int res;
++
++	res = mir3da_register_read(handle, NSA_REG_RESET_STEP_CLEAN, &reg_data);
++	if (res != 0)
++		return res;
++
++	reg_data |= 0x80;
++	return mir3da_register_mask_write(handle, NSA_REG_RESET_STEP_CLEAN, 0x80, reg_data);
++}
++
+--- a/drivers/input/misc/mir3da/mir3da_cust.c
++++ b/drivers/input/misc/mir3da/mir3da_cust.c
+@@ -914,6 +914,37 @@
+ 	return sprintf(buf, "%s\n", "MiraMEMS");
+ }
+ 
++static int step_clean_result;
++
++static ssize_t mir3da_step_show(struct device *dev,
++		struct device_attribute *attr, char *buf)
++{
++	struct i2c_client *client = to_i2c_client(dev);
++	struct mir3da_data *mir3da = i2c_get_clientdata(client);
++	short steps = 0;
++
++	mir3da_get_step_data(mir3da->mir3da_i2c_client, &steps);
++	return sprintf(buf, "%d\n", steps);
++}
++
++static ssize_t mir3da_step_clean_show(struct device *dev,
++		struct device_attribute *attr, char *buf)
++{
++	return sprintf(buf, "%d\n", step_clean_result);
++}
++
++static ssize_t mir3da_step_clean_store(struct device *dev,
++		struct device_attribute *attr, const char *buf, size_t count)
++{
++	struct i2c_client *client = to_i2c_client(dev);
++	struct mir3da_data *mir3da = i2c_get_clientdata(client);
++
++	step_clean_result = mir3da_clear_step_data(mir3da->mir3da_i2c_client);
++	return count;
++}
++
++static DEVICE_ATTR(step,             S_IRUGO,            mir3da_step_show,               NULL);
++static DEVICE_ATTR(step_clean,       S_IRUGO|S_IWUSR|S_IWGRP,  mir3da_step_clean_show,   mir3da_step_clean_store);
+ static DEVICE_ATTR(enable,          S_IRUGO|S_IWUSR|S_IWGRP,  mir3da_enable_show,             mir3da_enable_store);
+ static DEVICE_ATTR(delay,           S_IRUGO|S_IWUSR|S_IWGRP,  mir3da_delay_show,              mir3da_delay_store);
+ static DEVICE_ATTR(axis_data,       S_IRUGO,            mir3da_axis_data_show,          NULL);
+@@ -951,6 +982,8 @@
+ 	&dev_attr_chip_id.attr,
+ 	&dev_attr_version.attr,
+ 	&dev_attr_vendor.attr,
++	&dev_attr_step.attr,
++	&dev_attr_step_clean.attr,
+ 	NULL
+ };
+ 

@@ -121,3 +121,9 @@
 - 支持证据：clean-e040 全部 apply 0001..0015，BUILD_RC=0 WARNINGS=0 ERRORS=0，release 4.4.147；resolved.config 109,209 B sha 2289553f… 同 E-039（config diff 0 B）；vmlinux.nm 96,060 行 name/type added 0 removed 0，12,812 unique type+name 地址平移；E-040 stk_als_delay_store 阈值 0x68e777f/0x68e7780（110 ms）并写 [x19,#792/#796/#800]（= stock #632/#636/#640 +160）；delay_show 两侧各 23 条指令序列相同；stk_delay_check.py STATIC_CHECK_PASS；research/NOTES-040.md、evidence e040_*、logs/E-040/。
 - 反证/局限/否证条件：残余日志差异（stock delay_store 2 次 printk vs E-040 1 次 dev_err，clamp 无日志）、函数 256 vs 248 B、struct 偏移不同；仅构建/静态/反汇编，未加载/运行/启动、未测 ALS/PS/IRQ/suspend-resume，未重封 boot/未操作设备，runtime NOT_TESTED；若运行时 ALS 采样/轮询延迟或 FIR 行为异常，需按 E-041 另立假设。
 - 影响范围：E-040 产物、STK 驱动行为对齐、剩余 base-absent 34 符号分析与 E-041。
+
+## H-052 [CONFIRMED（构建/静态，runtime NOT_TESTED）] E-041：补丁 0016 补入 12 个 MIR3DA step/enable 函数可 clean 构建并将 built-in 缺失从 60 降至 48
+- 假设：在 clean baseline + 0001..0016 追加 MIR3DA 缺失 step/enable 实现（W250/stock 反汇编重建），GCC 4.9 应 0 warning/0 error 构建，config 不漂移，设备 built-in 缺失从 60 降至 48。
+- 支持证据：patch 0016 234 行/7,992 B LF-only sha b9fea2ad…；clean-e041 0 warning/0 error release 4.4.147；resolved.config 109,209 B sha 2289553f… 与 E-040 逐字节同；Image 17,354,848 B sha 34d5774d…、Image.gz 7,022,384 B sha f0aacb27…、vmlinux 193,169,200 B sha e24d345d…、vmlinux.nm 4,061,405 B sha 6b62fce9…；missing 60→48、MIR3DA 剩 3、helper register_step_count_input 仍缺；9/12 函数助记符序列与 stock 一致，3 函数差异已注明；见 research/NOTES-041.md、evidence e041_*、logs/E-041/。
+- 反证/局限/否证条件：混源实现非指令/行为等价；无 DT 节点、未加载/运行/测传感器，runtime NOT_TESTED；若实机探测/计步/中断行为不符需另立实验。
+- 影响范围：MIR3DA 驱动、E-042 剩余函数/helper 与设备 DT 绑定。

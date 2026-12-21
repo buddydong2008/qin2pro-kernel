@@ -1,0 +1,40 @@
+E-041 MIR3DA step/enable static disassembly comparison
+candidate: C:/Users/drq-b/dsh/qin2pro-local/work/e041/remote/E-041/e041_newfuncs.dis
+stock    : C:/Users/drq-b/dsh/qin2pro-local/work/e041/remote/E-041/e041_stockfuncs.dis
+
+mir3da_irq_init: cand=134 ins @ffffff800863b630 stock=131 ins @ffffff80086228b8 mnemonic_eq=107
+  cand_bl : mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write
+  stock_bl: mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write
+mir3da_get_step_enable: cand=26 ins @ffffff800863b848 stock=26 ins @ffffff8008623a0c mnemonic_eq=26
+  cand_bl : __stack_chk_fail
+  stock_bl: __stack_chk_fail
+mir3da_set_step_enable: cand=86 ins @ffffff800863b8b0 stock=86 ins @ffffff8008623a74 mnemonic_eq=86
+  cand_bl : mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write __stack_chk_fail
+  stock_bl: mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write mir3da_register_mask_write __stack_chk_fail
+mir3da_get_sm_enable: cand=26 ins @ffffff800863ba08 stock=26 ins @ffffff8008623bcc mnemonic_eq=26
+  cand_bl : __stack_chk_fail
+  stock_bl: __stack_chk_fail
+mir3da_set_sm_enable: cand=75 ins @ffffff800863ba70 stock=75 ins @ffffff8008623c34 mnemonic_eq=75
+  cand_bl : mir3da_register_mask_write mir3da_register_mask_write __stack_chk_fail
+  stock_bl: mir3da_register_mask_write mir3da_register_mask_write __stack_chk_fail
+mir3da_get_tilt_enable: cand=26 ins @ffffff800863bb9c stock=26 ins @ffffff8008623d60 mnemonic_eq=26
+  cand_bl : __stack_chk_fail
+  stock_bl: __stack_chk_fail
+mir3da_set_tilt_enable: cand=52 ins @ffffff800863bc04 stock=52 ins @ffffff8008623dc8 mnemonic_eq=52
+  cand_bl : __stack_chk_fail
+  stock_bl: __stack_chk_fail
+mir3da_get_step_data: cand=34 ins @ffffff800863bcd4 stock=45 ins @ffffff8008623f20 mnemonic_eq=12
+  cand_bl : __stack_chk_fail
+  stock_bl: __stack_chk_fail
+mir3da_clear_step_data: cand=46 ins @ffffff800863bd5c stock=34 ins @ffffff8008623e98 mnemonic_eq=11
+  cand_bl : __stack_chk_fail
+  stock_bl: __stack_chk_fail
+mir3da_step_show: cand=26 ins @ffffff8008638374 stock=26 ins @ffffff80086206b8 mnemonic_eq=26
+  cand_bl : mir3da_get_step_data sprintf __stack_chk_fail
+  stock_bl: mir3da_get_step_data sprintf __stack_chk_fail
+mir3da_step_clean_show: cand=11 ins @ffffff8008637fc0 stock=11 ins @ffffff80086202a4 mnemonic_eq=11
+  cand_bl : sprintf
+  stock_bl: sprintf
+mir3da_step_clean_store: cand=12 ins @ffffff8008638344 stock=12 ins @ffffff8008620688 mnemonic_eq=12
+  cand_bl : mir3da_clear_step_data
+  stock_bl: mir3da_clear_step_data

@@ -1,0 +1,19 @@
+E-041 MIR3DA step/enable reconstruction build summary
+patch: kernel/patches/0016-mir3da-add-step-and-enable-functions.patch (234 lines, 7992 bytes, CRLF=0, sha256=b9fea2adf6a1c731d2b4bc50cc6f8eb239576507d96b68de4e0bb7bf45167790)
+base: Hadenix android_kernel_zte_sc9863a 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144 + patches 0001..0016 (clean-e041)
+config: qin2pro_fts_v22_defconfig
+toolchain: VM los-b1 GCC 4.9 (aarch64-linux-android-4.9)
+build_rc=0 warnings=0 errors=0 release=4.4.147
+resolved.config: 109209 bytes sha256=2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff diff_vs_e040=0 bytes
+Image: 17354848 bytes sha256=34d5774d9174efc5835de0e1695152ab1511485e33029fbc641515241a1174ea
+Image.gz: 7022384 bytes sha256=f0aacb278c43b9f6954489f5371eb107f51c3587d7ae57dcdad4b8a00f6a7a1c
+vmlinux: 193169200 bytes sha256=e24d345db909bed28656677ba2c39102a5e89b38bde70061dab4cbb463ff5a41
+vmlinux.nm: 4061405 bytes sha256=6b62fce9ccefa4c1bad99c9cd4ac4b699469fbfced04589200bc7ecd1964237b
+leds-sprd-bltc-rgb.ko: 266352 bytes sha256=693d968d9f112b6a327a006399b4720e9d212cda085833740188caece229b036
+sprd_vibrator.ko: 234280 bytes sha256=2dc4d1d917eca318c682237779c8eefbb457d323844e1abeb1087d79b7799de3
+vermagic: 4.4.147 SMP preempt mod_unload modversions aarch64
+symbols_added_vs_e040=32 symbols_removed_vs_e040=17 (mostly clone/BSS suffix renaming)
+new mir3da functions (12): mir3da_irq_init, mir3da_get_step_enable, mir3da_set_step_enable, mir3da_get_sm_enable, mir3da_set_sm_enable, mir3da_get_tilt_enable, mir3da_set_tilt_enable, mir3da_get_step_data, mir3da_clear_step_data, mir3da_step_show, mir3da_step_clean_show, mir3da_step_clean_store
+missing reconciliation: device built-in text unique=36869 candidate text unique=39942 missing=48 (was 60), clone-suffix-only=26, base-absent=22 (was 34): F2FS-heuristic=6 HEADSET=4 I2C=1 MIR3DA=3 STK=1 UNCLASSIFIED=5 VMA=2
+remaining MIR3DA missing: mir3da_pm_resume, mir3da_pm_suspend, mir3da_step_work_func; helper register_step_count_input remains missing
+scope: build/static only; runtime NOT_TESTED; no module load, no boot, no device write/flash/reboot

@@ -722,3 +722,22 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 
 - 大产物不入公库：Image 17,354,848 B sha 1f251c182d009b3c093087185554ef00569e9fa53dfb8d2ee7514d77c82abd15、Image.gz 7,020,952 B sha 35021eef5d8ed7c3fdcaa7749731f31965bf166c77434e0921d575658d05e8f5、vmlinux 193,159,864 B sha 6ebc352ae9f16ca83b5bb9278ea568237b36c09cd87d7e863bb6aba2b4ad7b96、leds 266,344 B sha d9ff63ae…、vibrator 234,272 B sha 80818b18…；留 VM /home/drq-b/projects/qin2pro/out/E-040/ 与 out/e040-stk/。
 - 构建/静态：clean-e040（Hadenix 02656cbf + 0001..0015）、qin2pro_fts_v22_defconfig、GCC 4.9、BUILD_RC=0/WARNINGS=0/ERRORS=0、release 4.4.147；nm 96,060 行 name/type added 0 removed 0，12,812 unique type+name 地址平移；E-039 delay_store 实际 60ms/236B/无 FIR 零写 → E-040 110ms/248B/写 [x19,#792/#796/#800]；stock 110ms/256B/写 [#632/#640/#636]；delay_show 两侧各 23 条指令序列相同；残余日志差异（stock 2 次 printk vs E-040 1 次 dev_err、clamp 无日志）与 struct 偏移 +160 仍在；未加载/运行/启动/测 ALS/PS/IRQ/suspend-resume、未重封 boot/未操作设备，runtime NOT_TESTED（C-100/C-101/H-051）。
+
+## 4aj. E-041（2026-12-21，MIR3DA step/enable 重建与 clean 云端构建；仅构建/静态，无设备操作）
+| 文件 | 字节 | SHA-256 | 说明 |
+|---|---:|---|---|
+| kernel/patches/0016-mir3da-add-step-and-enable-functions.patch | 7,992 | b9fea2adf6a1c731d2b4bc50cc6f8eb239576507d96b68de4e0bb7bf45167790 | LF-only/0 CRLF，234 行；12 个 MIR3DA step/enable 函数与 sysfs（W250/stock 来源） |
+| research/NOTES-041.md | 7,169 | f8b9d99b178678bf537259502b7119c4920233596edc94b911d6eb7d0319fb0e | 实验记录 |
+| scripts/mir3da_step_compare.py | 2,354 | 002b9c83055b7edeac32f107c4a0be6731ac2871a94aab83ff9659502edaa102 | 新增函数 vs stock 反汇编对照脚本 |
+| research/evidence/2026-12-21/e041_build_summary.txt | 2,112 | 508806d9cbb342ff9ffb688ce85f3433808c3b81aad11861b61f056831de8442 | 构建摘要与产物哈希 |
+| research/evidence/2026-12-21/e041_missing_reconcile.txt | 6,320 | d47e57b731420e0049f67d0d131594b15fc52a4d571dde2e4b4163090d1748af | 设备 built-in 缺失对账（60→48） |
+| research/evidence/2026-12-21/e041_static_compare.txt | 3,409 | 81719dd065f0a1a3c345728c1ace3bfd3f25f64c0d2dde59ef59f0b166b9b893 | 反汇编静态对照（9 同/3 差异） |
+| research/evidence/2026-12-21/SHA256SUMS | 5,023 | e52f646e44dedd6d8cb2333e12b21924c4e969837e47e88110370f95b6e0df31 | 55 项全过（含 E-041） |
+| logs/E-041/SHA256SUMS | 1,501 | 99d9c270b472e99b7ff6741fafc6498df261ba0ad44d77aab6319dc60165d26f | 18 文件全过 |
+| logs/E-041/e041_build.sh | 4,919 | 8eca8066213fcf93f8c399b459d16f2ffb5b3308392c2775d17bb674495a20f4 | VM 构建脚本（必须 bash 执行） |
+| logs/E-041/build.log | 120,260 | 1ae01e8bf34ac1a1c750fe020edfb285c1575d5da023b55b59e4ba33eeac96a5 | GCC 4.9 clean 构建 0 warning/0 error |
+| logs/E-041/resolved.config | 109,209 | 2289553f8fce06d43991354cfc52f92edcaa834bcf7ca402d3347d347447e0ff | 与 E-040 逐字节相同（config_vs_e040.diff 0 B） |
+| logs/E-041/vmlinux.nm | 4,061,405 | 6b62fce9ccefa4c1bad99c9cd4ac4b699469fbfced04589200bc7ecd1964237b | nm 符号表 |
+
+- 大产物不入公库：Image 17,354,848 B sha 34d5774d9174efc5835de0e1695152ab1511485e33029fbc641515241a1174ea、Image.gz 7,022,384 B sha f0aacb278c43b9f6954489f5371eb107f51c3587d7ae57dcdad4b8a00f6a7a1c、vmlinux 193,169,200 B sha e24d345db909bed28656677ba2c39102a5e89b38bde70061dab4cbb463ff5a41、leds 266,352 B sha 693d968d…、vibrator 234,280 B sha 2dc4d1d9…；留 VM /home/drq-b/projects/qin2pro/out/E-041/ 与 out/e041-mir3da/。
+- 构建/静态：clean-e041（Hadenix 02656cbf + 0001..0016）、qin2pro_fts_v22_defconfig、GCC 4.9、BUILD_RC=0/WARNINGS=0/ERRORS=0、release 4.4.147；resolved.config 109,209 B sha 2289553f… 同 E-040；符号 added 32/removed 17，missing 60→48（clone 26 + base-absent 22：F2FS6/HEADSET4/I2C1/MIR3DA3/STK1/UNCLASSIFIED5/VMA2），candidate text unique 39,942；9/12 函数助记符序列与 stock 一致，get_step_data/clear_step_data/irq_init 存在差异；DT 无 mir3da 节点、probe 路径 UNKNOWN；未加载/运行/测传感器/计步/suspend-resume、未重封 boot/未操作设备，runtime NOT_TESTED（C-102/C-103/H-052）。

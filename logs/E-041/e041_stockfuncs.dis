@@ -1,0 +1,634 @@
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff80086228b8 <mir3da_irq_init>:
+ffffff80086228b8:	a9be7bfd 	stp	x29, x30, [sp,#-32]!
+ffffff80086228bc:	52800421 	mov	w1, #0x21                  	// #33
+ffffff80086228c0:	528001e2 	mov	w2, #0xf                   	// #15
+ffffff80086228c4:	910003fd 	mov	x29, sp
+ffffff80086228c8:	52800003 	mov	w3, #0x0                   	// #0
+ffffff80086228cc:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff80086228d0:	aa0003f4 	mov	x20, x0
+ffffff80086228d4:	97fffc0f 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff80086228d8:	528005e1 	mov	w1, #0x2f                  	// #47
+ffffff80086228dc:	2a0003f3 	mov	w19, w0
+ffffff80086228e0:	12800002 	mov	w2, #0xffffffff            	// #-1
+ffffff80086228e4:	52800023 	mov	w3, #0x1                   	// #1
+ffffff80086228e8:	aa1403e0 	mov	x0, x20
+ffffff80086228ec:	97fffc09 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff80086228f0:	2a130013 	orr	w19, w0, w19
+ffffff80086228f4:	52800601 	mov	w1, #0x30                  	// #48
+ffffff80086228f8:	12800002 	mov	w2, #0xffffffff            	// #-1
+ffffff80086228fc:	12800ba3 	mov	w3, #0xffffffa2            	// #-94
+ffffff8008622900:	aa1403e0 	mov	x0, x20
+ffffff8008622904:	97fffc03 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622908:	2a000273 	orr	w19, w19, w0
+ffffff800862290c:	52800621 	mov	w1, #0x31                  	// #49
+ffffff8008622910:	12800002 	mov	w2, #0xffffffff            	// #-1
+ffffff8008622914:	528008c3 	mov	w3, #0x46                  	// #70
+ffffff8008622918:	aa1403e0 	mov	x0, x20
+ffffff800862291c:	97fffbfd 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622920:	2a000273 	orr	w19, w19, w0
+ffffff8008622924:	52800641 	mov	w1, #0x32                  	// #50
+ffffff8008622928:	12800002 	mov	w2, #0xffffffff            	// #-1
+ffffff800862292c:	2a0103e3 	mov	w3, w1
+ffffff8008622930:	aa1403e0 	mov	x0, x20
+ffffff8008622934:	97fffbf7 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622938:	2a000273 	orr	w19, w19, w0
+ffffff800862293c:	52800661 	mov	w1, #0x33                  	// #51
+ffffff8008622940:	12800002 	mov	w2, #0xffffffff            	// #-1
+ffffff8008622944:	52800443 	mov	w3, #0x22                  	// #34
+ffffff8008622948:	aa1403e0 	mov	x0, x20
+ffffff800862294c:	97fffbf1 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622950:	2a000273 	orr	w19, w19, w0
+ffffff8008622954:	52800042 	mov	w2, #0x2                   	// #2
+ffffff8008622958:	52800321 	mov	w1, #0x19                  	// #25
+ffffff800862295c:	2a0203e3 	mov	w3, w2
+ffffff8008622960:	aa1403e0 	mov	x0, x20
+ffffff8008622964:	97fffbeb 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622968:	2a000273 	orr	w19, w19, w0
+ffffff800862296c:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008622970:	52800022 	mov	w2, #0x1                   	// #1
+ffffff8008622974:	52800003 	mov	w3, #0x0                   	// #0
+ffffff8008622978:	aa1403e0 	mov	x0, x20
+ffffff800862297c:	97fffbe5 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622980:	2a000273 	orr	w19, w19, w0
+ffffff8008622984:	12800fe2 	mov	w2, #0xffffff80            	// #-128
+ffffff8008622988:	52800321 	mov	w1, #0x19                  	// #25
+ffffff800862298c:	2a0203e3 	mov	w3, w2
+ffffff8008622990:	aa1403e0 	mov	x0, x20
+ffffff8008622994:	97fffbdf 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622998:	2a000273 	orr	w19, w19, w0
+ffffff800862299c:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff80086229a0:	52800042 	mov	w2, #0x2                   	// #2
+ffffff80086229a4:	52800003 	mov	w3, #0x0                   	// #0
+ffffff80086229a8:	aa1403e0 	mov	x0, x20
+ffffff80086229ac:	97fffbd9 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff80086229b0:	2a000273 	orr	w19, w19, w0
+ffffff80086229b4:	52800142 	mov	w2, #0xa                   	// #10
+ffffff80086229b8:	52800681 	mov	w1, #0x34                  	// #52
+ffffff80086229bc:	2a0203e3 	mov	w3, w2
+ffffff80086229c0:	aa1403e0 	mov	x0, x20
+ffffff80086229c4:	97fffbd3 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff80086229c8:	2a000273 	orr	w19, w19, w0
+ffffff80086229cc:	52800102 	mov	w2, #0x8                   	// #8
+ffffff80086229d0:	52800321 	mov	w1, #0x19                  	// #25
+ffffff80086229d4:	2a0203e3 	mov	w3, w2
+ffffff80086229d8:	aa1403e0 	mov	x0, x20
+ffffff80086229dc:	97fffbcd 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff80086229e0:	2a000273 	orr	w19, w19, w0
+ffffff80086229e4:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff80086229e8:	52800202 	mov	w2, #0x10                  	// #16
+ffffff80086229ec:	52800003 	mov	w3, #0x0                   	// #0
+ffffff80086229f0:	aa1403e0 	mov	x0, x20
+ffffff80086229f4:	97fffbc7 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff80086229f8:	2a000273 	orr	w19, w19, w0
+ffffff80086229fc:	52800082 	mov	w2, #0x4                   	// #4
+ffffff8008622a00:	52800321 	mov	w1, #0x19                  	// #25
+ffffff8008622a04:	2a0203e3 	mov	w3, w2
+ffffff8008622a08:	aa1403e0 	mov	x0, x20
+ffffff8008622a0c:	97fffbc1 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622a10:	2a000273 	orr	w19, w19, w0
+ffffff8008622a14:	528002c1 	mov	w1, #0x16                  	// #22
+ffffff8008622a18:	12800702 	mov	w2, #0xffffffc7            	// #-57
+ffffff8008622a1c:	12800fe3 	mov	w3, #0xffffff80            	// #-128
+ffffff8008622a20:	aa1403e0 	mov	x0, x20
+ffffff8008622a24:	97fffbbb 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622a28:	2a000273 	orr	w19, w19, w0
+ffffff8008622a2c:	528004e1 	mov	w1, #0x27                  	// #39
+ffffff8008622a30:	12800002 	mov	w2, #0xffffffff            	// #-1
+ffffff8008622a34:	52800023 	mov	w3, #0x1                   	// #1
+ffffff8008622a38:	aa1403e0 	mov	x0, x20
+ffffff8008622a3c:	97fffbb5 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622a40:	2a000273 	orr	w19, w19, w0
+ffffff8008622a44:	52800501 	mov	w1, #0x28                  	// #40
+ffffff8008622a48:	aa1403e0 	mov	x0, x20
+ffffff8008622a4c:	12800002 	mov	w2, #0xffffffff            	// #-1
+ffffff8008622a50:	52800283 	mov	w3, #0x14                  	// #20
+ffffff8008622a54:	97fffbaf 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008622a58:	2a000273 	orr	w19, w19, w0
+ffffff8008622a5c:	350001d3 	cbnz	w19, ffffff8008622a94 <mir3da_irq_init+0x1dc>
+ffffff8008622a60:	d0005420 	adrp	x0, ffffff80090a8000 <_einittext+0x3bda1c>
+ffffff8008622a64:	b94c6400 	ldr	w0, [x0,#3172]
+ffffff8008622a68:	361000e0 	tbz	w0, #2, ffffff8008622a84 <mir3da_irq_init+0x1cc>
+ffffff8008622a6c:	90005d21 	adrp	x1, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008622a70:	f0002d20 	adrp	x0, ffffff8008bc9000 <_etext+0x21b000>
+ffffff8008622a74:	913b4000 	add	x0, x0, #0xed0
+ffffff8008622a78:	f947d421 	ldr	x1, [x1,#4008]
+ffffff8008622a7c:	f9402021 	ldr	x1, [x1,#64]
+ffffff8008622a80:	d63f0020 	blr	x1
+ffffff8008622a84:	2a1303e0 	mov	w0, w19
+ffffff8008622a88:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008622a8c:	a8c27bfd 	ldp	x29, x30, [sp],#32
+ffffff8008622a90:	d65f03c0 	ret
+ffffff8008622a94:	d0005434 	adrp	x20, ffffff80090a8000 <_einittext+0x3bda1c>
+ffffff8008622a98:	91318294 	add	x20, x20, #0xc60
+ffffff8008622a9c:	b9400680 	ldr	w0, [x20,#4]
+ffffff8008622aa0:	3607fe40 	tbz	w0, #0, ffffff8008622a68 <mir3da_irq_init+0x1b0>
+ffffff8008622aa4:	90005d21 	adrp	x1, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008622aa8:	f0002d20 	adrp	x0, ffffff8008bc9000 <_etext+0x21b000>
+ffffff8008622aac:	913ac000 	add	x0, x0, #0xeb0
+ffffff8008622ab0:	f947d421 	ldr	x1, [x1,#4008]
+ffffff8008622ab4:	f9402021 	ldr	x1, [x1,#64]
+ffffff8008622ab8:	d63f0020 	blr	x1
+ffffff8008622abc:	b9400680 	ldr	w0, [x20,#4]
+ffffff8008622ac0:	17ffffea 	b	ffffff8008622a68 <mir3da_irq_init+0x1b0>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008623a0c <mir3da_get_step_enable>:
+ffffff8008623a0c:	a9bd7bfd 	stp	x29, x30, [sp,#-48]!
+ffffff8008623a10:	f0005d03 	adrp	x3, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623a14:	910003fd 	mov	x29, sp
+ffffff8008623a18:	9100c3a2 	add	x2, x29, #0x30
+ffffff8008623a1c:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff8008623a20:	f947d463 	ldr	x3, [x3,#4008]
+ffffff8008623a24:	f0004df3 	adrp	x19, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff8008623a28:	381f7c5f 	strb	wzr, [x2,#-9]!
+ffffff8008623a2c:	aa0103f4 	mov	x20, x1
+ffffff8008623a30:	52800661 	mov	w1, #0x33                  	// #51
+ffffff8008623a34:	f9474a64 	ldr	x4, [x19,#3728]
+ffffff8008623a38:	f9400063 	ldr	x3, [x3]
+ffffff8008623a3c:	f90017a4 	str	x4, [x29,#40]
+ffffff8008623a40:	d63f0060 	blr	x3
+ffffff8008623a44:	35000080 	cbnz	w0, ffffff8008623a54 <mir3da_get_step_enable+0x48>
+ffffff8008623a48:	39409fa1 	ldrb	w1, [x29,#39]
+ffffff8008623a4c:	53077c21 	lsr	w1, w1, #7
+ffffff8008623a50:	39000281 	strb	w1, [x20]
+ffffff8008623a54:	f94017a2 	ldr	x2, [x29,#40]
+ffffff8008623a58:	f9474a61 	ldr	x1, [x19,#3728]
+ffffff8008623a5c:	eb01005f 	cmp	x2, x1
+ffffff8008623a60:	54000081 	b.ne	ffffff8008623a70 <mir3da_get_step_enable+0x64>
+ffffff8008623a64:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008623a68:	a8c37bfd 	ldp	x29, x30, [sp],#48
+ffffff8008623a6c:	d65f03c0 	ret
+ffffff8008623a70:	97ea05f2 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008623a74 <mir3da_set_step_enable>:
+ffffff8008623a74:	a9bc7bfd 	stp	x29, x30, [sp,#-64]!
+ffffff8008623a78:	53001c21 	uxtb	w1, w1
+ffffff8008623a7c:	910003fd 	mov	x29, sp
+ffffff8008623a80:	a9025bf5 	stp	x21, x22, [sp,#32]
+ffffff8008623a84:	f0004df5 	adrp	x21, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff8008623a88:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff8008623a8c:	aa0003f4 	mov	x20, x0
+ffffff8008623a90:	f9474aa2 	ldr	x2, [x21,#3728]
+ffffff8008623a94:	f9001fa2 	str	x2, [x29,#56]
+ffffff8008623a98:	35000681 	cbnz	w1, ffffff8008623b68 <mir3da_set_step_enable+0xf4>
+ffffff8008623a9c:	f0005d16 	adrp	x22, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623aa0:	52800661 	mov	w1, #0x33                  	// #51
+ffffff8008623aa4:	9100dfa2 	add	x2, x29, #0x37
+ffffff8008623aa8:	f947d6c3 	ldr	x3, [x22,#4008]
+ffffff8008623aac:	f9400063 	ldr	x3, [x3]
+ffffff8008623ab0:	d63f0060 	blr	x3
+ffffff8008623ab4:	2a0003f3 	mov	w19, w0
+ffffff8008623ab8:	34000360 	cbz	w0, ffffff8008623b24 <mir3da_set_step_enable+0xb0>
+ffffff8008623abc:	f947d6c3 	ldr	x3, [x22,#4008]
+ffffff8008623ac0:	aa1403e0 	mov	x0, x20
+ffffff8008623ac4:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623ac8:	9100dfa2 	add	x2, x29, #0x37
+ffffff8008623acc:	f9400063 	ldr	x3, [x3]
+ffffff8008623ad0:	d63f0060 	blr	x3
+ffffff8008623ad4:	34000140 	cbz	w0, ffffff8008623afc <mir3da_set_step_enable+0x88>
+ffffff8008623ad8:	2a130000 	orr	w0, w0, w19
+ffffff8008623adc:	f9401fa2 	ldr	x2, [x29,#56]
+ffffff8008623ae0:	f9474aa1 	ldr	x1, [x21,#3728]
+ffffff8008623ae4:	eb01005f 	cmp	x2, x1
+ffffff8008623ae8:	54000701 	b.ne	ffffff8008623bc8 <mir3da_set_step_enable+0x154>
+ffffff8008623aec:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008623af0:	a9425bf5 	ldp	x21, x22, [sp,#32]
+ffffff8008623af4:	a8c47bfd 	ldp	x29, x30, [sp],#64
+ffffff8008623af8:	d65f03c0 	ret
+ffffff8008623afc:	f0005d01 	adrp	x1, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623b00:	3940dfa2 	ldrb	w2, [x29,#55]
+ffffff8008623b04:	aa1403e0 	mov	x0, x20
+ffffff8008623b08:	121f1842 	and	w2, w2, #0xfe
+ffffff8008623b0c:	3900dfa2 	strb	w2, [x29,#55]
+ffffff8008623b10:	f947d423 	ldr	x3, [x1,#4008]
+ffffff8008623b14:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623b18:	f9400463 	ldr	x3, [x3,#8]
+ffffff8008623b1c:	d63f0060 	blr	x3
+ffffff8008623b20:	17ffffee 	b	ffffff8008623ad8 <mir3da_set_step_enable+0x64>
+ffffff8008623b24:	3940dfa2 	ldrb	w2, [x29,#55]
+ffffff8008623b28:	52800661 	mov	w1, #0x33                  	// #51
+ffffff8008623b2c:	f947d6c3 	ldr	x3, [x22,#4008]
+ffffff8008623b30:	aa1403e0 	mov	x0, x20
+ffffff8008623b34:	12001842 	and	w2, w2, #0x7f
+ffffff8008623b38:	3900dfa2 	strb	w2, [x29,#55]
+ffffff8008623b3c:	f9400463 	ldr	x3, [x3,#8]
+ffffff8008623b40:	d63f0060 	blr	x3
+ffffff8008623b44:	2a0003f3 	mov	w19, w0
+ffffff8008623b48:	f947d6c3 	ldr	x3, [x22,#4008]
+ffffff8008623b4c:	aa1403e0 	mov	x0, x20
+ffffff8008623b50:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623b54:	9100dfa2 	add	x2, x29, #0x37
+ffffff8008623b58:	f9400063 	ldr	x3, [x3]
+ffffff8008623b5c:	d63f0060 	blr	x3
+ffffff8008623b60:	35fffbc0 	cbnz	w0, ffffff8008623ad8 <mir3da_set_step_enable+0x64>
+ffffff8008623b64:	17ffffe6 	b	ffffff8008623afc <mir3da_set_step_enable+0x88>
+ffffff8008623b68:	528001e1 	mov	w1, #0xf                   	// #15
+ffffff8008623b6c:	52800062 	mov	w2, #0x3                   	// #3
+ffffff8008623b70:	52800023 	mov	w3, #0x1                   	// #1
+ffffff8008623b74:	97fff767 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008623b78:	2a0003f3 	mov	w19, w0
+ffffff8008623b7c:	52800221 	mov	w1, #0x11                  	// #17
+ffffff8008623b80:	12800002 	mov	w2, #0xffffffff            	// #-1
+ffffff8008623b84:	52800083 	mov	w3, #0x4                   	// #4
+ffffff8008623b88:	aa1403e0 	mov	x0, x20
+ffffff8008623b8c:	97fff761 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008623b90:	2a130013 	orr	w19, w0, w19
+ffffff8008623b94:	12800fe2 	mov	w2, #0xffffff80            	// #-128
+ffffff8008623b98:	52800661 	mov	w1, #0x33                  	// #51
+ffffff8008623b9c:	2a0203e3 	mov	w3, w2
+ffffff8008623ba0:	aa1403e0 	mov	x0, x20
+ffffff8008623ba4:	97fff75b 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008623ba8:	2a000273 	orr	w19, w19, w0
+ffffff8008623bac:	52800022 	mov	w2, #0x1                   	// #1
+ffffff8008623bb0:	aa1403e0 	mov	x0, x20
+ffffff8008623bb4:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623bb8:	2a0203e3 	mov	w3, w2
+ffffff8008623bbc:	97fff755 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008623bc0:	2a000260 	orr	w0, w19, w0
+ffffff8008623bc4:	17ffffc6 	b	ffffff8008623adc <mir3da_set_step_enable+0x68>
+ffffff8008623bc8:	97ea059c 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008623bcc <mir3da_get_sm_enable>:
+ffffff8008623bcc:	a9bd7bfd 	stp	x29, x30, [sp,#-48]!
+ffffff8008623bd0:	f0005d03 	adrp	x3, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623bd4:	910003fd 	mov	x29, sp
+ffffff8008623bd8:	9100c3a2 	add	x2, x29, #0x30
+ffffff8008623bdc:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff8008623be0:	f947d463 	ldr	x3, [x3,#4008]
+ffffff8008623be4:	f0004df3 	adrp	x19, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff8008623be8:	381f7c5f 	strb	wzr, [x2,#-9]!
+ffffff8008623bec:	aa0103f4 	mov	x20, x1
+ffffff8008623bf0:	52800661 	mov	w1, #0x33                  	// #51
+ffffff8008623bf4:	f9474a64 	ldr	x4, [x19,#3728]
+ffffff8008623bf8:	f9400063 	ldr	x3, [x3]
+ffffff8008623bfc:	f90017a4 	str	x4, [x29,#40]
+ffffff8008623c00:	d63f0060 	blr	x3
+ffffff8008623c04:	35000080 	cbnz	w0, ffffff8008623c14 <mir3da_get_sm_enable+0x48>
+ffffff8008623c08:	39409fa1 	ldrb	w1, [x29,#39]
+ffffff8008623c0c:	53077c21 	lsr	w1, w1, #7
+ffffff8008623c10:	39000281 	strb	w1, [x20]
+ffffff8008623c14:	f94017a2 	ldr	x2, [x29,#40]
+ffffff8008623c18:	f9474a61 	ldr	x1, [x19,#3728]
+ffffff8008623c1c:	eb01005f 	cmp	x2, x1
+ffffff8008623c20:	54000081 	b.ne	ffffff8008623c30 <mir3da_get_sm_enable+0x64>
+ffffff8008623c24:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008623c28:	a8c37bfd 	ldp	x29, x30, [sp],#48
+ffffff8008623c2c:	d65f03c0 	ret
+ffffff8008623c30:	97ea0582 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008623c34 <mir3da_set_sm_enable>:
+ffffff8008623c34:	a9bc7bfd 	stp	x29, x30, [sp,#-64]!
+ffffff8008623c38:	53001c21 	uxtb	w1, w1
+ffffff8008623c3c:	910003fd 	mov	x29, sp
+ffffff8008623c40:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff8008623c44:	f0004df4 	adrp	x20, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff8008623c48:	a9025bf5 	stp	x21, x22, [sp,#32]
+ffffff8008623c4c:	aa0003f5 	mov	x21, x0
+ffffff8008623c50:	f9474a82 	ldr	x2, [x20,#3728]
+ffffff8008623c54:	f9001fa2 	str	x2, [x29,#56]
+ffffff8008623c58:	350006a1 	cbnz	w1, ffffff8008623d2c <mir3da_set_sm_enable+0xf8>
+ffffff8008623c5c:	f0005d16 	adrp	x22, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623c60:	52800661 	mov	w1, #0x33                  	// #51
+ffffff8008623c64:	9100dfa2 	add	x2, x29, #0x37
+ffffff8008623c68:	f947d6c3 	ldr	x3, [x22,#4008]
+ffffff8008623c6c:	f9400063 	ldr	x3, [x3]
+ffffff8008623c70:	d63f0060 	blr	x3
+ffffff8008623c74:	2a0003f3 	mov	w19, w0
+ffffff8008623c78:	34000380 	cbz	w0, ffffff8008623ce8 <mir3da_set_sm_enable+0xb4>
+ffffff8008623c7c:	f947d6c3 	ldr	x3, [x22,#4008]
+ffffff8008623c80:	aa1503e0 	mov	x0, x21
+ffffff8008623c84:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623c88:	9100dfa2 	add	x2, x29, #0x37
+ffffff8008623c8c:	f9400063 	ldr	x3, [x3]
+ffffff8008623c90:	d63f0060 	blr	x3
+ffffff8008623c94:	34000140 	cbz	w0, ffffff8008623cbc <mir3da_set_sm_enable+0x88>
+ffffff8008623c98:	2a130000 	orr	w0, w0, w19
+ffffff8008623c9c:	f9401fa2 	ldr	x2, [x29,#56]
+ffffff8008623ca0:	f9474a81 	ldr	x1, [x20,#3728]
+ffffff8008623ca4:	eb01005f 	cmp	x2, x1
+ffffff8008623ca8:	540005a1 	b.ne	ffffff8008623d5c <mir3da_set_sm_enable+0x128>
+ffffff8008623cac:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008623cb0:	a9425bf5 	ldp	x21, x22, [sp,#32]
+ffffff8008623cb4:	a8c47bfd 	ldp	x29, x30, [sp],#64
+ffffff8008623cb8:	d65f03c0 	ret
+ffffff8008623cbc:	3940dfa2 	ldrb	w2, [x29,#55]
+ffffff8008623cc0:	f0005d01 	adrp	x1, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623cc4:	aa1503e0 	mov	x0, x21
+ffffff8008623cc8:	121e7842 	and	w2, w2, #0xfffffffd
+ffffff8008623ccc:	f947d423 	ldr	x3, [x1,#4008]
+ffffff8008623cd0:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623cd4:	53001c42 	uxtb	w2, w2
+ffffff8008623cd8:	3900dfa2 	strb	w2, [x29,#55]
+ffffff8008623cdc:	f9400463 	ldr	x3, [x3,#8]
+ffffff8008623ce0:	d63f0060 	blr	x3
+ffffff8008623ce4:	17ffffed 	b	ffffff8008623c98 <mir3da_set_sm_enable+0x64>
+ffffff8008623ce8:	3940dfa2 	ldrb	w2, [x29,#55]
+ffffff8008623cec:	52800661 	mov	w1, #0x33                  	// #51
+ffffff8008623cf0:	f947d6c3 	ldr	x3, [x22,#4008]
+ffffff8008623cf4:	aa1503e0 	mov	x0, x21
+ffffff8008623cf8:	12001842 	and	w2, w2, #0x7f
+ffffff8008623cfc:	3900dfa2 	strb	w2, [x29,#55]
+ffffff8008623d00:	f9400463 	ldr	x3, [x3,#8]
+ffffff8008623d04:	d63f0060 	blr	x3
+ffffff8008623d08:	2a0003f3 	mov	w19, w0
+ffffff8008623d0c:	f947d6c3 	ldr	x3, [x22,#4008]
+ffffff8008623d10:	aa1503e0 	mov	x0, x21
+ffffff8008623d14:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623d18:	9100dfa2 	add	x2, x29, #0x37
+ffffff8008623d1c:	f9400063 	ldr	x3, [x3]
+ffffff8008623d20:	d63f0060 	blr	x3
+ffffff8008623d24:	35fffba0 	cbnz	w0, ffffff8008623c98 <mir3da_set_sm_enable+0x64>
+ffffff8008623d28:	17ffffe5 	b	ffffff8008623cbc <mir3da_set_sm_enable+0x88>
+ffffff8008623d2c:	12800fe2 	mov	w2, #0xffffff80            	// #-128
+ffffff8008623d30:	52800661 	mov	w1, #0x33                  	// #51
+ffffff8008623d34:	2a0203e3 	mov	w3, w2
+ffffff8008623d38:	97fff6f6 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008623d3c:	2a0003f3 	mov	w19, w0
+ffffff8008623d40:	52800042 	mov	w2, #0x2                   	// #2
+ffffff8008623d44:	aa1503e0 	mov	x0, x21
+ffffff8008623d48:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623d4c:	2a0203e3 	mov	w3, w2
+ffffff8008623d50:	97fff6f0 	bl	ffffff8008621910 <mir3da_register_mask_write>
+ffffff8008623d54:	2a130000 	orr	w0, w0, w19
+ffffff8008623d58:	17ffffd1 	b	ffffff8008623c9c <mir3da_set_sm_enable+0x68>
+ffffff8008623d5c:	97ea0537 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008623d60 <mir3da_get_tilt_enable>:
+ffffff8008623d60:	a9bd7bfd 	stp	x29, x30, [sp,#-48]!
+ffffff8008623d64:	f0005d03 	adrp	x3, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623d68:	910003fd 	mov	x29, sp
+ffffff8008623d6c:	9100c3a2 	add	x2, x29, #0x30
+ffffff8008623d70:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff8008623d74:	f947d463 	ldr	x3, [x3,#4008]
+ffffff8008623d78:	f0004df3 	adrp	x19, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff8008623d7c:	381f7c5f 	strb	wzr, [x2,#-9]!
+ffffff8008623d80:	aa0103f4 	mov	x20, x1
+ffffff8008623d84:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623d88:	f9474a64 	ldr	x4, [x19,#3728]
+ffffff8008623d8c:	f9400063 	ldr	x3, [x3]
+ffffff8008623d90:	f90017a4 	str	x4, [x29,#40]
+ffffff8008623d94:	d63f0060 	blr	x3
+ffffff8008623d98:	35000080 	cbnz	w0, ffffff8008623da8 <mir3da_get_tilt_enable+0x48>
+ffffff8008623d9c:	39409fa1 	ldrb	w1, [x29,#39]
+ffffff8008623da0:	d3441021 	ubfx	x1, x1, #4, #1
+ffffff8008623da4:	39000281 	strb	w1, [x20]
+ffffff8008623da8:	f94017a2 	ldr	x2, [x29,#40]
+ffffff8008623dac:	f9474a61 	ldr	x1, [x19,#3728]
+ffffff8008623db0:	eb01005f 	cmp	x2, x1
+ffffff8008623db4:	54000081 	b.ne	ffffff8008623dc4 <mir3da_get_tilt_enable+0x64>
+ffffff8008623db8:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008623dbc:	a8c37bfd 	ldp	x29, x30, [sp],#48
+ffffff8008623dc0:	d65f03c0 	ret
+ffffff8008623dc4:	97ea051d 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008623dc8 <mir3da_set_tilt_enable>:
+ffffff8008623dc8:	a9bc7bfd 	stp	x29, x30, [sp,#-64]!
+ffffff8008623dcc:	53001c21 	uxtb	w1, w1
+ffffff8008623dd0:	910003fd 	mov	x29, sp
+ffffff8008623dd4:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff8008623dd8:	f0004df3 	adrp	x19, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff8008623ddc:	f90013f5 	str	x21, [sp,#32]
+ffffff8008623de0:	f0005d14 	adrp	x20, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623de4:	aa0003f5 	mov	x21, x0
+ffffff8008623de8:	f9474a62 	ldr	x2, [x19,#3728]
+ffffff8008623dec:	f9001fa2 	str	x2, [x29,#56]
+ffffff8008623df0:	35000321 	cbnz	w1, ffffff8008623e54 <mir3da_set_tilt_enable+0x8c>
+ffffff8008623df4:	f947d683 	ldr	x3, [x20,#4008]
+ffffff8008623df8:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623dfc:	9100dfa2 	add	x2, x29, #0x37
+ffffff8008623e00:	f9400063 	ldr	x3, [x3]
+ffffff8008623e04:	d63f0060 	blr	x3
+ffffff8008623e08:	34000120 	cbz	w0, ffffff8008623e2c <mir3da_set_tilt_enable+0x64>
+ffffff8008623e0c:	f9401fa2 	ldr	x2, [x29,#56]
+ffffff8008623e10:	f9474a61 	ldr	x1, [x19,#3728]
+ffffff8008623e14:	eb01005f 	cmp	x2, x1
+ffffff8008623e18:	540003e1 	b.ne	ffffff8008623e94 <mir3da_set_tilt_enable+0xcc>
+ffffff8008623e1c:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008623e20:	f94013f5 	ldr	x21, [sp,#32]
+ffffff8008623e24:	a8c47bfd 	ldp	x29, x30, [sp],#64
+ffffff8008623e28:	d65f03c0 	ret
+ffffff8008623e2c:	3940dfa2 	ldrb	w2, [x29,#55]
+ffffff8008623e30:	aa1503e0 	mov	x0, x21
+ffffff8008623e34:	f947d683 	ldr	x3, [x20,#4008]
+ffffff8008623e38:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623e3c:	121b7842 	and	w2, w2, #0xffffffef
+ffffff8008623e40:	53001c42 	uxtb	w2, w2
+ffffff8008623e44:	3900dfa2 	strb	w2, [x29,#55]
+ffffff8008623e48:	f9400463 	ldr	x3, [x3,#8]
+ffffff8008623e4c:	d63f0060 	blr	x3
+ffffff8008623e50:	17ffffef 	b	ffffff8008623e0c <mir3da_set_tilt_enable+0x44>
+ffffff8008623e54:	f947d683 	ldr	x3, [x20,#4008]
+ffffff8008623e58:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623e5c:	9100dfa2 	add	x2, x29, #0x37
+ffffff8008623e60:	f9400063 	ldr	x3, [x3]
+ffffff8008623e64:	d63f0060 	blr	x3
+ffffff8008623e68:	35fffd20 	cbnz	w0, ffffff8008623e0c <mir3da_set_tilt_enable+0x44>
+ffffff8008623e6c:	3940dfa2 	ldrb	w2, [x29,#55]
+ffffff8008623e70:	aa1503e0 	mov	x0, x21
+ffffff8008623e74:	f947d683 	ldr	x3, [x20,#4008]
+ffffff8008623e78:	528002a1 	mov	w1, #0x15                  	// #21
+ffffff8008623e7c:	321c0042 	orr	w2, w2, #0x10
+ffffff8008623e80:	53001c42 	uxtb	w2, w2
+ffffff8008623e84:	3900dfa2 	strb	w2, [x29,#55]
+ffffff8008623e88:	f9400463 	ldr	x3, [x3,#8]
+ffffff8008623e8c:	d63f0060 	blr	x3
+ffffff8008623e90:	17ffffdf 	b	ffffff8008623e0c <mir3da_set_tilt_enable+0x44>
+ffffff8008623e94:	97ea04e9 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008623e98 <mir3da_clear_step_data>:
+ffffff8008623e98:	a9bc7bfd 	stp	x29, x30, [sp,#-64]!
+ffffff8008623e9c:	528005c1 	mov	w1, #0x2e                  	// #46
+ffffff8008623ea0:	910003fd 	mov	x29, sp
+ffffff8008623ea4:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff8008623ea8:	f0005d14 	adrp	x20, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623eac:	f0004df3 	adrp	x19, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff8008623eb0:	f90013f5 	str	x21, [sp,#32]
+ffffff8008623eb4:	9100dfa2 	add	x2, x29, #0x37
+ffffff8008623eb8:	aa0003f5 	mov	x21, x0
+ffffff8008623ebc:	f947d683 	ldr	x3, [x20,#4008]
+ffffff8008623ec0:	f9474a64 	ldr	x4, [x19,#3728]
+ffffff8008623ec4:	f9001fa4 	str	x4, [x29,#56]
+ffffff8008623ec8:	f9400063 	ldr	x3, [x3]
+ffffff8008623ecc:	d63f0060 	blr	x3
+ffffff8008623ed0:	35000160 	cbnz	w0, ffffff8008623efc <mir3da_clear_step_data+0x64>
+ffffff8008623ed4:	3940dfa3 	ldrb	w3, [x29,#55]
+ffffff8008623ed8:	aa1503e0 	mov	x0, x21
+ffffff8008623edc:	f947d682 	ldr	x2, [x20,#4008]
+ffffff8008623ee0:	528005c1 	mov	w1, #0x2e                  	// #46
+ffffff8008623ee4:	32196063 	orr	w3, w3, #0xffffff80
+ffffff8008623ee8:	f9400444 	ldr	x4, [x2,#8]
+ffffff8008623eec:	53001c63 	uxtb	w3, w3
+ffffff8008623ef0:	2a0303e2 	mov	w2, w3
+ffffff8008623ef4:	3900dfa3 	strb	w3, [x29,#55]
+ffffff8008623ef8:	d63f0080 	blr	x4
+ffffff8008623efc:	f9401fa2 	ldr	x2, [x29,#56]
+ffffff8008623f00:	f9474a61 	ldr	x1, [x19,#3728]
+ffffff8008623f04:	eb01005f 	cmp	x2, x1
+ffffff8008623f08:	540000a1 	b.ne	ffffff8008623f1c <mir3da_clear_step_data+0x84>
+ffffff8008623f0c:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008623f10:	f94013f5 	ldr	x21, [sp,#32]
+ffffff8008623f14:	a8c47bfd 	ldp	x29, x30, [sp],#64
+ffffff8008623f18:	d65f03c0 	ret
+ffffff8008623f1c:	97ea04c7 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008623f20 <mir3da_get_step_data>:
+ffffff8008623f20:	a9bc7bfd 	stp	x29, x30, [sp,#-64]!
+ffffff8008623f24:	52800042 	mov	w2, #0x2                   	// #2
+ffffff8008623f28:	910003fd 	mov	x29, sp
+ffffff8008623f2c:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff8008623f30:	f0005d14 	adrp	x20, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008623f34:	f0004df3 	adrp	x19, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff8008623f38:	a9025bf5 	stp	x21, x22, [sp,#32]
+ffffff8008623f3c:	910103a3 	add	x3, x29, #0x40
+ffffff8008623f40:	aa0103f6 	mov	x22, x1
+ffffff8008623f44:	f947d684 	ldr	x4, [x20,#4008]
+ffffff8008623f48:	528001a1 	mov	w1, #0xd                   	// #13
+ffffff8008623f4c:	f9474a65 	ldr	x5, [x19,#3728]
+ffffff8008623f50:	781f0c7f 	strh	wzr, [x3,#-16]!
+ffffff8008623f54:	f9400884 	ldr	x4, [x4,#16]
+ffffff8008623f58:	f9001fa5 	str	x5, [x29,#56]
+ffffff8008623f5c:	d63f0080 	blr	x4
+ffffff8008623f60:	7100081f 	cmp	w0, #0x2
+ffffff8008623f64:	540001c0 	b.eq	ffffff8008623f9c <mir3da_get_step_data+0x7c>
+ffffff8008623f68:	b0005420 	adrp	x0, ffffff80090a8000 <_einittext+0x3bda1c>
+ffffff8008623f6c:	12800015 	mov	w21, #0xffffffff            	// #-1
+ffffff8008623f70:	b94c6400 	ldr	w0, [x0,#3172]
+ffffff8008623f74:	37000220 	tbnz	w0, #0, ffffff8008623fb8 <mir3da_get_step_data+0x98>
+ffffff8008623f78:	f9401fa2 	ldr	x2, [x29,#56]
+ffffff8008623f7c:	2a1503e0 	mov	w0, w21
+ffffff8008623f80:	f9474a61 	ldr	x1, [x19,#3728]
+ffffff8008623f84:	eb01005f 	cmp	x2, x1
+ffffff8008623f88:	54000241 	b.ne	ffffff8008623fd0 <mir3da_get_step_data+0xb0>
+ffffff8008623f8c:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008623f90:	a9425bf5 	ldp	x21, x22, [sp,#32]
+ffffff8008623f94:	a8c47bfd 	ldp	x29, x30, [sp],#64
+ffffff8008623f98:	d65f03c0 	ret
+ffffff8008623f9c:	3940c3a0 	ldrb	w0, [x29,#48]
+ffffff8008623fa0:	52800015 	mov	w21, #0x0                   	// #0
+ffffff8008623fa4:	3940c7a1 	ldrb	w1, [x29,#49]
+ffffff8008623fa8:	2a002020 	orr	w0, w1, w0, lsl #8
+ffffff8008623fac:	53017c00 	lsr	w0, w0, #1
+ffffff8008623fb0:	790002c0 	strh	w0, [x22]
+ffffff8008623fb4:	17fffff1 	b	ffffff8008623f78 <mir3da_get_step_data+0x58>
+ffffff8008623fb8:	f947d681 	ldr	x1, [x20,#4008]
+ffffff8008623fbc:	d0002d20 	adrp	x0, ffffff8008bc9000 <_etext+0x21b000>
+ffffff8008623fc0:	9135e000 	add	x0, x0, #0xd78
+ffffff8008623fc4:	f9402021 	ldr	x1, [x1,#64]
+ffffff8008623fc8:	d63f0020 	blr	x1
+ffffff8008623fcc:	17ffffeb 	b	ffffff8008623f78 <mir3da_get_step_data+0x58>
+ffffff8008623fd0:	97ea049a 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff80086206b8 <mir3da_step_show>:
+ffffff80086206b8:	a9bd7bfd 	stp	x29, x30, [sp,#-48]!
+ffffff80086206bc:	910003fd 	mov	x29, sp
+ffffff80086206c0:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff80086206c4:	9100c3a1 	add	x1, x29, #0x30
+ffffff80086206c8:	d0004e13 	adrp	x19, ffffff8008fe2000 <_einittext+0x2f7a1c>
+ffffff80086206cc:	f9405000 	ldr	x0, [x0,#160]
+ffffff80086206d0:	aa0203f4 	mov	x20, x2
+ffffff80086206d4:	781f6c3f 	strh	wzr, [x1,#-10]!
+ffffff80086206d8:	f9474a62 	ldr	x2, [x19,#3728]
+ffffff80086206dc:	f9400000 	ldr	x0, [x0]
+ffffff80086206e0:	f90017a2 	str	x2, [x29,#40]
+ffffff80086206e4:	94000e0f 	bl	ffffff8008623f20 <mir3da_get_step_data>
+ffffff80086206e8:	79c04fa2 	ldrsh	w2, [x29,#38]
+ffffff80086206ec:	d0002e61 	adrp	x1, ffffff8008bee000 <_etext+0x240000>
+ffffff80086206f0:	910a2021 	add	x1, x1, #0x288
+ffffff80086206f4:	aa1403e0 	mov	x0, x20
+ffffff80086206f8:	97f728f3 	bl	ffffff80083eaac4 <sprintf>
+ffffff80086206fc:	93407c00 	sxtw	x0, w0
+ffffff8008620700:	f94017a2 	ldr	x2, [x29,#40]
+ffffff8008620704:	f9474a61 	ldr	x1, [x19,#3728]
+ffffff8008620708:	eb01005f 	cmp	x2, x1
+ffffff800862070c:	54000081 	b.ne	ffffff800862071c <mir3da_step_show+0x64>
+ffffff8008620710:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff8008620714:	a8c37bfd 	ldp	x29, x30, [sp],#48
+ffffff8008620718:	d65f03c0 	ret
+ffffff800862071c:	97ea12c7 	bl	ffffff80080a5238 <__stack_chk_fail>
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff80086202a4 <mir3da_step_clean_show>:
+ffffff80086202a4:	aa0203e0 	mov	x0, x2
+ffffff80086202a8:	90005442 	adrp	x2, ffffff80090a8000 <_einittext+0x3bda1c>
+ffffff80086202ac:	a9bf7bfd 	stp	x29, x30, [sp,#-16]!
+ffffff80086202b0:	d0002e61 	adrp	x1, ffffff8008bee000 <_etext+0x240000>
+ffffff80086202b4:	910003fd 	mov	x29, sp
+ffffff80086202b8:	b948f842 	ldr	w2, [x2,#2296]
+ffffff80086202bc:	910a2021 	add	x1, x1, #0x288
+ffffff80086202c0:	97f72a01 	bl	ffffff80083eaac4 <sprintf>
+ffffff80086202c4:	93407c00 	sxtw	x0, w0
+ffffff80086202c8:	a8c17bfd 	ldp	x29, x30, [sp],#16
+ffffff80086202cc:	d65f03c0 	ret
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff8008620688 <mir3da_step_clean_store>:
+ffffff8008620688:	a9be7bfd 	stp	x29, x30, [sp,#-32]!
+ffffff800862068c:	910003fd 	mov	x29, sp
+ffffff8008620690:	f9405000 	ldr	x0, [x0,#160]
+ffffff8008620694:	f9000fa3 	str	x3, [x29,#24]
+ffffff8008620698:	f9400000 	ldr	x0, [x0]
+ffffff800862069c:	94000dff 	bl	ffffff8008623e98 <mir3da_clear_step_data>
+ffffff80086206a0:	90005441 	adrp	x1, ffffff80090a8000 <_einittext+0x3bda1c>
+ffffff80086206a4:	f9400fa3 	ldr	x3, [x29,#24]
+ffffff80086206a8:	b908f820 	str	w0, [x1,#2296]
+ffffff80086206ac:	aa0303e0 	mov	x0, x3
+ffffff80086206b0:	a8c27bfd 	ldp	x29, x30, [sp],#32
+ffffff80086206b4:	d65f03c0 	ret
