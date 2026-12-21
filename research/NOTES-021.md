@@ -48,3 +48,8 @@
 - 不通过 Magisk 的持久化需改 `/vendor/etc/init/hw/init.s9863a1h10.usb.rc`（现有 `on init write … serialnumber $ro.serialno` 实测未生效，可移至更晚触发；属永久 /vendor 改动且 vendor 在 AVB 链内，未做）或改内核/恢复 ramdisk。TWRP 无 ADB 的根因是 legacy `android_usb` init 与内核仅 `CONFIG_USB_CONFIGFS` 不匹配，不是序列号；E-019 候选已含 configfs gadget 与 `serialnumber qin2pro`，待方案 B 刷写验证。
 
 - 2026-12-22 Windows 复测：重启后把 USB 换插到 Windows，`C:/platform-tools/adb.exe devices -l` 列出 Qin `device product:treble_arm64_bvN model:Phh_Treble_vanilla device:phhgsi_arm64_ab transport_id:2`；`getprop sys.boot_completed`=1；`SERIAL_LEN=20`。确认 Magisk service.d 持久化在 Windows adb 37.0.0-14910828 下生效（序列号值不入库）。
+
+## 5. 2026-12-22 方案 B 状态复核
+- 复核候选文件仍存在且哈希一致：signed recovery `80a13671…`（41,943,040 B，AVB footer pubkey sha256 `7728e30f…`）、new vbmeta `b8e0bf43…`（1,048,576 B，recovery descriptor pubkey sha256 `7728e30f…`，其余 10 个 descriptor 不变）。
+- 复核 active vbmeta（`2c4b4561…`）recovery/boot chain descriptor 公钥均为 `64ed81bb…`；E-021 将 recovery descriptor 改为 sign.pem 公钥 `7728e30f…`，boot descriptor 保持 `64ed81bb…`。
+- 用户已确认 recovery→Android 重启循环可用（m11038）；Windows fastboot.exe 37.0.0-14910828 已存在；当前设备在 Windows Android 模式，尚未进 bootloader 做 fastboot 只读探测。实机写入窗口仍待用户明确指令。
