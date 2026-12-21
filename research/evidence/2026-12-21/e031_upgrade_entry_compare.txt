@@ -1,0 +1,39 @@
+# E-031 upgrade entry-chain static comparison
+# command: python scripts/upgrade_entry_compare.py --dis-dir logs/E-031 --struct-dir logs/E-030
+# inputs: stock 12117 vmlinux ELF sha256 57468574644541896b15fcc73a68d62dd04a4ff62a4ac2160eb44cc393a6b2e3; E-029 candidate vmlinux sha256 5fd6ac677b9cf39571d29dad40ba6bd31e390352e6e3c0d48d513ba6283f1fb3
+E-031 upgrade entry-chain static comparison (stock_12117 vs E-029)
+== fts_fwupg_enter_into_boot ==
+ins: stock=78 cand=57 mnemonic_eq=27/57
+addr_norm_eq=24/57 imm_norm_eq=26/57
+calls: stock=19 cand=14 identical=False
+stock_only_calls: ['fts_fwupg_check_state', 'fts_fwupg_reset_in_boot']
+cand_only_calls: []
+== fts_pram_write_init ==
+ins: stock=365 cand=365 mnemonic_eq=365/365
+addr_norm_eq=358/365 imm_norm_eq=365/365
+calls: stock=68 cand=68 identical=True
+stock_only_calls: []
+cand_only_calls: []
+== pram_write_init literal differences ==
+  ins#10: stock=ldr	x21, [x20,#3952] | cand=ldr	x21, [x20,#4064]
+  ins#21: stock=ldrb	w0, [x0,#70] | cand=ldrb	w0, [x0,#65]
+  ins#37: stock=ldr	x21, [x20,#3952] | cand=ldr	x21, [x20,#4064]
+  ins#58: stock=ldr	x0, [x0,#3952] | cand=ldr	x0, [x0,#4064]
+  ins#97: stock=ldr	x5, [x20,#3952] | cand=ldr	x5, [x20,#4064]
+  ins#121: stock=ldr	x20, [x20,#3952] | cand=ldr	x20, [x20,#4064]
+  ins#238: stock=mov	w0, #0x1                   	// #1 | cand=mov	w0, #0x14                  	// #20
+msleep args: stock= [10, 1] cand= [10, 20]
+msleep arg diffs: [(1, 20)]
+ecc_poll_delay_ratio: 20.0
+stock inlined_ecc_poll_markers: cmd_0xCE=True loop_100=True
+cand inlined_ecc_poll_markers: cmd_0xCE=True loop_100=True
+== upgrade_func_ft8006p flag bytes (0x40..0x47) ==
+stock bytes: 00 00 00 00 00 00 01 00
+cand  bytes: 00 01 00 00 00 00 00 00
+stock pramboot_supported@0x46=1 byte@0x44=0
+cand  pramboot_supported@0x41=1
+== conclusions (static) ==
+enter_into_boot: stock extra fts_fwupg_check_state/fts_fwupg_reset_in_boot paths are guarded by struct flags;
+  ft8006p has pramboot_supported=1@0x46(stock)/0x41(cand) and stock byte@0x44=0, so both take pram_write_init.
+pram_write_init: 365/365 instructions and call sequence match; only fwupgrade reloc offset, struct flag offset,
+  and ECC polling msleep argument (stock=1ms, cand=20ms, max 100 polls) differ.

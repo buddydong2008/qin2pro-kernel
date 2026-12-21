@@ -1,0 +1,85 @@
+
+/home/drq-b/projects/qin2pro/work/e030/stock_12117_vmlinux.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .kernel:
+
+ffffff800861715c <fts_fwupg_enter_into_boot>:
+ffffff800861715c:	a9bd7bfd 	stp	x29, x30, [sp,#-48]!
+ffffff8008617160:	f0005d61 	adrp	x1, ffffff80091c6000 <_einittext+0x4dba1c>
+ffffff8008617164:	910003fd 	mov	x29, sp
+ffffff8008617168:	a90153f3 	stp	x19, x20, [sp,#16]
+ffffff800861716c:	f90013f5 	str	x21, [sp,#32]
+ffffff8008617170:	aa0003f5 	mov	x21, x0
+ffffff8008617174:	f947b833 	ldr	x19, [x1,#3952]
+ffffff8008617178:	f0002d60 	adrp	x0, ffffff8008bc6000 <_etext+0x218000>
+ffffff800861717c:	91152000 	add	x0, x0, #0x548
+ffffff8008617180:	97edc57c 	bl	ffffff8008188770 <printk>
+ffffff8008617184:	b4000673 	cbz	x19, ffffff8008617250 <fts_fwupg_enter_into_boot+0xf4>
+ffffff8008617188:	f9401260 	ldr	x0, [x19,#32]
+ffffff800861718c:	b4000620 	cbz	x0, ffffff8008617250 <fts_fwupg_enter_into_boot+0xf4>
+ffffff8008617190:	aa1503e0 	mov	x0, x21
+ffffff8008617194:	97fff4b7 	bl	ffffff8008614470 <fts_wait_tp_to_valid>
+ffffff8008617198:	37f802a0 	tbnz	w0, #31, ffffff80086171ec <fts_fwupg_enter_into_boot+0x90>
+ffffff800861719c:	d0002d60 	adrp	x0, ffffff8008bc5000 <_etext+0x217000>
+ffffff80086171a0:	9138a000 	add	x0, x0, #0xe28
+ffffff80086171a4:	97edc573 	bl	ffffff8008188770 <printk>
+ffffff80086171a8:	aa1503e0 	mov	x0, x21
+ffffff80086171ac:	97fffe23 	bl	ffffff8008616a38 <fts_fwupg_reset_to_boot>
+ffffff80086171b0:	2a0003f4 	mov	w20, w0
+ffffff80086171b4:	37f80454 	tbnz	w20, #31, ffffff800861723c <fts_fwupg_enter_into_boot+0xe0>
+ffffff80086171b8:	f9401260 	ldr	x0, [x19,#32]
+ffffff80086171bc:	39411800 	ldrb	w0, [x0,#70]
+ffffff80086171c0:	35000520 	cbnz	w0, ffffff8008617264 <fts_fwupg_enter_into_boot+0x108>
+ffffff80086171c4:	aa1503e0 	mov	x0, x21
+ffffff80086171c8:	52800081 	mov	w1, #0x4                   	// #4
+ffffff80086171cc:	97fffdd1 	bl	ffffff8008616910 <fts_fwupg_check_state>
+ffffff80086171d0:	53001c00 	uxtb	w0, w0
+ffffff80086171d4:	340002a0 	cbz	w0, ffffff8008617228 <fts_fwupg_enter_into_boot+0xcc>
+ffffff80086171d8:	52800000 	mov	w0, #0x0                   	// #0
+ffffff80086171dc:	a94153f3 	ldp	x19, x20, [sp,#16]
+ffffff80086171e0:	f94013f5 	ldr	x21, [sp,#32]
+ffffff80086171e4:	a8c37bfd 	ldp	x29, x30, [sp],#48
+ffffff80086171e8:	d65f03c0 	ret
+ffffff80086171ec:	d0002d60 	adrp	x0, ffffff8008bc5000 <_etext+0x217000>
+ffffff80086171f0:	91382000 	add	x0, x0, #0xe08
+ffffff80086171f4:	97edc55f 	bl	ffffff8008188770 <printk>
+ffffff80086171f8:	f9401260 	ldr	x0, [x19,#32]
+ffffff80086171fc:	39411001 	ldrb	w1, [x0,#68]
+ffffff8008617200:	34fffde1 	cbz	w1, ffffff80086171bc <fts_fwupg_enter_into_boot+0x60>
+ffffff8008617204:	aa1503e0 	mov	x0, x21
+ffffff8008617208:	97fffde7 	bl	ffffff80086169a4 <fts_fwupg_reset_in_boot>
+ffffff800861720c:	2a0003f4 	mov	w20, w0
+ffffff8008617210:	36fffd54 	tbz	w20, #31, ffffff80086171b8 <fts_fwupg_enter_into_boot+0x5c>
+ffffff8008617214:	f0002d60 	adrp	x0, ffffff8008bc6000 <_etext+0x218000>
+ffffff8008617218:	91172000 	add	x0, x0, #0x5c8
+ffffff800861721c:	97edc555 	bl	ffffff8008188770 <printk>
+ffffff8008617220:	2a1403e0 	mov	w0, w20
+ffffff8008617224:	17ffffee 	b	ffffff80086171dc <fts_fwupg_enter_into_boot+0x80>
+ffffff8008617228:	f0002d60 	adrp	x0, ffffff8008bc6000 <_etext+0x218000>
+ffffff800861722c:	9119a000 	add	x0, x0, #0x668
+ffffff8008617230:	97edc550 	bl	ffffff8008188770 <printk>
+ffffff8008617234:	12800080 	mov	w0, #0xfffffffb            	// #-5
+ffffff8008617238:	17ffffe9 	b	ffffff80086171dc <fts_fwupg_enter_into_boot+0x80>
+ffffff800861723c:	f0002d60 	adrp	x0, ffffff8008bc6000 <_etext+0x218000>
+ffffff8008617240:	91164000 	add	x0, x0, #0x590
+ffffff8008617244:	97edc54b 	bl	ffffff8008188770 <printk>
+ffffff8008617248:	2a1403e0 	mov	w0, w20
+ffffff800861724c:	17ffffe4 	b	ffffff80086171dc <fts_fwupg_enter_into_boot+0x80>
+ffffff8008617250:	f0002d60 	adrp	x0, ffffff8008bc6000 <_etext+0x218000>
+ffffff8008617254:	9103a000 	add	x0, x0, #0xe8
+ffffff8008617258:	97edc546 	bl	ffffff8008188770 <printk>
+ffffff800861725c:	128002a0 	mov	w0, #0xffffffea            	// #-22
+ffffff8008617260:	17ffffdf 	b	ffffff80086171dc <fts_fwupg_enter_into_boot+0x80>
+ffffff8008617264:	f0002d60 	adrp	x0, ffffff8008bc6000 <_etext+0x218000>
+ffffff8008617268:	91182000 	add	x0, x0, #0x608
+ffffff800861726c:	97edc541 	bl	ffffff8008188770 <printk>
+ffffff8008617270:	aa1503e0 	mov	x0, x21
+ffffff8008617274:	97fffe4d 	bl	ffffff8008616ba8 <fts_pram_write_init>
+ffffff8008617278:	2a0003f4 	mov	w20, w0
+ffffff800861727c:	36fffaf4 	tbz	w20, #31, ffffff80086171d8 <fts_fwupg_enter_into_boot+0x7c>
+ffffff8008617280:	f0002d60 	adrp	x0, ffffff8008bc6000 <_etext+0x218000>
+ffffff8008617284:	91190000 	add	x0, x0, #0x640
+ffffff8008617288:	97edc53a 	bl	ffffff8008188770 <printk>
+ffffff800861728c:	2a1403e0 	mov	w0, w20
+ffffff8008617290:	17ffffd3 	b	ffffff80086171dc <fts_fwupg_enter_into_boot+0x80>

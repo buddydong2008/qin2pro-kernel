@@ -555,4 +555,22 @@ Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/s
 | recovery-only 签名路径（E-018）→ scheme B 候选（E-021） | 静态 PASS；实机待确认 | sign.pem = AOSP testkey_rsa4096 仅匹配顶层 vbmeta；recovery chain 64ed81bb 私钥缺失。E-021 已静态生成并验证 scheme B：signed recovery sha `80a13671…`、new vbmeta sha `b8e0bf43…`（11/11 chain descriptor 匹配，除 recovery 公钥外 10 个 raw-equal，DHTB trailer 重建，verify RC=0）；未写设备/未重启/未进 fastboot；bootloader 接受性与写入恢复链 UNTESTED |
 | TWRP USB 修复（E-019） | signed 候选静态就绪；实机待确认 | 设备树溯源 C-062；USB 根因 legacy init vs ConfigFS-only 内核（C-063/H-030）；新 overlay init + unsigned 候选 `dd55fa68…`；E-021 已签名（`80a13671…`）并配新 vbmeta（`b8e0bf43…`），init 自带 serialnumber `qin2pro`（C-066）；Windows adb 可用但等待恢复链确认/操作窗口；TWRP 运行时 NOT_TESTED |
 
+### 4aa. E-031（FT8006P 升级入口链静态对照；无新构建、无代码改动）
+| 文件 | 字节 | SHA-256 | 说明 |
+|---|---|---|---|
+| `research/NOTES-031.md` | 5,844 | `9ed194c4aeebd16663b732a6c3946c3fc72814ddf1f2ccf9f5e129b37b77b5c6` | E-031 实验记录（静态 PASS/时序差异，runtime NOT_TESTED） |
+| `scripts/upgrade_entry_compare.py` | 5,356 | `bdf42a6b45c1f676f28f7980b1d8d91304876c4c6c01033aa5c2b01460a788eb` | 解析 .dis 对照 enter_into_boot/pram_write_init、literal 差异、msleep、ECC markers、struct hexdump |
+| `research/evidence/2026-12-21/e031_upgrade_entry_compare.txt` | 2,259 | `7798bead9a29f3fecb8dcc200934b13c79c3bf98a2dda37e859db381cf496968` | 脚本实测输出（复跑逐字节一致） |
+| `logs/E-031/README.md` | 1,053 | `c8ffb36cc9ad5c35395fc16943e173058df90a7848f7a7b2c9560c8331f046f0` | E-031 日志说明 |
+| `logs/E-031/SHA256SUMS` | 470 | `7e90ddcb2f28ec370cc0904df8950c746bff46fdda3a02236f111a6d622f989e` | 4 个 .dis + README 共 5 项；5/5 OK |
+| `logs/E-031/stock_fts_fwupg_enter_into_boot.dis` | 4,839 | `26728ec53f3cf3816bb284e436fb6b2b5fbf164f6d7f3a71a9d04da809920d7b` | stock 12117 enter_into_boot 反汇编 |
+| `logs/E-031/cand_fts_fwupg_enter_into_boot.dis` | 3,647 | `35dcd615ceb2255aa89e116c6bbdddddf7afbbe0537536b2b81c2a3e11d021d0` | E-029 候选 enter_into_boot 反汇编 |
+| `logs/E-031/stock_fts_pram_write_init.dis` | 21,090 | `294cc0c3d2e0a18b4d5da3f89f6ecb26da4549e0f7a6291867f517336ba48d3a` | stock 12117 pram_write_init 反汇编 |
+| `logs/E-031/cand_fts_pram_write_init.dis` | 21,504 | `84fb6d9c7d04ec8a348c5f2e032e50af13ec76ecbe3b79557971c158f0f1cd9f` | E-029 候选 pram_write_init 反汇编 |
+
+- 输入：stock 12117 vmlinux ELF（私有 `qin2pro-local/work/e027/stock_12117_vmlinux.elf`，19,019,574 B sha `57468574644541896b15fcc73a68d62dd04a4ff62a4ac2160eb44cc393a6b2e3`）与 E-029 候选 vmlinux（sha `5fd6ac677b9cf39571d29dad40ba6bd31e390352e6e3c0d48d513ba6283f1fb3`）；无新构建、无代码补丁、无设备操作。
+- 结论：`fts_fwupg_enter_into_boot` 78 vs 57 ins，stock 独有 `fts_fwupg_check_state`/`fts_fwupg_reset_in_boot`；FT8006P stock byte@0x44=0、pramboot_supported=1（stock@0x46/候选@0x41），两侧都进入 `fts_pram_write_init`；`fts_pram_write_init` 365/365 mnemonic 全同、68 调用序相同，7 处字面差（5 地址重定位 + 1 struct 标志偏移 + 1 msleep 1 vs 20）；ECC 完成轮询 msleep(20) vs stock 1 ms（循环同为 100 次）为 20× 时序差，runtime NOT_TESTED（C-084/C-085/H-042）。
+
+**E-031 对 FTS 行的状态更新**：升级入口链静态对照（无构建）：`fts_fwupg_enter_into_boot` 78 vs 57 ins 的额外分支对 FT8006P 不可达，`fts_pram_write_init` 仅存地址/struct 偏移与 ECC 轮询 msleep(20) vs stock 1 ms 时序差；仅静态，runtime NOT_TESTED（C-084/C-085/H-042，NOTES-031）。
+
 **E-030 对 FTS 行的状态更新**：E-029 候选 5 个 FT8006P 函数与 stock 指令级一致（`upgrade_mode` 679/679；696 是 E-025 旧候选读数）；boot-id 0x7f 的 VALID/INVALID 集合静态相等（VALID {8622}、INVALID {8622,86a2}）；struct `pramboot_supported` stock@0x46 vs V2_2@0x41 差异 UNKNOWN；仅静态/反汇编，runtime NOT_TESTED（C-082/C-083/H-041，NOTES-030）。

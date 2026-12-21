@@ -103,3 +103,8 @@ reference_upstream=https://android.googlesource.com/kernel/common/+/refs/heads/a
 # 结论：5 个 FT8006P 函数 679/52/52/145/44 ins 与 stock 相同；upgrade_mode 679/679、lic_upgrade 145/145、get_hlic_ver 44/44 全等；upgrade/param_upgrade 各仅 1 条 struct 页立即数差，mask 后 52/52 全等；E-029 696 vs 679 为 E-025 旧读数。
 # boot-id：stock (id_l&0x7f)==0x22 与候选 type 0x11 mapping VALID {8622}/INVALID {8622,86a2} 集合相等；struct pramboot_supported stock@0x46 vs V2_2@0x41 差异 UNKNOWN；fts_fwupg_enter_into_boot stock 0x138/78 vs cand 0xe4/57 ins 未深究。
 # 证据=research/NOTES-030.md、scripts/ft8006p_upgrade_compare.py（sha 04c19ecbb166d113689491574a63c2b918dd3da7e9ecf13d566f52a8acd74d10）、research/evidence/2026-12-21/e030_ft8006p_static_compare.txt、logs/E-030/（14 文件+SHA256SUMS）；runtime NOT_TESTED（C-082/C-083/H-041）。
+# E-031（2026-12-21）FT8006P 升级入口链静态对照（无新构建、无代码改动、未操作设备）：
+# 输入：stock 12117 ELF（sha 57468574…）与 E-029 候选 vmlinux（sha 5fd6ac67…）；logs/E-031/ 4 个 .dis + scripts/upgrade_entry_compare.py（sha bdf42a6b…）。
+# 结论：fts_fwupg_enter_into_boot 78 vs 57 ins；stock 额外 fts_fwupg_check_state/fts_fwupg_reset_in_boot 对 FT8006P（byte0x44=0、pramboot_supported=1 stock@0x46/V2_2@0x41）不可达；两侧都走 fts_pram_write_init。
+# pram_write_init 365/365 ins，mnemonic 全同，68 调用序相同；7 处字面差（5 地址重定位 + 1 struct flag + 1 msleep）；ECC 轮询 cmd 0xCE/100 次：候选 msleep(20) 最长约 2000 ms vs stock msleep(1) 最长约 100 ms，20× 时序差。
+# 证据=research/NOTES-031.md、research/evidence/2026-12-21/e031_upgrade_entry_compare.txt（sha 7798bead…）、logs/E-031/、scripts/upgrade_entry_compare.py；runtime NOT_TESTED（C-084/C-085/H-042）。
