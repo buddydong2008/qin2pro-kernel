@@ -1,0 +1,20 @@
+E-038 build summary (SPRD MIR3DA port, clean-e038)
+baseline: Hadenix 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+patch series: 0001..0013 (0001-0003 patches-e013; 0004 patches-e017; 0005-0007 patches-e025; 0008 patches-e028; 0009 patches-e029; 0010 patches-e032; 0011 patches-e034; 0012 patches-e036; 0013 patches-e038)
+patch 0013: 113458 B sha256=1e4c85228104249b99fa45ac5e7519e1150895c2219e823389461326b5b2bafe
+toolchain: LineageOS AOSP GCC 4.9 aarch64-linux-android-4.9 on VM los-b1 (johnsmith gcloud, cloud-engine-4999, cloud-idle/project-build.sh --project qin2pro)
+arch=arm64 LOCALVERSION= KBUILD_BUILD_TIMESTAMP='2026-12-22 00:00:00 UTC' KBUILD_BUILD_USER=builder KBUILD_BUILD_HOST=qin2pro-build KBUILD_BUILD_VERSION=1
+config: qin2pro_fts_v22_defconfig generated from aw87339 defconfig post-0011, sed FTS_V2_2=y / FTS_V3=n
+make targets: qin2pro_fts_v22_defconfig; olddefconfig; -j$(nproc) Image modules; BUILD_RC=0 WARNINGS=0 ERRORS=0; kernel release=4.4.147
+resolved.config: 109186 B sha256=b3fcdd9e0cb7e1a6e3e70f91090d5ee08500b268c0a5404fe0cc6fd05ae30395
+config diff vs E-036: only CONFIG_INPUT_MIR3DA_I2C=y (resolved.config line 1618)
+Image: 17286880 B sha256=a8d2b533dd0082d9476927702ecdf347c4f32589d407221c7fd32b44eadd950b
+Image.gz: 6995860 B sha256=e5b98c984d756158bfbc6f4cf56f192ff09605ebf7dd4c17757aee4f1d544a5b
+vmlinux: 192874248 B sha256=6045bde3de469c45ac97424406b3e3b7a2c82e8ab1b66427c06d1e255fd58e14
+vmlinux.nm: 4052216 B sha256=8bc4a31174ffc997da6acaea36144a6c4d60e2926f1b007828ca1a951e6be8b5
+leds-sprd-bltc-rgb.ko: 266352 B sha256=9a8eb7fc916a4672c97f01ba5e9f086f868e6a33d7d1d101e7af3fd1cd17d5b0 vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+sprd_vibrator.ko: 234280 B sha256=5501efd29a351e06212b3736a01a8467cf808d6da77120d4ee3d06eccaf5f87b vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+symbol delta vs E-036: added=113 removed=0; mir3da_* text names stock=56, device=56, E-038=50, covered=41/56, missing=15, candidate_extra=9
+MIR3DA helpers: 7/8 (missing register_step_count_input); NSA: 4/4 covered
+device built-in text missing: E-036 171 -> E-038 119 (clone-only 21 unchanged; base-absent 150 -> 98; MIR3DA group 56 -> 15; NSA group 4 -> 0)
+boundary: build/static only; no module load, boot, probe, IRQ, sysfs, runtime, boot image repack, device write or reboot

@@ -94,3 +94,13 @@
 - 假设：E-036 后剩余传感器缺失符号可由公开 GPL-2.0 厂商内核源码高覆盖供 E-038/E-039 移植。
 - 依据：15 个公开候选文件并集覆盖 MIR3DA 50/56、NSA 4/4、helper 7/8、STK3X3X 18/18、STK 45/47；stock ELF 路径/字符串与基线缺失/config 未设（C-094/C-095）。
 - 局限/否证条件：仍缺 6 个 mir3da 步数/休眠符号、`register_step_count_input`、`stk_als_delay_show/store`；无单一源完整重合；未移植/未构建/未加载/未运行/未操作设备，runtime NOT_TESTED；若移植后符号或 stock 反汇编差异不可收敛或构建失败，则假设需降级/拆分。
+
+## H-049 [CONFIRMED（构建/静态，runtime NOT_TESTED）] E-038：SPRD MIR3DA 移植可 clean 构建并补齐 MIR3DA 41/56、NSA 4/4 内置符号，overall built-in missing 171→119
+- 假设：把 E-037 定位的 SPRD SC9832E mir3da_core.c/mir3da_cust.c（保留 GPL-2.0 头）适配进 Hadenix 4.4.147 基线并启用 CONFIG_INPUT_MIR3DA_I2C=y，可以在 clean 基线上编译通过、补齐 stock/设备的 MIR3DA/NSA 内置文本符号而不破坏既有 FTS/AW87339/SPIDEV 配置与产物流程。
+- 支持证据：补丁 kernel/patches/0013-input-misc-add-sprd-mir3da-accelerometer.patch（113,458 B LF-only/0 CRLF sha 1e4c8522…）在 clean-e038（Hadenix 02656cbf + 0001..0013）全部 APPLIED；GCC 4.9 BUILD_RC=0 WARNINGS=0 ERRORS=0，release 4.4.147；resolved config 109,186 B sha b3fcdd9e… 相对 E-036 仅多 CONFIG_INPUT_MIR3DA_I2C=y；mir3da_* 覆盖 41/56（缺 15）、NSA_* 4/4、helper 7/8（缺 register_step_count_input）、built-in missing 171→119；产物 Image sha a8d2b533…、vmlinux.nm sha 8bc4a311…；见 research/NOTES-038.md、research/evidence/2026-12-21/e038_*、logs/E-038/。
+- 反证/局限/否证条件：候选 mir3da_* 额外 9 个名字且缺 15 个，不能宣称与 stock 64 名字集等价或指令/行为等价；DT（dev_runtime.dts）无 mir3da/mir,mir3da 节点与 @26/@27 节点，真实 probe 绑定路径 UNKNOWN；未加载/运行/启动、未测传感器 probe/IRQ/xyz 数据/方向校准/suspend-resume/计步，未重封 boot/未操作设备，runtime NOT_TESTED；若运行时 probe 不绑定或数据异常，需按 DT/i2c detect 路径另立假设排查。
+- 影响范围：MIR3DA 传感器驱动、E-038 构建产物、剩余 STK/F2FS/HEADSET/I2C/UNCLASSIFIED/VMA 缺失符号计划。
+
+## E-038 已否证 / 降级
+- 「E-038 MIR3DA 符号 41/56 + NSA 4/4 补齐并构建成功即代表加速度计/计步/休眠唤醒可用」→ 不成立为运行时结论：仅构建/静态，DT 无 mir3da 节点、probe 路径 UNKNOWN，未加载/运行/启动/测传感器，runtime NOT_TESTED（C-096/C-097/H-049）。
+- 「SPRD SC9832E MIR3DA 源与 stock 是同一实现」→ 不成立：覆盖 41/56、缺 15 个（含步数/休眠/中断 init 等），候选额外 9 个，非指令/行为等价。

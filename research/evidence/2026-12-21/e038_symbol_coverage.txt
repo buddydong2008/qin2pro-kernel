@@ -1,0 +1,246 @@
+E-016 symbol coverage report
+method: unique symbol names; device built-in = kallsyms text type and no [module] token
+text types: T/t/W/w; names are not demangled; static/local symbols are included
+inputs:
+  device_kallsyms: qin2pro-local\logs\device\kallsyms size=1906498 sha256=e5a5bd998a954c5364d76348422ad1ddf8c779c41ed7a8589b10e38f37ad77a7
+  candidate_nm: qin2pro-local\work\e038\remote\E-038\vmlinux.nm size=4052216 sha256=8bc4a31174ffc997da6acaea36144a6c4d60e2926f1b007828ca1a951e6be8b5
+  stock_12117_nm: qin2pro-local\work\e010_cmp\stock_12117_vmlinux.nm size=1486094 sha256=468eec660518a4925be2f99380ea66cf556d925d50241b87d077ecc621d608f2
+
+counts:
+  device all text unique: 39131 (lines type counts {'T': 16313, 'W': 150, 't': 32496})
+  device built-in text unique: 36869
+  device module text unique: 2262 (module lines 11281)
+  device module text counts (lines, module name): [pvrsrvkm]=9088, [sprdwl_ng]=1179, [sprd_fm]=464, [sprdbt_tty]=157, [tcs3430]=137, [microarray_fp]=123, [leds_sprd_bltc_rgb]=104, [sprd_vibrator]=29
+  candidate text unique: 39814 (all nm names 93661)
+  stock_12117 text unique: 36869 (all nm names 36870)
+  stock_12117==device_builtin: True; stock-only=0; device-only=0
+  candidate vs device built-in: missing=119 candidate_only=3064
+  missing clone-suffix-only (base present in candidate): 21
+    __get_node_page.part.36 -> __get_node_page, __get_node_page.part.33
+    __split_vma.isra.46 -> __split_vma.isra.45
+    add_fsync_inode.isra.18 -> add_fsync_inode.isra.17
+    binder_update_page_range.part.11 -> binder_update_page_range, binder_update_page_range.part.10
+    can_vma_merge_before.part.42 -> can_vma_merge_before.part.39
+    dpu_epf_set.constprop.11 -> dpu_epf_set
+    f2fs_grab_read_bio.isra.50 -> f2fs_grab_read_bio.isra.47
+    f2fs_mpage_readpages.isra.52 -> f2fs_mpage_readpages.isra.49
+    f2fs_ra_node_page.part.35 -> f2fs_ra_node_page, f2fs_ra_node_page.part.32
+    f2fs_write_failed.isra.46 -> f2fs_write_failed.isra.43
+    gray.constprop.63 -> gray.constprop.61
+    hook_gpio_pulse_control.constprop.1 -> hook_gpio_pulse_control
+    punch_hole.part.34 -> punch_hole.part.32
+    spidev_get_ioc_message.part.7 -> spidev_get_ioc_message.part.6
+    spidev_ioctl.part.8 -> spidev_ioctl, spidev_ioctl.part.7
+    sprd_dcamint_ebd_done.part.1 -> sprd_dcamint_ebd_done, sprd_dcamint_ebd_done.part.2
+    sprd_headset_power_get.part.20 -> sprd_headset_power_get.part.21
+    vbc_eq_enable.isra.56 -> vbc_eq_enable.isra.54
+    vbc_mixer_mux_sel_put.isra.53 -> vbc_mixer_mux_sel_put.isra.51
+    vbc_mixer_out_sel_put.isra.52 -> vbc_mixer_out_sel_put.isra.50
+    vma_wants_writenotify.part.49 -> vma_wants_writenotify, vma_wants_writenotify.part.46
+  missing base-absent: 98
+  base-absent heuristic groups (prefix/known-name heuristics, not source-level proof):
+    MIR3DA: 15
+    STK: 65
+    F2FS-heuristic: 6
+    HEADSET: 4
+    I2C: 1
+    VMA: 2
+    UNCLASSIFIED: 5
+  heuristic rules: starts fts_/mir3da_/stk3x3x_ or stk_/spidev_/NSA_/headset_/i2c_/aw87339_; ir_ + get_ir_dts_info,test_ir,test_show,test_store; f2fs_/__f2fs_ + get_data_block_dio_write,__submit_merged_write_cond; __vma_adjust,__vma_rb_erase; remainder UNCLASSIFIED
+
+all base-absent missing symbols by heuristic group:
+  [STK] 65
+    stk3x3x_enable_als
+    stk3x3x_enable_ps.isra.22
+    stk3x3x_get_als_reading
+    stk3x3x_get_ir_reading
+    stk3x3x_get_ps_reading.isra.17
+    stk3x3x_i2c_read_data.isra.14
+    stk3x3x_i2c_smbus_read_byte_data
+    stk3x3x_i2c_write_data
+    stk3x3x_init
+    stk3x3x_open
+    stk3x3x_probe
+    stk3x3x_release
+    stk3x3x_remove
+    stk3x3x_resume
+    stk3x3x_set_ps_thd_h.isra.12
+    stk3x3x_set_ps_thd_l.isra.13
+    stk3x3x_suspend
+    stk3x3x_unlocked_ioctl
+    stk_all_reg_show
+    stk_als_code_show
+    stk_als_delay_show
+    stk_als_delay_store
+    stk_als_enable_show
+    stk_als_enable_store
+    stk_als_firlen_show
+    stk_als_firlen_store
+    stk_als_ir_code_show
+    stk_als_lux_show
+    stk_als_lux_store
+    stk_als_set_new_thd
+    stk_als_transmittance_show
+    stk_als_transmittance_store
+    stk_alscode2lux
+    stk_lux2alscode
+    stk_oss_irq_handler
+    stk_ps_cali_show
+    stk_ps_code_show
+    stk_ps_code_thd_h_show
+    stk_ps_code_thd_h_store
+    stk_ps_code_thd_l_show
+    stk_ps_code_thd_l_store
+    stk_ps_distance_show
+    stk_ps_distance_store
+    stk_ps_enable_aso_show
+    stk_ps_enable_aso_store
+    stk_ps_enable_show
+    stk_ps_enable_store
+    stk_ps_htnct_show
+    stk_ps_htnct_store
+    stk_ps_ltnct_show
+    stk_ps_ltnct_store
+    stk_ps_maxdiff_show
+    stk_ps_maxdiff_store
+    stk_ps_offset_show
+    stk_ps_offset_store
+    stk_ps_tune0_timer_func
+    stk_ps_tune0_work_func
+    stk_ps_tune_zero_final
+    stk_ps_val.isra.18
+    stk_recv_show
+    stk_recv_store
+    stk_send_show
+    stk_send_store
+    stk_status_show
+    stk_work_func
+  [MIR3DA] 15
+    mir3da_clear_step_data
+    mir3da_get_sm_enable
+    mir3da_get_step_data
+    mir3da_get_step_enable
+    mir3da_get_tilt_enable
+    mir3da_irq_init
+    mir3da_pm_resume
+    mir3da_pm_suspend
+    mir3da_set_sm_enable
+    mir3da_set_step_enable
+    mir3da_set_tilt_enable
+    mir3da_step_clean_show
+    mir3da_step_clean_store
+    mir3da_step_show
+    mir3da_step_work_func
+  [F2FS-heuristic] 6
+    __f2fs_submit_read_bio
+    __submit_merged_write_cond
+    f2fs_dio_end_io
+    f2fs_dio_submit_bio
+    f2fs_ioc_flush_device
+    get_data_block_dio_write
+  [UNCLASSIFIED] 5
+    ion_system_heap_create_pools
+    register_step_count_input
+    sprd_camdrv_compat_get_set_statis_buf
+    sprdchg_psc5415a_cur2reg
+    sprdchg_psc5415a_reg2cur
+  [HEADSET] 4
+    headset_button_irq_threshold
+    headset_detect_mic_work_func
+    headset_detect_work_func
+    headset_irq_detect_mic_enable
+  [VMA] 2
+    __vma_adjust
+    __vma_rb_erase
+  [I2C] 1
+    i2c_write_reg
+
+FTS detail: 
+  device=82 candidate=153 common=82 missing=0 candidate_extra=71
+  missing:
+  candidate_extra:
+    fts_adf_event_handler
+    fts_atoi
+    fts_atol
+    fts_free_proc
+    fts_ft5422u_upgrade
+    fts_ft5452_upgrade
+    fts_ft5822_upgrade
+    fts_ft5x46_init
+    fts_ft5x46_upgrade
+    fts_ft6336gu_reset_to_boot
+    fts_ft6336gu_upgrade
+    fts_ft8006_check_ide
+    fts_ft8006_force_upgrade
+    fts_ft8006_get_hlic_ver
+    fts_ft8006_init
+    fts_ft8006_lic_upgrade
+    fts_ft8006_param_flash.isra.2
+    fts_ft8006_param_upgrade
+    fts_ft8006_upgrade
+    fts_ft8006_write_ecc
+    fts_ft8006u_get_hlic_ver
+    fts_ft8006u_lic_upgrade
+    fts_ft8006u_param_upgrade
+    fts_ft8006u_upgrade
+    fts_ft8006u_upgrade_mode
+    fts_ft8606_upgrade
+    fts_ft8607_get_hlic_ver
+    fts_ft8607_lic_upgrade
+    fts_ft8607_upgrade
+    fts_ft8607_upgrade_mode
+    fts_ft8716_upgrade
+    fts_ft8719_param_upgrade
+    fts_ft8719_upgrade
+    fts_ft8719_upgrade_mode
+    fts_ft8736_upgrade
+    fts_ft8739_get_hlic_ver
+    fts_ft8739_lic_upgrade
+    fts_ft8739_param_upgrade
+    fts_ft8739_upgrade
+    fts_ft8739_upgrade_mode
+    fts_get_channel_num
+    fts_get_chip_types.isra.3
+    fts_get_tp_rawdata
+    fts_i2c_read_write
+    fts_i2c_reg_read
+    fts_i2c_reg_write
+    fts_ic_table_get_ic_code_from_ic_name
+    fts_malloc
+    fts_save_failed_node
+    fts_set_testitem
+    fts_set_tp_suspend
+    fts_strncmp
+    fts_test_entry
+    fts_test_exit
+    fts_test_get_ini_size
+    fts_test_get_save_filename.constprop.2
+    fts_test_get_testparam_from_ini
+    fts_test_i2c_read
+    fts_test_i2c_read.part.0
+    fts_test_i2c_write
+    fts_test_i2c_write.part.1
+    fts_test_init
+    fts_test_main_exit
+    fts_test_read_ini_data
+    fts_test_save_test_data
+    fts_test_show
+    fts_test_store
+    fts_tp_fw_upgrade
+    fts_tp_suspend_show
+    fts_ts_exit
+    fts_ts_suspend
+
+selected driver-family counts in device built-in vs candidate text:
+  fts_: device=82 candidate=153 common=82 missing=0 candidate_extra=71
+  mir3da_: device=56 candidate=50 common=41 missing=15 candidate_extra=9
+  stk3x3x_: device=18 candidate=0 common=0 missing=18 candidate_extra=0
+  stk_: device=47 candidate=0 common=0 missing=47 candidate_extra=0
+  spidev_: device=13 candidate=13 common=11 missing=2 candidate_extra=2
+  ir_: device=5 candidate=5 common=5 missing=0 candidate_extra=0
+  aws87339_: device=0 candidate=0 common=0 missing=0 candidate_extra=0
+  aw87339_: device=33 candidate=39 common=33 missing=0 candidate_extra=6
+  headset_: device=28 candidate=25 common=24 missing=4 candidate_extra=1
+  i2c_: device=70 candidate=70 common=69 missing=1 candidate_extra=1
+AW87339 firmware-loading callbacks missing from candidate: 
+SPIDEV missing: spidev_get_ioc_message.part.7, spidev_ioctl.part.8

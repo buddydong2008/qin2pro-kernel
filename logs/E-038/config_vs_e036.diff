@@ -1,0 +1,10 @@
+--- /home/drq-b/projects/qin2pro/out/E-036/resolved.config	2026-12-21 06:38:26.473478787 +0000
++++ /home/drq-b/projects/qin2pro/out/E-038/resolved.config	2026-12-21 08:20:44.015314725 +0000
+@@ -1615,6 +1615,7 @@
+ # CONFIG_INPUT_SC2705_HAPTICS is not set
+ # CONFIG_ZTE_SENSOR_COMMON is not set
+ # CONFIG_INPUT_SX932X is not set
++CONFIG_INPUT_MIR3DA_I2C=y
+ # CONFIG_INPUT_LIS2DH is not set
+ # CONFIG_SENSORS_BMA2X2 is not set
+ # CONFIG_INPUT_LSM6DSL is not set

@@ -1,0 +1,55 @@
+E-038 SPRD MIR3DA port static reconciliation
+input stock_nm             C:\Users\drq-b\dsh\qin2pro-local\work\e010_cmp\stock_12117_vmlinux.nm sha256=468eec660518a4925be2f99380ea66cf556d925d50241b87d077ecc621d608f2
+input device_kallsyms      C:\Users\drq-b\dsh\qin2pro-local\logs\device\kallsyms sha256=e5a5bd998a954c5364d76348422ad1ddf8c779c41ed7a8589b10e38f37ad77a7
+input E-038_nm             C:\Users\drq-b\dsh\qin2pro-kernel\logs\E-038\vmlinux.nm sha256=8bc4a31174ffc997da6acaea36144a6c4d60e2926f1b007828ca1a951e6be8b5
+input resolved_config      C:\Users\drq-b\dsh\qin2pro-kernel\logs\E-038\resolved.config sha256=b3fcdd9e0cb7e1a6e3e70f91090d5ee08500b268c0a5404fe0cc6fd05ae30395
+input patch_0013           C:\Users\drq-b\dsh\qin2pro-kernel\kernel\patches\0013-input-misc-add-sprd-mir3da-accelerometer.patch sha256=1e4c85228104249b99fa45ac5e7519e1150895c2219e823389461326b5b2bafe
+input orig_sprd_core.c     C:\Users\drq-b\dsh\qin2pro-local\work\e037\cand\sprd_mir3da_core.c sha256=65a3fd7f2c8eb09af4633840b01330782483fc47a8464954c0a774ef2d26b1e4
+input orig_sprd_cust.c     C:\Users\drq-b\dsh\qin2pro-local\work\e037\cand\sprd_mir3da_cust.c sha256=719596f8d21206e8e6eca3dbdb8a64bc5b8c2f86f0f52bbb9e0a7c3cf5018301
+input dev_runtime.dts      C:\Users\drq-b\dsh\qin2pro-kernel\research\evidence\2026-12-19\dev_runtime.dts sha256=c2a24bb9b6de7704aca576e6509bde80b1d03fa6fe3684c6e4ac01f279c92d7d
+
+[1] mir3da_* text symbol set (T/t/W/w)
+stock12117 count=56
+device count=56
+E-038 count=50
+stock==device: True
+covered_in_candidate=41/56
+missing_in_candidate=15: ['mir3da_clear_step_data', 'mir3da_get_sm_enable', 'mir3da_get_step_data', 'mir3da_get_step_enable', 'mir3da_get_tilt_enable', 'mir3da_irq_init', 'mir3da_pm_resume', 'mir3da_pm_suspend', 'mir3da_set_sm_enable', 'mir3da_set_step_enable', 'mir3da_set_tilt_enable', 'mir3da_step_clean_show', 'mir3da_step_clean_store', 'mir3da_step_show', 'mir3da_step_work_func']
+candidate_extra=9: ['mir3da_chip_id_show', 'mir3da_delay_show', 'mir3da_delay_store', 'mir3da_exit', 'mir3da_resume', 'mir3da_soft_reset', 'mir3da_suspend', 'mir3da_temp_calibrate', 'mir3da_temp_calibrate_detect_static']
+
+[2] MIR3DA helper symbols
+cycle_read_xyz             stock=['T'] cand=['T']
+get_address                stock=['t'] cand=['t']
+i2c_smbus_read             stock=['T'] cand=['T']
+i2c_smbus_read_block       stock=['T'] cand=['T']
+i2c_smbus_write            stock=['T'] cand=['T']
+msdelay                    stock=['T'] cand=['T']
+register_step_count_input  stock=['T'] cand=-
+squareRoot                 stock=['T'] cand=['T']
+helper covered=7/8
+
+[3] NSA symbols from same SPRD core
+stock12117 count=4 ['NSA_NTO_auto_calibrate', 'NSA_NTO_calibrate', 'NSA_get_reg_data', 'NSA_interrupt_ops']
+device count=4 ['NSA_NTO_auto_calibrate', 'NSA_NTO_calibrate', 'NSA_get_reg_data', 'NSA_interrupt_ops']
+E-038 count=4 ['NSA_NTO_auto_calibrate', 'NSA_NTO_calibrate', 'NSA_get_reg_data', 'NSA_interrupt_ops']
+
+[4] Patch 0013 markers
+patch lines=3837 bytes=113458 CR=0
+CONFIG_INPUT_MIR3DA_I2C=y                  lines=[9]
+config INPUT_MIR3DA_I2C                    lines=[18]
+obj-$(CONFIG_INPUT_MIR3DA_I2C)             lines=[39, 46]
+mir3da_cust.o mir3da_core.o                lines=[47]
+mir,mir3da                                 lines=[3673]
+normal_i2c[] = { 0x27, 0x26                lines=[3671]
+#ifdef CONFIG_ZYT_GSENSOR_COMPATIBLE       lines=[3296, 3326, 3386, 3491, 3527, 3737]
+pr_info("[GSensor] : MIR3DA                lines=[3473]
+CONFIG_ZYT_SUPPORT                         lines=[2308]
+#define CONFIG_ZYT_GSENSOR_COMPATIBLE      lines=[]
+patch removed files/headers present: board.h=False earlysuspend=True
+
+[5] Resolved config and DT
+CONFIG_INPUT_MIR3DA_I2C lines: [1618]
+runtime DT mir3da occurrences=0 mir,mir3da=0
+runtime DT i2c nodes with key names @26/@27 occurrences=0
+registration: DEVICE_CREATE_BYPLATFORM + of_match mir,mir3da + detect/address_list 0x27,0x26
+binding in runtime DT: no MIR3DA node; runtime probe path NOT_TESTED
