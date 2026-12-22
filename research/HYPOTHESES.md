@@ -188,3 +188,9 @@
 - 支持证据：E-050 Image sha `5bd15b0d…`、signed recovery `4c4aa081…` 刷入 recovery 后 TWRP ADB 在线；`/sys/class/leds/` 出现 red/green/blue/red_bl/green_bl/blue_bl；blue 100→0 与 green 50→0 均回显并触发 dmesg enable/work_for rgb!/disable；boot2 冷启动复现；见 research/NOTES-052.md、evidence e050_led.txt。
 - 反证/局限：未目视确认灯珠发光；仅 blue/green 写入；未测闪烁属性与 Android lights HAL；仅 recovery/TWRP；stock 配置原为模块。
 - 影响范围：P4 LED/PMIC 子系统 recovery 环境驱动注册与控制路径；后续可做目视确认与 Android HAL；boot 仍未修改。
+
+## H-063 [CONFIRMED（运行时，TWRP ADB）] E-051：E-050 TWRP 下 sensorhub 停在 SHUB_BOOT 是因 PM_SYS CM4 未启动；经 /proc/pmic 加载 pm_sys 并 start 后 SIPC 可用，正确设置无尾换行固件参数并 op_download 可加载 3 路传感器固件，加速度计 IIO 可采到真实样本
+- 假设：`mcu_mode=0` 与 `sbuf-6-4 not ready to write` 不是 sensorhub 驱动缺失，而是 PM_SYS CM4 固件未加载/未启动；启动 CM4 并设置固件参数后 `op_download` 可完成，handle 1 启用后 IIO buffer 输出真实加速度。
+- 支持证据：E-051 运行时 dmesg（`sprd_cproc_native_arm_start:start over`、SIPC `smsg_ch_open channel 6-22/6-5/6-6/6-4 success`、`CM4 Version ... SV:543`、mc3416/light_stk3339/proximity_stk3339 `init sensor success`），state `mcu_mode=2`、`version=543`；IIO 4×40 B 记录 x/y/z 浮点与 10ms 时间戳（z≈9.83–10.16 m/s²）；见 research/NOTES-053.md、research/evidence/2026-12-23/e051_sensorhub.txt。
+- 反证/局限：仅 TWRP；light/prox 数据路径未验证；mag/gyr/prs 未加载；校准数据未加载；重启后运行时配置不保留；未测 Android HAL/suspend-resume。
+- 影响范围：P4 sensorhub 子系统 recovery 环境启动链与加速度计数据路径；后续需定位正常启动时的 PM_SYS 启动者/固件加载方式并补测 light/prox/Android HAL；boot 未修改。

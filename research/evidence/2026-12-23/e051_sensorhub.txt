@@ -1,0 +1,110 @@
+E-051 sensorhub runtime evidence — 2026-12-23
+Device state: qin2pro recovery (TWRP 3.5.0_9-20210125), E-050 recovery sha256 4c4aa08130a3734b139c17ee326e843e4505a55ff6910ba45a30c756eafd6c56
+uname: Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 04:00:00 UTC aarch64
+E-051 did not write recovery/boot/vbmeta; only runtime sysfs and /proc/pmic operations were used.
+
+1) Firmware source / PM_SYS CM4
+/dev/block/by-name/pm_sys -> /dev/block/mmcblk0p26 (1024 KiB); device sha256 6ea223bdeeb014356ca342550585a9f5baf92f64af62e52906c75e1371226020 equals the q2p-intl PAC sharkl3_cm4.bin slice.
+Before starting CM4, sensorhub SIPC PM_SYS channel was not READY (sbuf-6-4 not ready to write; shub_send_data nwrite=-19) and /sys/class/sprd_sensorhub/sensor_hub/mcu_mode was 0.
+Runtime commands (no partition write):
+  adb shell 'dmesg -c >/dev/null'
+  adb shell 'dd if=/dev/block/by-name/pm_sys of=/proc/pmic/pm_sys bs=4096 count=59'
+    -> 59+0 records in; 59+0 records out; 241664 bytes copied
+  adb shell 'echo 1 > /proc/pmic/start'
+  adb shell 'cat /proc/pmic/status' -> started
+dmesg_after_cm4_start2.txt (sha256 2b17a3f0d9cbfb43f38afdaa18650c0deabae0eb4f46940669c55997d6a3dfcd):
+  [   19.095601] c1   333 cproc_proc_write: write pm_sys, offse = 0!
+  [   19.101794] c1   333 cproc_proc_write: write pm_sys, offse = 237568!
+  [   19.197152] c0   334 cproc_proc_write: start!
+  [   19.197164] c0   334 sprd_cproc: native start type = 0x0
+  [   19.253519] c0   334 sprd_cproc_native_arm_start:start over
+  [   19.260975] c0   198 smsg_ch_open: channel 6-22 receive open msg!
+  [   19.260990] c0   198 smsg_ch_open: channel 6-22 success
+  [   19.261075] c1   187 smsg_ch_open: channel 6-5 receive open msg!
+  [   19.261085] c1   187 smsg_ch_open: channel 6-5 success
+  [   19.261090] c0   188 smsg_ch_open: channel 6-6 receive open msg!
+  [   19.261097] c0   188 smsg_ch_open: channel 6-6 success
+  [   19.262088] c1   187 sbuf_thread: channel 6-5 state = 0, recv cmd msg, flag = 1!
+  [   19.262099] c2   188 sbuf_thread: channel 6-6 state = 0, recv cmd msg, flag = 1!
+  [   19.262195] c1   186 smsg_ch_open: channel 6-4 receive open msg!
+  [   19.262202] c1   186 smsg_ch_open: channel 6-4 success
+  [   19.262210] c1   186 sbuf_thread: channel 6-4 state = 0, recv cmd msg, flag = 1!
+  [   19.262413] c0     0 smsg_irq_handler: channel 6-100 receive open msg!
+
+2) Sensor firmware module parameters and op_download
+Set module params without trailing newline (printf avoids the newline being stored in the last array element, which caused open fw failed):
+  printf '%s' 'accelerometer_mir3da,accelerometer_mc3416' > /sys/module/shub_core/parameters/acc_firms
+  printf '%s' 'light_stk3339' > /sys/module/shub_core/parameters/light_firms
+  printf '%s' 'proximity_stk3339' > /sys/module/shub_core/parameters/prox_firms
+Then: timeout 20 cat /sys/class/sprd_sensorhub/sensor_hub/op_download
+  -> stdout: '543 31'; exit code 0
+dmesg_after_op3.txt (sha256 ad1877594cde50a86262c5644145d7ddf0ee370bdc4239d6e9ee0d4cb8797b33):
+  [    9.878657] c2   341 [SensorHub]shub_sipc_read 651:run kthread
+  [   10.981846] c0   341 [SensorHub]opcode_download 853:CM4 Version:8(M:15,D:2,V:31,SV:543)
+  [   10.981882] c0   341 [SensorHub]request_send_firmware 458:fw path: /data/vendor/sensorhub/shub_fw_accelerometer_mir3da_cali
+  [   10.982569] c0   341 [SensorHub]request_send_firmware 532:Failed to init sensor, ret = 248
+  [   10.982586] c0   341 [SensorHub]request_send_firmware 458:fw path: /data/vendor/sensorhub/shub_fw_accelerometer_mc3416_cali
+  [   10.983753] c0   341 [SensorHub]request_send_firmware 538:init sensor success
+  [   11.593768] c0   341 [SensorHub]request_send_firmware 458:fw path: /data/vendor/sensorhub/shub_fw_light_stk3339_cali
+  [   11.626534] c0   341 [SensorHub]request_send_firmware 538:init sensor success
+  [   11.829124] c0   341 [SensorHub]request_send_firmware 458:fw path: /data/vendor/sensorhub/shub_fw_proximity_stk3339_cali
+  [   11.864128] c0   341 [SensorHub]request_send_firmware 538:init sensor success
+  [   12.269151] c0   341 [SensorHub]shub_download_opcode 617:pressure_cali_info.size = 0
+  [   12.269170] c0   341 [SensorHub]shub_download_opcode 619:cali_data_size = 140
+  [   12.269204] c0   341 [SensorHub]shub_download_opcode 626:send cali command ret = 152
+state_after_op3.txt (sha256 190ec466c4c892ddd4ec9c7cdaeb73d0bfe7c41e0b8c3c73db1289ae71f376f6):
+  2
+  VERSION
+  543
+  HWSENSOR
+  acc:1(0x0020, don't know)
+  mag:2
+  gyr:2
+  prox:1(0x0058, don't know)
+  light:1(0x0058, don't know)
+  prs:2
+  #read id status:0 not ready, 1 OK, 2 fail.
+  INFO
+  1 acc name:don't know
+  0 mag name:
+  0 gyro name:
+  1 prox name:don't know
+  1 light name:don't know
+  0 prs name:
+Interpretation: mcu_mode=2 (SHUB_NORMAL), version=543; accelerometer, light and proximity firmware initialization succeeded (status 1), mag/gyr/prs remain status 2 (no firmware/not present).
+
+3) Accelerometer IIO buffer sample
+Relevant runtime state before capture: /sys/bus/iio/devices/iio:device1 name=SPRDSensor; trigger0 name=SPRDSensor-dev1; buffer/length=4 (written from default 2); buffer/enable=0 initially; scan_elements all enabled (in_accel_x/y/z and timestamp).
+Commands:
+  echo '1 1' > /sys/class/sprd_sensorhub/sensor_hub/enable   # handle 1 = ANDROID_ACCELEROMETER, enable
+  echo SPRDSensor-dev1 > /sys/bus/iio/devices/iio:device1/trigger/current_trigger
+  echo 1 > /sys/bus/iio/devices/iio:device1/buffer/enable
+  timeout 5 dd if=/dev/iio:device1 of=/data/local/tmp/iio_accel.bin bs=40 count=4
+    -> 4+0 records in; 4+0 records out; 160 bytes transferred in 0.001 secs; DD_RC=0
+  echo 0 > /sys/bus/iio/devices/iio:device1/buffer/enable
+Pulled file: qin2pro-local/E-051/logs/iio_accel.bin (160 B, sha256 f528625ce16e1440fba01be246c93d169929c388d49157e25f658d0a88d1e293).
+Raw od -An -tx8 -w40:
+ 0000000000012081 3d30489d3df9bc34 00000000411e9c00 00000000351aecc8 0000000000000000
+ 0000000000012081 3d30489d3cb0489d 00000000411d58d0 00000000351b13d8 0000000000000000
+ 0000000000012081 bc6b0b7c3e4651b1 0000000041208f79 00000000351b3ae8 0000000000000000
+ 0000000000012081 bcb0489d3e4651b1 000000004122a053 00000000351b61f8 0000000000000000
+Decoded 40-byte record layout (little-endian): byte0=0x81 (HAL_SEN_DATA=129), byte1=0x20 (32), u16 handle=1, u32 zero, float x at 8, float y at 12, float z at 16, u32 zero at 20, u64 timestamp at 24, 8 zero bytes at 32..39.
+  0: x=0.121941 y=0.043038 z=9.913086 ts=890957000
+  1: x=0.021519 y=0.043038 z=9.834183 ts=890967000
+  2: x=0.193671 y=-0.014346 z=10.035028 ts=890977000
+  3: x=0.193671 y=-0.021519 z=10.164142 ts=890987000
+Timestamps increase by 10000 per record; z is ~9.83-10.16 m/s^2, consistent with gravity on a stationary accelerometer.
+Before buffer enable, enabling handle 1 produced dmesg '[SensorHub]shub_send_event_to_iio 703:active_scan_mask = NULL, event might be missing' at about 10 ms intervals; raw_data0 remained 0 0 0 0. dmesg_iio_accel.txt sha256 91ddf657ba093f656991704003b7e73d8a3772e53351d3eed1bdef6192ced33d.
+
+4) Light / proximity attempt (NOT VERIFIED)
+After disabling accel (echo '1 0'), wrote handle 5 (light) '5 1' and handle 8 (proximity) '8 1' to enable; dmesg active_set lines recorded handle=5 enabled=1 and handle=8 enabled=1. in_illuminance_raw read 0; raw_data4 returned 'Operation not permitted'; batch '5 1 10000 0' accepted (BATCH_RC=0) but in_illuminance_raw remained 0.
+An IIO buffer capture with light/prox enabled produced 0 bytes (iio_light.bin 0 B; dd exit 142). At the end handles 5 and 8 were disabled with '5 0'/'8 0' (CLEAN_RC=0); mcu_mode=2, version=543, buffer/enable=0, trigger=SPRDSensor-dev1.
+Conclusion for light/prox data path: UNKNOWN / NOT_TESTED; firmware init success does not prove light/prox event delivery or calibration.
+
+5) Key log hashes
+dmesg_after_cm4_start2.txt 2b17a3f0d9cbfb43f38afdaa18650c0deabae0eb4f46940669c55997d6a3dfcd
+dmesg_after_op3.txt       ad1877594cde50a86262c5644145d7ddf0ee370bdc4239d6e9ee0d4cb8797b33
+state_after_op3.txt       190ec466c4c892ddd4ec9c7cdaeb73d0bfe7c41e0b8c3c73db1289ae71f376f6
+dmesg_iio_accel.txt       91ddf657ba093f656991704003b7e73d8a3772e53351d3eed1bdef6192ced33d
+iio_accel.bin             f528625ce16e1440fba01be246c93d169929c388d49157e25f658d0a88d1e293
+iio_light.bin             e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 (0 bytes)
