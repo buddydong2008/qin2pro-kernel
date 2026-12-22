@@ -28,3 +28,16 @@
 
 - `qin2pro-local/rescue/qin2pro-q2p-intl-rescue-files.zip`（sha 88643c4c…）
 - `qin2pro-local/rescue/q2p-intl/FDL_ADDRESSES.md`、`README.txt`、`pac_list.txt`、`extracted/SHA256SUMS`
+
+## 补充：两个 PAC 的 U-Boot / FDL2 版本对比（2026-12-22）
+
+| 来源 | 文件 | 大小 | SHA-256 | 版本字符串 |
+|---|---|---:|---|---|
+| q2p 国际版 build 12117 | u-boot-sign.bin | 508,100 B | bb88da219618d2bbcd032c88d74d8e7915d9aad9b28b806af7a1aedf4dd21f17 | U-Boot 2015.07 (Mar 24 2020 - 11:01:37 +0800)sharkl3 |
+| q2p 国际版 build 12117 | fdl2-sign.bin | 508,100 B | bb88da219618d2bbcd032c88d74d8e7915d9aad9b28b806af7a1aedf4dd21f17 | 与 u-boot-sign.bin 字节相同（同版本字符串） |
+| Qin2Pro_Ver1.1.8_by_Sillage | u-boot.bin | 511,220 B | f78b33a9485ae74fc2eb342caba3ddd81b7e3acc8e352f344093d3f4df15ba4f | U-Boot 2015.07 (Nov 06 2020 - 13:55:26 +0800)sharkl3 |
+| Qin2Pro_Ver1.1.8_by_Sillage | fdl2.bin | 511,908 B | cf60a81fb00a9f17c84873bf1eddb8afd69b05c8c890b7971cf707abd017b8fa | U-Boot 2015.07 (Jul 08 2019 - 16:06:18 +0800)sharkl3 |
+
+- SPL 两份相同：`u-boot-spl-16k-sign.bin` / `u-boot-spl-16k.bin` 均 53,652 B，sha256 `cf9839ed66b4146eadb939207c1b95e42b316f3bfa31f25d636cbfc339f0ae30`。
+- 设备当前 uboot 备份字符串为 `U-Boot 2015.07 (Mar 24 2020 - 11:01:37 +0800)sharkl3`，构建时间匹配国际版；但设备 `uboot-trim.img`（1,048,576 B sha256 `72ea4eccdbebd9c6038eb2f12875c339691d82e463a0db7b7fcef3b45bfcd082`）与 PAC 内文件整段哈希不同，不能据此称字节相同。
+- 结论：两份 PAC 的 U-Boot 同为 U-Boot 2015.07 sharkl3，但构建时间/二进制不统一；国际版为 Mar 24 2020（且其 UBOOTLoader 与 FDL2 条目字节相同），国内版为 Nov 06 2020，FDL2 为 Jul 08 2019。刷写/救砖时不能把两包的 U-Boot/FDL2 混用。
