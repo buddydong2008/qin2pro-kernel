@@ -1,0 +1,43 @@
+E-054 battery_charging_enabled sysfs 充电控制 — 证据摘录
+日期: 2026-12-23 CST (2026-12-22 UTC)
+起点 HEAD: 3298d014142d3b0f915cd7146ca01555b396adb0
+
+[运行环境 / 对照基线]
+设备: Qin 2 Pro, TWRP 3.5.0_9-20210125, adb serial qin2pro (脱敏)
+kernel: Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 04:00:00 UTC aarch64
+E-052 signed recovery sha256 905fbc874babed43ef94858d535e4b2d29b824135e0397eead25208d92a83c57; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2; 本轮未刷写任何分区、未重启。
+pre_state.txt (uptime 3060.25): status=Charging capacity=90 voltage_now=4197000 voltage_ocv=4201000 current_now=15000 current_avg=14000 temp=296 charging_enabled=1 battery_charging_enabled=-1 input_current_limit=500000 charge_counter=1917000 charge_full=2130000 charge_full_design=3200 health=Good present=1 online=1; usb online=1 present=1 current_max=550000 voltage_max=5000000; ac online=0
+
+[代码路径: drivers/power/sprd_battery.c]
+- 849-860 sprdbat_battery_set_property POWER_SUPPLY_PROP_BATTERY_CHARGING_ENABLED: val==0 -> sprdbat_change_module_state(SPRDBAT_CHG_FORCE_STOP_E); sprdbat_data->stop_charge()；否则 -> FORCE_START_E; start_charge()
+- 906-926 property_is_writeable: BATTERY_CHARGING_ENABLED/CHARGING_ENABLED/SET_SHIP_MODE = 1
+- 783-787 getter: 若 get_charge_status==NULL 则 val->intval=-EPERM(-1)，所以读回 -1 不代表写入失败；以 dmesg/charger 状态为判据
+- 767-769 CURRENT_NOW = bat_current * (-1000)；928-951 props 列表含 BATTERY_CHARGING_ENABLED
+
+[写入 0：停止充电]
+命令: echo 0 > /sys/class/power_supply/battery/battery_charging_enabled  (rc=0, dmesg 3062.350376)
+dmesg_charge_events_e054.txt:3-8: [3062.350376] sprdbat: battery charging enabled 0 -> [3062.350404] sprdbat_change_module_state event :0x12 -> [3062.350414] _sprdbat_set_stopflags flags:0x200 -> [3062.350906] sprdbat: sprdbat_stop_charge
+write0_poll.txt (15 s, 1 sample/s): 1-4 s status=Not charging current_now=14000; 5-15 s current_now=270000..298000; capacity=90 temp=296 charging_enabled=1 全程
+dmesg_full_e054.txt:464 [3061.990190] fan54015_read_reg reg  = 0 value =208/d0 -> :702 [3071.989511] value =192/c0（之后 3071/3081 均 192/c0）
+
+[写入 1：恢复充电]
+命令: echo 1 > /sys/class/power_supply/battery/battery_charging_enabled  (rc=0, dmesg 3088.858662)
+dmesg_charge_events_e054.txt:18-38: [3088.858662] battery charging enabled 1 -> [3088.858690] event :0x13 -> [3088.858704] _sprdbat_clear_stopflags flag_msk:0xffffffff flag:0x0 -> [3088.861030] sprdbat_start_charge,cur_temp=297 -> [3088.868749] sprdbat_start_charge health:1,chg_start_time:3088,chg_current_type:550
+write1_poll.txt: 1 s status=Charging current_now=298000; 2 s -20000; 3-6 s -18000; 7 s -9000; 8-12 s -8000; 13 s -3000; 14-15 s -2000; 全程 status=Charging
+dmesg_full_e054.txt:1064 [3091.989634] fan54015_read_reg reg  = 0 value =208/d0（恢复）
+post_state.txt (uptime 3116.09): status=Charging capacity=90 voltage_now=4197000 voltage_ocv=4197000 current_now=-2000 current_avg=-2000 temp=296 charging_enabled=1 battery_charging_enabled=-1 input_current_limit=500000 charge_counter=1917000 charge_full=2130000 health=Good present=1 online=1
+state_e054_final.txt (uptime 3206.41): status=Charging capacity=89 voltage_now=4197000 voltage_ocv=4199000 current_now=8000 current_avg=8000 temp=296 charging_enabled=1 battery_charging_enabled=-1 input_current_limit=500000 charge_counter=1895700 charge_full=2130000 health=Good present=1 online=1
+
+[文件哈希 (qin2pro-local/E-054/logs/)]
+pre_state.txt 588 sha256 6025b542fa3fd83c81b428f6e279398389d8fabbe46b1abf98d02613a497a98c
+write0_poll.txt 1498 sha256 47aafc2edbb89efbacd89d8440a066d8fccbe65a3257981c22b97ccaba3b04ac
+write1_poll.txt 1428 sha256 9474e4066e28325ced35fa34ed025aad902054ca6a73da97f5451e70142045a7
+post_state.txt 330 sha256 1a4d908001290bf3b8aef249b9e9112b83c2a7cf75dd7e24e16a75a7764d00f8
+state_e054_final.txt 328 sha256 a8165d99546a67b8827ebbd405d67486ba20463a7fa4902530ba5382dfbcd6ff
+dmesg_charge_events_e054.txt 2880 sha256 5c9bdc08690394696a8be120183a6297e5b013c4bae04b8aea99dfe063b21c3b
+dmesg_full_e054.txt 213288 sha256 bee5f3ab24421dade1faebc42cae727a1ba91391f9f5d7fcb372eda52c3a64eb
+dmesg_after_write0.txt 21649 sha256 4505a2cf538f51e1ae1cc9faa40c32dc98ccbae09b12a11f0d02d2fc4fdebb24
+dmesg_after_write1.txt 21273 sha256 e861825f0ecb6e91223ee48426e80a1af8764e495e17ce09b8343246143afaa8
+
+[结论]
+E-054 PASS（TWRP 运行时）：battery_charging_enabled sysfs 可写且双向生效。写 0 -> status Not charging，dmesg stop_charge，fan54015 reg0 0xd0->0xc0；写 1 -> status Charging，dmesg start_charge，reg0 回 0xd0。未做真插拔、长时充电曲线、JEITA 温控、关机充电、Android power HAL；capacity 90->89 为窗口内屏幕常亮/观察期。

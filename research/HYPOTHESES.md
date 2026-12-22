@@ -206,3 +206,9 @@
 - 支持证据：logctl dump 得到 handle 5/8 的 40 B 事件（`data[0]=129,data[1]=32`；light bytes 8..23 全 0；prox floats 5.0/0.0/9.0/0.0）；设置 trigger=`SPRDSensor-dev1`、length=4、buffer enable=1 后 `dd bs=40` 各得 1 条 40 B：`iio_light_e053.bin` sha `34bdb633…`（ts 1681166000）、`iio_prox_e053.bin` sha `184370c6…`（ts 1707518000），且无 `active_scan_mask = NULL` 警告；见 research/NOTES-055.md、research/evidence/2026-12-23/e053_light_prox.txt。
 - 反证/局限：light 值全 0（含 backlight 255 尝试）；prox 数值物理含义未确认；raw_data3/raw_data4 sysfs 不可用；仅 TWRP 运行时，未做物理刺激、持续采样、Android HAL 或 suspend/resume。
 - 影响范围：P4 sensorhub light/prox 数据通路（recovery）；修正 E-051 的 light/prox IIO 0 B 为当时读取条件/时机问题，非驱动路径不存在；后续需做物理刺激验证。
+
+## H-066 [CONFIRMED（运行时，TWRP ADB）] E-054：battery_charging_enabled sysfs 可双向停止/恢复充电并驱动 fan54015 reg0 切换
+- 假设：在 E-052/E-053 的 TWRP 运行态下，`/sys/class/power_supply/battery/battery_charging_enabled` 可写且双向生效：写 0 使 status 转 `Not charging`、dmesg 出现 `battery charging enabled 0`/`sprdbat_stop_charge`、fan54015 reg0 `208/d0`→`192/c0`；写 1 恢复 `Charging`、dmesg `battery charging enabled 1`/`sprdbat_start_charge`、reg0 恢复 `208/d0`。
+- 支持证据：写 0 后 `write0_poll.txt` 15/15 s status=Not charging；`dmesg_charge_events_e054.txt:3-8` 显示 enabled 0 → event 0x12 → stopflags 0x200 → stop_charge；`dmesg_full_e054.txt:464,702` reg0 208/d0→192/c0；写 1 后 `write1_poll.txt` 15/15 s status=Charging；`dmesg_charge_events_e054.txt:18-38` 显示 enabled 1 → event 0x13 → clear_stopflags → start_charge；`dmesg_full_e054.txt:1064` reg0 恢复 208/d0；见 research/NOTES-056.md、research/evidence/2026-12-23/e054_charge_control.txt。
+- 反证/局限：仅 TWRP recovery 运行时，未真插拔/长时充电/JEITA/关机充电/Android power HAL/suspend-resume；只测该属性，`charging_enabled` 与 `input_current_limit` 等未测；窗口内 capacity 90→89 受屏幕常亮等影响。
+- 影响范围：P4 电池/充电控制路径（recovery）；后续做长时充电与温度边界验证；boot 未修改。
