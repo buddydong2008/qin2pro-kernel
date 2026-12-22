@@ -1,0 +1,37 @@
+E-047 FTS V2_2 touch driver runtime evidence (2026-12-22)
+build: clean worktree /home/drq-b/projects/qin2pro/src-e047 @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+patches: 0005..0010 FTS V2_2 alignment + battery-adapt-fun bounds/NULL guard (kernel/patches/0017-power-sprd-battery-guard-adapt-fun.patch)
+defconfig: kernel/configs/qin2pro_touch_v22_defconfig = E-046 stock config + CONFIG_ZTE_TOUCHSCREEN=y, CONFIG_TS_FIRMWARE="firmware_default", CONFIG_TOUCHSCREEN_FTS_DIRECTORY="focaltech_touch", CONFIG_TOUCHSCREEN_FTS_V2_2=y (keeps CONFIG_TOUCHSCREEN_ADAPTIVE=y + VENDOR_FOCALTECH=y)
+config diff vs E-046: 20 diff lines; enabled options only the 4 above; 8 newly visible FTS-related options remain disabled
+build: make O=out-e047/build-gcc49 qin2pro_touch_v22_defconfig -> olddefconfig -> LOCALVERSION= -j$(nproc) Image; BUILD_RC=0; WARNINGS=0; ERRORS=0; resolved.config 109236 B sha256 61b2d9931790bffa5eab6a92b26da7c26ad09ef74c55e12cb30adc1b0419e906
+Image: 17269728 B sha256 410891e6fe3faceebe134a2256dde363424fe220ad89c177d35a071a1dfa4d9d
+Image.gz: 6991112 B sha256 4d21686005faa9e3feb8ed746064554ac00a34b51f1586d8f7406d30737dae7e
+fts text symbols: 153; fts_ts_probe ffffff800861f398; fts_ts_interrupt ffffff8008620440; fts_ts_init ffffff8008ce99a8
+--- pack/sign ---
+template: E-042 signed recovery sha256 be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e
+new_ramdisk_off 17272832; new_dtbo_off 31182848; new_end 31188992; ramdisk sha256 aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a preserved; recovery_dtbo sha256 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af preserved
+unsigned: 41943040 B sha256 dcc217a7dcfc3c64757105fe482507152ea5c4e092687c0528c1327ae12d6d21
+payload: 31188992 B sha256 9d27c2a0494a1891233208a293ab1e8c7663fc664b09f13aed0ff6125ecfd3cd
+signed: 41943040 B sha256 aa037eef51977e99fba5cb1455b222f1c025a12db272710ec2259765d4292a73
+avbtool add_hash_footer (SHA256_RSA4096, keys/sign.pem, rollback_index 0, flags 0, salt 792b4a012f9b1a7f2b94791ee5cfbacf36eb26c65cd69bb9eb8df7a04ca05164, internal_release_string avbtool 1.1.0): RC=0; verify_image RC=0 (footer + recovery hash verified for 31188992 bytes)
+--- flash ---
+pre-flash device: qin2pro recovery; recovery cdb1bb497dbcc812b5cbc2d46e66ac7fbb8be24a1ddcf55ad2b10c3d0b8d543f, boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a, vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+fastboot flash recovery recovery-qin2pro-e047-signed.img: Sending OKAY 1.786s; Writing OKAY 1.640s; FLASH_RC=0; fastboot reboot OK
+Android GSI phhgsi_arm64_ab online at 47s (boot unchanged); adb reboot recovery -> TWRP ADB recovery online
+--- runtime ---
+uname: Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-22 00:00:00 UTC aarch64
+version: Linux version 4.4.147 (builder@qin2pro-build) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT 2026-12-22 00:00:00 UTC
+device hashes: recovery aa037eef51977e99fba5cb1455b222f1c025a12db272710ec2259765d4292a73; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+fts_driver_info: Driver Ver:Focaltech V2.2 20180321; Resolution:(0,0)~(576,1440); Max Touchs:10; reset gpio:145,int gpio:144,irq:67; IC ID:0x8622
+input0: Name=fts_ts, Sysfs=/devices/platform/soc/soc:ap-apb/70800000.i2c/i2c-3/3-0038/input/input0, Handlers=sysdump event0, EV=b, ABS=261800000000000
+sysfs: /sys/bus/i2c/devices/3-0038/driver -> fts_ts; fts_fw_version=0d
+dmesg probe: [0.684718] display x(0 576) y(0 1440); [0.684747] max touch number:10, irq gpio:144, reset gpio:145; [0.684930] input: fts_ts as .../input/input0; [0.685555] get ic information, chip id = 0x8622; [0.685638] irq in ts_data:67 irq in client:0; [0.685643] IRQs are inconsistent; [0.685798] upgrade fw file len:0; [0.685808] get file fail, can't upgrade; [0.685847] synaptics tp register adf notifier succeed; [0.925297] cannot find compatible node "adaptive-touchscreen"
+/proc/interrupts before touch: 67: 0 ... irq-ap-gpio 144 Edge fts; after user touch: 67: 210 ... irq-ap-gpio 144 Edge fts
+getevent -lt /dev/input/event0: 392 lines, 210 ABS_MT_POSITION, 24 BTN_TOUCH; sample DOWN at t=134.251582 ABS_MT_POSITION_X=0x71 ABS_MT_POSITION_Y=0x501, BTN_TOUCH DOWN, SYN_REPORT; motion to x=0xd6; later UP at t=147.560082 ABS_MT_TRACKING_ID=ffffffff BTN_TOUCH UP
+user visual check in TWRP: touch has response (cursor/UI follows) = YES
+--- limitations ---
+Only recovery/TWRP touch tested; Android boot/HAL not tested with E-047. Firmware upgrade file missing (len 0) but IC responds with stock firmware; multi-touch, gesture, suspend/resume, edge-limit behavior not separately tested. IRQ inconsistency is a DT interrupt-property mismatch warning; GPIO IRQ 67 registered as fts and fires 210 times.
+local logs: qin2pro-local/E-047/logs/{build.log,pack.log,sign.log,verify.log,flash.log,preflash_state.txt,state_e047.txt,dmesg_e047.txt,input_devices_e047.txt,sysfs_touch_e047.txt,event0_capture.txt,post_touch_state_full.txt,config_vs_e046.diff,resolved.config,qin2pro_touch_v22_defconfig}
+event0_capture.txt sha256: 144fb8c66310161d45937726335a7cce4a63a0582505e6ee0fd063f7668c371b
+build.log sha256: c0de19b5fee7fdf063f1f95715ecd2cb73933e8ce3817f7e63b08c55af62fcc2
+dmesg_e047.txt sha256: 248a082d2df8ab277e72250f1a7e402bb974b94f8a672bf604ab4cf210c6197a

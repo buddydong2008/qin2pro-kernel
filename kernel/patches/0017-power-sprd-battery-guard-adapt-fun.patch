@@ -1,0 +1,22 @@
+diff --git a/drivers/power/sprd_battery.c b/drivers/power/sprd_battery.c
+index 5d01a549..74bec271 100644
+--- a/drivers/power/sprd_battery.c
++++ b/drivers/power/sprd_battery.c
+@@ -2777,8 +2777,15 @@ static struct sprd_battery_platform_data *sprdbat_parse_dt(struct
+ 		&fun_num) &&
+ 		!of_property_read_u32(np, "battery-adapt-support",
+ 		&bat_adapt)) {
+-		if (bat_adapt)
+-			bat_id = sprdbat_bat_fun[fun_num](pdev);
++		if (bat_adapt) {
++			if (fun_num < ARRAY_SIZE(sprdbat_bat_fun) &&
++			    sprdbat_bat_fun[fun_num])
++				bat_id = sprdbat_bat_fun[fun_num](pdev);
++			else
++				dev_warn(&pdev->dev,
++					 "unsupported battery-adapt-fun %u, skip\n",
++					 fun_num);
++		}
+ 	}
+ 
+ 	if (bat_id) {

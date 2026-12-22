@@ -164,3 +164,9 @@
 - 支持证据：E-046 Image sha `f71d7d6e…`，config 与 E-007 diff 0；signed recovery `cdb1bb49…` 刷入后 TWRP 3.5.0_9-20210125 启动，adb `qin2pro recovery` 在线；dmesg `[0.928805] unsupported battery-adapt-fun 1, skip`；第二次冷启动成功；见 research/NOTES-048.md、evidence e046_boot.txt。
 - 反证/局限：触摸驱动仍因 DT compatible 不匹配（`adaptive-touchscreen` vs `focaltech,fts`）未注册；电池变体识别未恢复；未做完整 P4 功能验证。
 - 影响范围：P3 最小启动门槛达成；后续 P4 触摸/电池/电源调试可在 recovery+ADB 上进行。
+
+## H-059 [CONFIRMED（运行时，TWRP ADB + 用户目视）] E-047：启用 FTS V2_2 驱动可恢复 Qin 2 Pro 的 TWRP 触摸
+- 假设：E-046 触摸未注册因 `adaptive-ts` 只匹配 `adaptive-touchscreen` 而 stock DT 节点为 `focaltech,fts`；在 E-046 基础上仅启用 stock 血统 FTS V2_2 驱动（补丁 0005..0010）即可 probe 并产生真实触摸事件。
+- 支持证据：E-047 Image sha `410891e6…`，config 相对 E-046 仅启用 ZTE_TOUCHSCREEN/TS_FIRMWARE/FTS_DIRECTORY/FTS_V2_2；signed recovery `aa037eef…` 刷入后 TWRP ADB 在线；`/proc/bus/input/devices` 出现 `fts_ts` event0，`fts_driver_info` IC ID `0x8622`；IRQ 67 计数 0→210，`getevent` 392 行含 210 条 ABS_MT_POSITION 与 24 条 BTN_TOUCH，用户目视确认 TWRP 触摸有反应；见 research/NOTES-049.md、evidence e047_touch.txt。
+- 反证/局限：仅 recovery/TWRP 验证；Android/HAL 触摸、多点、手势、suspend/resume 未测；固件升级文件缺失（len 0）；`IRQs are inconsistent` 警告仍在但 GPIO IRQ 67 正常触发。
+- 影响范围：P4 触摸子系统恢复（recovery 环境）；后续可在 Android 环境验证触摸完整功能，boot 仍未修改。
