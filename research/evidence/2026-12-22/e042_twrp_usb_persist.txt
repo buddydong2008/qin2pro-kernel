@@ -1,0 +1,52 @@
+E-042 TWRP USB ADB 持久化修复 — 证据记录（2026-12-22）
+
+== 输入/静态 ==
+template_E021_signed: 41943040 B sha256 80a1367160ca92aa7530d756d1e886d7e5d340f51003aa3ada6fd9a98ab484f9
+ramdisk_rc: init.recovery.usb.rc 2672 B sha256 108338e53cf0fe1c5b589c3160785aac1ba378840413d13862329694d7178d33
+ramdisk_rc_identical_to_repo: True
+ramdisk_rc_contains_mtp_adb_trigger: True
+kernel_sha256: d33c86fad5cb1f025fdbd3a120adc5abf1227aac5779666c068f6d8542b761d4
+recovery_dtbo_sha256: 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af
+ramdisk_new_gz: 13908243 B sha256 aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a
+E042_unsigned_padded: 41943040 B sha256 86158632a1881ed8eccb5b388b5d703b643aaa3693fb9c90b6fc004dd35b4400
+E042_payload: 31277056 B sha256 627e0d49fdf0a0f4c52d046e8d1b2b7dcfb8b8967138d85814afeeef6fb25279
+E042_signed: 41943040 B sha256 be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e
+
+== avbtool info_image (E-042 signed) ==
+Footer version: 1.0; Image size 41943040; Original image size 31277056; VBMeta offset 31277056; VBMeta size 2112
+Algorithm SHA256_RSA4096; Rollback Index 0; Flags 0; Release String 'avbtool 1.1.0'
+Public key (sha1): 2597c218aae470a130f61162feaae70afd97f011
+Hash descriptor: Partition Name recovery; Image Size 31277056; Salt 792b4a012f9b1a7f2b94791ee5cfbacf36eb26c65cd69bb9eb8df7a04ca05164; Digest 0d6c5659ad3918a0bda95efdc137d03132dea605075e2219981d96157a77157d
+
+== verify_image ==
+Verifying image recovery.img using key at ../../keys/sign.pem
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in recovery.img
+recovery: Successfully verified sha256 hash of recovery.img for image of 31277056 bytes
+
+== 设备操作 ==
+pre_flash_recovery_sha256: 80a1367160ca92aa7530d756d1e886d7e5d340f51003aa3ada6fd9a98ab484f9 (E-021)
+pre_flash_vbmeta_sha256: b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+flash: adb reboot bootloader -> fastboot flash recovery E-042 signed -> OKAY; fastboot reboot -> Android ADB online -> adb reboot recovery
+cycle1_automatic_recovery_adb_online: 15 s
+cycle2_automatic_recovery_adb_online: 16 s
+
+== 设备 post-flash 只读观测（无手工 setprop）==
+TWRP=3.5.0_9-20210125
+CONFIG=mtp,adb
+STATE=adb
+CONFIGFS=1
+CONTROLLER=musb-hdrc.0.auto
+UDC=configured
+ADBD=root 292 1 17072 1236 poll_schedule_timeout 4adbec S adbd
+recovery sha256: be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e
+vbmeta sha256: b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2 (unchanged)
+boot sha256: e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a (unchanged)
+dmesg init.recovery.usb.rc:
+  init: processing action (boot) from (/init.recovery.usb.rc:34)
+  init: processing action (sys.usb.config=adb && sys.usb.configfs=1) from (/init.recovery.usb.rc:39)
+  init: processing action (sys.usb.config=mtp,adb && sys.usb.configfs=1) from (/init.recovery.usb.rc:42)
+  init: processing action (sys.usb.config=mtp,adb && sys.usb.configfs=1 && sys.usb.ffs.ready=1) from (/init.recovery.usb.rc:51)
+  android_work: sent uevent USB_STATE=CONNECTED
+  configfs-gadget gadget: high-speed config #1: b
+  android_work: sent uevent USB_STATE=CONFIGURED
+cycle2_post: CONFIG=mtp,adb STATE=adb UDC=configured ADBD=root 293 1 17072 1412 poll_schedule_timeout 4adbec S adbd

@@ -127,3 +127,9 @@
 - 支持证据：patch 0016 234 行/7,992 B LF-only sha b9fea2ad…；clean-e041 0 warning/0 error release 4.4.147；resolved.config 109,209 B sha 2289553f… 与 E-040 逐字节同；Image 17,354,848 B sha 34d5774d…、Image.gz 7,022,384 B sha f0aacb27…、vmlinux 193,169,200 B sha e24d345d…、vmlinux.nm 4,061,405 B sha 6b62fce9…；missing 60→48、MIR3DA 剩 3、helper register_step_count_input 仍缺；9/12 函数助记符序列与 stock 一致，3 函数差异已注明；见 research/NOTES-041.md、evidence e041_*、logs/E-041/。
 - 反证/局限/否证条件：混源实现非指令/行为等价；无 DT 节点、未加载/运行/测传感器，runtime NOT_TESTED；若实机探测/计步/中断行为不符需另立实验。
 - 影响范围：MIR3DA 驱动、E-042 剩余函数/helper 与设备 DT 绑定。
+
+## H-053 [CONFIRMED（运行时，Windows + TWRP）] E-042：init.recovery.usb.rc 匹配 mtp,adb 可持久修复 TWRP USB ADB
+- 假设：TWRP 启动后写 `sys.usb.config=mtp,adb`，而 E-021 rc 只在 `sys.usb.config=adb` 时启动 adbd/绑定 UDC；仅增加等价 `mtp,adb` trigger 后，TWRP 应自动启动 adbd、UDC configured、Windows adb 可见。
+- 支持证据：E-042 两次 Android→TWRP 循环自动 ADB 上线（约 15/16 s），无需 setprop；设备端 `sys.usb.state=adb`、UDC configured、adbd 运行；dmesg `:42`/`:51` trigger 命中；recovery sha `be7c24f3…`，vbmeta/boot 未变。见 research/NOTES-042.md、evidence e042_twrp_usb_persist.txt。
+- 反证/否证条件：仅覆盖当前 TWRP 3.5.0_9-20210125/当前序列号/Windows 主机；若其他主机不识别或 TWRP 版本改变 usb 配置路径需复测；MTP 功能本身未验证。
+- 影响范围：TWRP recovery ramdisk、方案 B 同私钥重签流程、后续 recovery 持久化修复。

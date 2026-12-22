@@ -551,3 +551,13 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：Magisk service.d 持久化脚本执行后，Windows `C:/platform-tools/adb.exe devices -l` 列出 Qin 为 `device`（model `Phh_Treble_vanilla`，device `phhgsi_arm64_ab`），`sys.boot_completed=1`，`SERIAL_LEN=20`。
 - 证据：research/NOTES-021.md §4 2026-12-22 Windows 复测；`adb devices -l` 与设备 shell 只读查询。
 - 局限：Windows 端后续若停用/删除该脚本会回到空序列号；不改 /vendor、/boot、/recovery。
+
+## C-106 [CONFIRMED（运行时，Windows + TWRP）] E-042：仅改 ramdisk 的 init.recovery.usb.rc 使 TWRP 在 mtp,adb 下自动拉起 adbd，USB ADB 持久可用
+- 主张：在 E-021 signed recovery 基础上仅增加匹配 `sys.usb.config=mtp,adb` 的 trigger（`/init.recovery.usb.rc:42-43` start adbd、`:51-55` 绑定 ffs.adb 并写 UDC），内核/dtbo/vbmeta/boot 均未变；刷入 E-042 signed（sha256 `be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e`）后，Android→TWRP 两次循环均在约 15–16 s 自动出现 Windows `qin2pro recovery`，无需手工 `setprop`；设备端 `sys.usb.config=mtp,adb`、`sys.usb.state=adb`、UDC=`configured`、adbd 运行，dmesg 显示 `:42`/`:51` trigger 与 `USB_STATE=CONNECTED/CONFIGURED`。`vbmeta` 仍为 `b8e0bf43…`、boot 仍为 `e0a0a46c…`。
+- 证据：research/NOTES-042.md；research/evidence/2026-12-22/e042_twrp_usb_persist.txt；qin2pro-local/E-042/logs/{pack.log,verify.log,device_post_flash.txt}；源码 device/twrp/Qin/qin2pro/recovery/root/init.recovery.usb.rc（2672 B sha256 `108338e5…`）。
+- 反证/局限：仅验证该 TWRP 3.5.0_9-20210125 + 当前 gadget 序列号 `qin2pro` + Windows 主机；未测 MTP 本身（TWRP legacy MTP 仍报错，与 ADB 无关）、其他主机/其他 TWRP 版本。
+
+## C-107 [CONFIRMED（运行时，Windows fastboot）] 方案 B 自定义 vbmeta 接受后，同私钥重签 recovery 可直接刷写，无需再动 vbmeta
+- 主张：设备已写入自定义 vbmeta（sha256 `b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2`）并接受 E-021 recovery 后，E-042 recovery 仅用同一 `sign.pem` 重签 AVB footer（公钥 sha1 `2597c218aae470a130f61162feaae70afd97f011`，release `avbtool 1.1.0`），直接 `fastboot flash recovery` 成功（Sending OKAY 1.781s / Writing OKAY 1.638s），vbmeta 未重写、设备端哈希未变；随后两次进入 TWRP 且自动 ADB 在线。
+- 证据：research/NOTES-042.md；research/evidence/2026-12-22/e042_twrp_usb_persist.txt；qin2pro-local/E-042/logs/verify.log 与 device_post_flash.txt。
+- 反证/局限：未测试更换密钥或改动 vbmeta 内容的场景；换密钥时仍需先 vbmeta 后 recovery（用户 m11337 结论保持）。
