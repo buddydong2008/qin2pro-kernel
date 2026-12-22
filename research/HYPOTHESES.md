@@ -170,3 +170,9 @@
 - 支持证据：E-047 Image sha `410891e6…`，config 相对 E-046 仅启用 ZTE_TOUCHSCREEN/TS_FIRMWARE/FTS_DIRECTORY/FTS_V2_2；signed recovery `aa037eef…` 刷入后 TWRP ADB 在线；`/proc/bus/input/devices` 出现 `fts_ts` event0，`fts_driver_info` IC ID `0x8622`；IRQ 67 计数 0→210，`getevent` 392 行含 210 条 ABS_MT_POSITION 与 24 条 BTN_TOUCH，用户目视确认 TWRP 触摸有反应；见 research/NOTES-049.md、evidence e047_touch.txt。
 - 反证/局限：仅 recovery/TWRP 验证；Android/HAL 触摸、多点、手势、suspend/resume 未测；固件升级文件缺失（len 0）；`IRQs are inconsistent` 警告仍在但 GPIO IRQ 67 正常触发。
 - 影响范围：P4 触摸子系统恢复（recovery 环境）；后续可在 Android 环境验证触摸完整功能，boot 仍未修改。
+
+## H-060 [CONFIRMED（运行时，TWRP ADB）] E-048：补回 battery-adapt-fun weike/tianmao 分支可恢复 stock 电池识别与充电行为
+- 假设：E-047 的 `unsupported battery-adapt-fun 1, skip` 是因 `sprdbat_bat_fun[1]` 为空；在 E-047 上仅应用补丁 0018 后，GPIO17=0 的本机应走 tianmao 分支，使用普通 `rint`/`ocv-tab-vol` 并保持正常充电。
+- 支持证据：E-048 Image sha `f78b7200…`、signed recovery `cd2b0df9…` 刷入 recovery 后 TWRP ADB 在线；dmesg `[0.933828] this is tianmao battery`、`[0.934201] sprdbat: rint:281`、`[0.934231] ocv_tab_size:21`，无 `unsupported battery-adapt-fun`；`power_supply` capacity=96/status=Charging/health=Good/current_now=107000/voltage_now=4230000/temp=283；见 research/NOTES-050.md、evidence e048_battery.txt。
+- 反证/局限：weike 分支（GPIO=1、`rint-weike`/`ocv-tab-vol-weike`）未在实机触发；仅 recovery/TWRP 与短时充电观测；未做长时间充电曲线、JEITA 温控、关机充电、suspend/resume 与 Android HAL 验证。
+- 影响范围：P4 电池/电源子系统恢复（recovery 环境）；boot 仍未修改。

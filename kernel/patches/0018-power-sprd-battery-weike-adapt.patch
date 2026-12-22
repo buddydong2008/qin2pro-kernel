@@ -1,0 +1,99 @@
+diff --git a/drivers/power/sprd_battery.c b/drivers/power/sprd_battery.c
+index 74bec27..c4dd62a 100644
+--- a/drivers/power/sprd_battery.c
++++ b/drivers/power/sprd_battery.c
+@@ -2711,8 +2711,44 @@ int __weak sprdbat_get_bat_id(struct platform_device *pdev)
+ 	return batt_id;
+ }
+ 
++static int sprdbat_bat_adapt_weike(struct platform_device *pdev)
++{
++	struct device_node *np = pdev->dev.of_node;
++	int gpio, ret;
++
++	gpio = of_get_named_gpio_flags(np, "battery-id-gpio", 0, NULL);
++	if (gpio < 0) {
++		dev_err(&pdev->dev, "Unable to get battery id gpio\n");
++		return 0;
++	}
++
++	ret = gpio_request(gpio, "bat_id_gpio");
++	if (ret < 0) {
++		dev_err(&pdev->dev, "request battery id gpioerr!\n");
++		return 0;
++	}
++
++	ret = gpio_direction_input(gpio);
++	if (ret < 0) {
++		dev_err(&pdev->dev, "set battery id gpio input err!\n");
++		return 0;
++	}
++
++	ret = gpio_get_value(gpio);
++	if (ret == 0) {
++		pr_info("this is tianmao battery\n");
++		return 0;
++	} else if (ret == 1) {
++		pr_info("this is weike battery\n");
++		return 1;
++	}
++
++	return 0;
++}
++
+ static int (*sprdbat_bat_fun[4])(struct platform_device *pdev) = {
+ 	sprdbat_get_bat_id,
++	sprdbat_bat_adapt_weike,
+ };
+ 
+ static void sprdbat_chgr_otp_build(struct device_node *np,
+@@ -2766,6 +2802,7 @@ static struct sprd_battery_platform_data *sprdbat_parse_dt(struct
+ 	int bat_id = 0;
+ 	int bat_id_kohm = 0;
+ 	int bat_id_index = 0;
++	int is_weike = 0;
+ 
+ 	pdata = devm_kzalloc(&pdev->dev,
+ 			     sizeof(struct sprd_battery_platform_data),
+@@ -2785,6 +2822,8 @@ static struct sprd_battery_platform_data *sprdbat_parse_dt(struct
+ 				dev_warn(&pdev->dev,
+ 					 "unsupported battery-adapt-fun %u, skip\n",
+ 					 fun_num);
++			if (fun_num == 1 && bat_id == 1)
++				is_weike = 1;
+ 		}
+ 	}
+ 
+@@ -2980,7 +3019,10 @@ static struct sprd_battery_platform_data *sprdbat_parse_dt(struct
+ 		&pdata->soft_vbat_uvlo))
+ 		dev_err(&pdev->dev, "parse soft-vbat-uvlo err\n");
+ 	if (bat_id_index == 0) {
+-		if (of_property_read_u32(np, "rint", (u32 *) (&pdata->rint)))
++		const char *rint_prop = is_weike ? "rint-weike" : "rint";
++
++		if (of_property_read_u32(np, rint_prop,
++			(u32 *) (&pdata->rint)))
+ 			dev_err(&pdev->dev, "parse rint err\n");
+ 
+ 		if (of_property_read_u32(np, "cnom", (u32 *) (&pdata->cnom)))
+@@ -3080,7 +3122,10 @@ static struct sprd_battery_platform_data *sprdbat_parse_dt(struct
+ 	}
+ 
+ 	if (bat_id_index == 0) {
+-		if (of_get_property(np, "ocv-tab-vol", &len)) {
++		const char *ocv_prop = is_weike ?
++			"ocv-tab-vol-weike" : "ocv-tab-vol";
++
++		if (of_get_property(np, ocv_prop, &len)) {
+ 			len /= sizeof(u32);
+ 			pdata->ocv_tab_size = len;
+ 			pdata->ocv_tab =
+@@ -3090,7 +3135,7 @@ static struct sprd_battery_platform_data *sprdbat_parse_dt(struct
+ 			if (!pdata->ocv_tab)
+ 				return ERR_PTR(-ENOMEM);
+ 			for (i = 0; i < pdata->ocv_tab_size; i++) {
+-				if (of_property_read_u32_index(np, "ocv-tab-vol", i,
++				if (of_property_read_u32_index(np, ocv_prop, i,
+ 					(u32 *) (&pdata->ocv_tab[i].x)))
+ 					dev_err(&pdev->dev, "parse ocv-tab-vol err\n");
+ 				if (of_property_read_u32_index(np, "ocv-tab-cap", i,

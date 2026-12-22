@@ -1,0 +1,34 @@
+E-048 runtime evidence — battery-adapt weike/tianmao restore (2026-12-23)
+
+Device: Windows adb `qin2pro recovery`; TWRP 3.5.0_9-20210125
+uname: Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 00:00:00 UTC aarch64
+/proc/version: Linux version 4.4.147 (builder@qin2pro-build) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT 2026-12-23 00:00:00 UTC
+device partition hashes: recovery cd2b0df964c228b3fd8e9e6447e96d1ffa38165af3598546b78ec2792fb0d89d; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+
+== dmesg (dmesg_now_e048.txt line numbers) ==
+357: [    0.933828] c4     1 this is tianmao battery
+396: [    0.934201] c4     1 sprdbat: rint:281
+405: [    0.934231] c4     1 sprdbat: ocv_tab_size:21
+629: [    0.955534] c4     1 sprdbat: sprdbat_probe----------end
+control E-047 (dmesg_e047.txt:1555): [    0.926031] c4     1 sprd-battery battery: unsupported battery-adapt-fun 1, skip
+no 'unsupported battery-adapt-fun' line in dmesg_now_e048.txt (patch 0018 handles fun_num=1)
+
+== power_supply battery (power_supply_e048.txt) ==
+capacity=96; status=Charging; health=Good; present=1; online=1; voltage_now=4230000; current_now=107000; temp=283; charge_full=2130000; charge_counter=2044800; technology=Li-ion; charger_voltage=5003; input_current_limit=500000
+preflash E-047 baseline (preflash_battery_state.txt): capacity 96 current 49000 voltage 4248000 temp 272 status Charging charge_full 2130000
+
+== touch state after E-048 (state_e048.txt) ==
+/proc/bus/input/devices: N: Name="fts_ts"; H: Handlers=sysdump event0; S: Sysfs=/devices/platform/soc/soc:ap-apb/70800000.i2c/i2c-3/3-0038/input/input0
+/sys/bus/i2c/devices/3-0038/driver -> ../../../../../../../bus/i2c/drivers/fts_ts
+
+== hashes of local logs ==
+958474b1a1b99ff33a102b36063378e307b66e405ec992c930eb9dc7e9643659  dmesg_now_e048.txt
+1534c8720f969c5a28a763909af676221636e338b26ff6896f9830c3d24edcc9  dmesg_e048.txt
+d21beab08a50c8627c5646d0832e7f393eec0ff5e666a29f4a563fb4a060e6aa  power_supply_e048.txt
+4c66122ad11a30f08aab6f48f83920b2f619bb16507af6b6f34f84958cfd4df3  state_e048.txt
+e7f69d79c91deafc98c242fc8b02c2c16c080c08322bbf89845500e6ab80f980  preflash_battery_state.txt
+e11a6edeb5b4059c88d020829bb8f924e121d2a610083f286b2dd1dc97c52c08  flash.log
+33407910402781bfce41374fe7661698594d33af8c516ae1aa8b48fa88be0818  pack.log
+2776fbbbe2d3e3e18923255a3db0ff4df0e46e40dbabb2334ffae3c5772c48c6  verify.log
+7764912b93048f61367413477a575130a0bb20693d50323e418630d1db82b044  build.log
+2f811e8c7a6582592302b442cf6f06bc06142209a6763d3e5e7b30cb9beefde2  source-diff-stat.txt
