@@ -212,3 +212,8 @@
 - 支持证据：写 0 后 `write0_poll.txt` 15/15 s status=Not charging；`dmesg_charge_events_e054.txt:3-8` 显示 enabled 0 → event 0x12 → stopflags 0x200 → stop_charge；`dmesg_full_e054.txt:464,702` reg0 208/d0→192/c0；写 1 后 `write1_poll.txt` 15/15 s status=Charging；`dmesg_charge_events_e054.txt:18-38` 显示 enabled 1 → event 0x13 → clear_stopflags → start_charge；`dmesg_full_e054.txt:1064` reg0 恢复 208/d0；见 research/NOTES-056.md、research/evidence/2026-12-23/e054_charge_control.txt。
 - 反证/局限：仅 TWRP recovery 运行时，未真插拔/长时充电/JEITA/关机充电/Android power HAL/suspend-resume；只测该属性，`charging_enabled` 与 `input_current_limit` 等未测；窗口内 capacity 90→89 受屏幕常亮等影响。
 - 影响范围：P4 电池/充电控制路径（recovery）；后续做长时充电与温度边界验证；boot 未修改。
+## H-067 [CONFIRMED（运行时，TWRP ADB）] E-055：sprd_backlight pwm_bl brightness 0..255 与 bl_power sysfs 控制路径生效
+- 假设：E-052/E-050 TWRP 运行态下，`/sys/class/backlight/sprd_backlight/brightness` 写 0/1/64/128/255 应读回同值且每次 dmesg 出现 `backlight: pwm_bl: brightness = N`；写 256 应钳到 max 255 并 warning；`bl_power` 写 1 应 dmesg brightness=0，写 0 恢复 255。
+- 支持证据：E-055 序列 rc 全部 0；brightness 0/1/64/128/255 → actual/brightness 同比且 dmesg `[4678.848623]`/`[4679.119539]`/`[4679.297189]`/`[4679.526216]`/`[4679.764298]` `pwm_bl: brightness = 同值`；256 → `[4680.042111] warning: brightness 256 > max_brightness 255` 并钳 255；bl_power 1 → `[4680.245927] brightness = 0`，0 → `[4680.532066] brightness = 255`；最终恢复 brightness=255/bl_power=0。见 research/NOTES-057.md、research/evidence/2026-12-23/e055_backlight.txt。
+- 反证/局限：仅 TWRP 运行时；未目视灯珠/屏幕、未读 PWM 占空（debugfs pwm 不可用）；actual_brightness 无 get_brightness 时返回 props.brightness 非硬件反馈；未测 Android display HAL/suspend-resume。
+- 影响范围：P4 display/backlight sysfs 控制路径（recovery）；后续可做目视/PWM 占空与 Android HAL 验证；boot 未修改。

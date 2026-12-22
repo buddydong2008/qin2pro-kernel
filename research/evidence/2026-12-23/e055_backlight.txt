@@ -1,0 +1,29 @@
+E-055 — sprd_backlight (pwm_bl) sysfs 控制：brightness / bl_power（TWRP 运行时，2026-12-23）
+
+设备: qin2pro recovery — TWRP 3.5.0_9-20210125; uname Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 04:00:00 UTC aarch64
+当前 recovery 905fbc874babed43ef94858d535e4b2d29b824135e0397eead25208d92a83c57; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2. 本轮无构建、无刷写、无重启。
+
+[pre_state_e055.txt] 2026-12-22 20:57:13 GMT; uptime 1:17; brightness=255 actual_brightness=255 max_brightness=255 bl_power=0 type=raw; dmesg_lines=3004
+
+写入序列（值, rc, 读回 brightness/actual_brightness, dmesg 关键行）:
+  brightness=0    rc=0 read 0/0   [4678.848623] c0 2055 backlight: pwm_bl: brightness = 0
+  brightness=1    rc=0 read 1/1   [4679.119539] c0 2062 backlight: pwm_bl: brightness = 1
+  brightness=64   rc=0 read 64/64 [4679.297189] c0 2069 backlight: pwm_bl: brightness = 64
+  brightness=128  rc=0 read 128/128 [4679.526216] c0 2076 backlight: pwm_bl: brightness = 128
+  brightness=255  rc=0 read 255/255 [4679.764298] c0 2083 backlight: pwm_bl: brightness = 255
+  brightness=256  rc=0 read 255/255 [4680.042111] c0 2090 backlight: warning: brightness 256 > max_brightness 255; [4680.042137] brightness = 255 (超上限被钳到 max，未报错)
+  bl_power=1      rc=0 read bl_power=1 brightness=255 actual=255; [4680.245927] c0 2098 backlight: pwm_bl: brightness = 0 (有效亮度 0，blank)
+  bl_power=0      rc=0 read bl_power=0 brightness=255 actual=255; [4680.532066] c0 2106 backlight: pwm_bl: brightness = 255 (unblank)
+  final restore: brightness=255 actual=255 max=255 bl_power=0 type=raw; [4680.770763] brightness = 255
+
+源码/DT 依据 (Hadenix 4.4.147 @02656cbf):
+- drivers/video/backlight/pwm_bl.c:95-121 pwm_backlight_update_status: props.power != FB_BLANK_UNBLANK 时 brightness=0（:101-104），:109 pr_info，:110-115 brightness>0 → compute_duty_cycle/pwm_config/power_on，否则 pwm_backlight_power_off
+- drivers/video/backlight/backlight.c:167-205 brightness_store: >max_brightness 时 :182-184 打印 warning 并钳到 max；:189-190 props.brightness=brightness; backlight_update_status
+- drivers/video/backlight/backlight.c:132-157 bl_power_store: props.power=power; backlight_update_status
+- drivers/video/backlight/backlight.c:248-262 actual_brightness_show: 无 ops->get_brightness 时返回 props.brightness（不是硬件读数；本驱动 pwm_backlight_ops 无 get_brightness，故 blank 时实际读回仍 255）
+- dev_runtime.dts:12-20 sprd_backlight 节点: compatible pwm-backlight, default-brightness-level=0x21, brightness-levels 256 项(值 0x02 起)、brightness_max=0xf7, pwms=<0x156 0 0x4e20>, pwm-names=backlight；/sys/class/pwm/pwmchip0 -> devices/platform/soc/soc:aon/40260000.pwm/pwm/pwmchip0
+
+完整日志: qin2pro-local/E-055/logs/{pre_state_e055.txt,backlight_seq_e055.txt,state_e055_final.txt,dmesg_pre_e055.txt,dmesg_after_e055.txt}
+sha256: pre_state_e055.txt 247d87fedce25dce4aad2b636e665d80abb6ffc14d8424ac23282c48e87deb0e; backlight_seq_e055.txt bb87f86bd1150eb4230601243d70fef75ba62f83a5e01bf2b0bdc41899c699b1; state_e055_final.txt a5e0978caa803f55d234342a6f88e2dc0274215bd56ab367ababe668cfce78e2; dmesg_after_e055.txt fd3fb3b1cbe84e6318ab880a4ae9bd8f3d0ca50638424afcdf6e6ace4569ccf3; dmesg_pre_e055.txt ae629cfc260d50c169bf1bc276b04c87df1bb2c8561d1cdad3659117fc3edd08
+
+结论: PASS（TWRP 运行时，sysfs→pwm_bl 控制路径）: brightness 0→255 逐级生效并每次产生 pwm_bl 更新日志；超上限 256 被钳到 255 并 warning；bl_power 1 使有效 brightness=0，0 恢复 255；最终恢复 brightness=255 bl_power=0。实际灯珠视觉亮度/屏幕显示未目视，dmesg/寄存器级 PWM 占空未直接读（debugfs pwm 不可用）。
