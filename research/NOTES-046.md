@@ -21,6 +21,7 @@
 - `post-fs-data.sh`：每次启动计数；达到 `QIN2PRO_RESCUE_MAX_BOOTS`（默认 3）时备份 misc 到 `/data/adb/qin2pro-rescue/misc.backup`，向 misc 前 32 字节写入 BCB `boot-recovery`，回读验证后 `setprop sys.powerctl reboot`。
 - `service.sh`：等待 `sys.boot_completed=1`，稳定 60 s 后把计数清零。
 - 安装前需确认设备有 Magisk（boot ramdisk 已含 Magisk 文件），安装后不改 boot/recovery/vbmeta。
+- 关键限制（用户 m12393 指出）：内核不符合/早期 panic/挂死时，init 与 Magisk `post-fs-data` 均未执行，计数不会增加，fallback 不会触发；E-043 这类内核启动失败不在本模块覆盖范围。真正覆盖需 U-Boot 在每次启动早期读写持久 bootcount，Android 成功启动后由用户态清零。
 
 ## 证据
 

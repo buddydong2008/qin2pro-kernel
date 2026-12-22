@@ -1,5 +1,11 @@
 # Qin 2 Pro Bootloop Rescue (Magisk module prototype)
 
+> **Scope warning:** this module runs only after Android init + Magisk reach
+> `post-fs-data` (after `/data` mounts). If the kernel panics/hangs before
+> userspace, or `/data` fails to mount, the counter never increments and this
+> module does not trigger fallback. It does not cover E-043-style kernel boot
+> failures; bootloader-level coverage requires U-Boot bootcount support.
+
 Userspace/Magisk-layer bootloop fallback: count early boot attempts; after
 `QIN2PRO_RESCUE_MAX_BOOTS` (default 3) attempts without `sys.boot_completed=1`
 plus a stability window, write Android BCB command `boot-recovery` into
