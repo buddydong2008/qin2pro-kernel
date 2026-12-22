@@ -1,0 +1,64 @@
+E-050 — SPRD BLTC RGB LED built-in recovery runtime evidence
+Date: 2026-12-23 (UTC)
+Baseline: Hadenix android_kernel_zte_sc9863a 4.4.147 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+
+== Preflash state (E-049 TWRP) ==
+Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 02:00:00 UTC aarch64
+recovery 35461538f4948e6cc65e95e618a6698f511765975818cee9205843ddcf21db2f
+boot     e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a
+vbmeta   b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+/sys/class/leds: (empty)
+battery: 92 Charging
+
+== Build E-050 ==
+clean worktree: /home/drq-b/projects/qin2pro/src-e050 @02656cbf
+BUILD_RC=0 WARNINGS=0 ERRORS=0
+config diff vs E-049 resolved.config: only
+-CONFIG_LEDS_SPRD_BLTC_RGB=m
++CONFIG_LEDS_SPRD_BLTC_RGB=y
+resolved LED check: CONFIG_NEW_LEDS=y CONFIG_LEDS_CLASS=y CONFIG_LEDS_SPRD_BLTC_RGB=y CONFIG_MFD_SPRD_PMIC=y CONFIG_PMIC_SC2721=y
+Image    17305184 B sha256 5bd15b0d5c4bc148abea2847bab40c65e2301b987333399cb49a04066b4a7b1a
+Image.gz  6998940 B sha256 3afcc8ea2c1a00517fa4f682c725edb91a9023bb1e3af2c9c74e81393bd6bb52
+resolved.config 109261 B sha256 4bdf36f1db92c4a33f48231f05e7d9f03e0e39adbdc8a00cc8379c064caf521d
+vmlinux sha256 a316883a5f15a26794bcb486e32c6ce15ab19e925a8e0e5af18bb29069f07b21
+vmlinux.nm sha256 c90332b72be42ba9957f6165e4de5cc3bc7f240cc321f8c7f4a878d5c167896e
+LED symbols present: sprd_leds_bltc_rgb_probe, sprd_leds_bltc_rgb_set, sprd_leds_bltc_rgb_enable, sprd_leds_bltc_rgb_disable, sprd_leds_bltc_rgb_driver_init
+LED strings present: sprd,sc2721-bltc-rgb, sprd-leds-bltc-rgb, [SPRD_BLTC_RGB_INFO]sprd_leds_bltc_rgb_enable/disable, LEDFLAG
+
+== Pack / AVB ==
+template: E-042 signed be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e
+new_ramdisk_off 17307648 new_second_off 31217664 new_dtbo_off 31217664 new_end 31223808
+ramdisk_sha256 aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a preserved=True
+recovery_dtbo_sha256 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af preserved=True
+unsigned 41943040 B sha256 183b3d6443f1b89598a9a59df4a47ebeb84303092def841f3a38e604278ae233
+payload/signed 41943040 B sha256 4c4aa08130a3734b139c17ee326e843e4505a55ff6910ba45a30c756eafd6c56
+avbtool verify_image RC=0: Successfully verified sha256 hash of recovery.img for image of 31223808 bytes
+
+== Flash ==
+fastboot flash recovery recovery-qin2pro-e050-payload.img
+Sending OKAY [1.804s], Writing OKAY [1.656s], Finished. Total time: 3.473s, FLASH_RC=0
+fastboot reboot -> Android GSI ADB; adb reboot recovery -> recovery ADB at 15s
+
+== Runtime boot1 ==
+Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 04:00:00 UTC aarch64
+recovery 4c4aa08130a3734b139c17ee326e843e4505a55ff6910ba45a30c756eafd6c56
+boot     e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a
+vbmeta   b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+/sys/class/leds/: blue blue_bl green green_bl red red_bl (6 nodes; initial brightness 0)
+write blue=100 -> BLUE_SET=100; dmesg [96.123897] [SPRD_BLTC_RGB_INFO]sprd_leds_bltc_rgb_enable; [96.123917] sprd_leds_bltc_rgb_work_for rgb!
+write blue=0 -> BLUE_OFF=0; dmesg [97.167993] [SPRD_BLTC_RGB_INFO]sprd_leds_bltc_rgb_disable
+battery: 92 Charging 4197000 84000
+
+== Runtime boot2 (adb reboot recovery) ==
+RECOVERY_ADB_AT=11
+Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 04:00:00 UTC aarch64
+recovery 4c4aa081... boot e0a0a46c... vbmeta b8e0bf43...
+/sys/class/leds/: blue blue_bl green green_bl red red_bl
+write green=50 -> GREEN_SET=50; dmesg [6.800159] ...sprd_leds_bltc_rgb_enable; [6.800175] ...sprd_leds_bltc_rgb_work_for rgb!
+write green=0 -> GREEN_OFF=0; dmesg [7.835329] ...sprd_leds_bltc_rgb_disable
+touch: fts_ts event0; battery: [0.960554] this is tianmao battery; AW87339 receiver [0.906637] chipid=0x39; board hook aw87339_l/r spk off, receiver off
+
+== Local evidence files ==
+qin2pro-local/E-050/logs/{preflash_state.txt,state_e050.txt,led_test_e050.txt,boot2_state_e050.txt,flash.log,pack.log,sign.log,verify.log,resolved.config,qin2pro_touch_audio_led_defconfig,config_vs_e049.diff,led-symbols.txt,led-strings.txt,remote_summary.txt}
+qin2pro-local/E-050/artifacts/{Image,Image.gz}
+qin2pro-local/E-050/recovery/{recovery-qin2pro-e050-unsigned.img,recovery-qin2pro-e050-payload.img}

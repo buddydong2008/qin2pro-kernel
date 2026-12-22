@@ -182,3 +182,9 @@
 - 支持证据：E-049 Image sha `7fcb65c0…`、signed recovery `35461538…` 刷入 recovery 后 TWRP ADB 在线；boot1 dmesg `[0.895121]`/`[0.901462]` 两路 `AW87339 chipid=0x39`，`[1.006268] headset_detect_probe success`，board hook 执行 `aw87339_l/r spk off`/`aw87339_l receiver off`；`5-0058/driver -> aw87339_pa_receiver`、`5-0059/driver -> aw87339_pa`；boot2 冷启动重复成功；见 research/NOTES-051.md、evidence e049_audio.txt。
 - 反证/局限：仅 probe/chip-id/绑定，未验证实际出声、音频通路、PA 模式切换、固件加载或 Android HAL；TWRP 无混音/播放工具，功能音频 NOT_TESTED。
 - 影响范围：P4 音频子系统 recovery 环境驱动绑定；后续可评估功能测试与 Android HAL；boot 仍未修改。
+
+## H-062 [CONFIRMED（运行时，TWRP ADB）] E-050：把 `CONFIG_LEDS_SPRD_BLTC_RGB` 从 `m` 改为 `y` 可使 BLTC RGB LED 驱动内建并在 TWRP 下注册 6 个 LED class 设备
+- 假设：E-049 下 `/sys/class/leds` 为空是因为 stock 配置将 `CONFIG_LEDS_SPRD_BLTC_RGB` 设为 `m` 而仅构建 Image 未载入模块；改为 `=y` 后驱动应内建 probe 并可通过 sysfs brightness 控制，且不破坏既有子系统。
+- 支持证据：E-050 Image sha `5bd15b0d…`、signed recovery `4c4aa081…` 刷入 recovery 后 TWRP ADB 在线；`/sys/class/leds/` 出现 red/green/blue/red_bl/green_bl/blue_bl；blue 100→0 与 green 50→0 均回显并触发 dmesg enable/work_for rgb!/disable；boot2 冷启动复现；见 research/NOTES-052.md、evidence e050_led.txt。
+- 反证/局限：未目视确认灯珠发光；仅 blue/green 写入；未测闪烁属性与 Android lights HAL；仅 recovery/TWRP；stock 配置原为模块。
+- 影响范围：P4 LED/PMIC 子系统 recovery 环境驱动注册与控制路径；后续可做目视确认与 Android HAL；boot 仍未修改。
