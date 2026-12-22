@@ -200,3 +200,9 @@
 - 支持证据：E-052 signed recovery `905fbc87…`（41,943,040 B，AVB verify RC=0）刷入 recovery；两次冷启动 dmesg 809/1269/1285/1306/1315/1358 与 2248/2707/2723/2744/2753/2796 显示 `qin2pro_sensorhub` service 自动 start→CM4 Version SV:543→三路 init sensor success→exit 0；mcu_mode=2、version=543、hwsensor_id acc/prox/light=1；IIO 160 B sha `b80687fd…` z≈9.82–10.13；fts_ts/AW87339/tianmao/LED 回归保持；见 research/NOTES-054.md、evidence e052_sensorhub_autostart.txt。
 - 反证/局限：仅 TWRP recovery；light/prox 数据路径未验证；服务 oneshot 无失败重试；未测 Android boot/HAL/suspend-resume。
 - 影响范围：P4 sensorhub 启动持久化（recovery）；后续正常 Android 启动路径由 vendor.modem_control 负责，仍需验证；boot 未修改。
+
+## H-065 [CONFIRMED（运行时，TWRP ADB；数据通路）] E-053：E-052 自动启动后 light(handle 5)/prox(handle 8) 的 40 B HAL_SEN_DATA 可进入 IIO buffer
+- 假设：E-052 已使 sensorhub 进入 mcu_mode=2/version=543；此时通过 `enable` 启用 handle 5/8，应产生完整 40 B `HAL_SEN_DATA` 事件；配置 IIO trigger/buffer 后应能在 `/dev/iio:device1` 读取 40 B 记录（而非仅 logctl 日志）。
+- 支持证据：logctl dump 得到 handle 5/8 的 40 B 事件（`data[0]=129,data[1]=32`；light bytes 8..23 全 0；prox floats 5.0/0.0/9.0/0.0）；设置 trigger=`SPRDSensor-dev1`、length=4、buffer enable=1 后 `dd bs=40` 各得 1 条 40 B：`iio_light_e053.bin` sha `34bdb633…`（ts 1681166000）、`iio_prox_e053.bin` sha `184370c6…`（ts 1707518000），且无 `active_scan_mask = NULL` 警告；见 research/NOTES-055.md、research/evidence/2026-12-23/e053_light_prox.txt。
+- 反证/局限：light 值全 0（含 backlight 255 尝试）；prox 数值物理含义未确认；raw_data3/raw_data4 sysfs 不可用；仅 TWRP 运行时，未做物理刺激、持续采样、Android HAL 或 suspend/resume。
+- 影响范围：P4 sensorhub light/prox 数据通路（recovery）；修正 E-051 的 light/prox IIO 0 B 为当时读取条件/时机问题，非驱动路径不存在；后续需做物理刺激验证。

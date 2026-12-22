@@ -1,0 +1,79 @@
+E-053 sensorhub light/prox HAL_SEN_DATA 与 IIO 数据路径 — 证据摘录
+日期: 2026-12-23 CST (2026-12-22 UTC)
+起点 HEAD: b7205f490f86392387f0c161708839c9b08d25f8
+
+[运行环境 / 对照基线]
+设备: Qin 2 Pro, TWRP 3.5.0_9-20210125, adb serial qin2pro (脱敏)
+kernel: Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 04:00:00 UTC aarch64
+E-052 signed recovery sha256 905fbc874babed43ef94858d535e4b2d29b824135e0397eead25208d92a83c57; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2; 本轮未刷写任何分区。
+mcu_mode=2; version=543; hwsensor_id acc:1(0x0020), prox:1(0x0058), light:1(0x0058), mag:2, gyr:2, prs:2
+初始 /sys/bus/iio/devices/iio:device1: name=SPRDSensor; trigger 空; buffer/length=2; buffer/enable=0; /sys/class/backlight/sprd_backlight/brightness=0, max_brightness=255
+
+[代码路径: drivers/iio/sprd_hub/shub_core.c]
+- 329-339 channel_data_hook: handle_id=((short*)data)[1] (bytes 2-3); handle==5 时 channel_data_light_x_int0=((unsigned*)data)[2] (bytes 8-11) -> in_illuminance_raw
+- 341-353 shub_data_callback: data[0]==HAL_SEN_DATA 时调用 channel_data_hook(data) 后 shub_send_event_to_iio(sensor,data,len)
+- 683-709 shub_send_event_to_iio: active_scan_mask 非空时推入 IIO，否则打印 active_scan_mask = NULL, event might be missing
+- 897-937 logctl_store: 解析 4-byte bit 控制；bit 5 置位时在 692-695 打印每个 data[i]=
+- 1096-1117 active_set: 解析 '%d %d' (handle enabled)，写 SHUB_SET_ENABLE/DISABLE subtype，shub_send_command(sensor,handle,subtype,NULL,0)
+- 1119-1147 batch_set: 解析 '%d %d %d %lld' (handle flag report_rate batch_timeout) 发送 12-byte 命令
+- 1432-1453 get_raw_data3: 发 SHUB_GET_LIGHT_RAWDATA_SUBTYPE 读 6 B；1455-1477 get_raw_data4: 发 SHUB_GET_PROXIMITY_RAWDATA_SUBTYPE
+- 1705-1706 enable=0200 write-only, batch=0200 write-only; 1715-1716 raw_data3/raw_data4=0444
+
+[light handle 5: 无 buffer 时 logctl dump]
+pre_state.txt: cat enable -> Permission denied; 初始 enable=0 (write-only 0200), mcu_mode=2, version=543
+命令: dmesg -c; echo '5 1' > /sys/class/sprd_sensorhub/sensor_hub/enable; echo '5 1 10000 0' > .../batch; sleep 2
+结果(无 buffer): in_illuminance_raw=0; raw_data3='0 0 0 0'; raw_data4='Operation not permitted'
+dmesg_light_attempt.txt:20 [1561.556691] get_raw_data3 1451:RawData3:0,0,0)
+dmesg_light_attempt.txt:28 [1561.700969] get_raw_data4 1472:read RegMapR_GetProximityRawData failed!
+dmesg_light_attempt.txt 另见 active_set handle=5 enabled=1 与 shub_send_event_to_iio active_scan_mask = NULL 警告
+
+命令: printf '5 1\n' > .../logctl; echo '5 1' > .../enable; sleep 2; printf '5 0\n' > .../logctl
+dmesg_logctl_light.txt:60 [1592.956511] active_set 1110:handle = 5, enabled = 1
+dmesg_logctl_light.txt:61-81 [1593.078661..] shub_send_event_to_iio data[0]=129, data[1]=32, data[2]=5, data[8..23]=0, data[24]=224 ... data[39]=0
+由 data 数组解码: 40 B, header 0x81 0x20, handle 5, floats at 8/12/16/20 = 0,0,0,0, ts=1593068000 us (0x5ef449e0); 值域 8..23 全 0
+dmesg_logctl_light.txt:82 [1593.078976] active_scan_mask = NULL, event might be missing (此时无 IIO buffer)
+
+[light: 背光 stimulus 尝试]
+命令: echo 255 > /sys/class/backlight/sprd_backlight/brightness (原 0); echo '5 1' > .../enable; sleep 2; echo '5 0' > .../enable
+light_with_backlight.txt: BL=0 EN=0 DIS=0 255
+dmesg_light_with_backlight.txt:30-54 [1662.940503..] handle=5 40B event, data[8..23] 仍全 0; active_scan_mask=NULL 警告
+
+[light: IIO buffer 捕获]
+命令: echo SPRDSensor-dev1 > .../trigger/current_trigger; echo 4 > .../buffer/length; echo 1 > .../buffer/enable; echo '5 1' > .../enable; timeout 3 dd if=/dev/iio:device1 of=/data/local/tmp/iio_light_e053.bin bs=40 count=4; echo '5 0' > .../enable; echo 0 > .../buffer/enable
+light_iio_capture.txt: TR=0 LEN=0 BUFE=0 EN5=0 DD=142 (1 record 40 B, timeout) in_light=0 LR=0 DIS=0 BUF0=0
+iio_light_e053.bin 40 B sha256 34bdb633b5d4b93deed40ff602bb18e865b54a1f0adb958041f0259ccf3246f3
+hex 812005000000000000000000000000000000000000000000b08e3464000000000000000000000000
+解码: hdr=0x81 len=0x20 handle=5 floats=(0.0,0.0,0.0,0.0) ts=1681166000 us; dmesg_light_iio_capture.txt:4 [1681.064045] active_set handle=5 enabled=1, :58 [1684.365906] enabled=0; 无 active_scan_mask 警告
+
+[prox handle 8: 无 buffer 时 logctl dump]
+命令: echo '8 1' > .../enable; echo '8 1 10000 0' > .../batch; sleep 2; echo '8 0' > .../enable
+dmesg_logctl_prox.txt:3 [1610.540109] active_set 1110:handle = 8, enabled = 1
+dmesg_logctl_prox.txt:7-... [1610.672280..] data[0]=129, data[1]=32, data[2]=8, data[8]=0, data[11]=64, data[12]=0, data[15]=0, data[16]=0, data[24]=112; 40 B 事件
+prox_enable_attempt.txt: EN8=0 BA8=0 raw4='Operation not permitted' R4=1 DIS8=0 (raw_data4 sysfs 仍失败)
+
+[prox: IIO buffer 捕获]
+命令: echo 1 > .../buffer/enable; echo '8 1' > .../enable; timeout 3 dd if=/dev/iio:device1 of=/data/local/tmp/iio_prox_e053.bin bs=40 count=4; echo '8 0' > .../enable; echo 0 > .../buffer/enable
+prox_iio_capture.txt: BUFE=0 EN8=0 DD=142 (1 record 40 B) DIS=0 BUF0=0
+iio_prox_e053.bin 40 B sha256 184370c6568c6bf63734ba225a780c5899727075f3b67450e8c4d2246f9a382d
+hex 81200800000000000000a04000000000000010410000000030a8c665000000000000000000000000
+解码: hdr=0x81 len=0x20 handle=8 floats=(5.0,0.0,9.0,0.0) u32=(1084227584,0,1091567616,0) ts=1707518000 us
+dmesg_final_e053.txt:4 [1707.396164] active_set handle=8 enabled=1, :62 [1710.678216] enabled=0; 无 active_scan_mask 警告
+
+[清理后状态]
+state_e053_final.txt: mcu_mode=2; version=543; hwsensor_id acc:1(0x0020, don't know), mag:2, gyr:2, prox:1(0x0058, don't know), light:1(0x0058, don't know), prs:2; iio name=SPRDSensor; trigger=SPRDSensor-dev1; length=4; enable=0; backlight=255
+dmesg_final_e053.txt 含 version_show [1760.146249] Check FW Version[3-0]: (M:8,D:15,V:2,SV:31) (cat version 触发的既有日志)
+
+[本地证据文件 (qin2pro-local/E-053/logs/)]
+pre_state.txt sha256 665f5ebd8042d26a98d4362967d05c6b552ee49cf03f836ceb1de48058108bf9
+light_enable_attempt.txt sha256 85eb8997ab0d67008746a75d05aa70db160bc415144cafb7966a0a1b02e58562
+dmesg_light_attempt.txt sha256 054b096aae45bb606fcc8edb83ca84817c209d9c6e2f8b860c2d94b712feb320
+dmesg_logctl_light.txt sha256 91703375dbadc727970470d3c74659ac97b2931453bf3d80c58b45b0bf74c641
+dmesg_logctl_prox.txt sha256 b7aef825bdf24c069942fec07644b4897216f4b884db67c04d715d2b5ecf5842
+dmesg_light_with_backlight.txt sha256 7dfd608f056733d6db785ee557c450b027897ed5a92a5614aa68998fbdbb2d10
+dmesg_light_iio_capture.txt sha256 eea7229d7eacfa9bacab4524a045597a6dd8c9e697535df0812041999d43f078
+iio_light_e053.bin sha256 34bdb633b5d4b93deed40ff602bb18e865b54a1f0adb958041f0259ccf3246f3
+iio_prox_e053.bin sha256 184370c6568c6bf63734ba225a780c5899727075f3b67450e8c4d2246f9a382d
+state_e053_final.txt sha256 719491f082d9d635335ad970f668d7c1b799f8acd390fb10f2b0840b633537d1
+dmesg_final_e053.txt sha256 221849d13e58611c88ad916a4a888b60138d07060e6ad555059e6d1a9cb87af7
+
+结论: PASS（数据通路）—— light handle 5 与 prox handle 8 的完整 40 B HAL_SEN_DATA 事件可经 logctl 观测并在 IIO buffer 捕获到 1 条记录；light 值在当前环境为 0，prox 事件为 floats (5.0,0.0,9.0,0.0) 但物理含义未做刺激验证；raw_data3/raw_data4 sysfs 查询仍不可用。
