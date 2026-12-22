@@ -217,3 +217,8 @@
 - 支持证据：E-055 序列 rc 全部 0；brightness 0/1/64/128/255 → actual/brightness 同比且 dmesg `[4678.848623]`/`[4679.119539]`/`[4679.297189]`/`[4679.526216]`/`[4679.764298]` `pwm_bl: brightness = 同值`；256 → `[4680.042111] warning: brightness 256 > max_brightness 255` 并钳 255；bl_power 1 → `[4680.245927] brightness = 0`，0 → `[4680.532066] brightness = 255`；最终恢复 brightness=255/bl_power=0。见 research/NOTES-057.md、research/evidence/2026-12-23/e055_backlight.txt。
 - 反证/局限：仅 TWRP 运行时；未目视灯珠/屏幕、未读 PWM 占空（debugfs pwm 不可用）；actual_brightness 无 get_brightness 时返回 props.brightness 非硬件反馈；未测 Android display HAL/suspend-resume。
 - 影响范围：P4 display/backlight sysfs 控制路径（recovery）；后续可做目视/PWM 占空与 Android HAL 验证；boot 未修改。
+## H-068 [CONFIRMED（运行时，TWRP ADB）] E-056：CONFIG_SPRD_VIBRATOR=y 注册 timed_output、驱动 PMIC 0xeb4 并产生物理振动
+- 假设：E-050 基线仅启用 `CONFIG_SPRD_VIBRATOR=y` 后，`sprd_vibrator` 应以 `sprd,sc2721-vibrator` 匹配 runtime DTB `vibrator@eb4`，注册 `/sys/class/timed_output/vibrator/enable`；写毫秒值应清除 PMIC 0xeb4 bit8/bit9（LDO_VIBR_PD/SLP_LDOVIBR_PD_EN）、启动 hrtimer 并到期恢复；马达应产生可由 CM4 加速度计观测的物理振动。
+- 支持证据：E-056 signed recovery `bd31e489…` 刷入后 TWRP ADB 在线，节点存在且只有 `enable`；write 2000 → t0_ns=1979048577、t200ms=1736072308、t2300ms=0，write 0 → 0；value probe 500/1000 正比，3000 溢出为负，16000/20000 同为约 2.094e9（clamp 15000）；regmap 0xeb4 `000003b4`→`000000b4`→`000003b4`；手动启动 sensorhub 后 IIO baseline（2000 B）vs 振动（6000 B）最大均值偏差 5.624 m/s²、100ms 窗平均偏差升至 5.32 m/s²；第二次冷启动回归触摸/AW87339/tianmao 电池/LED 保持；见 research/NOTES-058.md、research/evidence/2026-12-23/e056_vibrator.txt。
+- 反证/局限：仅 TWRP recovery；get_time 返回 int 对 >2.147s 溢出属既有接口行为；物理振动仅第一次启动手动 sensorhub 后测量；未测 Android HAL/framework、suspend-resume、长时连续振动、电流/功耗；E-056 未包含 E-052 ramdisk 自启。
+- 影响范围：P4 vibrator（recovery）；后续可合并 E-052 ramdisk 自启并做 Android HAL/长时稳定性验证；boot 未修改。

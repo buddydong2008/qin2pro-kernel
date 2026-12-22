@@ -1,0 +1,83 @@
+E-056 evidence — SPRD vibrator built-in (CONFIG_SPRD_VIBRATOR=y) on Qin 2 Pro, TWRP recovery runtime
+Date: 2026-12-23
+Baseline commit: Hadenix/android_kernel_zte_sc9863a 4.4.147 @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+Project HEAD before E-056 docs: a1885a7
+
+[Build]
+clean worktree src-e056 @02656cbf + patches 0002-0004,0005-0010,0017,0018; defconfig qin2pro_touch_audio_led_vib_defconfig
+config diff vs E-050: only CONFIG_SPRD_VIBRATOR=m -> =y (11 diff lines incl paths/@@)
+build.log WARNINGS=0 ERRORS=0; note: outer run_code 120s timeout disconnected SSH while make continued and finished; finish script copied artifacts; make exit code not separately captured
+vibrator symbols 23; sprd_vibrator_probe ffffff800846a764; initcall ffffff8008d25e40
+strings: sprd,sc2721-vibrator; sprd_vibrator_probe; timed_output
+
+[Artifact SHA-256]
+Image 17306720 249b9929ade296a19c2d4185d8aca1932c2302ebe5dadcfa379a8a9b8e6c9785
+Image.gz 6999089 a3ab879b3f2961120f7b0e9a7a89a4803754b3a56ec1b492cdeaf013e7961215
+resolved.config 109261 affb55c49f262b6062b531710e3bc3deb03c5d0dc230e2aaf67e4ebe5ef887e9
+defconfig 108651 2c37de91291fe84e42e39f47e7b35be8a75fc727a7e479bc2803bc06aac9172d
+vmlinux 7ca1f723d115dc9086a980963528db46a473701e1db46968aeb30a5c6cec5f1f
+vmlinux.nm ea4a4db6c62a17ceef0277f25b9f7f4c32aa74b2d4350df90b59a6d62cef8d41
+unsigned recovery 41943040 c59890be97731e2c6c6702415c9226c71ece6b7c3bd560f8fd48e64ac2ca5738
+payload 31225856 ac9e0dbb871e13fbebb736324d6be7f9f59da76ec9e44f9c1ca94b9e84a58480
+signed recovery 41943040 bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f
+template E-042 signed be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e; ramdisk aa93ef94... and recovery_dtbo 67523e7b... preserved
+offsets: new_ramdisk_off=17309696 new_dtbo_off=31219712 new_end=31225856 header_id=3fe9a42b...
+
+[Flash / boot]
+preflash: recovery 905fbc87... (E-052), boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a, vbmeta b8e0bf43... (b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2)
+fastboot flash recovery ...e056-signed.img: Sending OKAY 1.788s; Writing OKAY 1.661s; FLASH_RC=0 (warning skip avb footer / partition size 0 is normal)
+fastboot reboot -> Android GSI (treble_arm64_bvN / Phh_Treble_vanilla / phhgsi_arm64_ab, uname 4.4.147 #2 armv8l, sys.boot_completed=1) -> adb reboot recovery
+first boot E-056 TWRP: uname Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64
+/proc/version: Linux version 4.4.147 (builder@qin2pro-build) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT 2026-12-23 06:00:00 UTC
+device hashes after boot: recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+
+[Runtime vibrator sysfs]
+/sys/class/timed_output/vibrator -> ../../devices/virtual/timed_output/vibrator; only enable attribute; pre=0
+write 2000 rc0: t0_ns=1979048577, t200ms=1736072308, t2300ms=0; uptime 138.02->140.45
+write 1500 then 0.2s: 1256664384; write 0 then 100ms: 0; final 0
+value probe: 500->478690923; 1000->978851231; 3000->-1316451835; 16000->2094661843; 20000->2094319074; final 0
+explanation: vibrator_get_time returns int; >2.147s ns overflows/wraps; 16000 and 20000 both ~2.094e9 proves clamp 15000 (15e9 mod 2^32)
+
+[PMIC regmap 0xeb4]
+debugfs mounted: mount -t debugfs none /sys/kernel/debug rc=0; /sys/kernel/debug/regmap/spi5.0/registers
+off_before 000003b4; write 3000 -> on_immediate 000000b4, after 200ms 000000b4; write 0 -> off_immediate 000003b4, after 100ms 000003b4
+bits: bit8 LDO_VIBR_PD, bit9 SLP_LDOVIBR_PD_EN; cleared while on, restored off
+
+[Physical vibration via CM4 accelerometer]
+E-056 uses E-042 ramdisk (no E-052 autostart), cold boot mcu_mode=0; manually ran qin2pro_sensorhub.sh from /data/local/tmp -> SCRIPT_RC=0; mcu_mode=2; dmesg CM4 Version:8(M:15,D:2,V:31,SV:543) + 3x init sensor success
+IIO: handle1 enable, trigger SPRDSensor-dev1, length=64, buffer enable=1
+baseline dd bs=40 count=50 -> 2000 bytes sha256 e4d64f565bfe2df3692cf76ac17e7046b9367a16864252e0c7503c950c3bae49
+vibration capture (sleep 0.3; echo 3000 > vibrator/enable; sleep 1.5; echo 0) + dd count=150 -> 6000 bytes sha256 e3b535db86279d09538a48fc7611e1feaa9c93b8156ba848bab4086ef4a61dcf
+baseline n=50 handle1 ts 301571000..302069000: x mean .1422 std .0510 range .2224; y -.0362/.0723/.3228; z 9.889/.1404/.538
+vibration n=150 ts 302079000..303594000: x .2453/1.4136/5.0211; y .146/2.9873/9.8844; z 9.8636/.3785/1.7072
+max mean deviation 5.624 m/s^2 (i137 ts303472000); 100ms window avgDev i<40 ~0.1-0.18, i40=2.31, i50=3.426, i80=5.321, i130=5.079; onset ~0.4s after 0.3s trigger
+
+[Second cold boot]
+adb reboot recovery at 21:43:39Z; TWRP online in 11s (uptime 5.98); uname same; recovery/boot/vbmeta hashes unchanged
+vib pre=0; write 1000 -> on_ns=982786616; write 0 -> post=0
+fresh dmesg: [0.696264] input fts_ts input0; [0.892318]/[0.898611] aw87339_read_chipid chipid=0x39; [0.952245] this is tianmao battery; [1.005541] AW board hooks off
+LED six nodes, fts_ts, AW 5-0058/5-0059 drivers, battery Charging 89 regression preserved; mcu_mode=0 (E-042 ramdisk has no E-052 autostart, expected)
+dmesg_boot2_e056.txt 2858 lines sha256 cb33b52a4e8e7bba783e92fb2534eabde2c0926d65464e34837ed55c29c36399
+state_boot2_final_e056.txt sha256 809051cf48773d531f6eb0d868f01d90312c4526c45e357c400a8a4695fb51c6
+
+[Log hashes (qin2pro-local/E-056/logs)]
+build.log dc19e4f749adf310e51e67f6e333af963d8f5421d2fb6d90ee55885091db55db
+pack.log 4f760ddc7878a6934f76a89ca38bf9f0b576e5134f9238e80243d1b6d05b4ed2
+sign.log e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 (empty)
+verify.log aae270cfef31e1fb6326d583eb951fe78e592f17294e69f3f8b3eedb9bb7b657
+flash.log 054c06c10b6be7ea0d6e3e61f3878c8371f1a1a9c6c73e0fafb7dd5b6d52bd75
+state_e056.txt d639f6d4da4b09d8048e1f1272f8be8b79e2c4c96f992d882754de380d56ecd1
+vibrator_sysfs_test.txt bdd356639782ed295987c3f6ed8430442e14fad6d155af08caf891c3bcb937e2
+vibrator_value_probe.txt c376b4e66a46b829a0535886758f6f9204359d9de7ff3bc48d06ba66f544a5fa
+vibrator_regmap_toggle.txt f3b6948c95bd54816c289c82b7133482b0bb75db6ccfecc00392ebcfb508f21a
+sensorhub_start_for_vib.txt ea7bc2cd14b09b63b6fa4aa63fe483138229c869538dde8d4746dffd0a2489d6
+boot2_e056.txt ab712f79302d6f9d8668639a8d3d8f8dbc9b707537ec4fc1a5a5c8117f0fdaa9
+dmesg_e056.txt 9870ee3dc66f8bf83823d5890502aed0eea53f9e7c0fd00f8aa1f30b67e72527
+state_final_e056.txt a1e51fde91af9261999970d46f20d890363f26dbb50c1492763f4a3b27b48009
+dmesg_boot2_e056.txt cb33b52a4e8e7bba783e92fb2534eabde2c0926d65464e34837ed55c29c36399
+state_boot2_final_e056.txt 809051cf48773d531f6eb0d868f01d90312c4526c45e357c400a8a4695fb51c6
+iio_base_e056.bin e4d64f565bfe2df3692cf76ac17e7046b9367a16864252e0c7503c950c3bae49
+iio_vib_e056.bin e3b535db86279d09538a48fc7611e1feaa9c93b8156ba848bab4086ef4a61dcf
+
+Conclusion: PASS (runtime, TWRP recovery scope; physical vibration observed via accelerometer). H-068 CONFIRMED (runtime); C-123 CONFIRMED (runtime).
+Limits: Android HAL/framework, suspend-resume, long continuous vibration, current/power not tested; physical vibration measured only on first boot after manual sensorhub start; E-056 does not include E-052 ramdisk autostart; get_time int overflow is pre-existing interface behavior.
