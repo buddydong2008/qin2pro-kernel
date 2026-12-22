@@ -1,0 +1,51 @@
+E-021 TWRP runtime USB/ADB observation (2026-12-22)
+Source: user-provided TWRP terminal photos + Windows host checks + adb shell; device serial redacted.
+
+[Before manual fix]
+Windows adb devices: (empty)
+Windows fastboot devices: (empty)
+Windows PnP: no Qin / VID_18D1 / VID_1782 / VID_0000
+TWRP terminal:
+  sys.usb.config=mtp,adb
+  sys.usb.configfs=1
+  sys.usb.controller=musb-hdrc.0.auto
+  sys.usb.ffs.ready=1
+  sys.usb.state=(empty)
+  mount | grep configfs: none on /config type configfs (rw,relatime)
+  /config/usb_gadget/g1 exists (UDC, configs, functions, strings, idVendor, idProduct, bcdDevice, bDeviceClass, os_desc)
+  /sys/class/udc/musb-hdrc.0.auto exists
+  ps | grep adbd: no output
+  dmesg tail: SELinux avc denied for ls reading /config/usb_gadget/g1 and UDC, permissive=1
+
+[Manual runtime action]
+TWRP terminal: setprop sys.usb.config adb
+After:
+  sys.usb.state=adb
+  cat /sys/class/udc/musb-hdrc.0.auto/state -> configured
+  ps | grep adbd in TWRP terminal: no output (timing/ps behavior)
+
+[Host after manual fix]
+Windows adb devices -l: qin2pro recovery model:qin2pro transport_id:6
+Windows PnP: AndroidUsbDeviceClass Android ADB Interface USB\VID_18D1&PID_4EE7\QIN2PRO
+
+[adb shell read-only checks]
+uid=0(root) gid=0(root) context=u:r:su:s0
+uname -a: Linux localhost 4.4.147 #1 SMP PREEMPT Fri Jul 24 10:14:27 CST 2020 aarch64
+ro.build.version.release=16.1.0
+ro.twrp.version=3.5.0_9-20210125
+sys.usb.config=adb; sys.usb.state=adb; UDC state=configured
+ps: root 299 1 ... adbd (running); recovery pid 265
+
+[recovery.log / dmesg excerpts]
+recovery.log: init.svc.adbd=restarting; sys.usb.config=adb; sys.usb.configfs=1; persist.sys.usb.config=adb
+recovery.log: I:Starting MTP; I:Cannot find file /sys/class/android_usb/android0/idVendor; E:[MTP] could not open MTP driver, errno: 2
+dmesg: init: processing action (sys.usb.config=adb && sys.usb.configfs=1) from (/init.recovery.usb.rc:39)
+dmesg: init: processing action (sys.usb.config=adb && sys.usb.configfs=1 && sys.usb.ffs.ready=1) from (/init.recovery.usb.rc:42)
+dmesg: configfs-gadget gadget: high-speed config #1: b; android_work: USB_STATE=CONNECTED/CONFIGURED
+
+[Static root cause evidence]
+E-021 ramdisk /sbin/recovery contains literal strings 'mtp,adb' and 'sys.usb.config' (offsets 711497 and 709964 in extracted sbin_recovery), consistent with TWRP overwriting sys.usb.config=mtp,adb after boot.
+E-021 init.recovery.usb.rc only matches sys.usb.config=adb at lines 39 and 42, so mtp,adb does not trigger start adbd or UDC bind.
+
+[Conclusion]
+TWRP UI boots; USB gadget can enumerate and ADB works (root) when sys.usb.config is changed to adb at runtime. Persistence requires matching mtp,adb in init.recovery.usb.rc (or otherwise preventing TWRP overwrite), then rebuild/verify a new recovery image.

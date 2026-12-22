@@ -73,3 +73,11 @@
 - 重启 Android：ADB 在线（`Qin2ProSM2001021418`，Phh-Treble vanilla，`sys.boot_completed=1`，`ro.boot.verifiedbootstate=green`）；设备端 `sha256sum` 实测 `recovery=80a1367160ca92aa7530d756d1e886d7e5d340f51003aa3ada6fd9a98ab484f9`、`vbmeta=b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2`，与 E-021 产物一致。结论：方案 B 的写入与 Android 启动已 PASS。
 - `adb reboot recovery` 后等待约 2 分钟：Windows `adb devices` 为空、`fastboot devices` 为空、PnP 未见 `VID_18D1/VID_1782/VID_0000` 设备；TWRP 是否已启动、屏幕内容、USB gadget 是否枚举待用户观察；TWRP 运行验证状态 UNKNOWN。
 - 回退路径仍有效：fastboot 可用时刷回原 recovery `44d3c87c…` 与原 vbmeta `2c4b4561…`（逐字节恢复）。
+
+## 9. 2026-12-22 TWRP 实机启动与 USB ADB 根因（H-030 runtime 部分证实）
+- 用户等待后确认 TWRP 界面已出现；随后 Windows 侧 `adb devices` 为空、`fastboot devices` 为空、PnP 无 Qin 设备。
+- TWRP Terminal 实测：`sys.usb.config=mtp,adb`、`sys.usb.configfs=1`、`sys.usb.controller=musb-hdrc.0.auto`、`sys.usb.ffs.ready=1`、`sys.usb.state` 为空；configfs 已挂载，`/config/usb_gadget/g1` 与 `/sys/class/udc/musb-hdrc.0.auto` 均存在；`ps | grep adbd` 无输出。
+- 在 TWRP Terminal 执行 `setprop sys.usb.config adb` 后：`sys.usb.state=adb`，UDC state=`configured`；Windows 立即出现 `qin2pro recovery model:qin2pro`，PnP 为 `VID_18D1&PID_4EE7` ADB Interface。
+- `adb shell` 只读确认：`uid=0(root)`、TWRP 3.5.0_9-20210125、内核 `4.4.147 #1 SMP PREEMPT Fri Jul 24 10:14:27 CST 2020 aarch64`、`adbd` 进程运行；dmesg 显示 `/init.recovery.usb.rc:39` 与 `:42` 被触发，gadget `high-speed config #1: b`、`USB_STATE=CONFIGURED`。
+- 根因：E-021 ramdisk 的 `/sbin/recovery` 内含 `mtp,adb` 与 `sys.usb.config` 字符串；TWRP 启动后把 `sys.usb.config` 写成 `mtp,adb`，而当前 `init.recovery.usb.rc` 的两条 trigger 只匹配 `sys.usb.config=adb`，因此 `adbd`/UDC 绑定动作未命中。手动改成 `adb` 即恢复 ADB，证明 E-019 的 ConfigFS gadget 路径本身可用。
+- 证据：`research/evidence/2026-12-22/e021_twrp_usb_runtime.txt`。持久化修复需让 init 规则同时匹配 `mtp,adb`（或阻止 TWRP 改写），重打包并签名新 recovery 后只刷 recovery（vbmeta 公钥不变）再验证；在用户明确授权前不刷写。
