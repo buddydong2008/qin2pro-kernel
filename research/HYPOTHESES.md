@@ -194,3 +194,9 @@
 - 支持证据：E-051 运行时 dmesg（`sprd_cproc_native_arm_start:start over`、SIPC `smsg_ch_open channel 6-22/6-5/6-6/6-4 success`、`CM4 Version ... SV:543`、mc3416/light_stk3339/proximity_stk3339 `init sensor success`），state `mcu_mode=2`、`version=543`；IIO 4×40 B 记录 x/y/z 浮点与 10ms 时间戳（z≈9.83–10.16 m/s²）；见 research/NOTES-053.md、research/evidence/2026-12-23/e051_sensorhub.txt。
 - 反证/局限：仅 TWRP；light/prox 数据路径未验证；mag/gyr/prs 未加载；校准数据未加载；重启后运行时配置不保留；未测 Android HAL/suspend-resume。
 - 影响范围：P4 sensorhub 子系统 recovery 环境启动链与加速度计数据路径；后续需定位正常启动时的 PM_SYS 启动者/固件加载方式并补测 light/prox/Android HAL；boot 未修改。
+
+## H-064 [CONFIRMED（运行时，TWRP ADB）] E-052：在 TWRP ramdisk 中加入 oneshot 服务脚本即可在每次冷启动自动加载 PM_SYS CM4/sensorhub（无需手工 /proc/pmic 操作）
+- 假设：E-051 的 manual 启动步骤可固化为 TWRP ramdisk 的 /sbin/qin2pro_sensorhub.sh 并在 init.recovery.usb.rc 的 on boot 启动；每次冷启动应自动 mcu_mode=2/version=543/传感器固件加载成功，且不影响既有 FTS/AW87339/电池/LED。
+- 支持证据：E-052 signed recovery `905fbc87…`（41,943,040 B，AVB verify RC=0）刷入 recovery；两次冷启动 dmesg 809/1269/1285/1306/1315/1358 与 2248/2707/2723/2744/2753/2796 显示 `qin2pro_sensorhub` service 自动 start→CM4 Version SV:543→三路 init sensor success→exit 0；mcu_mode=2、version=543、hwsensor_id acc/prox/light=1；IIO 160 B sha `b80687fd…` z≈9.82–10.13；fts_ts/AW87339/tianmao/LED 回归保持；见 research/NOTES-054.md、evidence e052_sensorhub_autostart.txt。
+- 反证/局限：仅 TWRP recovery；light/prox 数据路径未验证；服务 oneshot 无失败重试；未测 Android boot/HAL/suspend-resume。
+- 影响范围：P4 sensorhub 启动持久化（recovery）；后续正常 Android 启动路径由 vendor.modem_control 负责，仍需验证；boot 未修改。

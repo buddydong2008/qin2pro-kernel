@@ -1,0 +1,54 @@
+E-052 TWRP recovery 持久化启动 PM_SYS CM4 与 sensorhub — 证据摘录
+日期: 2026-12-22 UTC / 2026-12-23 CST
+起点 HEAD: 0f05b6641e8b9e008d77d2481bcd934c3a4eade3
+
+[镜像]
+E-042 signed template: 41943040 B sha256 be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e
+kernel E-050 Image: 17305184 B sha256 5bd15b0d5c4bc148abea2847bab40c65e2301b987333399cb49a04066b4a7b1a
+ramdisk-new.gz: 13909132 B sha256 ffc2fe1f0a6810dbb033042776036a8006c05672f96ae82363cabd770b62fae4
+unsigned: 41943040 B sha256 cd621aa402946fff3fbc555fa7b1a89c11085c21a583d3054b02126c0abb93a3
+payload: 31223808 B sha256 fb6ae4d2055168e8c622504171fad511da1da15469bdb45dcb51342a16f2eda2
+signed: 41943040 B sha256 905fbc874babed43ef94858d535e4b2d29b824135e0397eead25208d92a83c57
+avbtool verify_image RC=0
+recovery_dtbo sha256 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af (preserved)
+
+[新增/修改 ramdisk 文件]
+init.recovery.usb.rc: 2951 B sha256 de370760dd3e950a634f5281f140aad8f406ebaf87fb8e23c953d6f2e8a290b0
+  adds 'start qin2pro_sensorhub' in on boot and service definition
+sbin/qin2pro_sensorhub.sh: 1242 B sha256 e8108f09cac3300d7d1d0b660dae10672234bc751bc21098cb52965a7968039a (mode 0755)
+repack script: scripts/repack_recovery_ramdisk_qin.py sha256 dadf6eae5d2dbd7a17322ffc877c288869b3e27f87ac703252b7933f420f2601
+
+[刷写与设备状态]
+preflash: recovery 4c4aa08130a3734b139c17ee326e843e4505a55ff6910ba45a30c756eafd6c56; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+fastboot flash recovery: Sending OKAY 1.799s; Writing OKAY 1.642s; FLASH_RC=0
+postflash boot1: recovery 905fbc874babed43ef94858d535e4b2d29b824135e0397eead25208d92a83c57; boot e0a0a46c...; vbmeta b8e0bf43...; uname 'Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 04:00:00 UTC aarch64'
+postflash boot1 state: mcu_mode=2; version=543; hwsensor_id acc:1(0x0020), mag:2, gyr:2, prox:1(0x0058), light:1(0x0058), prs:2; init_svc=stopped; trigger=; buffer_enable=0
+params: acc_firms=accelerometer_mir3da,accelerometer_mc3416; light_firms=light_stk3339; prox_firms=proximity_stk3339
+
+[boot1 dmesg 关键行]
+[    1.781660] init: starting service 'qin2pro_sensorhub'...
+[    2.884799] cproc_proc_write: write pm_sys, offse = 0! ... (through 237568)
+[    2.900580] cproc_proc_write: start!
+[    2.961655] sbuf_thread: channel 6-5 state = 0, recv cmd msg, flag = 1!
+[    2.961660] sbuf_thread: channel 6-6 state = 0, recv cmd msg, flag = 1!
+[    2.961761] sbuf_thread: channel 6-4 state = 0, recv cmd msg, flag = 1!
+[    7.093561] [SensorHub]opcode_download 853:CM4 Version:8(M:15,D:2,V:31,SV:543)
+[    7.095390] [SensorHub]request_send_firmware 538:init sensor success
+[    7.737846] [SensorHub]request_send_firmware 538:init sensor success
+[    7.975725] [SensorHub]request_send_firmware 538:init sensor success
+[    8.383590] init: Service 'qin2pro_sensorhub' (pid 267) exited with status 0
+
+[IIO 加速度计采样 boot1]
+echo '1 1' > /sys/class/sprd_sensorhub/sensor_hub/enable; echo SPRDSensor-dev1 > /sys/bus/iio/devices/iio:device1/trigger/current_trigger; echo 1 > .../buffer/enable; dd if=/dev/iio:device1 bs=40 count=4 -> 160 B sha256 b80687fd1707ebe32e63ce93b70ff18734819df7b500e6daab8bccc25c2fe86f
+0: hdr=0x81 len=0x20 handle=1 x=0.064557 y=-0.021519 z=9.948951 ts=123525000
+1: hdr=0x81 len=0x20 handle=1 x=0.107595 y=0.035865 z=9.884395 ts=123535000
+2: hdr=0x81 len=0x20 handle=1 x=0.193671 y=0.000000 z=9.819838 ts=123545000
+3: hdr=0x81 len=0x20 handle=1 x=0.164979 y=-0.136287 z=10.128276 ts=123555000
+
+[第二次冷启动 boot2]
+adb reboot recovery -> 7s recovery online
+state: mcu_mode=2; version=543; hwsensor_id same; init_svc=stopped; /proc/pmic/status=started
+dmesg: [1.744849] init: starting service 'qin2pro_sensorhub'...; [7.049422] CM4 Version:8(M:15,D:2,V:31,SV:543); [7.051255]/[7.693710]/[7.931618] init sensor success; [8.340085] Service 'qin2pro_sensorhub' (pid 267) exited with status 0
+regression: fts_ts input0; AW87339 chipid=0x39 x2; this is tianmao battery; /sys/class/leds six nodes
+
+结论: PASS — H-064 CONFIRMED (runtime, TWRP recovery scope)

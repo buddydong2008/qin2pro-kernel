@@ -35,6 +35,7 @@ on boot
     setprop sys.usb.controller musb-hdrc.0.auto
     setprop sys.usb.configfs 1
     setprop sys.usb.config adb
+    start qin2pro_sensorhub
 
 on property:sys.usb.config=adb && property:sys.usb.configfs=1
     start adbd
@@ -53,3 +54,12 @@ on property:sys.usb.ffs.ready=1 && property:sys.usb.config=mtp,adb && property:s
     symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
     write /config/usb_gadget/g1/UDC musb-hdrc.0.auto
     setprop sys.usb.state adb
+
+# E-052: start PM_SYS CM4 and load Qin 2 Pro sensorhub firmware in recovery.
+service qin2pro_sensorhub /sbin/sh /sbin/qin2pro_sensorhub.sh
+    class late_start
+    oneshot
+    disabled
+    user root
+    group root system
+    seclabel u:r:recovery:s0

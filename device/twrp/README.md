@@ -49,3 +49,8 @@ the device.
 The recovery image built with this tree is not yet signed with the key embedded
 in the current active vbmeta chain; see `handoff/P3-REQUEST.md` and
 `research/NOTES-018.md` for the AVB constraints.
+
+
+## E-052 sensorhub autostart
+
+E-052 adds `recovery/root/sbin/qin2pro_sensorhub.sh` and extends `recovery/root/init.recovery.usb.rc` with an `on boot` trigger for a oneshot service. The script waits for `/data/vendor/sensorhub`, sets the three shub firmware-family parameters with `printf '%s'` (no trailing newline), writes the 241,664-byte `pm_sys` partition to `/proc/pmic/pm_sys`, starts the PM_SYS CM4 (`/proc/pmic/start`), sleeps 3 s and runs `op_download`. Verified on two cold boots in TWRP (research/NOTES-054.md).
