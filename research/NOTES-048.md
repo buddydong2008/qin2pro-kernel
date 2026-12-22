@@ -1,0 +1,15 @@
+# NOTES-048 — E-046：stock-config 自研内核 recovery 最小启动（电池适配保护）
+
+- 实验 ID：E-046 / 日期：2026-12-22 / 基线 commit：Hadenix 4.4.147 `02656cbf2b9dfde4bbfc8fe584a02e25943d2144`（干净 worktree `/home/drq-b/projects/qin2pro/src-e046`）
+- 主假设及可证伪条件：E-044 失败根因是 Hadenix `sprd_battery.c` 的 `sprdbat_bat_fun[1]` 为 NULL 而 DT 设 `battery-adapt-support=1`、`battery-adapt-fun=1`；仅增加 `fun_num < ARRAY_SIZE(sprdbat_bat_fun) && sprdbat_bat_fun[fun_num]` 边界/NULL 保护并跳过（打印 `unsupported battery-adapt-fun %u, skip`）后，stock-like E-007 内核应能进入 TWRP 并自动 USB ADB。
+- 对照组及已知状态：E-042 signed recovery（TWRP 内核 sha `d33c86fa…`）可启动并自动 ADB；E-044 同一封装/配置的 E-007 内核在 `sprdbat_probe` 调 NULL 函数指针 panic（pstore console-ramoops-0/dmesg-ramoops-0，2026-12-22 13:22 UTC）。
+- 唯一因果变量：在 `drivers/power/sprd_battery.c` 原 `bat_id = sprdbat_bat_fun[fun_num](pdev);` 外增加数组边界/NULL 检查与 dev_warn；config 与 E-007 逐字节相同（diff 0，108,866 B sha256 `c05ec54a79fc73d2528cd71538a1f6ff5f68b7c11a1853276e0300e29951a80c`），ramdisk sha `aa93ef94…`、recovery_dtbo sha `67523e7b…` 保持。
+- 原厂/实验镜像 SHA-256 与大小：E-046 Image 17,080,928 B sha256 `f71d7d6e6938b3212187cf96e60c3c68d4abc065ab76ff4a7a67a0eb46ed5997`；vmlinux 189,156,824 B sha256 `12a703558da527979b07e7afc503837ae6c7bfac626b13097b193d9d1bde38b4`；unsigned 41,943,040 B sha256 `23f38f14fa80464a48ae2c05c0e14fb86223ebc9c779f49d1eeece75e064942f`；payload 31,000,576 B sha256 `8c7114c2f2f67bd611671f0e248a165da2dd100dd282f554eda9f9178ff0f4b2`；signed 41,943,040 B sha256 `cdb1bb497dbcc812b5cbc2d46e66ac7fbb8be24a1ddcf55ad2b10c3d0b8d543f`。
+- 构建环境、命令、退出码：los-b1 经 `cloud-idle/project-build.sh --project qin2pro`，GCC 4.9 `aarch64-linux-android-`，`make qin2pro_stock_defconfig` → `make olddefconfig` → `make LOCALVERSION= -j$(nproc) Image`，rc=0；0 error；`pack_bootimg_qin_full.py` 以 E-042 signed 为 template，rc=0；avbtool `add_hash_footer`（SHA256_RSA4096，sign.pem，salt `792b4a01…`，internal_release_string `avbtool 1.1.0`）rc=0；verify_image rc=0。
+- 操作与真实设备身份/分区：Windows adb `qin2pro recovery`；刷前 recovery `be7c24f3…`、boot `e0a0a46c…`、vbmeta `b8e0bf43…`；`fastboot flash recovery` Sending OKAY 1.780s / Writing OKAY 1.652s / rc=0；`fastboot reboot` 进入 Android GSI（boot 未改），`adb reboot recovery` 进入 TWRP；仅写 recovery 分区。
+- 预期结果：TWRP 3.5.0_9-20210125 启动、USB ADB 自动在线，dmesg 出现 `unsupported battery-adapt-fun 1, skip` 且无 NULL Oops。
+- 实际观察与完整日志链接：uname `Linux localhost 4.4.147 #1 SMP PREEMPT Tue Dec 22 14:10:17 UTC 2026 aarch64`；TWRP `3.5.0_9-20210125`；设备端 recovery `cdb1bb49…`、boot `e0a0a46c…`、vbmeta `b8e0bf43…`；dmesg `[0.928805] sprd-battery battery: unsupported battery-adapt-fun 1, skip`；`adb reboot recovery` 第二次冷启动同样进入 TWRP 且 ADB 在线；证据 `research/evidence/2026-12-22/e046_boot.txt`，本地日志 `qin2pro-local/E-046/logs/`。
+- 结论：PASS（最小启动/可取证；电池变体适配未恢复）。
+- 替代解释 / 局限：TWRP 能启动证明自研内核可运行并到达用户态 ADB；触摸驱动未注册，dmesg `[0.928044] cannot find compatible node "adaptive-touchscreen"`，而 runtime DT 节点为 `focaltech,fts`（`dev_runtime.dts:495-501`），/proc/bus/input/devices 无触摸设备；电池 `bat_id` 被跳过（未做 weike/tianmao GPIO 变体识别），充电/电量/温控仅见驱动 probe 日志，未做完整功能测试。
+- 回退结果：未回退；保留 E-042 signed recovery（sha `be7c24f3…`）可直接重刷恢复。
+- 下一步：P4 触摸驱动对齐（按 stock `focaltech,fts` 兼容/驱动逻辑恢复触摸），随后电池变体 GPIO 识别与电源/充电验证；boot 仍未修改。

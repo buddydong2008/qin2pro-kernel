@@ -587,3 +587,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：research/NOTES-047.md；research/evidence/2026-12-22/e045_uboot_signcheck_research.txt（sha256 `6987ed5a…`）；公开来源 TomKing062/CVE-2022-38694_unlock_bootloader、TomKing062/unisoc_chipram_signcheck_exploit、TheGammaSqueeze/UnisocBypass、ripper121/ulefoneNote22Root、nec093/uis7861-uboot-avb-bypass、mgd34msu/k70-pro-unlock；本地 `qin2pro-local/rescue/q2p-intl/extracted/{u-boot-sign.bin,u-boot-spl-16k-sign.bin,fdl2-sign.bin,s9863a1h10.xml}`。
 - 反证/局限：不同代际（T618/T820/UMS9230/SC9863A）BootROM 校验策略不同，SC9863A 具体是否只验 DHTB SHA-256 需 Qin 实机 RAM-only 验证；公开先例的地址、哈希、unlock marker 均属他机，未套用；Qin 未执行任何写入或运行验证。
 - 下一步：E-046 离线用 magic64/difftool 生成零补丁/最小补丁输出并做静态校验；仅在用户批准后按 NOTES-047 分阶段做 BROM RAM-only 与单分区写入回读。
+
+## C-113 [CONFIRMED（运行时，Windows fastboot + TWRP ADB）] E-046：仅加 battery-adapt-fun 边界/NULL 保护的自研 4.4.147 内核可启动 TWRP recovery 并自动 ADB
+- 主张：在 Hadenix 4.4.147 `02656cbf` 干净树中仅修改 `drivers/power/sprd_battery.c`，对 `sprdbat_bat_fun[fun_num]` 增加数组边界与 NULL 检查（越界/空则 `dev_warn` 并跳过），config 与 E-007 逐字节相同；E-046 Image（17,080,928 B sha256 `f71d7d6e…`）装入 E-042 TWRP recovery 模板并同私钥重签为 `cdb1bb49…`（41,943,040 B，AVB verify RC=0）后，刷入 recovery 成功，TWRP 3.5.0_9-20210125 启动，Windows adb `qin2pro recovery` 在线；uname `4.4.147 #1 SMP PREEMPT Tue Dec 22 14:10:17 UTC 2026 aarch64`；dmesg 出现 `unsupported battery-adapt-fun 1, skip`，无 NULL Oops；boot（`e0a0a46c…`）与 vbmeta（`b8e0bf43…`）未改；`adb reboot recovery` 第二次冷启动同样成功。
+- 证据：research/NOTES-048.md；research/evidence/2026-12-22/e046_boot.txt；qin2pro-local/E-046/logs/；qin2pro-local/E-046/artifacts/{Image,System.map,config.txt}；qin2pro-local/E-046/recovery/recovery-qin2pro-e046-signed.img。
+- 反证/局限：触摸驱动未注册（dmesg `cannot find compatible node "adaptive-touchscreen"`，runtime DT 节点为 `focaltech,fts`）；电池变体 GPIO 识别（weike/tianmao）未实现、bat_id 被跳过；未测完整充电/电量/温控/休眠；P4 功能恢复仍待进行。
+- 下一步：按 stock DT `focaltech,fts` 对齐触摸驱动并恢复触摸；随后补电池变体识别与电源子系统验证；boot 仍保持原厂。

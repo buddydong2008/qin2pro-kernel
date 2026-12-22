@@ -1,0 +1,29 @@
+E-046 self-built recovery boot evidence (2026-12-22)
+build: clean worktree /home/drq-b/projects/qin2pro/src-e046 @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+config: identical to E-007 build config (diff 0; sha256 c05ec54a79fc73d2528cd71538a1f6ff5f68b7c11a1853276e0300e29951a80c, 108866 B)
+Image: 17080928 B sha256 f71d7d6e6938b3212187cf96e60c3c68d4abc065ab76ff4a7a67a0eb46ed5997
+vmlinux: 189156824 B sha256 12a703558da527979b07e7afc503837ae6c7bfac626b13097b193d9d1bde38b4
+guard patch: drivers/power/sprd_battery.c battery-adapt-fun bounds/NULL check
+vmlinux disasm: ffffff8008654dc4 cmp w2,#0x3; b.hi ffffff8008655574; ffffff8008654dd8 ldr x1,[x0,w2,uxtw #3]; ffffff8008654ddc cbz x1, ffffff8008655574; ffffff8008654de4 blr x1
+--- pack/sign ---
+unsigned: 41943040 B sha256 23f38f14fa80464a48ae2c05c0e14fb86223ebc9c779f49d1eeece75e064942f
+payload: 31000576 B sha256 8c7114c2f2f67bd611671f0e248a165da2dd100dd282f554eda9f9178ff0f4b2
+signed: 41943040 B sha256 cdb1bb497dbcc812b5cbc2d46e66ac7fbb8be24a1ddcf55ad2b10c3d0b8d543f
+avbtool verify_image: RC=0; vbmeta footer verified; recovery hash verified for image of 31000576 bytes
+--- flash ---
+fastboot flash recovery: Sending OKAY 1.780s; Writing OKAY 1.652s; RC=0; fastboot reboot RC=0
+Android boot after flash: GSI phhgsi_arm64_ab online, sys.boot_completed=1
+adb reboot recovery: RC=0; TWRP ADB recovery online
+--- runtime state ---
+uname: Linux localhost 4.4.147 #1 SMP PREEMPT Tue Dec 22 14:10:17 UTC 2026 aarch64
+version: Linux version 4.4.147 (drq-b@los-b1) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Tue Dec 22 14:10:17 UTC 2026
+TWRP: 3.5.0_9-20210125
+recovery: cdb1bb497dbcc812b5cbc2d46e66ac7fbb8be24a1ddcf55ad2b10c3d0b8d543f
+boot: e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a
+vbmeta: b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+guard log: [0.928805] c4 1 sprd-battery battery: unsupported battery-adapt-fun 1, skip
+touch log: [0.928044] c4 1 cannot find compatible node "adaptive-touchscreen"
+runtime DT: focaltech-touchscreen@38 compatible = "focaltech,fts" (dev_runtime.dts:495-501)
+/proc/bus/input/devices: only sprd-gpio-keys, sprdphone Headset Jack/Keyboard; no touchscreen input device
+second cold boot via adb reboot recovery: PASS; same uname; recovery ADB online
+local logs: qin2pro-local/E-046/logs/{pack.log,sign.log,verify.log,flash_e046_20261222_223153.log,state_e046.txt,boot2_dmesg_e046.txt,input_devices_e046.txt}

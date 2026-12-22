@@ -158,3 +158,9 @@
 - 支持证据：公开 UMS9620/T820 fused 设备实测 magic64/difftool 在 stock SPL 下 CONFIRMED WORKING；UMS9230 先例用同类方法绕过 root_of_trust/AVB；Qin U-Boot 同样含 `sprd_verify_cert`/`sprd_verify_img`/`sprd_secure_check`/`sprd_dl_verify`/`sprd_rsa_verify` 字符串，DHTB 结构与 magic64 预期一致（mImgSize@0x30、footer/cert 0x254）。
 - 反证/否证条件：零补丁 magic64 输出经 BROM 作为 FDL2 RAM-only 加载时不被接受，或 magic64 结构校验报错，或设备端 `sprd_verify_*` 对扩展后长度/证书校验失败，则 H-057 被否证或需改用 bsp_sign_fxxker/SPL 路线。
 - 影响范围：U-Boot 自定义/AVB 旁路/开机计数 fallback 的前置；当前仅离线生成，未刷写。
+
+## H-058 [CONFIRMED（运行时，Windows fastboot + TWRP ADB）] E-046：battery-adapt-fun 边界/NULL 保护足以让 stock-config 自研内核启动 recovery
+- 假设：E-044 的启动失败由 `sprdbat_probe` 对 `sprdbat_bat_fun[1]` NULL 调用导致；仅增加边界/NULL 保护后，同一 stock-like E-007 配置内核可启动 TWRP 并自动 ADB。
+- 支持证据：E-046 Image sha `f71d7d6e…`，config 与 E-007 diff 0；signed recovery `cdb1bb49…` 刷入后 TWRP 3.5.0_9-20210125 启动，adb `qin2pro recovery` 在线；dmesg `[0.928805] unsupported battery-adapt-fun 1, skip`；第二次冷启动成功；见 research/NOTES-048.md、evidence e046_boot.txt。
+- 反证/局限：触摸驱动仍因 DT compatible 不匹配（`adaptive-touchscreen` vs `focaltech,fts`）未注册；电池变体识别未恢复；未做完整 P4 功能验证。
+- 影响范围：P3 最小启动门槛达成；后续 P4 触摸/电池/电源调试可在 recovery+ADB 上进行。
