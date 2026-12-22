@@ -1,0 +1,6 @@
+id=qin2pro_rescue
+name=Qin2Pro Bootloop Rescue
+version=0.1.0
+versionCode=1
+author=qin2pro-kernel
+description=Count early boot attempts; after N failed boots write Android BCB boot-recovery to misc so U-Boot falls back to TWRP recovery.

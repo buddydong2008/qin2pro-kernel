@@ -571,3 +571,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：E-044 signed 以 E-042 signed 为 template，仅替换 kernel 为 E-007 Image（17,080,928 B sha256 `0f83a8988a330546366088abfa7d8c9c8b62d10112b38eda955259277d1a7934`），ramdisk sha `aa93ef94…`、recovery_dtbo sha `67523e7b…` 保持；unsigned 41,943,040 B、new_end 31,000,576；AVB verify RC=0；最终 signed 41,943,040 B sha256 `01b96b32a93f9a73b14d72d1236ff84eedd8123442c83f3b3f8ba35991387750`。
 - 证据：research/NOTES-044.md；research/evidence/2026-12-22/e044_prep.txt（sha256 `df3e68da…`）；qin2pro-local/E-044/logs/{pack,verify,sign}.log。
 - 反证/局限：仅静态构建/签名，未刷写、未启动；设备当前处于 E-043 recovery 不可达状态，等待用户强制重启回 Android 后执行实机验证。
+
+## C-110 [CONFIRMED（静态/离线原型） / runtime NOT_TESTED] stock U-Boot 具备 misc BCB recovery 入口，未发现 bootcount 支持；用户态 bootloop rescue 原型已离线完成
+- 主张：Qin 2 Pro stock U-Boot 备份（Pi `/home/pi/spd-tools/qin2pro/device-backup/raw/small/uboot`）字符串含 `bootcmd=cboot normal`、`bootdelay=0`、`get_recovery_message`、`set_recovery_message`、`boot-recovery` 及 `recovery, fastboot, dloader, charge, normal, vlx, caliberation.`，未见 `bootcount`/`altbootcmd`；设备 misc 1 MiB 首 2 KiB 当前全 0；TWRP toybox `dd` 不支持 `conv=notrunc`，32 B 块（`boot-recovery`+19 NUL）可正确编码并回读。离线 Magisk 模块 `device/rescue/qin2pro-rescue/`（zip sha256 `a183b6a0…`）实现计数、misc 备份、BCB 写入回读验证与 60 s 稳定后清零。
+- 证据：research/NOTES-046.md；设备只读 `adb shell` 读取 misc；Pi uboot `strings` 扫描；TWRP `/tmp` BCB 编码测试。
+- 反证/局限：未安装模块、未写 misc、未触发 fallback；U-Boot 是否实际按 BCB 启动 recovery 待实机验证；用户态计数覆盖不到内核早期挂起。

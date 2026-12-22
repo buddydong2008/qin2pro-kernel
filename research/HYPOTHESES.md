@@ -145,3 +145,10 @@
 - 支持证据：TWRP 内核内嵌 IKCONFIG 与 stock 完全一致（108,482 B / 3296 项）；E-007 配置相对 stock diff 0、only_stock 2（disabled 符号）、only_e007 13（disabled 符号），保持 ADAPTIVE focaltech；E-044 signed 已静态打包并 AVB verify RC=0，sha256 `01b96b32…`。
 - 反证/否证条件：刷入后 `adb reboot recovery` 180 s 内无 ADB/USB/fastboot，且 Android 重启循环不能回到已授权 Android，则 H-055 被削弱/否证，失败归因转向 E-007 内核本身或 boot header 封装字段。
 - 影响范围：P3 自研内核最小启动；设备恢复后执行。
+
+## H-056 [HYPOTHESIS / 静态与离线原型，runtime NOT_TESTED] 可利用 misc BCB 实现启动失败计数后的 recovery fallback
+- 假设：Android/Magisk 早期启动脚本在连续 N 次未完成 `sys.boot_completed=1` 后，向 `misc` 写入 Android BCB 命令 `boot-recovery` 并重启，stock U-Boot 的 `get_recovery_message()` 会读取并启动 recovery 分区（E-042 TWRP 自动 ADB）。
+- 支持证据：Pi 上 uboot 备份 strings 含 `bootcmd=cboot normal`、`bootdelay=0`、`get_recovery_message`、`set_recovery_message`、`boot-recovery`、模式列表 `recovery, fastboot, dloader, charge, normal, vlx, caliberation.`；设备 misc 首 2 KiB 当前为 0；TWRP `/tmp` 已验证 32 B BCB 块编码回读 `boot-recovery`；离线 Magisk 模块已写（`device/rescue/qin2pro-rescue/`）。
+- 反证/否证条件：安装后受控失败启动达到阈值，设备仍进入 Android 或 U-Boot 忽略 `boot-recovery`，则 H-056 被否证。
+- 局限：用户态计数覆盖不到内核早期挂起、/data 挂载失败、TWRP 自身挂起；Uboot 备份 strings 未见 `bootcount`/`altbootcmd`，bootloader 级计数需改造 U-Boot 并写 uboot/uboot_bak。
+- 影响范围：Qin 2 Pro 启动恢复机制；P3/P4 实验安全网；不修改 boot/recovery/vbmeta。
