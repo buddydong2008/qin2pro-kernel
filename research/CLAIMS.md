@@ -561,3 +561,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：设备已写入自定义 vbmeta（sha256 `b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2`）并接受 E-021 recovery 后，E-042 recovery 仅用同一 `sign.pem` 重签 AVB footer（公钥 sha1 `2597c218aae470a130f61162feaae70afd97f011`，release `avbtool 1.1.0`），直接 `fastboot flash recovery` 成功（Sending OKAY 1.781s / Writing OKAY 1.638s），vbmeta 未重写、设备端哈希未变；随后两次进入 TWRP 且自动 ADB 在线。
 - 证据：research/NOTES-042.md；research/evidence/2026-12-22/e042_twrp_usb_persist.txt；qin2pro-local/E-042/logs/verify.log 与 device_post_flash.txt。
 - 反证/局限：未测试更换密钥或改动 vbmeta 内容的场景；换密钥时仍需先 vbmeta 后 recovery（用户 m11337 结论保持）。
+
+## C-108 [INCONCLUSIVE（运行时未取得证据）] E-043：E-039 自研内核 recovery 已写入，但进 recovery 后无 ADB/USB 枚举
+- 主张：E-043 signed（41,943,040 B sha `f66c27d677e91141abd8f4d804638e0baa65dc384089b216c126a0c0a107f180`）以 E-042 signed 为 template，仅替换 kernel 为 E-039 Image（17,354,848 B sha `5b46a1f80bb899903df2cf4d0ca0fba127c68e1dd707aad873dfa71ca19361c4`），ramdisk sha `aa93ef94…`、recovery_dtbo sha `67523e7b…` 与 E-042 相同；AVB verify RC=0；`fastboot flash recovery` RC=0 后 `fastboot reboot` 可正常进入 Android（约 31s ADB 在线）；`adb reboot recovery` 后 >135s 无 ADB、无 fastboot，Windows 无手机 USB 枚举。
+- 证据：research/NOTES-043.md；research/evidence/2026-12-22/e043_selfbuilt_recovery.txt（sha256 `375924ff6d68af3fc2c9ced9cc8d3dc392fbb618cce0cb9313139e36415d9058`）；qin2pro-local/E-043/logs/{pack,verify,flash,boot_recovery}.log。
+- 反证/局限：无串口/dmesg/pstore，无法判断内核是否启动；不能把无 ADB 等同于内核未启动。设备当前需用户长按电源键强制重启回 Android；随后应重刷 E-042 signed recovery 恢复可达性。

@@ -1,0 +1,73 @@
+# E-043 self-built kernel recovery: static artifacts + runtime observation
+timestamp_utc: 2026-12-22T05:37:59Z
+
+## artifacts
+22ca467b362c9b9cdf99bf3a280e95eee28fcc4267dcd641ee5290ac1288626a  qin2pro-local/E-043/recovery/recovery-qin2pro-e043-payload.img
+f66c27d677e91141abd8f4d804638e0baa65dc384089b216c126a0c0a107f180  qin2pro-local/E-043/recovery/recovery-qin2pro-e043-signed.img
+5bae4a88f8282781a1387fdc6fd3200dfdd6be8207016d06dd2b0be52250ad5a  qin2pro-local/E-043/recovery/recovery-qin2pro-e043-unsigned.img
+5b46a1f80bb899903df2cf4d0ca0fba127c68e1dd707aad873dfa71ca19361c4  qin2pro-local/work/e039/E-039/Image
+be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e  qin2pro-local/E-042/recovery/recovery-qin2pro-e042-signed.img
+
+## boot header (E-043 unsigned)
+path: qin2pro-local/E-043/recovery/recovery-qin2pro-e043-unsigned.img
+size: 41943040
+page_size: 2048
+header_version: 1
+os_version_raw: 0x2004019c
+os_version: 16.3.28
+kernel_size: 17354848
+kernel_addr: 0x8000
+ramdisk_size: 13908243
+ramdisk_addr: 0x5400000
+second_size: 0
+second_addr: 0xf00000
+tags_addr: 0x100
+name: 
+cmdline: console=ttyS1,115200n8 buildvariant=user buildvariant=eng
+extra_cmdline: 
+id: c39de6d992e2a27bd881276cbd25ff9d94f2d4e8000000000000000000000000
+recovery_dtbo_size: 5933
+recovery_dtbo_offset: 31268864
+header_size: 1648
+header_end: 1648
+kernel_off: 2048
+ramdisk_off: 17358848
+second_off: 31268864
+recovery_dtbo_off: 31268864
+end_off: 31275008
+kernel_sha256: 5b46a1f80bb899903df2cf4d0ca0fba127c68e1dd707aad873dfa71ca19361c4
+kernel_sig: raw/unknown first16: 10000014000000000000080000000000
+ramdisk_sha256: aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a
+ramdisk_sig: gzip first16: 1f8b08000000000002ffecbd099c24d7
+recovery_dtbo_sha256: 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af sig: raw/unknown
+bytes_after_page0_header: 41941392
+
+## AVB verify
+Verifying image recovery.img using key at ../../keys/sign.pem
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in recovery.img
+recovery: Successfully verified sha256 hash of recovery.img for image of 31275008 bytes
+
+## flash log
+[2026-12-22T05:31:28Z] adb reboot bootloader
+fastboot online after 4s: Qin2ProSM2001021418	 fastboot
+[2026-12-22T05:31:32Z] flash recovery
+Warning: skip copying recovery image avb footer (recovery partition size: 0, recovery image size: 41943040).
+Sending 'recovery' (40960 KB)                      OKAY [  1.779s]
+Writing 'recovery'                                 OKAY [  1.643s]
+Finished. Total time: 3.430s
+FLASH_RC=0
+[2026-12-22T05:31:35Z] fastboot reboot
+Rebooting                                          OKAY [  0.001s]
+Finished. Total time: 0.001s
+REBOOT_RC=0
+
+## boot recovery wait
+[2026-12-22T05:32:55Z] adb reboot recovery
+List of devices attached
+
+
+## final adb devices
+List of devices attached
+
+
+## final fastboot devices

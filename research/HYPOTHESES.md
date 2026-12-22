@@ -133,3 +133,9 @@
 - 支持证据：E-042 两次 Android→TWRP 循环自动 ADB 上线（约 15/16 s），无需 setprop；设备端 `sys.usb.state=adb`、UDC configured、adbd 运行；dmesg `:42`/`:51` trigger 命中；recovery sha `be7c24f3…`，vbmeta/boot 未变。见 research/NOTES-042.md、evidence e042_twrp_usb_persist.txt。
 - 反证/否证条件：仅覆盖当前 TWRP 3.5.0_9-20210125/当前序列号/Windows 主机；若其他主机不识别或 TWRP 版本改变 usb 配置路径需复测；MTP 功能本身未验证。
 - 影响范围：TWRP recovery ramdisk、方案 B 同私钥重签流程、后续 recovery 持久化修复。
+
+## H-054 [INCONCLUSIVE（实机未取得运行时证据）] E-043：E-039 自研内核装入 E-042 recovery 后，设备重启进 recovery 无 ADB/USB 枚举
+- 假设：把 E-039 自研 4.4.147 内核替换进 E-042 TWRP recovery（ramdisk/DTBO/vbmeta 不变），应能启动到 TWRP 并经 USB ADB 提供 shell。
+- 支持证据：E-043 signed 已成功刷入 recovery（Sending OKAY 1.779s / Writing OKAY 1.643s），随后 `fastboot reboot` 能进入 Android（约 31s ADB 在线），证明 boot/vbmeta 未受影响；E-043 signed 静态 AVB verify RC=0，ramdisk/dtbo 哈希与 E-042 相同。
+- 反证/局限：`adb reboot recovery` 后 >135s 无 ADB、无 fastboot，Windows PnP 无手机 USB 设备；未取得 dmesg/串口/pstore，无法区分内核早期挂起与 TWRP 未拉起 USB。设备当前不可达，需用户强制重启回 Android。
+- 影响范围：P3 自研内核最小启动；需恢复 E-042 recovery 并离线比较 E-039 与 TWRP 内核的启动关键配置/驱动。
