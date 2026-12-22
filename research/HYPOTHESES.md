@@ -152,3 +152,9 @@
 - 反证/否证条件：安装后受控失败启动达到阈值，设备仍进入 Android 或 U-Boot 忽略 `boot-recovery`，则 H-056 被否证。
 - 局限：用户态计数覆盖不到内核早期挂起、/data 挂载失败、TWRP 自身挂起；Uboot 备份 strings 未见 `bootcount`/`altbootcmd`，bootloader 级计数需改造 U-Boot 并写 uboot/uboot_bak。
 - 影响范围：Qin 2 Pro 启动恢复机制；P3/P4 实验安全网；不修改 boot/recovery/vbmeta。
+
+## H-057 [HYPOTHESIS / NOT_RUN] E-045：magic64/difftool 签名保持法可让 Qin stock SPL 接受补丁后的 U-Boot，并可作为低风险验证路线
+- 假设：对 Qin U-Boot（508,100 B sha256 `bb88da21…`）使用 TomKing062 的 magic64 + difftool 保留原 payload 与 DHTB 签名，仅追加运行时 patch shellcode/patch_data 并修正长度/证书结构；stock SPL 的签名校验仍通过，补丁在 U-Boot 运行时生效。
+- 支持证据：公开 UMS9620/T820 fused 设备实测 magic64/difftool 在 stock SPL 下 CONFIRMED WORKING；UMS9230 先例用同类方法绕过 root_of_trust/AVB；Qin U-Boot 同样含 `sprd_verify_cert`/`sprd_verify_img`/`sprd_secure_check`/`sprd_dl_verify`/`sprd_rsa_verify` 字符串，DHTB 结构与 magic64 预期一致（mImgSize@0x30、footer/cert 0x254）。
+- 反证/否证条件：零补丁 magic64 输出经 BROM 作为 FDL2 RAM-only 加载时不被接受，或 magic64 结构校验报错，或设备端 `sprd_verify_*` 对扩展后长度/证书校验失败，则 H-057 被否证或需改用 bsp_sign_fxxker/SPL 路线。
+- 影响范围：U-Boot 自定义/AVB 旁路/开机计数 fallback 的前置；当前仅离线生成，未刷写。

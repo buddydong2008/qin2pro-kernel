@@ -1,0 +1,50 @@
+# E-045 / NOTES-047 展讯 U-Boot 签名校验与自定义刷入先例检索 — 证据快照
+日期: 2026-12-22
+范围: 仅联网公开资料检索 + 本地静态二进制/文档核对；未连接或写入设备。
+
+## 1. 检索式（web_search）
+- Spreadtrum U-Boot signature verification DHTB
+- Unisoc U-Boot signature check custom uboot flash
+- spd_dump write uboot partition sc9863a
+- sc9863a uboot source github sharkl3
+- CVE-2022-38694 unlock bootloader sc9863a uboot signature
+- sprd uboot bootcount altbootcmd
+- Spreadtrum DHTB header signature format
+- ResearchDownload flash uboot partition signed
+- unisoc uboot secure boot verify signature bypass
+- site:github.com sprd u-boot15 sharkl3
+
+## 2. 关键来源（已 fetch 正文核实）
+- https://github.com/TomKing062/CVE-2022-38694_unlock_bootloader
+- https://github.com/TomKing062/CVE-2022-38691_38692
+- https://github.com/TomKing062/unisoc_chipram_signcheck_exploit
+- https://github.com/TomKing062/spreadtrum_flash
+- https://github.com/TheGammaSqueeze/UnisocBypass
+- https://github.com/TheGammaSqueeze/UnisocBypass/blob/main/docs/UMS9620_PORT.md
+- https://github.com/ripper121/ulefoneNote22Root
+- https://github.com/nec093/uis7861-uboot-avb-bypass
+- https://github.com/mgd34msu/k70-pro-unlock
+- https://github.com/ilyakurdyukov/spreadtrum_flash
+- https://android.googlesource.com/platform/external/u-boot/+/d339d1921a2dfdef9718cc93aef40e1cf53de9e1/doc/README.bootcount
+- https://xdaforums.com/t/guide-ulefone-note-22-bootloader-unlock-root-sc9863a.4813782/
+- https://xdaforums.com/t/guide-unlock-root-gsi-foxxd-a67l-sc9863a-gen2.4790920/
+- https://bbs.kanxue.com/thread-292318.htm
+- https://gist.github.com/TomKing062/9e6a21ff6eea334c20d31a1aa4252d81
+- https://gist.github.com/1ndev-ui/7e501ab84aa5089636c9142ba4fd68ec
+- https://github-wiki-see.page/m/Vicemi/zte-blade-a51-revival/wiki/2-El-Dispositivo
+
+## 3. 本地静态核对（qin2pro-local/rescue/q2p-intl/extracted）
+- u-boot-sign.bin: 508,100 B sha256 bb88da219618d2bbcd032c88d74d8e7915d9aad9b28b806af7a1aedf4dd21f17; 与 fdl2-sign.bin 字节相同。
+- u-boot-spl-16k-sign.bin: 53,652 B sha256 cf9839ed...; payload 0x200..0xcee0; footer 0xcee0; cert 0xcf40 size 0x254; cert+0x10c = sha256(payload) 1e8e15dc...
+- U-Boot: mImgSize=0x7bc10; payload 0x200..0x7be10; footer@0x7be10; cert@0x7be70 size 0x254; cert+0x10c = sha256(payload) f94b1f97...; AArch64; strings: U-Boot 2015.07 (Mar 24 2020 - 11:01:37 +0800)sharkl3, sprd_verify_cert, sprd_verify_img, sprd_secure_check, sprd_dl_verify, sprd_rsa_verify; 未见 bootcount/altbootcmd。
+- s9863a1h10.xml Base: FDL 0x5000, FDL2 0x9EFFFE00, SPLLoader 0x80000000; U-Boot payload 起始附近 qword @0x208=0x9f000000 -> magic64/difftool load_addr=0x9F000000（推断，待运行验证）。
+
+## 4. 工具结构要点
+- magic64: Patch-Post-Verification; 保留原 payload 与签名; 0x200 Jump(0x10) + payload + shellcode(0x70 arm64)+patch_data(0x80)+padding + footer + cert; 已 patch 检测 mem[mImgSize+0x200+0x10] != 0; 依赖 aarch64-linux-android-as/ld/objcopy。
+- difftool: difftool <patched_bin> <original_magic_processed_bin> <load_addr> [output_file]; load_addr 为 payload 运行时地址 (如 0x9F000000, 不要用 e00 结尾地址); 生成 patch entries [addr 4B LE][length words 4B LE][data]。
+- 信任链: BOOTROM -> SPL/FDL1 -> (TOS) -> UBOOT/FDL2 -> KERNEL; 漏洞位于 SPL/FDL1 可控制 TOS/UBOOT。
+
+## 5. 结论与限制
+- 公开 SC9863A 先例支持：BootROM SPRD3 对 hash-fixed patched SPL 的 DHTB SHA256 重算可 chainload；CVE-2022-38694 exec_addr 可运行时加载 unsigned FDL1/FDL2 绕过写时校验；U-Boot 可用 magic64/difftool 签名保持法由 stock SPL 校验通过并在运行时打补丁。
+- 所有外机参数（FDL 地址、SPL/U-Boot 哈希、unlock marker、boot_b 等）未套用于 Qin；仅采用通用方法与工具。
+- 未执行任何设备写入或实机实验；E-045/E-047 方案均为 HYPOTHESIS/NOT_RUN。
