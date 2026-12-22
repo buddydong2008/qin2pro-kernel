@@ -26,3 +26,8 @@ recovery: Successfully verified sha256 hash of qin2pro-local/E-044/recovery\reco
 01b96b32a93f9a73b14d72d1236ff84eedd8123442c83f3b3f8ba35991387750  qin2pro-local/E-044/recovery/recovery-qin2pro-e044-signed.img
 --- config compare (stock/TWRP vs E-007) ---
 diff 0; only_stock 2 (CONFIG_INPUT_N2DM_I2C, CONFIG_INPUT_STK8BAXX_I2C disabled); only_e007 13 disabled symbols; CONFIG_TOUCHSCREEN_ADAPTIVE=y and CONFIG_TOUCHSCREEN_ADAPTIVE_VENDOR_FOCALTECH=y preserved
+--- pipeline validation (E-042 self-reproduction) ---
+repack E-042 TWRP kernel via pack_bootimg_qin_full.py -> sha256 86158632a1881ed8eccb5b388b5d703b643aaa3693fb9c90b6fc004dd35b4400
+cmp repack-unsigned.img vs E-042 unsigned -> IDENTICAL
+re-sign payload with same key/salt -> sha256 be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e
+cmp repack-payload.img vs E-042 signed -> IDENTICAL

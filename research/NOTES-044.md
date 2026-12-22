@@ -19,7 +19,8 @@
 - 打包结果：ramdisk_off 17,360,896→17,084,416；dtbo_off 31,270,912→30,994,432；new_end 31,000,576；ramdisk sha256 `aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a`、recovery_dtbo sha256 `67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af` 均保留；header_id `d468f036e2e8d33ec42be7ab03d9e5ea20b907b8000000000000000000000000`。
 - 签名：`avbtool.py add_hash_footer --partition_size 41943040 --partition_name recovery --algorithm SHA256_RSA4096 --key qin2pro-local/keys/sign.pem --rollback_index 0 --flags 0 --salt 792b4a012f9b1a7f2b94791ee5cfbacf36eb26c65cd69bb9eb8df7a04ca05164 --internal_release_string 'avbtool 1.1.0'`，RC=0；`verify_image` RC=0（vbmeta footer + recovery 31,000,576 B sha256 校验通过）。
 - 最终产物：`qin2pro-local/E-044/recovery/recovery-qin2pro-e044-signed.img`，41,943,040 B，sha256 `01b96b32a93f9a73b14d72d1236ff84eedd8123442c83f3b3f8ba35991387750`。
-- 证据：`research/evidence/2026-12-22/e044_prep.txt`（sha256 `df3e68da6c5ceed55a6389f97c7dba480c4bf36c89c5ade1d9fbf51cbc213ed6`）；私有日志 `qin2pro-local/E-044/logs/{pack,verify,sign}.log`。
+- 流水线自校验：用同一 `pack_bootimg_qin_full.py` 将 E-042 TWRP 内核重新打包回 E-042 signed template，得到 unsigned sha256 `86158632a1881ed8eccb5b388b5d703b643aaa3693fb9c90b6fc004dd35b4400`，与 `qin2pro-local/E-042/recovery/recovery-qin2pro-e042-unsigned.img` 逐字节相同；再用同一 `avbtool.py` 同密钥/同 salt 重签，得到 sha256 `be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e`，与 E-042 signed 逐字节相同（`cmp` 均 IDENTICAL）。证明打包/签名命令可复现且未引入格式偏移错误。
+- 证据：`research/evidence/2026-12-22/e044_prep.txt`（sha256 `2989648dd49ccf690faed2f84acd0f3efe9d0c8f7131729626d14f15075c1f79`）；私有日志 `qin2pro-local/E-044/logs/{pack,verify,sign}.log`、`qin2pro-local/E-044/check/{repack,resign}.log`。
 
 ## 操作步骤（待设备恢复后执行）
 1. 用户长按电源键约 10 秒强制重启，确认 Windows `adb devices -l` 出现 Android 设备。
