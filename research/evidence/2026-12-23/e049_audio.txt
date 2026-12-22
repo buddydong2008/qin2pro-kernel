@@ -1,0 +1,62 @@
+E-049 — AW87339 main+receiver audio PA driver probe in TWRP recovery (self-built 4.4.147 kernel)
+Date: 2026-12-23 (UTC build timestamp 2026-12-23 02:00:00 UTC)
+Device: Qin 2 Pro (qin2pro), SC9863A s9863a1h10, Windows adb recovery
+
+Baseline: Hadenix android_kernel_zte_sc9863a 4.4.147 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+Patches: 0002-sound-soc-codecs-add-aw87339-driver.patch, 0003-e010-aw87339-receiver-and-board-hook.patch,
+         0004-aw87339-restore-chained-firmware-loading.patch, FTS V2_2 0005..0010, battery 0017/0018
+Defconfig: kernel/configs/qin2pro_touch_audio_defconfig (qin2pro_stock + FTS V2_2 + CONFIG_SND_SOC_AW87339=y)
+Config diff vs E-048 resolved.config: +CONFIG_SND_SOC_AW87339=y only (resolved.config 109,261 B sha256 d4f7627d21cb9da30939ca5b3b2042b980467f1991abec5271366c6ba03a47c3)
+
+Build (los-b1, GCC 4.9 aarch64-linux-android-, clean worktree src-e049): BUILD_RC=0 WARNINGS=0 ERRORS=0
+Image 17,303,392 B sha256 7fcb65c0a7dcec41da61a31045035f4defc0fa91e22b2b9ee1f3b7dda6c02070
+Image.gz 6,999,587 B sha256 e08aa6c8769d2750a647965c3b12d0f50eb3c406c7750640fd9c7c266edc721d
+vmlinux sha256 7cec6273dad2131dfbfff8a31e5915f4fd3c8bfdb413ef0d9c7bf52324e530b3
+vmlinux.nm sha256 d8f6da6986628efe62d1cb48f04dd426d20942f44650d5a8c86e2ea60e6b7fe7
+Audio source sha256: aw87339_audio.c 54527e12bef30795a88d0272be4cdfe15c2e99649a0c9aa515e2c8b4c7508471; aw87339_audio_receiver.c 841042fc18e0e2e3b28d4132e52e1fc65613a3ca0199ec2194292a85a32b59aa; sprd-headset-sc2721.c 15f6053c490dd5139cde37043e29467f3ed37a1f6480fa15006fe7b9d7ec8233; sprd-asoc-card-utils-hook.c 9eb7237043db5150f72821507837accff0c684b9ac431535d3e5de78a8af9ce0
+Symbols: 144 aw87339/hook/headset lines in vmlinux.nm; strings include awinic,aw87339_pa, awinic,aw87339_pa_receiver, aw87339_read_chipid, aw87339_pa_init
+
+Pack (template E-042 signed be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e):
+  new_ramdisk_off 17305600, new_dtbo_off 31215616, new_end 31221760
+  ramdisk_sha256 aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a (preserved)
+  recovery_dtbo_sha256 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af (preserved)
+  unsigned 41,943,040 B sha256 df6c27250c3c6ae02c27182361dd18f8fe8c881e3f4a5d6db53bcadddf079a1d
+  payload 31,221,760 B sha256 71e6b52854d47c3ea583218396005adcd497683e1cde788980afc01884a50250
+  signed 41,943,040 B sha256 35461538f4948e6cc65e95e618a6698f511765975818cee9205843ddcf21db2f (AVB verify RC=0)
+
+Flash: preflash recovery cd2b0df964c228b3fd8e9e6447e96d1ffa38165af3598546b78ec2792fb0d89d, boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a, vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+  fastboot flash recovery OKAY (Sending 1.78s-ish / Writing ~1.64s; log flash.log), FLASH_RC=0; fastboot reboot -> Android GSI -> adb reboot recovery
+
+Runtime (boot 1, TWRP recovery ADB):
+uname: Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 02:00:00 UTC aarch64
+/proc/version: Linux version 4.4.147 (builder@qin2pro-build) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT 2026-12-23 02:00:00 UTC
+device recovery 35461538f4948e6cc65e95e618a6698f511765975818cee9205843ddcf21db2f; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+/sys/bus/i2c/devices/5-0058/driver -> .../bus/i2c/drivers/aw87339_pa_receiver
+/sys/bus/i2c/devices/5-0059/driver -> .../bus/i2c/drivers/aw87339_pa
+/sys/class/sound: card0 card1 controlC0 controlC1 pcmC0D0c/p pcmC0D1c/p pcmC0D2c pcmC0D3c pcmC0D4p pcmC0D5p pcmC1D0c/p timer
+/sys/class/power_supply/battery: capacity=93 status=Charging voltage_now=4193000 current_now=122000
+
+dmesg (boot 1):
+[    0.890826] c4     1 aw87339_pa_init enter
+[    0.890831] c4     1 aw87339_pa_init: driver version: v1.3.2
+[    0.890904] c4     1 aw87339_pa 5-0059: aw87339_parse_dt: reset gpio provided ok
+[    0.895121] c4     1 aw87339_read_chipid This Chip is AW87339 chipid=0x39
+[    0.897201] c4     1 aw87339_pa_init enter
+[    0.897206] c4     1 aw87339_pa_init: driver version: v1.3.2
+[    0.897266] c4     1 aw87339_pa_receiver 5-0058: aw87339_parse_dt: reset gpio provided ok
+[    0.901462] c4     1 aw87339_read_chipid This Chip is AW87339 chipid=0x39
+[    1.006268] c4     1 [ASoC:HDST2721] headset_detect_probe success
+[    1.008320] c4     1 [ASoC:BOARD] aw87339_l spk off
+[    1.010330] c4     1 [ASoC:BOARD] aw87339_r spk off
+[    1.010339] c4     1 [ASoC:BOARD] aw87339_l receiver off
+
+Boot 2 (adb reboot recovery from TWRP): repeat probe OK
+[    0.870155] aw87339_pa_init enter; [0.870161] driver version: v1.3.2; [0.870236] aw87339_pa 5-0059 reset gpio ok; [0.875320] chipid=0x39
+[    0.877387] aw87339_pa_init enter (receiver); [0.877457] aw87339_pa_receiver 5-0058 reset gpio ok; [0.881669] chipid=0x39
+[    0.988889] aw87339_l spk off; [0.990899] aw87339_r spk off; [0.990908] aw87339_l receiver off
+[    0.682818] input: fts_ts as .../3-0038/input/input0; [0.935328] this is tianmao battery
+No Oops/BUG/panic/Unable to handle kernel in boot1/boot2 dmesg. Repeated saudio/sblock -5 lines are TWRP/no-modem environment, unchanged from E-048.
+
+Conclusion: PASS for E-049 runtime driver probe/chip-id binding (both AW87339 main 5-0059 and receiver 5-0058, chipid 0x39);
+functional audio playback/speaker/receiver output NOT_TESTED in TWRP (no tinymix/tinyplay/audio HAL). Boot and vbmeta unchanged.
+Artifacts: qin2pro-local/E-049/{artifacts,recovery,logs}/; evidence logs: dmesg_e049.txt, state_e049.txt, boot2_dmesg.txt, boot2_state.txt, flash.log, pack.log, verify.log, build.log.

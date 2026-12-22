@@ -176,3 +176,9 @@
 - 支持证据：E-048 Image sha `f78b7200…`、signed recovery `cd2b0df9…` 刷入 recovery 后 TWRP ADB 在线；dmesg `[0.933828] this is tianmao battery`、`[0.934201] sprdbat: rint:281`、`[0.934231] ocv_tab_size:21`，无 `unsupported battery-adapt-fun`；`power_supply` capacity=96/status=Charging/health=Good/current_now=107000/voltage_now=4230000/temp=283；见 research/NOTES-050.md、evidence e048_battery.txt。
 - 反证/局限：weike 分支（GPIO=1、`rint-weike`/`ocv-tab-vol-weike`）未在实机触发；仅 recovery/TWRP 与短时充电观测；未做长时间充电曲线、JEITA 温控、关机充电、suspend/resume 与 Android HAL 验证。
 - 影响范围：P4 电池/电源子系统恢复（recovery 环境）；boot 仍未修改。
+
+## H-061 [CONFIRMED（运行时，TWRP ADB）] E-049：在 E-048 上启用 AW87339 main+receiver 驱动可完成两路 PA probe 并读取 chip id
+- 假设：E-048 的 stock-like 配置未启用 `CONFIG_SND_SOC_AW87339`，虽然 I2C 5-0058/5-0059 节点存在但无驱动绑定；追加补丁 0002..0004 并仅增加该配置后，两路 AW87339 应 probe 成功、读出 chip id 0x39，且不破坏 TWRP/ADB/触摸/电池。
+- 支持证据：E-049 Image sha `7fcb65c0…`、signed recovery `35461538…` 刷入 recovery 后 TWRP ADB 在线；boot1 dmesg `[0.895121]`/`[0.901462]` 两路 `AW87339 chipid=0x39`，`[1.006268] headset_detect_probe success`，board hook 执行 `aw87339_l/r spk off`/`aw87339_l receiver off`；`5-0058/driver -> aw87339_pa_receiver`、`5-0059/driver -> aw87339_pa`；boot2 冷启动重复成功；见 research/NOTES-051.md、evidence e049_audio.txt。
+- 反证/局限：仅 probe/chip-id/绑定，未验证实际出声、音频通路、PA 模式切换、固件加载或 Android HAL；TWRP 无混音/播放工具，功能音频 NOT_TESTED。
+- 影响范围：P4 音频子系统 recovery 环境驱动绑定；后续可评估功能测试与 Android HAL；boot 仍未修改。
