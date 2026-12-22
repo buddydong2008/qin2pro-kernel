@@ -1,0 +1,28 @@
+E-044 preparation evidence (2026-12-22)
+template: qin2pro-local/E-042/recovery/recovery-qin2pro-e042-signed.img sha256 be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e
+kernel: qin2pro-local/E-007/artifacts/Image sha256 0f83a8988a330546366088abfa7d8c9c8b62d10112b38eda955259277d1a7934 size 17080928
+--- pack.log ---
+template: 41943040 be7c24f361370637434b79f44a4356486e5d71d6a1e0d3dc448ffc809e5e842e
+template_kernel_size: 17357464 new_kernel_size: 17080928
+template_ramdisk_size: 13908243 new_ramdisk_size: 13908243 template_second_size: 0 template_recovery_dtbo_size: 5933
+old_ramdisk_off: 17360896 old_dtbo_off: 31270912 old_end: 31277056
+new_ramdisk_off: 17084416 new_second_off: 30994432 new_dtbo_off: 30994432 new_end: 31000576
+kernel_sha256: 0f83a8988a330546366088abfa7d8c9c8b62d10112b38eda955259277d1a7934
+ramdisk_sha256: aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a ramdisk_preserved: True
+recovery_dtbo_sha256: 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af recovery_dtbo_preserved: True
+out_size: 41943040 out_sha256: 385908e8d83c20299dda0faa5644ed608102d8f234dcb65f9ca714899a5184e6
+template_id: b66291828e05d2bdd49fb084eaa8ec5c41a64cb0000000000000000000000000
+new_header_id: d468f036e2e8d33ec42be7ab03d9e5ea20b907b8000000000000000000000000
+avb_magic_after_end: False
+avb_footer_present: False
+header_diff_offsets: [8, 9, 10, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 1637, 1638]
+header_other_fields_identical: True
+--- verify.log ---
+Verifying image qin2pro-local/E-044/recovery/recovery.img using key at qin2pro-local/keys/sign.pem
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in qin2pro-local/E-044/recovery/recovery.img
+recovery: Successfully verified sha256 hash of qin2pro-local/E-044/recovery\recovery.img for image of 31000576 bytes
+--- sha256 ---
+385908e8d83c20299dda0faa5644ed608102d8f234dcb65f9ca714899a5184e6  qin2pro-local/E-044/recovery/recovery-qin2pro-e044-unsigned.img
+01b96b32a93f9a73b14d72d1236ff84eedd8123442c83f3b3f8ba35991387750  qin2pro-local/E-044/recovery/recovery-qin2pro-e044-signed.img
+--- config compare (stock/TWRP vs E-007) ---
+diff 0; only_stock 2 (CONFIG_INPUT_N2DM_I2C, CONFIG_INPUT_STK8BAXX_I2C disabled); only_e007 13 disabled symbols; CONFIG_TOUCHSCREEN_ADAPTIVE=y and CONFIG_TOUCHSCREEN_ADAPTIVE_VENDOR_FOCALTECH=y preserved

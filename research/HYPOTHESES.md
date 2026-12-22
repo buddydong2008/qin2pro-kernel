@@ -139,3 +139,9 @@
 - 支持证据：E-043 signed 已成功刷入 recovery（Sending OKAY 1.779s / Writing OKAY 1.643s），随后 `fastboot reboot` 能进入 Android（约 31s ADB 在线），证明 boot/vbmeta 未受影响；E-043 signed 静态 AVB verify RC=0，ramdisk/dtbo 哈希与 E-042 相同。
 - 反证/局限：`adb reboot recovery` 后 >135s 无 ADB、无 fastboot，Windows PnP 无手机 USB 设备；未取得 dmesg/串口/pstore，无法区分内核早期挂起与 TWRP 未拉起 USB。设备当前不可达，需用户强制重启回 Android。
 - 影响范围：P3 自研内核最小启动；需恢复 E-042 recovery 并离线比较 E-039 与 TWRP 内核的启动关键配置/驱动。
+
+## H-055 [HYPOTHESIS / 候选已准备，NOT_RUN] E-044：stock-config 自研内核 E-007 装入 E-042 TWRP recovery 应能启动并自动 ADB
+- 假设：E-043 无 ADB 可能由 E-039 的 FTS_V2_2/ZTE touch 或其他新增驱动导致；使用与 stock/TWRP 配置几乎一致（`CONFIG_TOUCHSCREEN_ADAPTIVE=y`、无 FTS_V2_2/STK3X3X/MIR3DA）的 E-007 自研内核替换进同一 TWRP recovery，应能启动到 TWRP 并经 USB ADB 提供 shell。
+- 支持证据：TWRP 内核内嵌 IKCONFIG 与 stock 完全一致（108,482 B / 3296 项）；E-007 配置相对 stock diff 0、only_stock 2（disabled 符号）、only_e007 13（disabled 符号），保持 ADAPTIVE focaltech；E-044 signed 已静态打包并 AVB verify RC=0，sha256 `01b96b32…`。
+- 反证/否证条件：刷入后 `adb reboot recovery` 180 s 内无 ADB/USB/fastboot，且 Android 重启循环不能回到已授权 Android，则 H-055 被削弱/否证，失败归因转向 E-007 内核本身或 boot header 封装字段。
+- 影响范围：P3 自研内核最小启动；设备恢复后执行。

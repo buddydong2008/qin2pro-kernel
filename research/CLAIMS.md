@@ -566,3 +566,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：E-043 signed（41,943,040 B sha `f66c27d677e91141abd8f4d804638e0baa65dc384089b216c126a0c0a107f180`）以 E-042 signed 为 template，仅替换 kernel 为 E-039 Image（17,354,848 B sha `5b46a1f80bb899903df2cf4d0ca0fba127c68e1dd707aad873dfa71ca19361c4`），ramdisk sha `aa93ef94…`、recovery_dtbo sha `67523e7b…` 与 E-042 相同；AVB verify RC=0；`fastboot flash recovery` RC=0 后 `fastboot reboot` 可正常进入 Android（约 31s ADB 在线）；`adb reboot recovery` 后 >135s 无 ADB、无 fastboot，Windows 无手机 USB 枚举。
 - 证据：research/NOTES-043.md；research/evidence/2026-12-22/e043_selfbuilt_recovery.txt（sha256 `375924ff6d68af3fc2c9ced9cc8d3dc392fbb618cce0cb9313139e36415d9058`）；qin2pro-local/E-043/logs/{pack,verify,flash,boot_recovery}.log。
 - 反证/局限：无串口/dmesg/pstore，无法判断内核是否启动；不能把无 ADB 等同于内核未启动。设备当前需用户长按电源键强制重启回 Android；随后应重刷 E-042 signed recovery 恢复可达性。
+
+## C-109 [CONFIRMED（静态构建/打包） / runtime NOT_TESTED] E-044：E-007 stock-config 内核已装入 E-042 recovery 模板并完成 AVB 签名
+- 主张：E-044 signed 以 E-042 signed 为 template，仅替换 kernel 为 E-007 Image（17,080,928 B sha256 `0f83a8988a330546366088abfa7d8c9c8b62d10112b38eda955259277d1a7934`），ramdisk sha `aa93ef94…`、recovery_dtbo sha `67523e7b…` 保持；unsigned 41,943,040 B、new_end 31,000,576；AVB verify RC=0；最终 signed 41,943,040 B sha256 `01b96b32a93f9a73b14d72d1236ff84eedd8123442c83f3b3f8ba35991387750`。
+- 证据：research/NOTES-044.md；research/evidence/2026-12-22/e044_prep.txt（sha256 `df3e68da…`）；qin2pro-local/E-044/logs/{pack,verify,sign}.log。
+- 反证/局限：仅静态构建/签名，未刷写、未启动；设备当前处于 E-043 recovery 不可达状态，等待用户强制重启回 Android 后执行实机验证。
