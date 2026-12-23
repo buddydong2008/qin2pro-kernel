@@ -1,0 +1,11 @@
+/home/drq-b/projects/qin2pro/src/e068/e068_noirq_player.c: In function ‘main’:
+/home/drq-b/projects/qin2pro/src/e068/e068_noirq_player.c:105:9: warning: ‘pcm_mmap_write’ is deprecated [-Wdeprecated-declarations]
+  105 |         int ret = pcm_mmap_write(pcm, fb + data_off + (size_t)done * frame_bytes, n * frame_bytes);
+      |         ^~~
+In file included from /home/drq-b/projects/qin2pro/src/e068/tinyalsa/include/tinyalsa/asoundlib.h:33,
+                 from /home/drq-b/projects/qin2pro/src/e068/e068_noirq_player.c:9:
+/home/drq-b/projects/qin2pro/src/e068/tinyalsa/include/tinyalsa/pcm.h:344:5: note: declared here
+  344 | int pcm_mmap_write(struct pcm *pcm, const void *data, unsigned int count) TINYALSA_DEPRECATED;
+      |     ^~~~~~~~~~~~~~
+/usr/lib/gcc-cross/aarch64-linux-gnu/11/../../../../aarch64-linux-gnu/bin/ld: /tmp/ccaUIjzP.o: in function `pcm_plug_open':
+pcm_plugin.c:(.text+0x120): warning: Using 'dlopen' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking

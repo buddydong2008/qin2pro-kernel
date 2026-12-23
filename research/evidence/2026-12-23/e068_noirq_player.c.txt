@@ -1,0 +1,134 @@
+#define _GNU_SOURCE
+#include <errno.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <tinyalsa/asoundlib.h>
+
+static uint32_t rd32(const unsigned char *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+static uint16_t rd16(const unsigned char *p) {
+    return (uint16_t)p[0] | ((uint16_t)p[1] << 8);
+}
+static double now_s(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s file.wav\n", argv[0]);
+        return 2;
+    }
+    FILE *f = fopen(argv[1], "rb");
+    if (!f) { perror("fopen"); return 2; }
+    if (fseek(f, 0, SEEK_END) != 0) { perror("fseek"); fclose(f); return 2; }
+    long flen = ftell(f);
+    if (flen <= 44) { fprintf(stderr, "wav too small: %ld\n", flen); fclose(f); return 2; }
+    rewind(f);
+    unsigned char *fb = malloc((size_t)flen);
+    if (!fb) { fprintf(stderr, "malloc failed\n"); fclose(f); return 2; }
+    if (fread(fb, 1, (size_t)flen, f) != (size_t)flen) { fprintf(stderr, "fread failed\n"); free(fb); fclose(f); return 2; }
+    fclose(f);
+    if (memcmp(fb, "RIFF", 4) != 0 || memcmp(fb + 8, "WAVE", 4) != 0) {
+        fprintf(stderr, "not RIFF/WAVE\n"); free(fb); return 2;
+    }
+    size_t pos = 12, data_off = 0, data_len = 0;
+    unsigned int fmt_tag = 0, channels = 0, rate = 0, bits = 0;
+    while (pos + 8 <= (size_t)flen) {
+        const unsigned char *id = fb + pos;
+        uint32_t csz = rd32(fb + pos + 4);
+        size_t body = pos + 8;
+        if (body + (size_t)csz > (size_t)flen) {
+            fprintf(stderr, "chunk %.4s truncated\n", id); break;
+        }
+        if (memcmp(id, "fmt ", 4) == 0 && csz >= 16) {
+            fmt_tag = rd16(fb + body);
+            channels = rd16(fb + body + 2);
+            rate = rd32(fb + body + 4);
+            bits = rd16(fb + body + 14);
+        } else if (memcmp(id, "data", 4) == 0) {
+            data_off = body; data_len = csz; break;
+        }
+        pos = body + (size_t)csz + (csz & 1u);
+    }
+    if (!data_off || data_len == 0) { fprintf(stderr, "wav data chunk missing\n"); free(fb); return 2; }
+    if (fmt_tag != 1 || channels != 2 || rate != 48000 || bits != 16) {
+        fprintf(stderr, "unsupported wav fmt_tag=%u ch=%u rate=%u bits=%u (need PCM 2ch 48000 16bit)\n",
+                fmt_tag, channels, rate, bits);
+        free(fb); return 2;
+    }
+    const unsigned int frame_bytes = 4;
+    unsigned int frames = (unsigned int)(data_len / frame_bytes);
+    if (frames == 0) { fprintf(stderr, "no frames\n"); free(fb); return 2; }
+
+    struct pcm_config cfg;
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.channels = 2;
+    cfg.rate = 48000;
+    cfg.period_size = 1024;
+    cfg.period_count = 4;
+    cfg.format = PCM_FORMAT_S16_LE;
+    cfg.start_threshold = 1024;
+    cfg.stop_threshold = 4096;
+    cfg.silence_threshold = 4096;
+    cfg.silence_size = 0;
+    cfg.avail_min = 1024;
+    unsigned int flags = PCM_OUT | PCM_MMAP | PCM_NOIRQ | PCM_MONOTONIC;
+
+    printf("E068_PLAYER flags=0x%x fmt=PCM/2ch/48000/16 period=%u count=%u avail_min=%lu start_threshold=%lu wav_bytes=%zu frames=%u\n",
+           flags, cfg.period_size, cfg.period_count, cfg.avail_min, cfg.start_threshold, data_len, frames);
+    fflush(stdout);
+    double t_open0 = now_s();
+    struct pcm *pcm = pcm_open(0, 0, flags, &cfg);
+    double t_open1 = now_s();
+    if (!pcm || !pcm_is_ready(pcm)) {
+        fprintf(stderr, "pcm_open failed: %s\n", pcm ? pcm_get_error(pcm) : "null pcm");
+        if (pcm) pcm_close(pcm);
+        free(fb); return 1;
+    }
+    unsigned int buffer_frames = pcm_get_buffer_size(pcm);
+    printf("E068_PLAYER opened buffer_frames=%u open_seconds=%.6f\n", buffer_frames, t_open1 - t_open0);
+    fflush(stdout);
+
+    double t_w0 = now_s();
+    unsigned int done = 0;
+    int rc = 0;
+    while (done < frames) {
+        unsigned int n = frames - done;
+        if (n > cfg.period_size) n = cfg.period_size;
+        int ret = pcm_mmap_write(pcm, fb + data_off + (size_t)done * frame_bytes, n * frame_bytes);
+        if (ret != 0) {
+            fprintf(stderr, "pcm_mmap_write failed at frame %u/%u ret=%d errno=%d(%s) pcm_error=%s\n",
+                    done, frames, ret, errno, strerror(errno), pcm_get_error(pcm));
+            rc = 1; break;
+        }
+        done += n;
+    }
+    double t_w1 = now_s();
+    printf("E068_PLAYER write_done frames=%u write_seconds=%.6f write_fps=%.1f\n",
+           done, t_w1 - t_w0, (t_w1 > t_w0) ? (double)done / (t_w1 - t_w0) : 0.0);
+    fflush(stdout);
+
+    if (rc == 0) {
+        usleep(150000);
+        unsigned int avail = 0;
+        struct timespec ts;
+        memset(&ts, 0, sizeof(ts));
+        int hr = pcm_get_htimestamp(pcm, &avail, &ts);
+        double t_end = now_s();
+        printf("E068_PLAYER drain_sleep_ms=150 post_avail=%u post_buffer=%u htstamp_ret=%d htstamp_sec=%ld.%09ld total_seconds=%.6f overall_fps=%.1f\n",
+               avail, buffer_frames, hr, (long)ts.tv_sec, (long)ts.tv_nsec, t_end - t_w0, (t_end > t_w0) ? (double)done / (t_end - t_w0) : 0.0);
+    }
+    int sret = pcm_stop(pcm);
+    int cret = pcm_close(pcm);
+    printf("E068_PLAYER pcm_stop_ret=%d pcm_close_ret=%d result=%s\n", sret, cret, rc == 0 ? "OK" : "FAIL");
+    fflush(stdout);
+    free(fb);
+    return rc;
+}

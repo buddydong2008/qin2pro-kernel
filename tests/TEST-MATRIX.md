@@ -15,7 +15,7 @@
 | sensorhub/加速度计/light/prox | PM_SYS CM4 启动、HAL_SEN_DATA、IIO 样本（E-051/E-052/E-053） | PASS（部分；物理语义/Android HAL 未测） |
 | 背光 pwm_bl | brightness/bl_power sysfs 控制路径（E-055） | PASS（控制路径；目视/PWM 实测未测） |
 | vibrator | timed_output sysfs + PMIC 寄存器 + 加速度计响应（E-056） | PASS（recovery；长时/Android HAL 未测） |
-| 音频 48 kHz 内核路径 | tinyplay 紧轮询 status 4.008295 s 播完 4.000 s WAV（47,900.7 frames/s，99.79%），0 DMA Callback CALL、sprd_dma IRQ 0（E-066） | PASS（运行）；1 Hz/稀疏轮询慢速根因=缺 period 唤醒下阻塞写被外部轮询节流；原厂 HAL 走 MMAP+NOIRQ 静态证据（E-067）；物理出声/听感未测 |
+| 音频 48 kHz 内核路径 | tinyplay 紧轮询 status 4.008295 s 播完 4.000 s WAV（47,900.7 frames/s，99.79%），0 DMA Callback CALL、sprd_dma IRQ 0（E-066）；MMAP+NOIRQ 客户端不读 status 写入 4.034968 s（47,584.0 fps，99.13%，rc=0；E-068） | PASS（运行）；1 Hz/稀疏轮询慢速根因=缺 period 唤醒下阻塞写被外部轮询节流；原厂 HAL 走 MMAP+NOIRQ 静态证据（E-067）；物理出声/听感未测 |
 | 音频 Android HAL/声学 | vendor HAL 实际运行、Android 播放/录音、人耳/麦克风/示波器 | NOT_TESTED |
 | Wi-Fi/蓝牙/相机/modem/按键 | 实际数据通路 | NOT_TESTED |
 | 多轮真实 suspend/resume/温控 | 多轮挂起恢复与稳定性 | NOT_TESTED |

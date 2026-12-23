@@ -1,0 +1,44 @@
+E-068 — tinyalsa MMAP+NOIRQ 客户端在 E-056 TWRP 上的运行时验证
+日期: 2026-12-23 (local UTC+0800 21:07:50–21:10; 窗口 19:00–23:00)
+设备: qin2pro recovery (E-056 TWRP), ADB online; uname at test: Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64
+内核版本: Linux version 4.4.147 (builder@qin2pro-build) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT 2026-12-23 06:00:00 UTC
+分区哈希（测试后只读复核，未刷写/未重启）: recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+
+构建:
+- VM los-b1 (project-build.sh --project qin2pro), aarch64-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, -O2 -static
+- 源: qin2pro-local/work/e068_noirq_player.c (5,449 B, sha256 152ecb2ea8706ec39bfe179552854482f91b03284dccd5675ce6d4e83e014e73); tinyalsa 源码 work/tinyalsa HEAD 0310596
+- 产物: e068_noirq_player 767,512 B, sha256 1f3e286e51e76cfeb907cd43db1d0c1a981329ec224d0cd89582895215b2c604; ELF64 AArch64 EXEC, static (NO_INTERP), entry 0x400cc0
+- build.log sha256 c19d0dfddb1708d4ae8abcdcf6e0365d5fde7263f1c59128dc2314866c15b5e8; warnings only: pcm_mmap_write deprecated (line 105), static glibc dlopen warning in pcm_plugin.c
+
+测试脚本与条件:
+- 脚本: qin2pro-local/work/e068_noirq_test.sh, 2,028 B, sha256 f968184113ceb337065cde1ab55029d12e8d4a93d8f3522a29f7bed7acce5c0c; 推至 /data/local/tmp/e068_noirq_test.sh
+- WAV: /data/local/tmp/e057_tone.wav 768,044 B (44 B header + 768,000 B PCM = 192,000 frames, 48 kHz/2ch/S16_LE = 4.000 s)
+- 客户端 flags=0xb (PCM_OUT|PCM_MMAP|PCM_NOIRQ|PCM_MONOTONIC), period=1024, count=4, avail_min=1024, start_threshold=1024; 每 period 调 pcm_mmap_write
+- 播放期间脚本不读取 /proc/asound/status；仅在播放器退出后读取 post_status (closed) 和 dmesg；/proc/uptime 仅在播放器前后读（非 ALSA status）
+- mixer 低音量路由（与 E-066 相同 10 项）通过 tinymix_static -D 0 set 设置；dmesg 有 aw87339 id=0 spk_on=1 / aw87339_l spk on 证明路由生效
+
+实测 player.log:
+E068_PLAYER flags=0xb fmt=PCM/2ch/48000/16 period=1024 count=4 avail_min=1024 start_threshold=1024 wav_bytes=768000 frames=192000
+E068_PLAYER opened buffer_frames=4096 open_seconds=0.005460
+E068_PLAYER write_done frames=192000 write_seconds=4.034968 write_fps=47584.0
+E068_PLAYER drain_sleep_ms=150 post_avail=576 post_buffer=4096 htstamp_ret=0 htstamp_sec=9556.112621241 total_seconds=4.191714 overall_fps=45804.7
+E068_PLAYER pcm_stop_ret=0 pcm_close_ret=0 result=OK
+
+设备侧附加观察:
+- script rc=0; player_bracket: start_uptime=9552.06, end_uptime=9556.29 (player_rc=0)
+- dmesg: 9552.073229 vbc_startup VBC(DAC01); 9552.078004 vbc_hw_params VBC(DAC01); 9552.133860 aw87339 id=0 spk_on=1; 9552.139525 aw87339_l spk on; 9556.270250 vbc_da01_fifo_enable_raw wait fifo empty 2 channel, cnt_1=565, cnt_2=0; 9556.270583 vbc_hw_free; 9556.270595 vbc_shutdown
+- /proc/interrupts: GICv3 82 Level sprd_dma = 0 (全部 CPU 计数 0); dmesg 无 'DMA Callback CALL'
+- post_status: closed; hw_params: closed
+
+结论与解释:
+- H-075 的运行预测成立: PCM_MMAP|PCM_NOIRQ 的 tinyalsa 客户端无需任何外部 /proc/asound status 轮询即可按 48 kHz 实时播完 4.000 s WAV（写入 192,000 帧耗时 4.034968 s，47,584.0 frames/s = 99.13%；含 150 ms drain sleep 总 4.191714 s，overall_fps=45,804.7）。
+- 与 E-066 的紧轮询非 MMAP tinyplay (4.008295 s, 47,900.7 frames/s, 99.79%) 一致；说明 E-057/E-059/E-060 的 2.3–2.9k fps 不是硬件采样时钟，而是缺 period 唤醒下 tinyplay 非 MMAP 阻塞写依赖外部 status 轮询的测试工具现象。
+- 仍然: sprd_dma IRQ=0、无 DMA Callback CALL；AON DMA 无 interrupts 支持 C-132 的已观察边界。
+- 局限: 仅验证 TWRP 下自建客户端；未运行 vendor Android HAL，无听感/麦克风/示波器声学测量；pcm_mmap_write 为 tinyalsa 标记 deprecated API。
+
+mixer 恢复记录:
+- 脚本内使用的 tinymix_static -D 0 reset 在该版本 tinymix 不支持（mixer_reset_end.txt 为 usage），因此重置未生效；随后按 mixer_before.txt 手动恢复 11 个被改控制项（SPKL/HPL/HPR Playback Volume、DAC Playback Volume、Speaker Function、HPL EAR Sel、HPL/HPR/SPKL Mixer DAC switch、Virt HP Jack Switch）并复核 diff -u mixer_before.txt mixer_restored.txt 为空 (exit 0)。
+- mixer_before.txt 与 mixer_restored.txt sha256 均为 dceb8c21798b2192ff312c60a8e0196add977055e5cd7874793400b204466922。
+- 恢复后设备仍 E-056 TWRP 在线，三分区哈希同上未变。
+
+本地原始文件: C:/Users/drq-b/dsh/qin2pro-local/E-068/logs/e068_run/ (player.log, player_bracket.txt, dmesg_filtered.txt, interrupts.txt, post_status.txt, mixer_before/after_reset/restored.txt, script.log); binary: E-068/bin/e068_noirq_player。

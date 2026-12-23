@@ -716,3 +716,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
  - 证据：`research/NOTES-068.md`、`research/evidence/2026-12-23/e067_hal_audio_policy.txt`、`qin2pro-local/work/tinyalsa/{utils/tinyplay.c,src/pcm.c}`；E-066 见 `research/NOTES-067.md`。
  - 反证/局限：未重跑带 `-M` 或 NOIRQ 的 tinyplay；未运行 vendor HAL 的 Android 音频通路；无听感/声学测量；tinyplay 源码本地为同版本 tinyalsa，设备 `tinyplay_static` 行为已由 E-066 运行证实。
  - 影响范围：P4 音频根因收尾；后续测试用 tinyplay 应改造成 MMAP+NOIRQ/轮询客户端，不以它的默认阻塞写评价内核音频。
+
+## C-135 [CONFIRMED（E-068 运行 + E-067 静态）] 自建 tinyalsa PCM_MMAP|PCM_NOIRQ|PCM_MONOTONIC 客户端无需外部 /proc/asound status 轮询，即可在 E-056 TWRP 上按 48 kHz 实时播放
+ - 主张：在 E-056 TWRP（4.4.147 #1，AON DMA 无 period 唤醒）上，显式 flags=0xb、period=1024、period_count=4、avail_min=1024 的 tinyalsa 客户端 `e068_noirq_player` 播放 4.000 s 48 kHz/2ch/S16_LE WAV（192,000 帧），播放期间不读任何 `/proc/asound` status，仍于 4.034968 s 完成写入（47,584.0 frames/s = 48k 的 99.13%；含 150 ms drain 总 4.191714 s，overall 45,804.7 fps），pcm_stop/pcm_close rc=0、result=OK；`pcm_mmap_write`/`pcm_get_htimestamp` 路径成立；dmesg 有正常 VBC/aw87339 启停、无 `DMA Callback CALL`、sprd_dma IRQ 0。
+ - 证据：`research/NOTES-069.md`（8,203 B，sha256 `a5efcfba5289ab85f5b0d353bd32b482adbb8c7f40e71366bb98af8b81a8e305`）；`research/evidence/2026-12-23/e068_noirq_client.txt`（4,956 B，sha256 `5c387714538660dc24c1cbf7ce30cedeb5530df28249b2094d7b99cc774d0654`）；源码/脚本/构建副本 `e068_noirq_player.c.txt`（`152ecb2e…`）、`e068_noirq_test.sh.txt`（`f9681841…`）、`e068_build.log.txt`（`c19d0dfd…`）、`e068_build_info.txt`（`093712b7…`）；本地原始日志 `qin2pro-local/E-068/logs/e068_run/`；二进制 sha256 `1f3e286e51e76cfeb907cd43db1d0c1a981329ec224d0cd89582895215b2c604`（767,512 B，不提交二进制）。
+ - 反证/局限：仅 4 s 单次播放与 TWRP 环境；未运行 vendor Android HAL、未做连续长播/暂停恢复/睡眠唤醒；无听感/声学/示波器测量；`pcm_mmap_write` 为 tinyalsa deprecated API（与原厂 HAL 同类调用）；脚本尝试 `tinymix reset` 不受支持，已按测试前读数手动恢复全部 11 项并 diff 为空。
+ - 影响范围：P4 音频；与 C-131/C-133/C-134 一起闭合 E-057/E-059/E-060 慢速根因（测试工具路径，不是硬件/DMA 频率）；MMAP+NOIRQ 客户端可作后续 TWRP 音频回归工具。
