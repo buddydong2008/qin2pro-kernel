@@ -14,7 +14,7 @@
 - 无上机、无镜像变化，纯既有日志+源码复核。输入: qin2pro-local/E-057/logs/e057_run_v2/dmesg_t3.txt（2982 行,210,775 B）; result.txt; tinyplay.log 0 B; qin2pro-local/work/e059_audio_test_v2.sh。
 
 ## 原厂/实验镜像 SHA-256 与大小
-- 无新镜像。复核对象为 E-057 v2（E-056 recovery bd31e489…）。证据文 research/evidence/2026-12-23/e065_audio_dma_callback_static.txt（5,071 B，sha256 454fbcc8afc17e2cc2c67b7f4b96deb3cf2cf6b1d8818c4de4c77689bf373f48）。
+- 无新镜像。复核对象为 E-057 v2（E-056 recovery bd31e489…）。证据文 research/evidence/2026-12-23/e065_audio_dma_callback_static.txt（5,104 B，sha256 144f9f902b7a877e1dc5a07bc92a5121a652b018d99a3be6331416968c5df81c）。
 
 ## 构建环境、命令、退出码
 - 无构建。命令：对 E-057/E-059/E-060 全部 playback 日志 grep 'DMA Callback CALL' → 0 命中；读 pcm_lib.c/pcm_native.c/pcm.c/sprd-2stage-dmaengine-pcm.c/sprd_dma.c 源码并核对行号（源码 qin2pro-kernel-tree @02656cbf）。

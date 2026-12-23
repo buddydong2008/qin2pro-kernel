@@ -1,0 +1,34 @@
+#!/system/bin/sh
+# E-066 / H-073 verification — playback WITHOUT reading /proc/asound status.
+# Prepared 2026-12-23. NOT EXECUTED. Run only in the 10:00-12:00 / 19:00-23:00 audio window.
+T=/data/local/tmp
+OUT=/data/local/tmp/e066_run
+mkdir -p $OUT
+rm -f $OUT/*
+{
+  echo '=== before ==='
+  cat /proc/uptime
+  grep sprd_dma /proc/interrupts
+} > $OUT/result.txt 2>&1
+$T/tinyplay_static $T/e057_tone.wav -D 0 -d 0 -p 1024 -n 4 -E > $OUT/tinyplay.log 2>&1 &
+PID=$!
+echo "tinyplay pid=$PID" >> $OUT/result.txt
+sleep 5
+if kill -0 $PID 2>/dev/null; then
+  echo "ALIVE_AFTER_5S yes" >> $OUT/result.txt
+  kill $PID 2>/dev/null
+  wait $PID 2>/dev/null
+  echo "WAIT_RC=$?" >> $OUT/result.txt
+else
+  wait $PID 2>/dev/null
+  echo "ALIVE_AFTER_5S no WAIT_RC=$?" >> $OUT/result.txt
+fi
+{
+  echo '=== after ==='
+  cat /proc/uptime
+  grep sprd_dma /proc/interrupts
+  echo '=== tinyplay.log ==='
+  cat $OUT/tinyplay.log
+  echo '=== dmesg tail ==='
+  dmesg | tail -120
+} >> $OUT/result.txt 2>&1

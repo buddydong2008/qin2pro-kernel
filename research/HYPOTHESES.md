@@ -252,3 +252,4 @@
 - 支持证据（若成立）：全部 playback 日志 0 条 `DMA Callback CALL`（SP_AUDIO_DEBUG_BASIC 默认开、首次回调必打、cb_called 每次 hw_params 重置）→ 6s 未回调；pcm_native.c:756-757→pcm_lib.c:228-230→:2057-2059 的唤醒链；E-057 v2 步差 +3920/+3920/+960/+4080/+3920 总 16,800≈4×4160；6s RUNNING/tinyplay.log 0B 与 2s timeout 应 -EIO 矛盾。见 research/NOTES-066.md。
 - 可证伪/局限：设备恢复后不读 /proc 播放若仍正常或更快 → 推翻；若 ~2s -EIO 且 /proc/interrupts sprd_dma 0 → 支持。纯离线，无 interrupt 计数/无读对照/未读物理寄存器。
 - 影响范围：P4 音频；待设备恢复（用户长按 ~10s）验证；声测仅 10:00–12:00/19:00–23:00；boot 未改。
+- E-066 预案（NOT_RUN）：不读 /proc/asound status 的对照播放脚本已备（e066_nopoll_test.sh，sleep5 + /proc/interrupts）——若 ~2s -EIO 且 sprd_dma 计数不增则支持 H-073。见 research/NOTES-067.md。

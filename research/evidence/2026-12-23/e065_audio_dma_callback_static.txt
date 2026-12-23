@@ -18,7 +18,7 @@ E-065 — 音频慢速静态证据：DMA period 回调缺失与 /proc 状态读�
 
 [3] 读 /proc/asound/card0/pcm0p/sub0/status 不是纯读：会刷新 hw_ptr 并唤醒写线程
 - sound/core/pcm.c:450-465 snd_pcm_substream_proc_status_read → err = snd_pcm_status(substream, &status)；sound/core/pcm_native.c:728-801 的 :756-757 if(snd_pcm_running(substream)) snd_pcm_update_hw_ptr(substream)。
-- sound/core/pcm_lib.c:491-494 snd_pcm_update_hw_ptr → :487 return snd_pcm_update_state(substream,runtime); :228-230 if (runtime->twake) { if (avail >= runtime->twake) wake_up(&runtime->tsleep); }；:2057-2059 snd_pcm_lib_write1 在 wait_for_avail 前 runtime->twake=min_t(...,size,avail_min)=1（avail_min 非0）。
+- sound/core/pcm_lib.c:491-494 snd_pcm_update_hw_ptr → :487 return snd_pcm_update_state(substream,runtime); :228-230 if (runtime->twake) { if (avail >= runtime->twake) wake_up(&runtime->tsleep); }；:2057-2059 snd_pcm_lib_write1 在 wait_for_avail 前设 runtime->twake = min_t(snd_pcm_uframes_t, size, runtime->control->avail_min ?: 1)（非 0）。
 → 每次 cat status 都会：snd_pcm_update_hw_ptr 刷新 status->hw_ptr，并在 twake 下 wake_up(&runtime->tsleep) 唤醒等空间的写线程。
 
 [4] 无回调时 wait 的 2 秒超时会被 1Hz 的 status 轮询不断打断
