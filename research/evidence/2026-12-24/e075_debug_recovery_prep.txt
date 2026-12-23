@@ -1,0 +1,28 @@
+E-075 离线准备：带 no_console_suspend initcall_debug 的 E-056 recovery 调试镜像（NOT_RUN）
+日期：2026-12-24 06:33–06:47 UTC+0800；仓库基线 commit a1e4d25（工作树改动：scripts/pack_bootimg_qin_full.py 增加 --append-cmdline）。
+目的：为 E-074/E-081 platform/noirq suspend-resume 挂死取证准备可选调试镜像；本轮未刷写、未运行。
+
+模板（E-056 signed recovery）：bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f (41,943,040 B)
+kernel：qin2pro-local/E-056/artifacts/Image sha256 249b9929ade296a19c2d4185d8aca1932c2302ebe5dadcfa379a8a9b8e6c9785 (17,306,720 B)
+ramdisk sha256 aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a (13,908,243 B)
+recovery_dtbo sha256 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af (5,933 B)
+
+cmdline_before: console=ttyS1,115200n8 buildvariant=user buildvariant=eng
+cmdline_after:  console=ttyS1,115200n8 buildvariant=user buildvariant=eng no_console_suspend initcall_debug
+header_diff_offsets (payload before AVB): 121..154 only; kernel/ramdisk/dtbo unchanged; new_end 31225856.
+payload_prefix_sha256 (31225856 B): 8dc05c8bca8882ddb0a72ad195f53b5ac3e17d6ca8745ecdc4c4ebbc11a0c66f
+unsigned full-file sha256: bc273ad73089b7e539d21257b4f85472c633e51b6d7b831155ed1e33a0f499c7
+signed image sha256: 836f636f04c789a42b14062ebdcddc440086a9f55decf207afedc4277f66117f (41,943,040 B)
+AVB: SHA256_RSA4096, sign.pem, salt 792b4a012f9b1a7f2b94791ee5cfbacf36eb26c65cd69bb9eb8df7a04ca05164, rollback_index 0, flags 0, internal_release_string 'avbtool 1.1.0'
+sign RC=0, verify_image RC=0 (footer + SHA256_RSA4096 vbmeta + recovery hash 31,225,856 B verified).
+
+打包命令（摘要）：python qin2pro-kernel/scripts/pack_bootimg_qin_full.py --template qin2pro-local/E-056/recovery/recovery-qin2pro-e056-signed.img --kernel qin2pro-local/E-056/artifacts/Image --append-cmdline 'no_console_suspend initcall_debug' --out qin2pro-local/E-075/recovery/debug-unsigned.img
+签名：head -c 31225856 debug-unsigned.img > debug-payload.img；python qin2pro-local/E-075/run_avb.py add_hash_footer --image debug-payload.img --partition_size 41943040 --partition_name recovery --algorithm SHA256_RSA4096 --key qin2pro-local/keys/sign.pem --rollback_index 0 --flags 0 --salt 792b4a01... --internal_release_string 'avbtool 1.1.0'；verify_image --image ...；run_avb.py 仅在 Windows Python 子进程 PATH 前加 'C:\Program Files\Git\usr\bin;' 以找到 openssl。
+E-056 vs E-075 signed 比较：payload 1..31225855 仅 34 字节不同 (offsets 121..154 在 boot header cmdline 内)，其后为 AVB footer 差异；AVBf present in both.
+
+源码依据：kernel/printk/printk.c:2137-2147 (console_suspend_enabled 默认 true；no_console_suspend 置 false；module_param_named console_suspend 0644 可写)；kernel/power/main.c:245-281,666 (CONFIG_PM_SLEEP_DEBUG，pm_print_times_enabled = !!initcall_debug)；drivers/base/power/main.c:194-220,388-396 (pm_print_times 时 pr_info 'calling  dev+ @ pid, parent: ...' 与 'call dev+ returned ...')；kernel/power/suspend.c:449/470 (suspend_console 在 dpm_suspend_start 前、resume_console 在 dpm_resume_end 后)，458-459 devices 在 suspend_enter 前返回，355-369 platform 才走 dpm_suspend_noirq→suspend_test。
+Kconfig：CONFIG_PM_DEBUG=y、CONFIG_PM_SLEEP_DEBUG=y（qin2pro_touch_audio_led_vib_defconfig:504,507）。
+运行时可替代（未验证设备写入）：root 写 /sys/module/printk/parameters/console_suspend=0 与 /sys/power/pm_print_times=1，无需刷 E-075 镜像；若 sysfs 路径不可用再刷镜像。
+
+结论：NOT_RUN（仅离线产物准备好，未在设备上安装/启动）。
+注意：即将运行前确认设备状态；E-075 仅作诊断，不用于常规启动。

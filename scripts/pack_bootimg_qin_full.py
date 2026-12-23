@@ -24,6 +24,8 @@ OFF_RAMDISK_SIZE = 16
 OFF_SECOND_SIZE = 24
 OFF_PAGE_SIZE = 36
 OFF_HEADER_VERSION = 40
+OFF_CMDLINE = 64
+CMDLINE_LEN = 512
 OFF_RECOVERY_DTBO_SIZE = 1632
 OFF_RECOVERY_DTBO_OFFSET = 1636
 OFF_HEADER_SIZE = 1644
@@ -52,6 +54,7 @@ def main() -> int:
     ap.add_argument('--template', required=True, help='boot v1 image with ramdisk/recovery_dtbo')
     ap.add_argument('--kernel', required=True, help='raw arm64 Image')
     ap.add_argument('--ramdisk', help='optional replacement ramdisk payload')
+    ap.add_argument('--append-cmdline', default='', help='space-separated tokens appended to boot header cmdline if absent')
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
     tpl = Path(args.template).read_bytes()
@@ -94,6 +97,19 @@ def main() -> int:
     if new_end > len(tpl):
         raise SystemExit('new payload exceeds template file size')
     header = bytearray(tpl[:hdr_size])
+    old_cmdline_bytes = bytes(header[OFF_CMDLINE:OFF_CMDLINE + CMDLINE_LEN]).split(b'\0', 1)[0]
+    old_cmdline = old_cmdline_bytes.decode('utf-8', 'strict')
+    new_cmdline = old_cmdline
+    if args.append_cmdline:
+        existing = old_cmdline.split()
+        for tok in args.append_cmdline.split():
+            if tok not in existing:
+                new_cmdline = (new_cmdline + ' ' + tok).strip()
+                existing.append(tok)
+        enc = new_cmdline.encode('utf-8')
+        if len(enc) >= CMDLINE_LEN:
+            raise SystemExit('cmdline too long: %d bytes (max %d)' % (len(enc), CMDLINE_LEN - 1))
+        header[OFF_CMDLINE:OFF_CMDLINE + CMDLINE_LEN] = enc + b'\0' * (CMDLINE_LEN - len(enc))
     struct.pack_into('<I', header, OFF_KERNEL_SIZE, len(kernel))
     struct.pack_into('<I', header, OFF_RAMDISK_SIZE, rsize)
     if rdsize:
@@ -123,6 +139,8 @@ def main() -> int:
     print('ramdisk_sha256:', sha256(ramdisk), 'ramdisk_preserved:', ok_ramdisk)
     print('recovery_dtbo_sha256:', sha256(dtbo), 'recovery_dtbo_preserved:', ok_dtbo)
     print('out_size:', len(out), 'out_sha256:', sha256(out))
+    print('cmdline_before:', old_cmdline)
+    print('cmdline_after:', bytes(out[OFF_CMDLINE:OFF_CMDLINE + CMDLINE_LEN]).split(b'\0', 1)[0].decode('utf-8'))
     print('template_id:', tpl[OFF_ID:OFF_ID + ID_LEN].hex())
     print('new_header_id:', new_id.hex())
     print('avb_magic_after_end:', b'AVBf' in post or b'AVB0' in post)
@@ -133,6 +151,8 @@ def main() -> int:
     if rdsize:
         expected |= set(range(OFF_RECOVERY_DTBO_OFFSET, OFF_RECOVERY_DTBO_OFFSET + 8))
     expected |= set(range(OFF_ID, OFF_ID + ID_LEN))
+    if new_cmdline != old_cmdline:
+        expected |= set(range(OFF_CMDLINE, OFF_CMDLINE + CMDLINE_LEN))
     print('header_diff_offsets:', diffs)
     print('header_other_fields_identical:', set(diffs) <= expected)
     return 0

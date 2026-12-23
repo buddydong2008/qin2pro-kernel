@@ -296,9 +296,15 @@
  - 反证/局限：未测关联/认证/DHCP/数据吞吐/AP 模式/5GHz/suspend-resume/Android HAL/wpa_supplicant/BT/FM；仅 TWRP 且 /vendor 手动只读挂载；iw 合并 scan 阻塞按 iw 源码 race 注释解释，未抓包验证；原始 BSS/SSID 不入库。
  - 影响范围：P4 Wi-Fi；下一步 Android GSI/自研 boot 下验证 HAL/wpa_supplicant、关联与数据面，并扩展 BT/FM。
 
+
 ## H-081 [HYPOTHESIS] E-056 TWRP 在 pm_test platform（noirq suspend 后）路径存在 resume 缺陷或 USB/adbd 恢复失败
  - 假设：E-074 中 pm_test platform 触发后 ADB offline、USB bulk 不响应，是因为 platform/noirq suspend-resume 路径（或 USB gadget resume/adbd 恢复）在 E-056 4.4.147 TWRP 上未完成，而不仅是测试工具问题。
  - 支持证据（若成立）：pm_test devices 设备级 suspend/resume 完整成功；platform 测试按 suspend.c:368-369 应在 5 s 后自动 Platform_wake 并恢复 ADB；实测 USB 控制传输仍可用但 bulk 写超时，且无 dmesg。
  - 反证条件：若强制重启后 dmesg 显示 platform test 已自动 resume、adb 失败只是 adbd/USB 功能配置，或安全复测 platform 后 ADB 保持可用，则该假设减弱或被否证。
  - 影响范围：P4 电源管理/suspend-resume 与恢复链；验证需在设备恢复后先读残留 dmesg、pm_test 状态与分区哈希，再考虑串口/受控复测。
  - Round 53 静态补充：device-only 测试在 `suspend.c:451-459` 不进入 `suspend_enter`；platform 测试新增 `dpm_suspend_late` → `dpm_suspend_noirq`（`suspend_device_irqs`、I2C v2/v3 noirq、genpd noirq → 首次显示域 `disp_power_off`）→ 5 s → `dpm_resume_noirq`/`dpm_resume_early`。同时期 `sprdwl_ng.ko` 已加载（E-073）为混杂因素；恢复后先抓 `/sys/fs/pstore`（ramoops DT 可用）再用 clean E-056（无模块、不挂 /vendor）A/B platform 测试。
+## H-082 [HYPOTHESIS] E-075 的 cmdline `no_console_suspend initcall_debug` 可在 platform/noirq 挂死时保留最后 PM 回调日志
+ - 假设：用 E-075 signed recovery（与 E-056 仅 cmdline 不同）启动，`pm_print_times` 打印每个设备 suspend/resume 回调，console 在 suspend 期间保持激活，从而在 `pm_test platform` 挂死点前留下可由 pstore console 读出的最后一条 `calling ...`。
+ - 支持证据（若成立）：`console_suspend_enabled` 默认 true、`no_console_suspend` 置 false（printk.c:2137-2145）；`initcall_debug` 使 `pm_print_times_enabled=1`（kernel/power/main.c:278-281,666）；`suspend_console()` 在 dpm_suspend_start 前、`resume_console()` 在 dpm_resume_end 后（suspend.c:449,470）；E-075 镜像产物与 AVB verify 通过（C-144）。
+ - 反证条件：若挂死后重启读到的 pstore 已被 boot 日志覆盖、或即使无日志覆盖也无 suspend 回调打印、或 platform 实际已返回仅 ADB offline，则本假设被否证或 INCONCLUSIVE。
+ - 影响范围：P4 电源管理/suspend-resume 取证；验证需恢复设备后 A/B（运行时 console_suspend/pm_print_times 优先，必要时刷 E-075）。
