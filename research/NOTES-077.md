@@ -46,3 +46,8 @@
 ## 下一步
 1. 设备恢复后先按 E-075 计划跑 `capture-after-reboot-pstore.sh`、确认 pm_test=none 与三分区哈希，再做 clean E-056 platform A/B（优先运行时 `console_suspend=0` + `pm_print_times=1`，用 `e074_platform_marker.sh` 留 START/RETURNED）。
 2. 若 clean E-056 仍挂死，用 E-059 stock #2 signed recovery 做同条件 A/B，验证 H-083；必要时再刷 E-075 调试镜像或考虑串口。
+
+## Round 57 补充：E-077 platform 运行时诊断脚本已准备（未运行）
+- 新增 `scripts/e077_platform_diag_marker.sh`：设备端 detached 运行，先写 `/data/local/tmp/e077_platform_diag_marker.txt` 的 START/ARMED（含 cmdline/uname/lsmod/vendor mount 与原始 console_suspend/pm_print_times），运行时写 `console_suspend=0` 与 `pm_print_times=1`（不刷镜像），再写 `platform` + `echo mem`；若 `echo mem` 返回则写 `RETURNED rc=...`、恢复 `pm_test=none` 与两个原始开关、追加 `dmesg | tail -n 200` 并 sync。仅 START 表示内核未从 suspend 返回；有 RETURNED 则看 dmesg/检查 USB/adbd。
+- 另：`suspend_late` 枚举（drivers/**/*.c 中 `.suspend_late=`/`SET_LATE_SYSTEM_SLEEP_PM_OPS`）命中 19 文件，均为 ACPI/i915/DMA/IOMMU 等非 SPRD 平台驱动，SPRD/ARM64 相关仍只有 genpd（domain.c）与 `i2c-sprd-v2` 的 noirq 路径。
+- 脚本尚未在设备上执行（设备仍 ADB offline）。
