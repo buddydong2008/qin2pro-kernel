@@ -301,3 +301,4 @@
  - 支持证据（若成立）：pm_test devices 设备级 suspend/resume 完整成功；platform 测试按 suspend.c:368-369 应在 5 s 后自动 Platform_wake 并恢复 ADB；实测 USB 控制传输仍可用但 bulk 写超时，且无 dmesg。
  - 反证条件：若强制重启后 dmesg 显示 platform test 已自动 resume、adb 失败只是 adbd/USB 功能配置，或安全复测 platform 后 ADB 保持可用，则该假设减弱或被否证。
  - 影响范围：P4 电源管理/suspend-resume 与恢复链；验证需在设备恢复后先读残留 dmesg、pm_test 状态与分区哈希，再考虑串口/受控复测。
+ - Round 53 静态补充：device-only 测试在 `suspend.c:451-459` 不进入 `suspend_enter`；platform 测试新增 `dpm_suspend_late` → `dpm_suspend_noirq`（`suspend_device_irqs`、I2C v2/v3 noirq、genpd noirq → 首次显示域 `disp_power_off`）→ 5 s → `dpm_resume_noirq`/`dpm_resume_early`。同时期 `sprdwl_ng.ko` 已加载（E-073）为混杂因素；恢复后先抓 `/sys/fs/pstore`（ramoops DT 可用）再用 clean E-056（无模块、不挂 /vendor）A/B platform 测试。
