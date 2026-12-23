@@ -1,6 +1,7 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
-- 更新：2026-12-23 E-063（静态复核，INCONCLUSIVE；详见 research/NOTES-064.md）：E-057 音频慢速的四条静态路径（DMA 1-stage 参数、sprd_pcm_pointer_1stage 折算、AUD_DAC_CTL 0x03f1=48k、clk_audif 无 consumer）均复算自洽，未发现可解释 ~1/16 慢速的错误；设备 qin2pro 仍 ADB/fastboot 空（E-061 后），待用户长按电源键 ~10s。
+- 更新：2026-12-23 E-064（离线解码，INCONCLUSIVE；详见 research/NOTES-065.md）：E-057 v2 t3 VBC 播放态 dump 解码——VBC_ENABLE_CTRL=0x303（DAC0/1 FIFO_EN+DMA_EN）、CHN_EN=3、DAC_SRC_CTRL=0（48k bypass）、DAC01_FIFO_LVL 0x1e050（AF 80/AE 240）、FIFO_STS bit18=0 均符合驱动预期，未发现门控缺位；设备 qin2pro ADB/fastboot 仍空。
+- 此前更新：2026-12-23 E-063（静态复核，INCONCLUSIVE；详见 research/NOTES-064.md）：E-057 音频慢速的四条静态路径（DMA 1-stage 参数、sprd_pcm_pointer_1stage 折算、AUD_DAC_CTL 0x03f1=48k、clk_audif 无 consumer）均复算自洽，未发现可解释 ~1/16 慢速的错误；设备 qin2pro 仍 ADB/fastboot 空（E-061 后），待用户长按电源键 ~10s。
 - 此前更新：2026-12-23 E-062（准备，NOT_RUN；详见 research/NOTES-063.md）：安全单寄存器音频 APB 读取模块 qin2pro_audioreg_single.ko 167,136 B sha 929316f7… 构建 RC0（源码 2,058 B b373c6ef…，6 个白名单寄存器、每次 insmod 一次 regmap_read 无循环）；未上机未加载（qin2pro ADB 仍失联，adb devices -l 空、fastboot devices 空），等用户长按电源键 ~10s 后确认恢复再按白名单执行。
 - 此前更新：2026-12-23 E-061（详见 research/NOTES-062.md）：音频寄存器只读调试模块 qin2pro_audiodebug.ko（212,528 B sha 6460f318…）构建并 insmod RC=0，但 /proc/qin2pro_audioreg 全量 regmap dump 30s 超时后 qin2pro ADB 失联，实验中止 INCONCLUSIVE（无寄存器数据）；未刷写、recovery bd31e489…/boot e0a0a46c…/vbmeta b8e0bf43… 未改；H-072 未验证；C-127；需用户长按电源键 ~10s 强制重启恢复。
 - 此前更新：2026-12-23 E-060（详见 research/NOTES-061.md）：E-056 TWRP 挂 debugfs 复测仍慢（t1→t4 1201.1、t5→t6 1777.8 frames/s，trigger 重置；clk_summary 六点与 idle 全同）；正常 Android 11 GSI 原厂 #2 内核（无 TWRP）同条件 hw_ptr 3040→17440/6.20s=2,322.6 frames/s（48k 4.8%），与 E-059 2,509.0 同量级 → H-071 REFUTED，排除 TWRP 环境，慢速在共享 stock 4.4.147 音频栈；已回 E-056，boot/vbmeta 未改。

@@ -245,3 +245,4 @@
 - 反证：E-061 模块构建并 insmod 成功，但 /proc/qin2pro_audioreg 全量读 30s 超时后设备 ADB 失联，无寄存器数据 → 未验证，实验中止；见 research/NOTES-062.md。
 - 影响范围：P4 音频；禁止再全范围 regmap dump；恢复后改单寄存器小范围读；声测仅 10:00–12:00/19:00–23:00；boot 未改。
 - E-063 静态补充（C-128）：DMA 1-stage 参数、pointer 折算、AUD_DAC_CTL 48k 写值、clk_audif consumer 四条路径均复算自洽，不能解释 ~1/16 慢速；H-072 的 AON APB 门控/寄存器仍为待验证候选。见 research/NOTES-064.md。
+- E-064 静态补充（C-129）：E-057 v2 t3 VBC dump 的 VBC_ENABLE_CTRL=0x303、CHN_EN=3、DAC_SRC_CTRL=0、DAC01_FIFO_LVL AF/AE=80/240、FIFO_STS bit18=0 全部符合驱动预期 → 未发现使能位缺位，不改变 H-072 待验证状态。见 research/NOTES-065.md。

@@ -1,0 +1,22 @@
+qin2pro E-064 — E-057 v2 t3 VBC 播放态寄存器 dump 解码（离线，2026-12-23）
+=====================================================================
+输入（均在 qin2pro-local/E-057/logs/e057_run_v2/）:
+- vbc_t3.txt 5,447 B sha256 217df1445df890b4e064644dc12a06e391f7a00d582f1ba1bfd01c1ac9d52383
+- codec_t3.txt 873 B sha256 a3f1a9afb8600d78ae0587d98dcfd5f24e7bcefca72173c3b556d3b5d0c932f3
+- result.txt 3,149 B sha256 b0ccbd45027497f478dc2709003c4b0ce99dd542ebb46d2c274d1de01c292feb
+t3: uptime 546.37 s；state RUNNING；hw_ptr 12160；appl_ptr 12400；period_size 1040；buffer_size 4160。
+方法: 解析 vbc_t3.txt 的 "0xNNNN | w0 w1 w2 w3" 每行 4 个 u32（offset +4*n），与 sound/soc/sprd/dai/vbc/r1p0v3/vbc-comm.h 的位段定义逐位对照。纯离线，无设备操作。
+
+关键位判读:
+0x0018 VBC_ENABLE_CTRL=0x00000303: bits 0,1 = DAC0_FIFO_EN, DAC1_FIFO_EN; bits 8,9 = DAC0_DMA_EN, DAC1_DMA_EN; 其余位全 0 -> 正是 2ch DAC01 播放使能态 (vbc-comm.h:688-704; vbc.c:702-778 vbc_trigger)。
+0x00C8 VBC_CHN_EN=0x00000003: bits 0,1 = DAC0_DP_EN, DAC1_DP_EN -> 2 路播放数据通道已开 (vbc-comm.h:903-911)。
+0x0094 VBC_DAC_SRC_CTRL=0x00000000: f0_sel/f0_bp/f1_sel/f1f2f3_bp/en 全 0 -> 正是 vbc_da_src_set(48000) 的 val=0 (vbc-comm.c:1261-1324; vbc-comm.h:856-863)，48k 走 bypass，无异步 SRC。
+0x00E4 VBC_DAC01_FIFO_LVL=0x0001e050: AF_LVL=x&0x1ff=0x50=80 == VB_DA01_FULL_WATERMARK; AE_LVL=(x>>9)&0x1ff=0xf0=240 == VB_DA01_EMPTY_WATERMARK (vbc-comm.h:212-213,912-919) -> 水位阈值正确。
+0x00BC/0x00C0 VBC_DAC0/1_FIFO_STS=0x00210250: BIT18 (DACx_FIFO_EMPTY)=0 两者同 -> FIFO 非空 (vbc-comm.h:980-984)。
+0x0044 VBC_DAC_DG_CTRL=0x40030c18: bits16,17 DAC0/1_DGMIXER_EN=1; bit30 在 DGMIXER_STP 掩码内；低位 GAIN 非 0 -> 混音器已使能 (vbc-comm.h:757-768)。
+0x0048 VBC_DAC_HP_CTRL=0x00000a7f: bit9 EQ6_EN=1, bit11 ALC_EN=1, R_LIMIT=0x7f -> 一致 (vbc-comm.h:770-779)。
+0x0040 VBC_DAC_PATH_CTRL=0x00000000 -> ADDFM/ADDST 旁路选择全 0 的缺省态。
+
+判定: t3 时 VBC DAC01 播放通路的使能位（FIFO_EN、DMA_EN、CHN_EN、DGMIXER_EN）全部置位，FIFO 水位=80/240 与 VB_DA01 常量一致，SCR/路径控件为 48k bypass 正确值。没有发现「门控位为 0」「FIFO 阈值为 0」「DAC_SRC 错配」这类可直接解释 ~1/16 慢速的寄存器异常。
+结论: INCONCLUSIVE。只说明 VBC 核心使能/水位无异常，慢速根因仍未定；不能证明 APB 时钟门控或模拟时钟状态。
+线号依据: vbc-comm.h 688-704/212-213/912-919/903-911/980-984/757-768/770-779/856-863; vbc-comm.c:1261-1324; vbc.c:702-778（qin2pro-kernel-tree @02656cbf）。

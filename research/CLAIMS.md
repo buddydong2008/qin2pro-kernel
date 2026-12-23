@@ -680,3 +680,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：research/NOTES-064.md；research/evidence/2026-12-23/e063_audio_static_review.txt（4,133 B，sha256 cabc92e2…）；E-057 v2 dmesg_t3.txt; E-060-A result.txt。
 - 反证/局限：纯离线静态复核，无设备侧新数据（qin2pro ADB/fastboot 空）；未读 AON APB/PMU/VBC 物理寄存器，clk framework count 0 不能证明 APB gate/时钟选择位状态，不能排除未覆盖路径。
 - 下一步：设备恢复后按 E-062 白名单做单寄存器读（AON_APB_EB0 bit17-19 等）；窗口外只读；boot 保持原厂。
+
+## C-129 [OBSERVED（E-064 离线解码）] E-057 v2 t3 的 VBC 播放态寄存器使能位与 FIFO 水位全部符合驱动预期，无异常
+- 主张：E-057 v2 t3（uptime 546.37、state RUNNING、hw_ptr 12160）的 `vbc_t3.txt`（5,447 B，sha256 217df144…）解码：VBC_ENABLE_CTRL(0x18)=0x00000303 → DAC0/1_FIFO_EN + DAC0/1_DMA_EN；VBC_CHN_EN(0xC8)=3 → DAC0/1_DP_EN；VBC_DAC_SRC_CTRL(0x94)=0 → vbc_da_src_set(48000) 的 bypass 值；VBC_DAC01_FIFO_LVL(0xE4)=0x0001e050 → AF_LVL=80/AE_LVL=240=VB_DA01_FULL/EMPTY_WATERMARK；DAC0/1_FIFO_STS(0xBC/0xC0)=0x00210250 → bit18 FIFO_EMPTY=0（非空）；DGMIXER_EN/EQ6_EN/ALC_EN 均 1。无门控位缺位/水位异常可解释 ~1/16 慢速。
+- 证据：research/NOTES-065.md（sha256 f5f178dd…）；research/evidence/2026-12-23/e064_vbc_playback_register_decode.txt（2,667 B，sha256 ec3b3217…）。
+- 反证/局限：仅单点 t3 离线解码，无新设备数据（qin2pro ADB/fastboot 仍空）；不能证明 APB 时钟门控/模拟时钟状态；源内位段解释对保留位未知。
+- 下一步：设备恢复后按 E-062 白名单单寄存器读；窗口外只读；boot 保持原厂。
