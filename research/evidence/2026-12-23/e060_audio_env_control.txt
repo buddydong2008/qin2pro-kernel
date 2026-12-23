@@ -1,0 +1,33 @@
+E-060 evidence — E-057 audio slow speed: normal Android GSI control (TWRP excluded) and debugfs clk check
+Date: 2026-12-23
+Baseline commit: Hadenix/android_kernel_zte_sc9863a 4.4.147 @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+Project HEAD before docs: 0b3569d (E-057/E-059 后)
+
+[Common]
+Device qin2pro recovery (E-056 signed recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2 unchanged).
+Test scripts: /data/local/tmp/e060_audio_test.sh 2435 B sha256 34eb9f8daeb5b7cc5c19852bf2e4262eea7d0e56888446ae119a85310f556d22; /data/local/tmp/e060_android_test.sh 2443 B sha256 a8cebb1932d6c862f61e7a19f2fe0fc043d70de1d1772216cfae9c0d8eefc372. Both are e059_audio_test_v2.sh with only OUT path changed (e060_run / e060_android_run).
+WAV: /data/local/tmp/e057_tone.wav 768044 B; tinyplay_static /data/local/tmp/e057_tone.wav -D 0 -d 0 -p 1024 -n 4 -E
+
+[A. E-056 TWRP with debugfs mounted — 11:12-11:20 UTC+0800]
+11:12: adb -s qin2pro shell mount -t debugfs none /sys/kernel/debug -> rc0. Idle clk_summary: ext_26m 5/7 26000000; clk_26m_pmu 0/0 26000000; clk_audif 0/0 26000000; vbc_eb / aud_eb / audif_eb / adc_eb 0/0 128000000; clk_audio_gate 0/0 26000000.
+11:15 run e060_audio_test.sh: t1..t6 uptime 1165.85/1167.02/1168.18/1169.58/1170.75/1171.92; hw_ptr 3520/5440/7360/8000/2400/4480; appl_ptr 4480/7680/9680/11520/4480/6560; delay 960/2240/2320/3520/2080/2080; avail 3200/1920/1840/640/2080/2080; all six state RUNNING.
+trigger_time: t1-t4 = 1797995712.486144628, t5-t6 = 1797995717.760142394 -> stream was re-triggered between t4 and t5; do not average across.
+Segment t1->t4: (8000-3520)/(1169.58-1165.85)=4480/3.73=1201.1 frames/s (48k 2.5%). Segment t5->t6: (4480-2400)/(1171.92-1170.75)=2080/1.17=1777.8 frames/s (48k 3.7%). Still severely slow.
+At all six points the clk_summary fields are exactly the same as idle: clk_26m_pmu, clk_audif, clk_audio_gate 0 0 26000000; vbc_eb, aud_eb, audif_eb 0 0 128000000. clk framework enable/prepare counts are 0 in idle and during playback; arch_audio_* toggles APB gates by direct aon_apb register writes (APB_EB0 etc), not the clk framework, so clk_summary cannot decide the hardware gate state.
+dmesg_t3: [1164.826451] c2 620 [ASoC: VBC ] vbc_hw_params VBC(DAC01); [1164.826463] vbc[0].rate=48000; [1164.880270] [ASoC:BOARD] aw87339 id=0 spk_on=1; [1164.885952] aw87339_l spk on
+tinyplay.log 0 B; result.txt ends at uptime 1173.11; six samples all RUNNING.
+
+[B. Normal Android 11 GSI, stock #2 kernel, no TWRP — 11:20-11:29 UTC+0800]
+11:20 adb -s qin2pro reboot -> about 46 s later: Qin2ProSM2001021418 device product:treble_arm64_bvN model:Phh_Treble_vanilla device:phhgsi_arm64_ab transport_id:48. uname: 4.4.147 #2 SMP PREEMPT Sat Nov 7 11:19:39 CST 2020 armv8l; /proc/version: dqbldsvr2@jenkins-4; su -c id = uid0(root) context u:r:magisk:s0 (shell uid2000).
+11:21 su -c sh /data/local/tmp/e060_android_test.sh -> rc0: t1..t6 uptime 61.69/62.88/64.07/65.52/66.70/67.89; hw_ptr 3040/5920/8800/12000/14480/17440; appl_ptr 4480/7200/10080/13040/16160/18640; delay 1440/1280/1280/1040/1680/1200; avail 2720/2880/2880/3120/2480/2960; all six state RUNNING; same trigger_time 1797996086.521816380 for all six.
+(17440-3040)/(67.89-61.69)=14400/6.20=2322.6 frames/s = 48,000 的 4.8% (约 1/20.7). Per-interval: 2420/2420/2207/2102/2487 frames/s. hw_params all six: 48000 (48000/1), S16_LE, 2ch, period_size 1040, buffer_size 4160. dmesg: [60.666397] [ASoC: VBC ] vbc_hw_params VBC(DAC01); [60.666410] vbc[0].rate=48000; [60.721231] [ASoC:BOARD] aw87339 id=0 spk_on=1; [60.738666] aw87339_r spk on. tinyplay.log 0 B.
+mixer_after in effect (Speaker Function On, SPKL/HPL/HPR/DAC Play vol 1, HPL EAR Sel HPL, three Mixer DAC switches On, Virt HP Jack On, Speaker Mute Off); mixer_after.txt sha256 ebddd27e7d848a099419db6a2cb75a5378b59c24de2eb8984f71675e6c332672.
+11:29 adb -s Qin2ProSM2001021418 reboot recovery -> qin2pro recovery; uname #1 06:00 UTC; /dev/block/by-name sha: recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2.
+
+[Hashes]
+e060_run/result.txt 8d17535ea23b664df4527456f59deb96f6952190809ac8f823d01de5afa4b484; e060_android_run/result.txt 220eb8d3fd9220d1b89ce235dfeef6976579bbc173801d4a7f35d6a88775f159; e060_run.tar aa2bca834fa99a6013686f10685c0f874f88275520fc1c4f70279cfca4b5b80e; e060_android_run.tar 50e61a3857bece30822569fe9a9558d23296b39736d3720949b17d5b66f84bf0; e060_run/dmesg_t3.txt 6a02e39e14b45b793751fde9d24557649c4f316d97cbfcdabec528c115e2ddc9; e060_android_run/dmesg_t3.txt c516bfbf8a349f8e0610d3482e7ade0b4821f66fd9ea3da186047d5a70fbdb22.
+All files: qin2pro-local/E-060/logs/.
+
+[Conclusion]
+E-060-A (E-056 TWRP + debugfs) still slow; clk framework counters identical zero as idle (cannot see APB gates). E-060-B (normal Android 11 GSI, stock #2 kernel, no TWRP) 2322.6 frames/s = 4.8% of 48k, same order as E-059 2509.0 (5.2%) and E-057 2931.9 (6.1%). -> TWRP environment / E-042 ramdisk excluded as the cause; the slow-rate defect is in the shared stock 4.4.147 audio stack (or hardware path), not E-056 kernel changes. Root cause not yet identified.
+Caveats: Android GSI is Android 11 userspace, not factory Android 9; not a pure TWRP-only variable; hw_ptr is software pointer, not frequency measurement; short samples.

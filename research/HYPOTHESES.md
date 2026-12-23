@@ -232,3 +232,9 @@
 - 支持证据：E-059 hw_ptr t1..t6 2480/5280/8000/10960/13760/16480，2,509.0 frames/s（48 kHz 5.2%），state 全 RUNNING，dmesg vbc_hw_params/vbc[0].rate=48000/aw87339 spk on；vs E-056 2,931.9 frames/s（6.1%）。见 research/NOTES-060.md。
 - 反证/局限：两次同用 E-042 TWRP ramdisk，未换原厂 ramdisk/正常 Android；hw_ptr 非频域测速；17% 差异不能称完全相同；根因未定。
 - 影响范围：P4 音频；下一轮查 TWRP 内时钟/DMA/pointer，音频声测仅 10:00–12:00/19:00–23:00。
+
+## H-071 [REFUTED（E-060 对照，Android GSI）] E-057/E-059 的音频 hw_ptr 慢速来自 TWRP 环境/ramdisk
+- 假设：E-057/E-059 的 hw_ptr 慢速由 TWRP 环境（E-042 TWRP ramdisk/recovery）引起；正常 Android 11 GSI 原厂 #2 内核（无 TWRP）同条件应恢复正常 ~48,000 frames/s。
+- 支持证据（若成立）：E-057 与 E-059 均用同一 E-042 TWRP ramdisk 且都 2–3k frames/s，见 research/NOTES-059.md、NOTES-060.md。
+- 反证：E-060-B 正常 Android 11 GSI 原厂 #2 内核（无 TWRP）同条件 hw_ptr 3040→17440/6.20s=2,322.6 frames/s（48k 4.8%），与 E-059 2,509.0（5.2%）同量级 → 假设 REFUTED；见 research/NOTES-061.md。
+- 影响范围：P4 音频；不再从 TWRP 环境/ramdisk 找根因，转向共享 stock 4.4.147 音频栈（含时钟门控/DMA、物理寄存器未读）；声测仅 10:00–12:00/19:00–23:00；boot 未改。
