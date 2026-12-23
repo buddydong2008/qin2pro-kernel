@@ -1,0 +1,48 @@
+E-074 TWRP suspend/resume pm_test 观测（2026-12-24 04:09–04:28 UTC+0800，Round 52）
+设备：qin2pro recovery（E-056 TWRP，4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64）；未刷写/未重启（实验前）。
+实验前只读状态：/sys/power/state = 'freeze mem'；/sys/power/pm_test = '[none] core processors platform devices freezer'；/sys/class/rtc/rtc0/wakealarm 为空；/proc/uptime = 34813.80 208223.08；/sys/kernel/debug/wakeup_sources 含 sprdwl_tx_wakelock/sprdwl_keep_wakelock 等；dmesg 周期性打印 'PM: has wakeup events in progressing'，active wakeup source: musb-sprd, pm_message_wakelock（USB 连接时全挂起被 wakeup 源拦下）。
+
+测试 A：pm_test devices（仅设备 suspend/resume 测试，5 秒后自动返回）
+命令（ADB shell）：echo devices > /sys/power/pm_test; echo mem > /sys/power/state; ...
+结果：该 adb shell 在测试期间断开（本地 rc=255），设备随后重新可连（transport_id=4，ALIVE，RC=0）；pm_test 仍为 'devices'，由后续命令 echo none 复位。
+dmesg（原始日志 E-074/logs/pm_grep.txt，sha256 fb1710d5f8a9bc4392b83e93656faf51f2d013c9b6900e0f803f75ed6d9761b2）：
+  [34872.455527] PM: suspend entry 2026-12-23 20:09:51.006532327 UTC
+  [34872.455560] PM: Syncing filesystems ... done.
+  [34872.462737] PM: Preparing system for sleep (mem)
+  [34872.463286] [SensorHub]shub_notifier_fn 1742:shub_suspend.
+  [34872.463311] [ASoC: PCM ] sprd_pcm_pm_notifier, PM_SUSPEND_PREPARE.
+  [34872.466332] PM: Suspending system (mem)
+  [34872.895345] sprd_cpufreqhw: cpufreqhw,sharkl3,i2c suspend
+  [34872.895509] WCN: suspend enter (出现两次)
+  [34872.895539] sprd_temp_sensor_suspend
+  [34872.895887] [ASoC:SC2721] sprd_codec_soc_suspend, startup_cnt=0
+  [34872.895909] [ASoC:SC2721] sprd_codec_soc_suspend ignored
+  [34872.897347] PM: suspend of devices complete after 430.264 msecs
+  [34872.897352] suspend debug: Waiting for 5 second(s).
+  [34877.898703] [ASoC:SC2721] sprd_codec_soc_resume, startup_cnt=0
+  [34877.898876] sprd board thm resume
+  [34877.898889] WCN: resume enter (出现两次)
+  [34877.899111] sprd_cpufreqhw: cpufreqhw,sharkl3,i2c resume
+  [34877.930436] PM: resume of devices complete after 32.643 msecs
+  [34877.931834] PM: Finishing wakeup.
+  [34877.933339] [SensorHub]shub_notifier_fn 1748:shub_resume.
+  [34877.933379] [ASoC: PCM ] sprd_pcm_pm_notifier, PM_POST_SUSPEND.
+  [34877.933400] PM: suspend exit 2026-12-23 20:09:56.484418477 UTC
+→ devices suspend 430.264 ms，5 s 测试等待，resume 32.643 ms，总 5.478 s；dmesg 无设备 suspend/resume 失败。
+
+测试 B：pm_test platform（noirq 后测试 platform 路径，5 秒后自动返回）
+命令（ADB shell，timeout 20）：echo platform > /sys/power/pm_test; echo mem > /sys/power/state
+结果：timeout 返回 ADB_RC=255，本地输出文件 0 B；等待 8 s 后重连输出 'adb.exe: device offline'（RECONNECT_RC=1）。
+后续只读主机侧观测：
+  adb devices -l -> 'qin2pro offline transport_id:5'（之后 reconnect/kill-server/start-server 仍 offline，transport_id 6/1）
+  Windows PnP: Android ADB Interface Status OK, InstanceId USB\VID_18D1&PID_4EE7\QIN2PRO（设备在 USB 层仍枚举）
+  pyusb: GET_DESCRIPTOR 0x80/6 18 B 返回 1201000200000040d118e74e040401020301（before/after d.reset() 均成功）
+  pyusb raw ADB CNXN 写入 bulk OUT 0x01 超时：usb.core.USBTimeoutError: [Errno 10060] Operation timed out（bulk endpoint 0x01/0x81, wMaxPacketSize 512）；说明设备 USB 控制平面在响应，但 adbd/ADB bulk 功能不响应。
+  dmesg 无法再采（ADB offline）；pm_test 未能通过 shell 复位；需实机长按电源键强制重启恢复。
+
+源码参照（kernel/power/suspend.c）：
+  suspend_test() L257-268：pm_test_level==level 时 printk 'suspend debug: Waiting for ... second(s).'，mdelay(pm_test_delay*1000) 后返回 1；pm_test_delay 默认 5（L251）。
+  suspend_enter() L333-431：platform_suspend_prepare_noirq 后，L368-369 'if (suspend_test(TEST_PLATFORM)) goto Platform_wake;'；Platform_wake 后 resume noirq/early/finish（L418-430）。
+  → pm_test platform 预期 5 秒后自动恢复设备；本次 ADB/USB bulk 未恢复，属于待定位的 resume/平台测试问题；不能仅凭此断定全系统 hang。
+
+结论：TEST_DEVICES PASS（dmesg 明确 suspend/resume 完成）；TEST_PLATFORM FAIL/OFFLINE（ADB 失去响应，bulk 超时，需人工重启）。根因未定；目前仅 TWRP 环境观测（本轮未刷写/未重启）。

@@ -295,3 +295,9 @@
  - 支持证据：E-073 中模块 4,502,840 B sha256 `143276d3…` 加载 rc=0；dmesg `WCN: finish OK!`、`after start2 ... WIFI:4`、GET_INFO chip_model 0x2332/fw_ver 28887、`iface 'wlan0' ... type 2 added`；出现 wlan0、phy3、sprd-wlan 驱动绑定、rfkill0；ifconfig up rc=0 且控制命令有响应、down rc=0；iw 6.9 静态客户端 `scan trigger` + `scan dump` 得 36,716 B / 21 BSS（固件日志 34 BSSes）。见 C-142、`research/NOTES-074.md`、`research/evidence/2026-12-24/e073_wcn_selftest.txt`。
  - 反证/局限：未测关联/认证/DHCP/数据吞吐/AP 模式/5GHz/suspend-resume/Android HAL/wpa_supplicant/BT/FM；仅 TWRP 且 /vendor 手动只读挂载；iw 合并 scan 阻塞按 iw 源码 race 注释解释，未抓包验证；原始 BSS/SSID 不入库。
  - 影响范围：P4 Wi-Fi；下一步 Android GSI/自研 boot 下验证 HAL/wpa_supplicant、关联与数据面，并扩展 BT/FM。
+
+## H-081 [HYPOTHESIS] E-056 TWRP 在 pm_test platform（noirq suspend 后）路径存在 resume 缺陷或 USB/adbd 恢复失败
+ - 假设：E-074 中 pm_test platform 触发后 ADB offline、USB bulk 不响应，是因为 platform/noirq suspend-resume 路径（或 USB gadget resume/adbd 恢复）在 E-056 4.4.147 TWRP 上未完成，而不仅是测试工具问题。
+ - 支持证据（若成立）：pm_test devices 设备级 suspend/resume 完整成功；platform 测试按 suspend.c:368-369 应在 5 s 后自动 Platform_wake 并恢复 ADB；实测 USB 控制传输仍可用但 bulk 写超时，且无 dmesg。
+ - 反证条件：若强制重启后 dmesg 显示 platform test 已自动 resume、adb 失败只是 adbd/USB 功能配置，或安全复测 platform 后 ADB 保持可用，则该假设减弱或被否证。
+ - 影响范围：P4 电源管理/suspend-resume 与恢复链；验证需在设备恢复后先读残留 dmesg、pm_test 状态与分区哈希，再考虑串口/受控复测。
