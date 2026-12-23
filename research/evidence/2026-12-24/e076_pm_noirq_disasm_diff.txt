@@ -1,0 +1,172 @@
+===== sprd_i2c_suspend_noirq stock 0xffffff8008633e0c ours 0xffffff80086479c8
+counts 5 5
+ratio 1.000
+===== sprd_i2c_resume_noirq stock 0xffffff8008633df8 ours 0xffffff80086479b4
+counts 5 5
+ratio 1.000
+===== sprd_i2c_runtime_suspend stock 0xffffff8008633dc4 ours 0xffffff8008647980
+counts 13 13
+ratio 1.000
+===== sprd_i2c_runtime_resume stock 0xffffff8008634194 ours 0xffffff8008647d50
+counts 61 61
+ratio 1.000
+===== pm_runtime_force_suspend stock 0xffffff80084cd4f4 ours 0xffffff80084d6688
+counts 59 59
+ratio 0.966
+  replace S 53 55 O 53 55
+    S add x1, x1, #0x218
+    S add x2, x2, #0x1a8
+    O add x1, x1, #0x8f0
+    O add x2, x2, #0x328
+===== pm_runtime_force_resume stock 0xffffff80084cd5e0 ours 0xffffff80084d6774
+counts 66 66
+ratio 0.955
+  replace S 36 37 O 36 37
+    S adrp x0, #<ADDR>
+    O adrp x0, #__boot_cpu_mode
+  replace S 49 51 O 49 51
+    S add x2, x2, #0x1a8
+    S add x1, x1, #0x218
+    O add x2, x2, #0x328
+    O add x1, x1, #0x8f0
+===== dpm_suspend_noirq stock 0xffffff80084d1084 ours 0xffffff80084da218
+counts 235 235
+ratio 0.872
+  replace S 11 12 O 11 12
+    S add x0, x28, #0xa00
+    O add x0, x28, #0x3c8
+  replace S 15 19 O 15 19
+    S adrp x22, #<ADDR>
+    S adrp x0, #<ADDR>
+    S add x20, x22, #0x9f0
+    O adrp x22, #tty_cdev+0x18
+    O adrp x0, #dev_attr_number_of_sets+0x10
+    O add x20, x22, #0xa70
+  replace S 21 22 O 21 22
+    S adrp x26, #<ADDR>
+    O adrp x26, #__device_suspend+0xb0
+  replace S 23 24 O 23 24
+    S add x25, x25, #0xa30
+    O add x25, x25, #0xb00
+  replace S 25 26 O 25 26
+    S add x26, x26, #0xb64
+    O add x26, x26, #0xcf8
+  replace S 30 31 O 30 31
+    S str wzr, [x22, #0x9f0]
+    O str wzr, [x22, #0xa70]
+  replace S 56 57 O 56 57
+    S ldr w0, [x22, #0x9f0]
+    O ldr w0, [x22, #0xa70]
+  replace S 69 70 O 69 70
+    S add x3, x22, #0x9f0
+    O add x3, x22, #0xa70
+  replace S 82 83 O 82 83
+    S add x2, x2, #0x4c8
+    O add x2, x2, #0xba0
+  replace S 87 88 O 87 88
+    S add x19, x22, #0x9f0
+    O add x19, x22, #0xa70
+  replace S 105 107 O 105 107
+    S adrp x0, #<ADDR>
+    S add x0, x0, #0xcd8
+    O adrp x0, #dev_attr_number_of_sets+0x10
+    O add x0, x0, #0x658
+  replace S 109 110 O 109 110
+    S add x22, x22, #0x9f0
+    O add x22, x22, #0xa70
+  replace S 128 129 O 128 129
+    S add x0, x0, #0x1c0
+    O add x0, x0, #0x340
+  replace S 132 133 O 132 133
+    S add x0, x28, #0xa00
+    O add x0, x28, #0x3c8
+  replace S 143 145 O 143 145
+    S adrp x0, #<ADDR>
+    S add x0, x0, #0xcd8
+    O adrp x0, #dev_attr_number_of_sets+0x10
+    O add x0, x0, #0x658
+  replace S 147 148 O 147 148
+    S ldr w23, [x22, #0x9f0]
+    O ldr w23, [x22, #0xa70]
+  replace S 152 153 O 152 153
+    S add x2, x2, #0x768
+    O add x2, x2, #0x50
+  replace S 155 157 O 155 157
+    S adrp x0, #<ADDR>
+    S adrp x2, #<ADDR>
+    O adrp x0, #__per_cpu_load
+    O adrp x2, #vdso_end
+  replace S 172 174 O 172 174
+    S adrp x0, #<ADDR>
+    S add x0, x0, #0x268
+    O adrp x0, #__tracepoint_sched_load_avg_task+0x20
+    O add x0, x0, #0xbe8
+  replace S 193 195 O 193 195
+    S adrp x0, #<ADDR>
+    S adrp x2, #<ADDR>
+    O adrp x0, #__per_cpu_load
+    O adrp x2, #vdso_end
+  ... total diff blocks 21
+===== dpm_resume_noirq stock 0xffffff80084d0190 ours 0xffffff80084d9324
+counts 220 220
+ratio 0.895
+  replace S 10 11 O 10 11
+    S ldr x20, [x23, #0xa00]
+    O ldr x20, [x23, #0x3c8]
+  replace S 13 16 O 13 16
+    S adrp x24, #<ADDR>
+    S adrp x27, #<ADDR>
+    S add x19, x24, #0xcd8
+    O adrp x24, #dev_attr_number_of_sets+0x10
+    O adrp x27, #tty_cdev+0x18
+    O add x19, x24, #0x658
+  replace S 20 21 O 20 21
+    S add x0, x27, #0x9f0
+    O add x0, x27, #0xa70
+  replace S 26 29 O 26 29
+    S adrp x21, #<ADDR>
+    S add x26, x26, #0xa30
+    S add x21, x21, #0x61c
+    O adrp x21, #__device_suspend+0xb0
+    O add x26, x26, #0xb00
+    O add x21, x21, #0x7b0
+  replace S 44 45 O 44 45
+    S add x20, x24, #0xcd8
+    O add x20, x24, #0x658
+  replace S 48 49 O 48 49
+    S add x27, x27, #0x9f0
+    O add x27, x27, #0xa70
+  replace S 51 52 O 51 52
+    S add x28, x28, #0xa30
+    O add x28, x28, #0xb00
+  replace S 105 106 O 105 106
+    S add x2, x2, #0x4c8
+    O add x2, x2, #0xba0
+  replace S 121 123 O 121 123
+    S add x0, x24, #0xcd8
+    S add x23, x23, #0xa00
+    O add x0, x24, #0x658
+    O add x23, x23, #0x3c8
+  replace S 128 129 O 128 129
+    S add x2, x2, #0x768
+    O add x2, x2, #0x50
+  replace S 142 144 O 142 144
+    S adrp x0, #<ADDR>
+    S adrp x2, #<ADDR>
+    O adrp x0, #__per_cpu_load
+    O adrp x2, #vdso_end
+  replace S 159 161 O 159 161
+    S adrp x0, #<ADDR>
+    S add x0, x0, #0x268
+    O adrp x0, #__tracepoint_sched_load_avg_task+0x20
+    O add x0, x0, #0xbe8
+  replace S 180 182 O 180 182
+    S adrp x0, #<ADDR>
+    S adrp x2, #<ADDR>
+    O adrp x0, #__per_cpu_load
+    O adrp x2, #vdso_end
+  replace S 197 199 O 197 199
+    S adrp x0, #<ADDR>
+    S add x0, x0, #0x268
+    O adrp x0, #__tracepoint_sched_load_avg_task+0x20
+    O add x0, x0, #0xbe8

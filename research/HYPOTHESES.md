@@ -308,3 +308,9 @@
  - 支持证据（若成立）：`console_suspend_enabled` 默认 true、`no_console_suspend` 置 false（printk.c:2137-2145）；`initcall_debug` 使 `pm_print_times_enabled=1`（kernel/power/main.c:278-281,666）；`suspend_console()` 在 dpm_suspend_start 前、`resume_console()` 在 dpm_resume_end 后（suspend.c:449,470）；E-075 镜像产物与 AVB verify 通过（C-144）。
  - 反证条件：若挂死后重启读到的 pstore 已被 boot 日志覆盖、或即使无日志覆盖也无 suspend 回调打印、或 platform 实际已返回仅 ADB offline，则本假设被否证或 INCONCLUSIVE。
  - 影响范围：P4 电源管理/suspend-resume 取证；验证需恢复设备后 A/B（运行时 console_suspend/pm_print_times 优先，必要时刷 E-075）。
+
+## H-083 [HYPOTHESIS] E-056 TWRP 的 pm_test platform 后 ADB offline 属 vendor 基线/TWRP 环境共因，而非 E-056 补丁回归
+ - 假设：在 clean E-056（不加载 sprdwl_ng、不挂 /vendor）与 E-059 stock #2 同条件执行 pm_test platform 时，两者会表现相同（均挂死或均仅 USB/adbd 不可达）；E-056 与 stock 的 PM noirq/I2C PM 回调逻辑一致。
+ - 支持证据（若成立）：E-076 静态对比 PM noirq 核心与 I2C PM 回调指令逻辑一致（C-145）；E-056 与 stock #2 的 27 个 config key 差异不含 PM/电源管理项；E-074 前 E-056 上尚未做过 stock 对照。
+ - 反证条件：若 clean E-056 platform 返回且 ADB 在线，或 stock #2 同条件正常而 clean E-056 挂死，则本假设被否证。
+ - 影响范围：P4 电源管理/suspend-resume；验证需设备恢复后 clean E-056 与 stock #2 A/B，配合 marker START/RETURNED 与 pstore。

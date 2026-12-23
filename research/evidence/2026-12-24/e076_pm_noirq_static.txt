@@ -1,0 +1,28 @@
+E-076 静态反汇编复核：platform/noirq 候选路径（E-056 Image vs 设备原厂 #2 vmlinux），2026-12-24 07:08–07:12 UTC+0800
+结论：E-056 与设备原厂 #2 在 dpm_suspend_noirq/dpm_resume_noirq/pm_runtime_force_suspend/resume 以及 sprd i2c noirq/runtime PM 回调上指令条数相同、归一化后仅结构体偏移/rodata 地址差异；未发现 E-056 单方面改动这些 PM 路径的静态证据。
+
+输入文件 sha256：
+ - work/audio_disasm_diff2.py d5ed88a5e4d9d1e72969d0d90a6288c411b49550e4895bc0ae039eb26398c972
+ - E-059/stock/stock-boot-vmlinux.elf b8b9762d4888df230b2557672074b2e9563d1448fc4c724bd3ea6dd9ddd7dfd2 (stock #2, Linux 4.4.147 #2 SMP PREEMPT Sat Nov 7 11:19:39 CST 2020)
+ - E-056/artifacts/Image 249b9929ade296a19c2d4185d8aca1932c2302ebe5dadcfa379a8a9b8e6c9785 (E-056)
+ - E-056/logs/vmlinux.nm ea4a4db6c62a17ceef0277f25b9f7f4c32aa74b2d4350df90b59a6d62cef8d41
+ - E-059/logs/vmlinux.nm f610643ed305f4884431beda04c970b99f9684d41e03cf25786ce2a942ba859f
+ - E-076/logs/pm_noirq_disasm_diff.txt e47b362e1b7cde1e8cdf6389e098ce195ffad3ea5114fea9cb127e38e7940ac4 (full output, 5,087 B; copied as e076_pm_noirq_disasm_diff.txt)
+
+函数对比（stock 地址 vs E-056 地址 / 指令数 stock=E-056 / SequenceMatcher ratio 归一化）：
+ - sprd_i2c_suspend_noirq 0xffffff8008633e0c vs 0xffffff80086479c8 / 5=5 / 1.000
+ - sprd_i2c_resume_noirq 0xffffff8008633df8 vs 0xffffff80086479b4 / 5=5 / 1.000
+ - sprd_i2c_runtime_suspend 0xffffff8008633dc4 vs 0xffffff8008647980 / 13=13 / 1.000
+ - sprd_i2c_runtime_resume 0xffffff8008634194 vs 0xffffff8008647d50 / 61=61 / 1.000
+ - pm_runtime_force_suspend 0xffffff80084cd4f4 vs 0xffffff80084d6688 / 59=59 / 0.966 (差异仅 struct 偏移 0x1a8/0x218 vs 0x328/0x8f0)
+ - pm_runtime_force_resume 0xffffff80084cd5e0 vs 0xffffff80084d6774 / 66=66 / 0.955 (同上 + rodata 地址)
+ - dpm_suspend_noirq 0xffffff80084d1084 vs 0xffffff80084da218 / 235=235 / 0.872 (struct/rodata/字符串偏移，控制流一致；此前已记录同结果)
+ - dpm_resume_noirq 0xffffff80084d0190 vs 0xffffff80084d9324 / 220=220 / 0.895 (同上)
+
+静态范围与上下文：
+ - 源码树 drivers/ 下含 .suspend_noirq 的 SPRD/ARM64 相关驱动为 drivers/base/power/domain.c（genpd）与 drivers/i2c/busses/i2c-sprd-v2.c；v3 驱动无 suspend_noirq 回调（grep 无匹配）。
+ - 运行时 DTS（dev_runtime.dts）含 7 个 compatible"sprd,r8p0-i2c" 节点与 1 个 "sprd,r9p0-i2c" 节点；配置 CONFIG_I2C_SPRD=y、CONFIG_I2C_SPRD_V2=y、CONFIG_I2C_SPRD_V3=y、CONFIG_PM=y（E-056 resolved.config:503,1716-1718）。
+ - E-056 resolved.config 未启用 CONFIG_SPI_SPIDEV（# CONFIG_SPI_SPIDEV is not set）；E-056 vmlinux.nm 无 mir3da/stk3x3x 符号，补丁 0012/0013/0014 新增的 suspend/resume 驱动不在本内核中。
+ - i2c-sprd-v2.c:632-652 的 noirq 回调先取 i2c bus_lock（i2c_lock_adapter→rt_mutex_lock）再 pm_runtime_force_suspend；resume_noirq 同序。stock #2 在这几个函数上与 E-056 指令一致，且原有候选解释（frozen 时持锁）仍为静态推测，未抓到锁持有/等待现场。
+
+判读：E-076 把 E-056 vs stock 的差异范围进一步缩小到 PM noirq 路径之外；但 stock #2 在同一 TWRP+平台上的行为尚未实测，无法判定 platform/noirq 失败是 vendor 基线固有还是环境/配置所致。
