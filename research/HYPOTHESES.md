@@ -277,3 +277,9 @@
  - 支持证据（若成立）：三者 vermagic 均为 `4.4.147 SMP preempt mod_unload modversions aarch64`；WCN 相关符号名在 E-056 `/proc/kallsyms` 均存在；E-056 与 stock config 无 module/lock/WCN 差异。
  - 反证：E-056 Module.symvers 与模块 `__versions` 对比，sprdwl_ng 82/164、sprdbt_tty 40/70、sprd_fm 24/55 个 CRC 不一致（含 module_layout），CONFIG_MODVERSIONS 加载必拒绝；stock #2 Image 含全部模块 CRC，E-056 Image 不含这些 CRC。见 C-137/C-138、`research/NOTES-071.md`。
  - 影响范围：P4 Wi-Fi/蓝牙/FM；不能直接把 stock vendor 模块加载到 E-056；不得 force-load/关闭 modversions。下一步需找 ABI 更匹配的 4.4.147 源码树或基于 E-056 自建 WCN 驱动/模块。
+
+## H-078 [CONFIRMED（E-071 接口只读盘点）] E-056 自研内核具备相机与 modem/SIPC 的内核接口（设备节点与驱动绑定层）
+ - 假设：E-056 4.4.147 recovery 内核已为相机与 modem/SIPC 建立内核设备接口；反证条件为相机 misc 节点缺失、dcam/jpeg/cpp/vsp 无驱动绑定，或 SIPC 无绑定/无 spipe_lte 与 seth_lte 接口。
+ - 支持证据：E-071 只读观测到相机 `/dev/sprd_image`/`sprd_cpp`/`sprd_sensor`/`sprd_jpg`/`sprd_vsp`/`ion` 与 dcam/jpeg/cpp/vsp/iommu 驱动绑定；SIPC 四个平台节点绑定 `sipc`，存在 spipe_lte0..14、spipe_wcn0..15、stty_lte0..31、seth_lte0..7（0/1 down）。见 C-139/C-140、`research/NOTES-072.md`。
+ - 反证/局限：这是接口层确认，不等于相机/ISP 实际取帧、modem 固件/驻网/通话/数据可用；这些数据通路仍 NOT_TESTED。
+ - 影响范围：P4 相机/modem 的内核入口已具备；下一阶段需在 Android GSI 下做 HAL/硬件数据通路验证。

@@ -1,0 +1,880 @@
+# E-071 read-only camera/modem/sensor inventory 2026-12-24 00:54:54 +0800
+
+### uname -a; cat /proc/uptime
+Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64
+23174.93 138028.54
+
+### ls -l /sys/class/video4linux /dev/video* /dev/media* 2>&1
+ls: /sys/class/video4linux: No such file or directory
+ls: /dev/video*: No such file or directory
+ls: /dev/media*: No such file or directory
+
+### ls /sys/bus/platform/devices
+1000c000.modem-dbg-log
+14000000.interrupt-controller
+20100000.dma-controller
+20200000.usb
+20300000.sdio
+20400000.sdio
+20600000.sdio
+20e00000.clk
+20e00000.hsphy
+20e00000.syscon
+20e00018.clk
+21500020.clk
+21500024.clk
+21500028.clk
+2150002c.clk
+21500030.clk
+21500034.clk
+21500038.clk
+2150003c.clk
+21500040.clk
+21500044.clk
+21500048.clk
+2150004c.clk
+21500050.clk
+21500054.clk
+21500058.clk
+2150005c.clk
+21500060.clk
+21500064.clk
+21500068.clk
+2150006c.clk
+21500070.clk
+21500074.clk
+21500078.clk
+2150007c.clk
+21500080.clk
+21500084.clk
+21500088.clk
+2150008c.clk
+21500090.clk
+21500094.clk
+30000000.syscon
+30010000.ptm
+300e0000.dmc-mpu
+300e0000.syscon
+300f0000.syscon
+40000000.audio-codec
+40020000.vbc
+40050000.timer
+40050020.timer
+40060000.hwspinlock
+40080000.i2c
+400a0000.mailbox
+40100000.dma-controller
+40200000.syscon
+40210000.gpio-controller
+402100a0.gpio-controller
+40240000.efuse
+40260000.pwm
+402a0000.pinctrl
+402b0000.syscon
+402b0058.disp-power-domain
+402b0094.clk
+402b0098.clk
+402b009c.clk
+402b00a8.clk
+402b01dc.clk
+402b01e0.clk
+402b01e4.clk
+402b01e8.clk
+402c0000.gpio-controller
+402d0220.clk
+402d0224.clk
+402d0228.clk
+402d022c.clk
+402d0230.clk
+402d0234.clk
+402d0238.clk
+402d023c.clk
+402d0240.clk
+402d0244.clk
+402d025c.clk
+402d0264.clk
+402d026c.clk
+402d0274.clk
+402d0294.clk
+402d029c.clk
+402d02a0.clk
+402d02a8.clk
+402d02ac.clk
+402d02b0.clk
+402d02b4.clk
+402d02c4.clk
+402d02c8.clk
+402d02cc.clk
+402d02d4.clk
+402d02dc.clk
+402d02e4.clk
+402d02ec.clk
+402d02f4.clk
+402d02f8.clk
+402d0308.clk
+402d0330.clk
+402d033c.clk
+402d0344.clk
+402d0348.clk
+402d0350.clk
+402d0354.clk
+402d0358.clk
+402d035c.clk
+402d0360.clk
+402d0364.clk
+402d0368.clk
+402d036c.clk
+402d0370.clk
+402d0374.clk
+402d0378.clk
+402d037c.clk
+402d0380.clk
+402d0a20.clk
+402d0a24.clk
+402d0a28.clk
+402d0a2c.clk
+402d0a30.clk
+402d0a34.clk
+402d0a38.clk
+402d0a3c.clk
+402d0a40.clk
+402d0a44.clk
+402d0a48.clk
+402d0a4c.clk
+402d0a50.clk
+402d0a54.clk
+402d0a58.clk
+402d0a5c.clk
+402e0000.clk
+402e0000.syscon
+402e0004.clk
+402e0010.clk
+402e0050.clk
+402e00b0.clk
+402f0000.gpu-thm
+40300000.cpufreqhw
+40310000.watchdog
+40340000.djtag
+40350000.syscon
+40353000.syscon
+40353004.clk
+40353020.clk
+40353038.clk
+40353050.clk
+40359000.clk
+40359000.syscon
+40359018.clk
+40359030.clk
+4035c000.syscon
+4035c004.clk
+4035c010.clk
+40363000.clk
+40363000.syscon
+40363018.clk
+40366000.syscon
+40390000.cpu-thm
+403a0000.syscon
+40500000.syscon
+40510000.syscon
+40520000.syscon
+40530000.syscon
+40540000.syscon
+40550000.syscon
+41800000.spi
+41800000.spi:pmic@0:adc@400
+41800000.spi:pmic@0:audio-codec@700
+41800000.spi:pmic@0:bltc-rgb@180
+41800000.spi:pmic@0:efuse@300
+41800000.spi:pmic@0:fgu@a00
+41800000.spi:pmic@0:global@c00
+41800000.spi:pmic@0:gpio-controller@280
+41800000.spi:pmic@0:power-controller@810
+41800000.spi:pmic@0:power@efc
+41800000.spi:pmic@0:reset@f1c
+41800000.spi:pmic@0:rtc@200
+41800000.spi:pmic@0:timer@00
+41800000.spi:pmic@0:typec@380
+41800000.spi:pmic@0:vibrator@eb4
+41800000.spi:pmic@0:watchdog@40
+60000000.gpu
+60800000.clk
+60800000.syscon
+60800008.clk
+60900020.clk
+60900024.clk
+60900028.clk
+60a00000.dcam
+60a00000.iommu
+60b00000.iommu
+60b00000.isp
+60c00000.csi
+60d00000.csi
+60e00000.csi
+62000000.clk
+62000000.syscon
+62200000.video-codec
+62201000.iommu
+62300000.iommu
+62300000.jpeg-codec
+62400000.cpp
+62400000.iommu
+63000000.dispc
+63000000.gsp
+63000000.iommu
+63100000.dphy
+63100000.dsi
+70000000.serial
+70100000.serial
+70500000.i2c
+70600000.i2c
+70800000.i2c
+70900000.i2c
+70a00000.spi
+70b00000.spi
+70d00000.i2s
+71300000.clk
+71300000.syscon
+71500000.i2c
+800000.scproc
+80000000.memory
+88000000.cpwcn_btwf
+88300000.cpwcn_gnss
+alarmtimer
+audio-mem-mgr
+aw3641@0
+battery
+bd-tsensor@10
+clk-default
+deep-sleep
+f000.scproc
+flash-lcd
+gnss_common_ctl
+gpio-keys
+interrupt-controller
+ion
+ion:heap@0
+ion:heap@3
+ion:heap@4
+musb-hdrc.0.auto
+pmu
+psci
+ramoops
+reg-dummy
+regulatory.0
+saudio_lte
+saudio_voip
+scene-frequency
+sctl-pm
+sdiag-lte
+seth0-lte
+seth1-lte
+seth2-lte
+seth3-lte
+seth4-lte
+seth5-lte
+seth6-lte
+seth7-lte
+sipc@0xd000
+sipc@87800000
+sipc@88180000
+sipc@8841b000
+sipx-lte
+slog-lte
+slog-pm
+snd-soc-dummy
+soc
+soc:aon
+soc:ap-ahb
+soc:ap-apb
+soc:clk-dpll0-622m3
+soc:clk-dpll0-933m
+soc:clk-dpll1-123m1
+soc:clk-dpll1-266m7
+soc:clk-dpll1-400m
+soc:clk-dpll1-50m
+soc:clk-isppll-468m
+soc:clk-lpll-245m7
+soc:clk-lpll-409m6
+soc:clk-mpll2-675m
+soc:clk-pad
+soc:clk-rpll-195m
+soc:clk-rpll-260m
+soc:clk-rpll-26m
+soc:clk-rpll-390m
+soc:clk-twpll-128m
+soc:clk-twpll-12m
+soc:clk-twpll-153m6
+soc:clk-twpll-170m6
+soc:clk-twpll-192m
+soc:clk-twpll-19m2
+soc:clk-twpll-219m4
+soc:clk-twpll-24m
+soc:clk-twpll-256m
+soc:clk-twpll-307m2
+soc:clk-twpll-384m
+soc:clk-twpll-38m4
+soc:clk-twpll-48m
+soc:clk-twpll-512m
+soc:clk-twpll-51m2
+soc:clk-twpll-64m
+soc:clk-twpll-768m
+soc:clk-twpll-76m8
+soc:clk-twpll-96m
+soc:ext-13m
+soc:ext-1m
+soc:ext-250k
+soc:ext-26m
+soc:ext-26m-rf1
+soc:ext-2m
+soc:ext-32k
+soc:ext-4m
+soc:ext-4m3
+soc:ext-6m5
+soc:ext-rc0-4m
+soc:ext-rco-100m
+soc:ext-rco-25m
+soc:ext-rco-2m
+soc:ext-rco-4m
+soc:mm
+soc:mm:mipi-csi-phy0-m
+soc:mm:mipi-csi-phy0-m1
+soc:mm:mipi-csi-phy0-s
+soc:mm:mipi-csi-phy1
+soc:mm:mipi-csi-phy2
+soc:pub
+sound@0
+sound@1
+spipe-lte
+spipe-pm
+spipe_cpwcn
+spipe_gnss
+sprd-adf
+sprd-audio-power.1
+sprd-audio-power.2
+sprd-audio-power.3
+sprd-audio-power.4
+sprd-audio-power.5
+sprd-audio-power.6
+sprd-audio-power.7
+sprd-audio-power.8
+sprd-cpufreq.0
+sprd-dummy-playback
+sprd-gsp
+sprd-headset
+sprd-iq
+sprd-panel-if
+sprd-pcm-audio
+sprd-pcm-iis
+sprd-sensorhub
+sprd-wlan
+sprd_backlight
+sprd_flash
+sprd_map_user
+sprd_overlay
+stty-lte
+timer
+trusty
+trusty:irq
+trusty:log
+trusty:virtio
+vaudio
+wcn_bt
+wcn_fm
+wcn_wifi_cmd
+wcn_wifi_data0
+wcn_wifi_data1
+
+### for d in /sys/bus/platform/devices/*; do if [ -e "$d/driver" ]; then printf "%s -> %s\n" "${d##*/}" "$(basename "$(readlink "$d/driver")")"; else printf "%s -> (no driver)\n" "${d##*/}"; fi; done
+1000c000.modem-dbg-log -> modem-dbg-log
+14000000.interrupt-controller -> (no driver)
+20100000.dma-controller -> sprd_dma
+20200000.usb -> musb-sprd
+20300000.sdio -> sprd_sdhcr11
+20400000.sdio -> sprd_sdhcr11
+20600000.sdio -> sprd_sdhcr11
+20e00000.clk -> (no driver)
+20e00000.hsphy -> sprd-hsphy
+20e00000.syscon -> (no driver)
+20e00018.clk -> (no driver)
+21500020.clk -> (no driver)
+21500024.clk -> (no driver)
+21500028.clk -> (no driver)
+2150002c.clk -> (no driver)
+21500030.clk -> (no driver)
+21500034.clk -> (no driver)
+21500038.clk -> (no driver)
+2150003c.clk -> (no driver)
+21500040.clk -> (no driver)
+21500044.clk -> (no driver)
+21500048.clk -> (no driver)
+2150004c.clk -> (no driver)
+21500050.clk -> (no driver)
+21500054.clk -> (no driver)
+21500058.clk -> (no driver)
+2150005c.clk -> (no driver)
+21500060.clk -> (no driver)
+21500064.clk -> (no driver)
+21500068.clk -> (no driver)
+2150006c.clk -> (no driver)
+21500070.clk -> (no driver)
+21500074.clk -> (no driver)
+21500078.clk -> (no driver)
+2150007c.clk -> (no driver)
+21500080.clk -> (no driver)
+21500084.clk -> (no driver)
+21500088.clk -> (no driver)
+2150008c.clk -> (no driver)
+21500090.clk -> (no driver)
+21500094.clk -> (no driver)
+30000000.syscon -> (no driver)
+30010000.ptm -> (no driver)
+300e0000.dmc-mpu -> (no driver)
+300e0000.syscon -> (no driver)
+300f0000.syscon -> (no driver)
+40000000.audio-codec -> (no driver)
+40020000.vbc -> vbc-r1p0v3
+40050000.timer -> (no driver)
+40050020.timer -> (no driver)
+40060000.hwspinlock -> sprd-hwspinlock
+40080000.i2c -> sprd-i2c-r9p0
+400a0000.mailbox -> (no driver)
+40100000.dma-controller -> sprd_dma
+40200000.syscon -> (no driver)
+40210000.gpio-controller -> ap-gpio
+402100a0.gpio-controller -> ap-gpio
+40240000.efuse -> ap-public-efuse
+40260000.pwm -> sprd-pwm
+402a0000.pinctrl -> pin-control
+402b0000.syscon -> (no driver)
+402b0058.disp-power-domain -> (no driver)
+402b0094.clk -> (no driver)
+402b0098.clk -> (no driver)
+402b009c.clk -> (no driver)
+402b00a8.clk -> (no driver)
+402b01dc.clk -> (no driver)
+402b01e0.clk -> (no driver)
+402b01e4.clk -> (no driver)
+402b01e8.clk -> (no driver)
+402c0000.gpio-controller -> ap-gpio
+402d0220.clk -> (no driver)
+402d0224.clk -> (no driver)
+402d0228.clk -> (no driver)
+402d022c.clk -> (no driver)
+402d0230.clk -> (no driver)
+402d0234.clk -> (no driver)
+402d0238.clk -> (no driver)
+402d023c.clk -> (no driver)
+402d0240.clk -> (no driver)
+402d0244.clk -> (no driver)
+402d025c.clk -> (no driver)
+402d0264.clk -> (no driver)
+402d026c.clk -> (no driver)
+402d0274.clk -> (no driver)
+402d0294.clk -> (no driver)
+402d029c.clk -> (no driver)
+402d02a0.clk -> (no driver)
+402d02a8.clk -> (no driver)
+402d02ac.clk -> (no driver)
+402d02b0.clk -> (no driver)
+402d02b4.clk -> (no driver)
+402d02c4.clk -> (no driver)
+402d02c8.clk -> (no driver)
+402d02cc.clk -> (no driver)
+402d02d4.clk -> (no driver)
+402d02dc.clk -> (no driver)
+402d02e4.clk -> (no driver)
+402d02ec.clk -> (no driver)
+402d02f4.clk -> (no driver)
+402d02f8.clk -> (no driver)
+402d0308.clk -> (no driver)
+402d0330.clk -> (no driver)
+402d033c.clk -> (no driver)
+402d0344.clk -> (no driver)
+402d0348.clk -> (no driver)
+402d0350.clk -> (no driver)
+402d0354.clk -> (no driver)
+402d0358.clk -> (no driver)
+402d035c.clk -> (no driver)
+402d0360.clk -> (no driver)
+402d0364.clk -> (no driver)
+402d0368.clk -> (no driver)
+402d036c.clk -> (no driver)
+402d0370.clk -> (no driver)
+402d0374.clk -> (no driver)
+402d0378.clk -> (no driver)
+402d037c.clk -> (no driver)
+402d0380.clk -> (no driver)
+402d0a20.clk -> (no driver)
+402d0a24.clk -> (no driver)
+402d0a28.clk -> (no driver)
+402d0a2c.clk -> (no driver)
+402d0a30.clk -> (no driver)
+402d0a34.clk -> (no driver)
+402d0a38.clk -> (no driver)
+402d0a3c.clk -> (no driver)
+402d0a40.clk -> (no driver)
+402d0a44.clk -> (no driver)
+402d0a48.clk -> (no driver)
+402d0a4c.clk -> (no driver)
+402d0a50.clk -> (no driver)
+402d0a54.clk -> (no driver)
+402d0a58.clk -> (no driver)
+402d0a5c.clk -> (no driver)
+402e0000.clk -> (no driver)
+402e0000.syscon -> (no driver)
+402e0004.clk -> (no driver)
+402e0010.clk -> (no driver)
+402e0050.clk -> (no driver)
+402e00b0.clk -> (no driver)
+402f0000.gpu-thm -> ap-thermal
+40300000.cpufreqhw -> sprd_cpufreqhw
+40310000.watchdog -> sprd-wdt
+40340000.djtag -> (no driver)
+40350000.syscon -> (no driver)
+40353000.syscon -> (no driver)
+40353004.clk -> (no driver)
+40353020.clk -> (no driver)
+40353038.clk -> (no driver)
+40353050.clk -> (no driver)
+40359000.clk -> (no driver)
+40359000.syscon -> (no driver)
+40359018.clk -> (no driver)
+40359030.clk -> (no driver)
+4035c000.syscon -> (no driver)
+4035c004.clk -> (no driver)
+4035c010.clk -> (no driver)
+40363000.clk -> (no driver)
+40363000.syscon -> (no driver)
+40363018.clk -> (no driver)
+40366000.syscon -> (no driver)
+40390000.cpu-thm -> ap-thermal
+403a0000.syscon -> (no driver)
+40500000.syscon -> (no driver)
+40510000.syscon -> (no driver)
+40520000.syscon -> (no driver)
+40530000.syscon -> (no driver)
+40540000.syscon -> (no driver)
+40550000.syscon -> (no driver)
+41800000.spi -> adi-bus
+41800000.spi:pmic@0:adc@400 -> sprd_adc
+41800000.spi:pmic@0:audio-codec@700 -> sprd-codec-sc2721
+41800000.spi:pmic@0:bltc-rgb@180 -> sprd-leds-bltc-rgb
+41800000.spi:pmic@0:efuse@300 -> pmic-efuse
+41800000.spi:pmic@0:fgu@a00 -> sc2723-fgu
+41800000.spi:pmic@0:global@c00 -> (no driver)
+41800000.spi:pmic@0:gpio-controller@280 -> pmic-gpio
+41800000.spi:pmic@0:power-controller@810 -> sc2721-regulator
+41800000.spi:pmic@0:power@efc -> sprd_power_off
+41800000.spi:pmic@0:reset@f1c -> sprd_7sreset
+41800000.spi:pmic@0:rtc@200 -> sprd_rtc
+41800000.spi:pmic@0:timer@00 -> chg-timer
+41800000.spi:pmic@0:typec@380 -> sprd-typec
+41800000.spi:pmic@0:vibrator@eb4 -> vibrator
+41800000.spi:pmic@0:watchdog@40 -> sprd-pmic-wdt
+60000000.gpu -> (no driver)
+60800000.clk -> (no driver)
+60800000.syscon -> (no driver)
+60800008.clk -> (no driver)
+60900020.clk -> (no driver)
+60900024.clk -> (no driver)
+60900028.clk -> (no driver)
+60a00000.dcam -> sprd_image
+60a00000.iommu -> sprd_iommu_drv
+60b00000.iommu -> sprd_iommu_drv
+60b00000.isp -> (no driver)
+60c00000.csi -> (no driver)
+60d00000.csi -> (no driver)
+60e00000.csi -> (no driver)
+62000000.clk -> (no driver)
+62000000.syscon -> (no driver)
+62200000.video-codec -> sprd_vsp
+62201000.iommu -> sprd_iommu_drv
+62300000.iommu -> sprd_iommu_drv
+62300000.jpeg-codec -> sprd_jpg
+62400000.cpp -> sprd_cpp
+62400000.iommu -> sprd_iommu_drv
+63000000.dispc -> sprd-dispc
+63000000.gsp -> (no driver)
+63000000.iommu -> sprd_iommu_drv
+63100000.dphy -> sprd-dphy
+63100000.dsi -> sprd-dsi
+70000000.serial -> sprd_serial
+70100000.serial -> sprd_serial
+70500000.i2c -> sprd-i2c-v2
+70600000.i2c -> sprd-i2c-v2
+70800000.i2c -> sprd-i2c-v2
+70900000.i2c -> sprd-i2c-v2
+70a00000.spi -> sprd spi
+70b00000.spi -> sprd spi
+70d00000.i2s -> i2s
+71300000.clk -> (no driver)
+71300000.syscon -> (no driver)
+71500000.i2c -> sprd-i2c-v2
+800000.scproc -> sprd_cproc
+80000000.memory -> (no driver)
+88000000.cpwcn_btwf -> wcn_integrate_platform
+88300000.cpwcn_gnss -> wcn_integrate_platform
+alarmtimer -> alarmtimer
+audio-mem-mgr -> audio_mem
+aw3641@0 -> flash-wd3124da
+battery -> sprd-battery
+bd-tsensor@10 -> board-thermal
+clk-default -> (no driver)
+deep-sleep -> (no driver)
+f000.scproc -> sprd_cproc
+flash-lcd -> lcd-flash
+gnss_common_ctl -> gnss_common_ctl
+gpio-keys -> gpio-keys
+interrupt-controller -> (no driver)
+ion -> ion
+ion:heap@0 -> (no driver)
+ion:heap@3 -> (no driver)
+ion:heap@4 -> (no driver)
+musb-hdrc.0.auto -> musb-hdrc
+pmu -> armv8-pmu
+psci -> (no driver)
+ramoops -> ramoops
+reg-dummy -> reg-dummy
+regulatory.0 -> (no driver)
+saudio_lte -> saudio
+saudio_voip -> saudio
+scene-frequency -> sprd_dfs_auto
+sctl-pm -> spipe
+sdiag-lte -> spipe
+seth0-lte -> seth
+seth1-lte -> seth
+seth2-lte -> seth
+seth3-lte -> seth
+seth4-lte -> seth
+seth5-lte -> seth
+seth6-lte -> seth
+seth7-lte -> seth
+sipc@0xd000 -> sipc
+sipc@87800000 -> sipc
+sipc@88180000 -> sipc
+sipc@8841b000 -> sipc
+sipx-lte -> sipx
+slog-lte -> spool
+slog-pm -> spipe
+snd-soc-dummy -> snd-soc-dummy
+soc -> (no driver)
+soc:aon -> (no driver)
+soc:ap-ahb -> (no driver)
+soc:ap-apb -> (no driver)
+soc:clk-dpll0-622m3 -> (no driver)
+soc:clk-dpll0-933m -> (no driver)
+soc:clk-dpll1-123m1 -> (no driver)
+soc:clk-dpll1-266m7 -> (no driver)
+soc:clk-dpll1-400m -> (no driver)
+soc:clk-dpll1-50m -> (no driver)
+soc:clk-isppll-468m -> (no driver)
+soc:clk-lpll-245m7 -> (no driver)
+soc:clk-lpll-409m6 -> (no driver)
+soc:clk-mpll2-675m -> (no driver)
+soc:clk-pad -> (no driver)
+soc:clk-rpll-195m -> (no driver)
+soc:clk-rpll-260m -> (no driver)
+soc:clk-rpll-26m -> (no driver)
+soc:clk-rpll-390m -> (no driver)
+soc:clk-twpll-128m -> (no driver)
+soc:clk-twpll-12m -> (no driver)
+soc:clk-twpll-153m6 -> (no driver)
+soc:clk-twpll-170m6 -> (no driver)
+soc:clk-twpll-192m -> (no driver)
+soc:clk-twpll-19m2 -> (no driver)
+soc:clk-twpll-219m4 -> (no driver)
+soc:clk-twpll-24m -> (no driver)
+soc:clk-twpll-256m -> (no driver)
+soc:clk-twpll-307m2 -> (no driver)
+soc:clk-twpll-384m -> (no driver)
+soc:clk-twpll-38m4 -> (no driver)
+soc:clk-twpll-48m -> (no driver)
+soc:clk-twpll-512m -> (no driver)
+soc:clk-twpll-51m2 -> (no driver)
+soc:clk-twpll-64m -> (no driver)
+soc:clk-twpll-768m -> (no driver)
+soc:clk-twpll-76m8 -> (no driver)
+soc:clk-twpll-96m -> (no driver)
+soc:ext-13m -> (no driver)
+soc:ext-1m -> (no driver)
+soc:ext-250k -> (no driver)
+soc:ext-26m -> (no driver)
+soc:ext-26m-rf1 -> (no driver)
+soc:ext-2m -> (no driver)
+soc:ext-32k -> (no driver)
+soc:ext-4m -> (no driver)
+soc:ext-4m3 -> (no driver)
+soc:ext-6m5 -> (no driver)
+soc:ext-rc0-4m -> (no driver)
+soc:ext-rco-100m -> (no driver)
+soc:ext-rco-25m -> (no driver)
+soc:ext-rco-2m -> (no driver)
+soc:ext-rco-4m -> (no driver)
+soc:mm -> (no driver)
+soc:mm:mipi-csi-phy0-m -> (no driver)
+soc:mm:mipi-csi-phy0-m1 -> (no driver)
+soc:mm:mipi-csi-phy0-s -> (no driver)
+soc:mm:mipi-csi-phy1 -> (no driver)
+soc:mm:mipi-csi-phy2 -> (no driver)
+soc:pub -> (no driver)
+sound@0 -> vbc-rxpx-codec-sc27xx
+sound@1 -> i2s-null-codec
+spipe-lte -> spipe
+spipe-pm -> spipe
+spipe_cpwcn -> spipe
+spipe_gnss -> spipe
+sprd-adf -> sprd-adf
+sprd-audio-power.1 -> sprd-audio-power
+sprd-audio-power.2 -> sprd-audio-power
+sprd-audio-power.3 -> sprd-audio-power
+sprd-audio-power.4 -> sprd-audio-power
+sprd-audio-power.5 -> sprd-audio-power
+sprd-audio-power.6 -> sprd-audio-power
+sprd-audio-power.7 -> sprd-audio-power
+sprd-audio-power.8 -> sprd-audio-power
+sprd-cpufreq.0 -> sprd-cpufreq
+sprd-dummy-playback -> sprd-dummy-playback
+sprd-gsp -> sprd-gsp
+sprd-headset -> (no driver)
+sprd-iq -> (no driver)
+sprd-panel-if -> sprd-panel-if
+sprd-pcm-audio -> sprd-pcm-audio
+sprd-pcm-iis -> sprd-pcm-audio
+sprd-sensorhub -> SPRDSensor
+sprd-wlan -> (no driver)
+sprd_backlight -> pwm-backlight
+sprd_flash -> sprd_flash
+sprd_map_user -> map_user
+sprd_overlay -> (no driver)
+stty-lte -> spipe
+timer -> (no driver)
+trusty -> trusty
+trusty:irq -> trusty-irq
+trusty:log -> trusty-log
+trusty:virtio -> trusty-virtio
+vaudio -> vaudio
+wcn_bt -> (no driver)
+wcn_fm -> (no driver)
+wcn_wifi_cmd -> swcnblk
+wcn_wifi_data0 -> swcnblk
+wcn_wifi_data1 -> swcnblk
+
+### ls /sys/bus/i2c/devices 2>&1; for d in /sys/bus/i2c/devices/*; do printf "%s name=%s driver=%s\n" "${d##*/}" "$(cat "$d/name" 2>/dev/null)" "$(basename "$(readlink "$d/driver" 2>/dev/null)" 2>/dev/null)"; done
+0-0020
+1-0020
+1-002a
+1-006c
+3-0038
+4-006a
+5-0058
+5-0059
+7-0060
+7-0061
+i2c-0
+i2c-1
+i2c-3
+i2c-4
+i2c-5
+i2c-7
+0-0020 name=sensor-main driver=sensor_main
+1-0020 name=sensor-sub driver=sensor_sub
+1-002a name=sensor-sub2 driver=sensor_sub2
+1-006c name=sensor-main2 driver=sensor_main2
+3-0038 name=fts driver=fts_ts
+4-006a name=fan54015_chg driver=fan54015_chg
+5-0058 name=aw87339_pa_receiver driver=aw87339_pa_receiver
+5-0059 name=aw87339_pa driver=aw87339_pa
+7-0060 name=fan53555 driver=fan53555-regulator
+7-0061 name=cpufreqhw-regulator driver=cpufreqhw_sharkl3
+i2c-0 name=sprd-i2c driver=.
+i2c-1 name=sprd-i2c driver=.
+i2c-3 name=sprd-i2c driver=.
+i2c-4 name=sprd-i2c driver=.
+i2c-5 name=sprd-i2c driver=.
+i2c-7 name=sprd-i2c-hw driver=.
+
+### ls /sys/bus/spi/devices 2>&1; for d in /sys/bus/spi/devices/*; do printf "%s driver=%s\n" "${d##*/}" "$(basename "$(readlink "$d/driver" 2>/dev/null)" 2>/dev/null)"; done
+spi1.0
+spi5.0
+spi1.0 driver=.
+spi5.0 driver=pmic
+
+### ls -l /dev | grep -Ei "video|media|sipc|rmnet|radio|v4l|cam|isp|jpg|modem" 2>&1
+crw-rw---- 1 radio  vpn       108,   0 2026-12-23 10:28 ppp
+crw------- 1 root   root       10,  56 2026-12-23 10:28 sprd_jpg
+
+### ls -l /sys/class/net; cat /sys/class/net/seth_lte0/uevent 2>&1
+total 0
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 dummy0 -> ../../devices/virtual/net/dummy0
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 ip6_vti0 -> ../../devices/virtual/net/ip6_vti0
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 ip6tnl0 -> ../../devices/virtual/net/ip6tnl0
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 ip_vti0 -> ../../devices/virtual/net/ip_vti0
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 lo -> ../../devices/virtual/net/lo
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 seth_lte0 -> ../../devices/virtual/net/seth_lte0
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 seth_lte1 -> ../../devices/virtual/net/seth_lte1
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 seth_lte2 -> ../../devices/virtual/net/seth_lte2
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 seth_lte3 -> ../../devices/virtual/net/seth_lte3
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 seth_lte4 -> ../../devices/virtual/net/seth_lte4
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 seth_lte5 -> ../../devices/virtual/net/seth_lte5
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 seth_lte6 -> ../../devices/virtual/net/seth_lte6
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 seth_lte7 -> ../../devices/virtual/net/seth_lte7
+lrwxrwxrwx 1 root root 0 2026-12-23 16:09 sit0 -> ../../devices/virtual/net/sit0
+INTERFACE=seth_lte0
+IFINDEX=7
+
+### cat /proc/interrupts
+           CPU0       CPU1       CPU2       CPU3       CPU4       CPU5       CPU6       CPU7       
+  1:    2636310      18453        809        129        626         22          1          0     GICv3  59 Level     r4p0_bcevt_timer
+  2:    2952481     108057      12608       5761       6331       1027        122         78     GICv3  30 Edge      arch_timer
+  3:          0          0          0          0          0          0          0          0     GICv3  26 Edge      arch_timer
+  6:          0          0          0          0          0          0          0          0     GICv3  43 Level     70500000.i2c
+  7:          0          0          0          0          0          0          0          0     GICv3  44 Level     70600000.i2c
+  8:        503          0          0          0          0          0          0          0     GICv3  46 Level     70800000.i2c
+  9:      21057          0          0          0          0          0          0          0     GICv3  47 Level     70900000.i2c
+ 10:         64          0          0          0          0          0          0          0     GICv3 148 Level     71500000.i2c
+ 13:          0          0          0          0          0          0          0          0     GICv3  82 Level     sprd_dma
+ 14:      15947          0          0          0          0          0          0          0     GICv3  92 Level     mmc0
+ 15:          6          0          0          0          0          0          0          0     GICv3  89 Level     mmc1
+ 16:          5          0          0          0          0          0          0          0     GICv3  90 Level     mmc2
+ 17:      12604          0          0          0          0          0          0          0     GICv3  87 Level     musb-hdrc.0.auto
+ 19:          0          0          0          0          0          0          0          0     GICv3  52 Edge      sprd_codec_dp
+ 23:       6889          0          0          0          0          0          0          0     GICv3 153 Level     sprd_cpufreqhw
+ 24:          0          0          0          0          0          0          0          0     GICv3 156 Level     sprd_wdt
+ 25:      10857          0          0          0          0          0          0          0     GICv3  78 Level     DISPC
+ 26:          0          0          0          0          0          0          0          0     GICv3  83 Level     GSP0
+ 27:          0          0          0          0          0          0          0          0     GICv3  75 Level     VSP
+ 28:          0          0          0          0          0          0          0          0     GICv3  74 Level     JPG
+ 29:          0          0          0          0          0          0          0          0     GICv3  80 Level     DSI_INT0
+ 30:          0          0          0          0          0          0          0          0     GICv3  81 Level     DSI_INT1
+ 55:          0          0          0          0          0          0          0          0     GICv3 100 Level     sprd-mailbox_source
+ 56:          0          0          0          0          0          0          0          0     GICv3 101 Level     sprd-mailbox_target
+ 57:          0          0          0          0          0          0          0          0     GICv3 151 Level     sprd-mailbox_target
+ 58:          0          0          0          0          0          0          0          0     GICv3 115 Edge      cptl
+ 59:       2324          0          0          0          0          0          0          0     GICv3  70 Level     spi5.0
+ 60:       2221         96          2          0          0          0          0          0    spi5.0   7 Edge      chg_timer
+ 61:          0          0          0          0          0          0          0          0    spi5.0   1 Edge      sprd_rtc
+ 62:          5          0          0          0          0          0          0          0    spi5.0   4 Edge      41800000.spi:pmic@0:gpio-controller@280
+ 63:          0          0          0          0          0          0          0          0    spi5.0  10 Edge      typec
+ 64:          0          0          0          0          0          0          0          0    spi5.0   6 Edge      sprd_codec_ap
+ 65:          0          0          0          0          0          0          0          0    spi5.0   3 Edge      sprdfgu
+ 66:          1          0          0          0          0          0          0          0  irq-pmic-eic   0 Level     musb vbus dectect irq
+ 67:         82          0          0          0          0          0          0          0  irq-ap-gpio 144 Edge      fts
+ 68:          0          0          0          0          0          0          0          0  irq-ap-eic   9 Edge      20300000.sdio cd
+ 69:          1          1          1          1          2          1          1          1  CustomIPI  13 Edge      trusty
+ 72:          4          0          0          0          0          0          0          0  irq-pmic-eic   1 Level     Power Key
+ 73:          0          0          0          0          0          0          0          0  irq-ap-eic  15 Level     Voice Key
+ 74:          1          0          0          0          0          0          0          0  irq-ap-gpio 124 Edge      Volume Up Key
+ 75:          1          0          0          0          0          0          0          0  irq-ap-gpio  76 Edge      Volume Down Key
+ 76:          0          0          0          0          0          0          0          0  irq-pmic-eic   9 Level     sprdbat_vbat_detect
+ 79:          0          0          0          0          0          0          0          0  irq-pmic-eic   5 Level     headset_detect_mic
+ 80:          0          0          0          0          0          0          0          0  irq-pmic-eic  13 Level     headset_detect
+ 81:          0          0          0          0          0          0          0          0  irq-pmic-eic   3 Level     headset_button
+IPI0:     79622      84527      15532       4635        893        320         80         61       Rescheduling interrupts
+IPI1:        47         43         44         43          5         41         39         41       Function call interrupts
+IPI2:         0          0          0          0          0          0          0          0       CPU stop interrupts
+IPI3:       483        482         54          4         69          0          0          0       Timer broadcast interrupts
+IPI4:      5284       1585        473        286        308         57          1          0       IRQ work interrupts
+IPI5:         0          0          0          0          0          0          0          0       CPU wake-up interrupts
+Err:          0
+
+### cat /proc/modules

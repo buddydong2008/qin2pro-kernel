@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -u
+ADB=${ADB:-/c/platform-tools/adb.exe}
+S=${SERIAL:-qin2pro}
+run(){ echo; echo "### $*"; $ADB -s "$S" shell "$*" 2>&1; }
+echo "# E-071 read-only camera/modem/sensor inventory $(date '+%F %T %z')"
+run 'uname -a; cat /proc/uptime'
+run 'ls -l /sys/class/video4linux /dev/video* /dev/media* 2>&1'
+run 'ls /sys/bus/platform/devices'
+run 'for d in /sys/bus/platform/devices/*; do if [ -e "$d/driver" ]; then printf "%s -> %s\n" "${d##*/}" "$(basename "$(readlink "$d/driver")")"; else printf "%s -> (no driver)\n" "${d##*/}"; fi; done'
+run 'ls /sys/bus/i2c/devices 2>&1; for d in /sys/bus/i2c/devices/*; do printf "%s name=%s driver=%s\n" "${d##*/}" "$(cat "$d/name" 2>/dev/null)" "$(basename "$(readlink "$d/driver" 2>/dev/null)" 2>/dev/null)"; done'
+run 'ls /sys/bus/spi/devices 2>&1; for d in /sys/bus/spi/devices/*; do printf "%s driver=%s\n" "${d##*/}" "$(basename "$(readlink "$d/driver" 2>/dev/null)" 2>/dev/null)"; done'
+run 'ls -l /dev | grep -Ei "video|media|sipc|rmnet|radio|v4l|cam|isp|jpg|modem" 2>&1'
+run 'ls -l /sys/class/net; cat /sys/class/net/seth_lte0/uevent 2>&1'
+run 'cat /proc/interrupts'
+run 'cat /proc/modules'

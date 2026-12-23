@@ -1,0 +1,130 @@
+===PROC_DEVICES===
+Character devices:
+255 wcnlog
+  1 mem
+  5 /dev/tty
+  5 /dev/console
+  5 /dev/ptmx
+ 10 misc
+ 13 input
+ 29 fb
+108 ppp
+116 alsa
+128 ptm
+136 pts
+166 ttyACM
+180 usb
+188 ttyUSB
+189 usb_device
+226 drm
+237 slog_lte
+238 sttygnss0
+239 spipe_wcn
+240 stty_lte
+241 sdiag_lte
+242 spipe_lte
+243 sctl_pm
+244 slog_pm
+245 spipe_pm
+246 roccat
+247 hidraw
+248 ttyGS
+249 ttyS
+250 adf
+251 trusty_ipc
+252 iio
+253 rtc
+254 pmsg
+
+Block devices:
+  1 ramdisk
+259 blkext
+  7 loop
+  8 sd
+ 65 sd
+ 66 sd
+ 67 sd
+ 68 sd
+ 69 sd
+ 70 sd
+ 71 sd
+128 sd
+129 sd
+130 sd
+131 sd
+132 sd
+133 sd
+134 sd
+135 sd
+179 mmc
+253 device-mapper
+254 zram
+===SPRD_NODES===
+crw------- 1 root root  10,  52 2026-12-23 10:28 /dev/gnss_common_ctl
+crw------- 1 root root  10,  50 2026-12-23 10:28 /dev/gnss_dbg
+crw------- 1 root root  10,  43 2026-12-23 10:28 /dev/pmic
+crw------- 1 root root 243,   0 2026-12-23 10:28 /dev/sctl_pm
+crw------- 1 root root 241,   0 2026-12-23 10:28 /dev/sdiag_lte
+crw------- 1 root root 237,   0 2026-12-23 10:28 /dev/slog_lte
+crw------- 1 root root 242,   0 2026-12-23 10:28 /dev/spipe_lte0
+crw------- 1 root root 239,   0 2026-12-23 10:28 /dev/spipe_wcn0
+crw------- 1 root root  10,  54 2026-12-23 10:28 /dev/sprd_cpp
+crw------- 1 root root  10,  53 2026-12-23 10:28 /dev/sprd_image
+crw------- 1 root root  10,  56 2026-12-23 10:28 /dev/sprd_jpg
+crw------- 1 root root  10,  55 2026-12-23 10:28 /dev/sprd_sensor
+crw------- 1 root root  10,  58 2026-12-23 10:28 /dev/sprd_vsp
+===MISC===
+ashmem
+binder
+cluster0_core_max
+cluster0_core_min
+cluster0_freq_max
+cluster0_freq_min
+cluster1_core_max
+cluster1_core_min
+cluster1_freq_max
+cluster1_freq_min
+cptl
+cpu_dma_latency
+cuse
+device-mapper
+etf-12002000
+etf-12003000
+fuse
+gnss_common_ctl
+gnss_dbg
+gnss_pmnotify_ctl
+gsp
+hwbinder
+ion
+keychord
+loop-control
+map_user
+memory_bandwidth
+network_latency
+network_throughput
+pmic
+rfkill
+slog_gnss
+sprd_7sreset
+sprd_cpp
+sprd_flash
+sprd_image
+sprd_jpg
+sprd_otp
+sprd_otp_ap_efuse
+sprd_otp_pmic_efuse
+sprd_sensor
+sprd_vsp
+tmc_etb
+tun
+uhid
+uinput
+vndbinder
+xt_qtaguid
+===SPRD_LINKS===
+lrwxrwxrwx 1 root root 0 2026-12-23 16:57 /sys/class/misc/ion -> ../../devices/virtual/misc/ion
+lrwxrwxrwx 1 root root 0 2026-12-23 16:57 /sys/class/misc/sprd_cpp -> ../../devices/virtual/misc/sprd_cpp
+lrwxrwxrwx 1 root root 0 2026-12-23 16:57 /sys/class/misc/sprd_image -> ../../devices/virtual/misc/sprd_image
+lrwxrwxrwx 1 root root 0 2026-12-23 16:57 /sys/class/misc/sprd_sensor -> ../../devices/virtual/misc/sprd_sensor
+lrwxrwxrwx 1 root root 0 2026-12-23 16:57 /sys/class/misc/sprd_vsp -> ../../devices/virtual/misc/sprd_vsp

@@ -1,0 +1,14 @@
+-- seth_lte0
+down
+0x0
+530
+<redacted>
+-- seth_lte1
+down
+0x0
+530
+<redacted>
+===DMESG_GREP===
+===INTERRUPTS_GREP===
+ 25:      10857          0          0          0          0          0          0          0     GICv3  78 Level     DISPC
+ 27:          0          0          0          0          0          0          0          0     GICv3  75 Level     VSP

@@ -1,0 +1,34 @@
+E-071 相机 / modem-SIPC 内核接口只读盘点（E-056 TWRP）
+日期：2026-12-24 00:54–01:06 UTC+0800
+设备：qin2pro recovery（transport_id=2）；uname: Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64
+分区哈希（01:06 复核）：recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f；boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a；vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+范围：仅 read-only /sys、/proc、/dev、dmesg；未写设备、未加载模块、未重启、未刷写。
+
+1. 相机内核接口（OBSERVED）
+- 配置：CONFIG_MEDIA_SUPPORT is not set；CONFIG_SPRD_CAMERA=y；CONFIG_SPRD_CAMERA_CPP_LITE_R4P0=y；CONFIG_SPRD_CAMERA_DCAM_IF_R5P0_ISP_R6P12=y；CONFIG_SPRD_CAMERA_CSI_RECEIVER_R2P0=y；CONFIG_SPRD_JPG=y；CONFIG_SPRD_VSP=y；CONFIG_ION=y；CONFIG_SPRD_IOMMU=y（/proc/config.gz）。
+- 无 /sys/class/video4linux、/dev/video*、/dev/media*（与 CONFIG_MEDIA_SUPPORT is not set 一致）；相机内核接口为 Spreadtrum misc 字符设备。
+- /sys/class/misc 存在且 /dev 节点创建：sprd_image (10:53)、sprd_cpp (10:54)、sprd_sensor (10:55)、sprd_jpg (10:56)、sprd_vsp (10:58)、ion (10:61)。
+- 平台 device 驱动绑定：60a00000.dcam -> sprd_image；62300000.jpeg-codec -> sprd_jpg；62400000.cpp -> sprd_cpp；62200000.video-codec -> sprd_vsp；60a00000.iommu / 60b00000.iommu / 62201000.iommu / 62300000.iommu / 62400000.iommu / 63000000.iommu -> sprd_iommu_drv。
+- 60b00000.isp -> (no driver)；60c00000.csi、60d00000.csi、60e00000.csi -> (no driver)。源码中 ISP 由 cam_core 内部初始化（drivers/misc/sprd_camera/dcam_if_r5p0_isp_r6p12/src/cam_core.c:411 sprd_isp_drv_dev_init），sensor core 内部调用 csi_api_mipi_phy_cfg（drivers/misc/sprd_camera/sensor/sprd_sensor_core.c:714）；不把 no platform driver 本身当作缺陷结论，实际取帧未测。
+- i2c 传感器电源/控制驱动已绑定 4 个 DT 节点：0-0020 sensor-main -> sensor_main；1-0020 sensor-sub -> sensor_sub；1-002a sensor-sub2 -> sensor_sub2；1-006c sensor-main2 -> sensor_main2（对应 sprd_sensor_drv.c:283-298 的 compatible 分支）。
+- 内核源码入口：dcam_r5p0 misc_register cam_core.c:909（IMG_DEVICE_NAME sprd_image，cam_core.c:48）；sprd_sensor_core.c:715；cpp/lite_r4p0/cpp_core.c:1072；sprd_jpg/sprd_jpg.c:378；sprd_vsp/sprd_vsp.c:962。
+- 仅完成接口枚举/驱动绑定；未打开相机设备、未写寄存器、未取帧。
+
+2. modem / SIPC 内核接口（OBSERVED）
+- 平台驱动绑定：sipc@0xd000、sipc@87800000、sipc@88180000、sipc@8841b000 -> sipc；1000c000.modem-dbg-log -> modem-dbg-log。
+- /dev 节点：sctl_pm (243:0)、sdiag_lte (241:0)、slog_lte (237:0)、slog_gnss、gnss_common_ctl、gnss_dbg、spipe_lte0..14 (242:0..14)、spipe_wcn0..15 (239:0..15)、spipe_pm0..1、stty_lte0..31 (240)、sttygnss0 (238)。
+- 网络接口 seth_lte0..7 存在（/sys/class/net）；查 seth_lte0、seth_lte1：operstate=down、flags=0x0、type=530、各有 MAC。
+- /proc/interrupts 中无 sipc 相关行；dmesg 当前环形缓冲中 grep 不到 sipc/modem probe 行（缓冲覆盖，不作否定证据）。
+- 仅完成接口枚举/驱动绑定；未打开 pipe、未加载/启动 modem 固件、未验证 SIM/驻网/通话/数据/GNSS。
+
+3. 完整原始输出（本地与证据副本）
+- qin2pro-local/E-071/logs/device_cam_modem_survey.txt 27,512 B sha256 352cfc9a9df5b06e8cba20d5f0d4c19d1be723f0114d602b295e8e994996ff7a
+- qin2pro-local/E-071/logs/device_cam_modem_focus.txt 2,712 B sha256 809dc0fd532838800a7cf6276aa9ad559a8744abecaaaefbdfdfe37fcd96eaa2
+- qin2pro-local/E-071/logs/device_cam_modem_extra.txt 385 B sha256 8e731e3828830ebde4940e3fc975ee89db5fc8dc1d7503381979402f46c05c6e（原始本地）；入库副本已脱敏 MAC，sha256 dc255a9841ee4bed9e345a29faf234fc9e5699035392c3b0e20603fc7a19070b
+- 主机采集脚本 qin2pro-local/work/e071_device_inventory.sh（随证据副本入库）。
+- 私有 vendor camera HAL：qin2pro-local/E-071/vendor/camera.sp9863a.so，860,364 B，sha256 d7252c8fc722bea0b6c463341895263c1166735962080542ef4072651aed2d14；仅在本地，不入公共仓库。
+
+4. 解释与边界
+- 无 /dev/video* 属配置和架构预期：SPRD camera 使用 misc 节点而非 V4L2，故不能用 V4L2 节点是否存在判断相机驱动缺失。
+- 驱动绑定只证明内核注册与 DT 匹配；不证明 sensor 芯片识别/供电时序/ISP 管线/拍照可用。
+- modem 侧存在 SIPC 字符/网络接口只证明内核 IPC 基础设施；TWRP 无 RIL/基带验证能力。

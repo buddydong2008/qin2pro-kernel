@@ -2,7 +2,7 @@
 
 状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）；2026-12-19 E-013 更新补丁 clean replay 与确定性构建（构建/静态，runtime NOT_TESTED）；2026-12-19 E-014 更新跨 O build-id 单变量实验；2026-12-19 E-015 更新 boot header id 静态重算（未刷写/未启动）；2026-12-19 E-016 更新设备 built-in 符号 oracle 与 FTS/AW87339/SPIDEV 缺口（静态，runtime NOT_TESTED）；2026-12-19 E-017 更新 AW87339 链式固件回调构建/静态验证（runtime NOT_TESTED）；2026-12-20 E-018 更新 recovery-only 签名/AVB 恢复链阻塞（静态，未写设备/未重启）；2026-12-20 E-019 更新 TWRP 设备树与 ConfigFS USB 静态候选；E-020 更新 Pi VL805/供电诊断；E-021 更新 Windows ADB 空序列号根因、scheme B 签名 recovery+vbmeta 静态候选与 DHTB trailer（静态/运行时主机侧，未写设备/未重启/未进 fastboot）；2026-12-21 E-022 更新 FTS V2_2 血统构建/反汇编对比（E-008 V3 选型被取代，runtime NOT_TESTED）；2026-12-21 E-023 静态定位 V2_2 缺失 8 个 FTS 符号的来源（未构建补齐/未运行）；2026-12-21 E-024 仅开启 FTS_AUTO_LIC_UPGRADE_EN 单变量构建（补 1 符号仍缺 7、反汇编非全等、runtime NOT_TESTED）；2026-12-21 E-025 按 stock client 模型补 5 个 FT8006P 符号与 `fts_crc16_calc_host`（缺 7→1，非等价/pramboot 未对齐）；2026-12-21 E-026 对齐 `fts_resume_work` 与 DEBUG/PINCTRL/POWER_SOURCE_CUST 开关（构建 0 warning，设备 82 符号 missing 1→0，反汇编非等价，runtime NOT_TESTED）；2026-12-21 E-040 对齐 STK delay_store 110ms 下限与 FIR 三字段清零（构建/静态，runtime NOT_TESTED）。
 
-## 当前实机状态（2026-12-23 E-067 后）
+## 当前实机状态（2026-12-24 E-071 后）
 
 | 项 | 判据/证据 | 状态 |
 |---|---|---|
@@ -18,7 +18,9 @@
 | 音频 48 kHz 内核路径 | tinyplay 紧轮询 status 4.008295 s 播完 4.000 s WAV（47,900.7 frames/s，99.79%），0 DMA Callback CALL、sprd_dma IRQ 0（E-066）；MMAP+NOIRQ 客户端不读 status 写入 4.034968 s（47,584.0 fps，99.13%，rc=0；E-068） | PASS（运行）；1 Hz/稀疏轮询慢速根因=缺 period 唤醒下阻塞写被外部轮询节流；原厂 HAL 走 MMAP+NOIRQ 静态证据（E-067）；物理出声/听感未测 |
 | 硬件按键 gpio-keys | input1/event1 `sprd-gpio-keys`，getevent -pl 列出 KEY_VOLUMEDOWN/UP/POWER/SOUND，DTS 四键均 gpio-key,wakeup（E-069） | PASS（驱动/枚举）；物理按键事件/长按/唤醒 NOT_TESTED |
 | 音频 Android HAL/声学 | vendor HAL 实际运行、Android 播放/录音、人耳/麦克风/示波器 | NOT_TESTED |
-| Wi-Fi/蓝牙/相机/modem/按键 | 实际数据通路 | NOT_TESTED |
+| 相机内核接口 | 无 V4L2 节点（CONFIG_MEDIA_SUPPORT off）；`/dev/sprd_image`/`sprd_sensor`/`sprd_cpp`/`sprd_jpg`/`sprd_vsp`/`ion` 存在；dcam/jpeg/cpp/vsp 与 4 个 i2c sensor 驱动绑定（E-071） | PASS（接口/驱动绑定）；实际取帧/HAL NOT_TESTED |
+| modem/SIPC 内核接口 | `sipc@0xd000`/`0x87800000`/`0x88180000`/`0x8841b000 -> sipc`；`spipe_lte0..14`、`spipe_wcn0..15`、`stty_lte0..31`、`sctl_pm`、`slog_lte`、`sdiag_lte`；`seth_lte0..7`（0/1 down）（E-071） | PASS（接口枚举）；驻网/通话/数据 HAL NOT_TESTED |
+| Wi-Fi/蓝牙/按键 | 实际数据通路 | NOT_TESTED |
 | 多轮真实 suspend/resume/温控 | 多轮挂起恢复与稳定性 | NOT_TESTED |
 
 ## 历史构建/静态记录（E-007..E-041；以下 NOT_TESTED 为当时状态，最新见上表）
