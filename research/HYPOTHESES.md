@@ -259,3 +259,9 @@
 - 支持证据：E-066 run1 不读 status 5 s 仍存活（ALIVE_AFTER_5S yes；WAIT_RC=143；原 H-073 的 ~2 s -EIO 预测被反证）；hifreq2 ~9–10 Hz 轮询 9,391.4 frames/s；pollbusy 紧轮询 4.000 s 音频 4.008295 s 播完（47,900.7 frames/s，99.79%）；全程 0 条 DMA Callback CALL、sprd_dma IRQ 0；hw_params 48000/S16_LE/2ch/period 1040/buffer 4160；codec AUD_DAC_CTL=0x03f1。见 research/NOTES-067.md、C-131。
 - 反证/局限：无听感/声学测量；AON DMA 无 interrupts 为 DT/驱动源码推断（C-132）；pollbusy 仅测试 workaround；未验证原厂 Android HAL 行为。
 - 影响范围：P4 音频；E-057/E-059/E-060 慢速解释；后续查原厂 HAL 或设计不依赖 period 唤醒的客户端/唤醒路径；声测仅 10:00–12:00/19:00–23:00；boot 未改。
+
+## H-075 [CONFIRMED（E-067 静态）] 原厂 32-bit Qin 音频 HAL 以 MMAP+NOIRQ 时间戳轮询规避缺 period 唤醒；E-057/E-059/E-060 慢速属于 tinyplay 默认非 MMAP 阻塞写路径
+ - 假设：`audio.primary.sp9863a.so` 的 `out_write` 以 `PCM_MMAP|PCM_NOIRQ|PCM_MONOTONIC` 打开 PCM，使用 `pcm_get_htimestamp`/`pcm_set_avail_min`/`usleep`/`pcm_mmap_write` 轮询写入，不依赖 AON DMA 的 period 唤醒；tinyplay 默认 flags=PCM_OUT 且无 NOIRQ，走非 MMAP 阻塞 ioctl，因此受缺唤醒节流。
+ - 支持证据：`out_write` 5 处 `pcm_open` 的 r2 均 `0xb`（0x22b5e/0x22c36/0x23312/0x2389e/0x23f2a）；无 `pcm_write`/`pcm_writei`，5 处 `pcm_mmap_write`、1 处 `pcm_get_htimestamp`、3 处 `pcm_set_avail_min`、7 处 `usleep`；`audio_hw.xml` `interrupt_playback_support=false`；tinyalsa `src/pcm.c:460-469` NOIRQ 设置 `SNDRV_PCM_HW_PARAMS_NO_PERIOD_WAKEUP`；tinyplay `-M` 不加 NOIRQ、`-E` 只设 eos；E-066 紧轮询 99.79%。见 `research/NOTES-068.md`、C-133/C-134。
+ - 反证/局限：静态分析，未运行 vendor HAL；只完整扫描 `out_write`；未观察音频策略最终 PCM 配置/offload 选择；无听感/声学测量。
+ - 影响范围：P4 音频；原厂 HAL 已规避 period 唤醒，内核侧无需为该 HAL 增加唤醒路径；TWRP 下播放工具需使用 MMAP+NOIRQ/轮询客户端（修改前另析/授权）。

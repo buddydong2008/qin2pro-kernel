@@ -2,6 +2,26 @@
 
 状态：PASS / FAIL / INCONCLUSIVE / NOT_TESTED / BLOCKED。首次建立 2026-12-19；2026-12-19 E-007 更新构建/静态项；2026-12-19 E-008 更新 DTS/DTBO、FTS V3 构建、unsigned boot.img 静态项；2026-12-19 E-009 更新 AW87339 主驱动构建/静态与设备 sysfs 观测；2026-12-19 E-010 更新 AW87339 主/副驱动与 board hook 反汇编还原构建；2026-12-19 E-011 更新 stock 12117/251 函数级指令等价对照（静态，仍无实机写/启动授权）；2026-12-19 E-012 更新 P3 候选 boot 静态封装（仅静态，未刷写/未启动）；2026-12-19 E-013 更新补丁 clean replay 与确定性构建（构建/静态，runtime NOT_TESTED）；2026-12-19 E-014 更新跨 O build-id 单变量实验；2026-12-19 E-015 更新 boot header id 静态重算（未刷写/未启动）；2026-12-19 E-016 更新设备 built-in 符号 oracle 与 FTS/AW87339/SPIDEV 缺口（静态，runtime NOT_TESTED）；2026-12-19 E-017 更新 AW87339 链式固件回调构建/静态验证（runtime NOT_TESTED）；2026-12-20 E-018 更新 recovery-only 签名/AVB 恢复链阻塞（静态，未写设备/未重启）；2026-12-20 E-019 更新 TWRP 设备树与 ConfigFS USB 静态候选；E-020 更新 Pi VL805/供电诊断；E-021 更新 Windows ADB 空序列号根因、scheme B 签名 recovery+vbmeta 静态候选与 DHTB trailer（静态/运行时主机侧，未写设备/未重启/未进 fastboot）；2026-12-21 E-022 更新 FTS V2_2 血统构建/反汇编对比（E-008 V3 选型被取代，runtime NOT_TESTED）；2026-12-21 E-023 静态定位 V2_2 缺失 8 个 FTS 符号的来源（未构建补齐/未运行）；2026-12-21 E-024 仅开启 FTS_AUTO_LIC_UPGRADE_EN 单变量构建（补 1 符号仍缺 7、反汇编非全等、runtime NOT_TESTED）；2026-12-21 E-025 按 stock client 模型补 5 个 FT8006P 符号与 `fts_crc16_calc_host`（缺 7→1，非等价/pramboot 未对齐）；2026-12-21 E-026 对齐 `fts_resume_work` 与 DEBUG/PINCTRL/POWER_SOURCE_CUST 开关（构建 0 warning，设备 82 符号 missing 1→0，反汇编非等价，runtime NOT_TESTED）；2026-12-21 E-040 对齐 STK delay_store 110ms 下限与 FIR 三字段清零（构建/静态，runtime NOT_TESTED）。
 
+## 当前实机状态（2026-12-23 E-067 后）
+
+| 项 | 判据/证据 | 状态 |
+|---|---|---|
+| 原厂对照启动 | 原厂 #2 boot 冷启动到 Android 11 GSI 且 ADB 在线（E-059/E-060） | PASS（仅原厂内核启动；非完整原厂固件） |
+| 自研内核 recovery 最小启动（P3） | 自编 Image 装入 recovery，TWRP + ADB 在线（E-046/E-047/E-056） | PASS（recovery `bd31e489…`；boot 未写） |
+| 触摸 FTS V2_2 | 驱动 probe + `/dev/input/event0`（E-047） | PASS（recovery） |
+| 电池/充电控制 | tianmao 识别、capacity/status、`battery_charging_enabled` 双向（E-048/E-054） | PASS（recovery；Android HAL/真插拔未测） |
+| AW87339 双 PA | main/receiver probe chipid=0x39、board hook（E-049） | PASS（recovery probe；实际出声听感未测） |
+| BLTC RGB LED | sysfs 控制路径（E-050） | PASS（recovery；目视未测） |
+| sensorhub/加速度计/light/prox | PM_SYS CM4 启动、HAL_SEN_DATA、IIO 样本（E-051/E-052/E-053） | PASS（部分；物理语义/Android HAL 未测） |
+| 背光 pwm_bl | brightness/bl_power sysfs 控制路径（E-055） | PASS（控制路径；目视/PWM 实测未测） |
+| vibrator | timed_output sysfs + PMIC 寄存器 + 加速度计响应（E-056） | PASS（recovery；长时/Android HAL 未测） |
+| 音频 48 kHz 内核路径 | tinyplay 紧轮询 status 4.008295 s 播完 4.000 s WAV（47,900.7 frames/s，99.79%），0 DMA Callback CALL、sprd_dma IRQ 0（E-066） | PASS（运行）；1 Hz/稀疏轮询慢速根因=缺 period 唤醒下阻塞写被外部轮询节流；原厂 HAL 走 MMAP+NOIRQ 静态证据（E-067）；物理出声/听感未测 |
+| 音频 Android HAL/声学 | vendor HAL 实际运行、Android 播放/录音、人耳/麦克风/示波器 | NOT_TESTED |
+| Wi-Fi/蓝牙/相机/modem/按键 | 实际数据通路 | NOT_TESTED |
+| 多轮真实 suspend/resume/温控 | 多轮挂起恢复与稳定性 | NOT_TESTED |
+
+## 历史构建/静态记录（E-007..E-041；以下 NOT_TESTED 为当时状态，最新见上表）
+
 | 项 | 判据 | 状态 |
 |---|---|---|
 | 原厂对照启动 | 原厂 boot 冷启动到 Android 且 adb/串口可取证 | NOT_TESTED |

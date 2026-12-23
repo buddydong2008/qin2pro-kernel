@@ -1,0 +1,46 @@
+E-067 — vendor Android audio HAL static review (2026-12-23)
+Context: E-066 confirmed that E-057/E-059/E-060 playback slowness is poll-throttling when AON DMA has no period wakeup. This review checks how the stock Android audio HAL avoids depending on that wakeup.
+Scope: offline static analysis plus read-only /vendor mount on the E-056 TWRP device (`adb -s qin2pro`). No flash, no reboot, no build, no mixer changes.
+
+Source artifacts (private copies under C:/Users/drq-b/dsh/qin2pro-local/work/e067/; proprietary binaries NOT committed):
+- audio.primary.sp9863a.so (32-bit ARM ELF, 312,364 B, sha256 132bcecdc9591d681f6551aa78b12e600847750ca3ac019d7677ccab08c07c39) from /vendor/lib/hw/
+- audio.primary.default.so (68,864 B, sha256 894200dfd60e4433d89686105261778fe60426323bc1cfb0348ca8f01d17727d): AOSP default stub, not the Qin HAL
+- libsprdaudiohal.so (68,336 B, sha256 f3a9d22adefc4c4406b2bc2f93786dcb1d603222be923f0ec2e00b002ef01824)
+- libsprdaudiohal@4.0.so (136,240 B, sha256 d1ed874dd305a7bbaf947db699f6c5479302514af0842c7d671322ac412271ef)
+- libaudionpi.so (68,320 B, sha256 3b811dad37555d8bf832979fafbd812fa8aecf63d26a3b426c726f49f85a9baa)
+- audio_hw.xml (from /vendor/etc; read-only; key attributes below)
+
+1) .gnu_debugdata -> mini debug ELF:
+- ELF .gnu_debugdata 6,520 B xz -> hal_minidebug.elf 24,024 B; .symtab 229 symbols (addresses/sizes only; local function names not in .dynsym).
+- out_write: st_value 0x22569 (Thumb), function address 0x22568, size 9024; adev_open_output_stream 0x275f8 size 1828; do_output_standby 0x1ab9c size 728; out_standby 0x1f2f0 size 66; out_set_parameters 0x28c90 size 920.
+
+2) out_write disassembly (Capstone Thumb, out_write.disasm.txt, 3,256 instructions):
+- pcm_open call sites and flags register r2 (all 5 sites = 0xb):
+  0x22b5e (0x22b5c: movs r2,#0xb; r1=1)
+  0x22c36 (0x22c32: movs r2,#0xb; r1=0)
+  0x23312 (0x2330c: movs r2,#0xb; r1=0)
+  0x2389e (0x23898: movs r2,#0xb; r1=5)
+  0x23f2a (0x23f26: movs r2,#0xb; r1=r7)
+- tinyalsa flags (qin2pro-local/work/tinyalsa/include/tinyalsa/pcm.h:48-96): PCM_OUT=0x0, PCM_IN=0x10000000, PCM_MMAP=0x1, PCM_NOIRQ=0x2, PCM_NORESTART=0x4, PCM_MONOTONIC=0x8, PCM_NONBLOCK=0x10 => 0x0b = PCM_OUT | PCM_MMAP | PCM_NOIRQ | PCM_MONOTONIC.
+- out_write contains no pcm_write/pcm_writei calls. It has 5 pcm_mmap_write, 1 pcm_get_htimestamp, 3 pcm_set_avail_min, 7 usleep calls (plus compress_open/compress_write offload branch handled separately).
+- Polling flow inferred from disassembly: after open, pcm_set_avail_min; pcm_get_htimestamp(pcm,&avail,&tstamp) + pcm_get_buffer_size to compute remaining; if remaining/backlog exceeds threshold, gettimeofday + compute sleep in microseconds using divisor 44100 (0xac44) with a 5000 us clamp, usleep, then reread htstamp; when buffer is available, pcm_mmap_write; error paths retry with usleep. (Static inference, not source-level decompilation.)
+
+3) audio_hw.xml (read from /vendor/etc):
+- <interrupt_playback_support value="false"/>
+- <debug enable="0"><debuginfo sleepdeltatimegate="2000" /><debuginfo pcmwritetimegate="200000" /><debuginfo lastthiswritetimegate="200000" /></debug>
+
+4) tinyalsa source semantics (C:/Users/drq-b/dsh/qin2pro-local/work/tinyalsa/src/pcm.c):
+- L460-469: PCM_NOIRQ requires PCM_MMAP or EINVAL; sets params.flags |= SNDRV_PCM_HW_PARAMS_NO_PERIOD_WAKEUP; pcm->noirq_frames_per_msec = config->rate / 1000.
+- L471-476: PCM_MMAP selects ACCESS_MMAP_INTERLEAVED.
+- L1536-1613 pcm_mmap_transfer: L1553 sync_ptr(HWSYNC|APPL|AVAIL_MIN); when avail<avail_min, if PCM_NONBLOCK returns EAGAIN; if PCM_NOIRQ computes poll timeout = (avail_min-avail)/noirq_frames_per_msec (minimum 1 ms); otherwise timeout -1 (blocking); L1587 pcm_wait(poll); L1604-1608 pcm_start after start_threshold.
+- L1444-1478 pcm_get_htimestamp; L1488-1527 pcm_wait (poll timeout 0, error handling EPIPE/ESTRPIPE/ENODEV).
+
+5) tinyplay test tool difference (qin2pro-local/work/tinyalsa/utils/tinyplay.c):
+- L58 default cmd->flags=PCM_OUT (0); L362-363 -M adds PCM_MMAP only; L365-366 -E only sets eos=1; there is no -NOIRQ flag in this tinyplay.
+- L487-503 uses pcm_writei -> src/pcm.c:1755-1761 -> pcm_generic_transfer:1714-1717 -> non-MMAP path pcm_rw_transfer:1676-1694 ioctl SNDRV_PCM_IOCTL_WRITEI_FRAMES (kernel blocking write depending on period wakeup/hw_ptr update).
+- Therefore E-057/E-059/E-060 commands `tinyplay_static ... -p 1024 -n 4 -E` (no -M, no NOIRQ) hit the blocking write path affected by missing period wakeup; E-066 pollbusy (external status read every few ms) restored 47,900.7 frames/s (99.79% of 48 kHz).
+
+6) Limits:
+- Static only; vendor HAL was not executed in E-067. Runtime selection among pcm_config_mm / mmap_ul / offload and the effect of audio_hw.xml were not observed in this experiment.
+- Only out_write was fully scanned; other HAL paths were not exhaustively audited. No acoustic measurement.
+- Likely conclusion to record: stock HAL already avoids dependence on period wakeup via PCM_MMAP|PCM_NOIRQ|PCM_MONOTONIC + timestamp polling; test slowness belongs to tinyplay's non-mmap blocking write path, not to the 48 kHz hardware path or missing HAL behavior.

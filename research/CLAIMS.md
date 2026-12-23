@@ -704,3 +704,15 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：research/NOTES-067.md；research/evidence/2026-12-23/e066_audio_polling_controls.txt；dev_runtime.dts:930-940,4369-4379；drivers/dma/sprd_dma.c:1720-1726,1826-1837；sprd-2stage-dmaengine-pcm.c:1046-1057,1323-1365,2384-2385；E-066 hifreq2 的 clk_play。
 - 反证/局限：AON DMA 硬件无中断/无其它唤醒路由为源码+DT+运行时无 IRQ/无回调推断（未读物理寄存器、未示波/IRQ trace）；C-131 的运行对照已确认节流机制本身。
 - 下一步：若需根治，离线评估为 AON DMA/VBC 增加 period 唤醒或改用不依赖 period 唤醒的 PCM 客户端；修改前单独分析/授权。
+
+## C-133 [CONFIRMED（E-067 静态：原厂 HAL 二进制+源码）] 原厂 Qin 32-bit 音频 HAL 的 out_write 以 PCM_MMAP|PCM_NOIRQ|PCM_MONOTONIC（flags 0xb）打开 PCM，并用时间戳/avail 轮询 + pcm_mmap_write 写入，不依赖 period 唤醒
+ - 主张：`/vendor/lib/hw/audio.primary.sp9863a.so`（312,364 B，sha256 `132bcecdc9591d681f6551aa78b12e600847750ca3ac019d7677ccab08c07c39`，32-bit ARM）的 `out_write`（0x22568，Thumb st_value 0x22569，size 9024）内 5 处 `pcm_open` 调用点（0x22b5e、0x22c36、0x23312、0x2389e、0x23f2a）的 `r2` 均为 `0xb`；按 tinyalsa 常量即 PCM_OUT(0)|PCM_MMAP(1)|PCM_NOIRQ(2)|PCM_MONOTONIC(8)。`out_write` 无 `pcm_write`/`pcm_writei`，有 5 处 `pcm_mmap_write`、1 处 `pcm_get_htimestamp`、3 处 `pcm_set_avail_min`、7 处 `usleep`；`/vendor/etc/audio_hw.xml` 设 `<interrupt_playback_support value="false"/>`。tinyalsa `src/pcm.c:460-469` 的 `PCM_NOIRQ` 设置 `SNDRV_PCM_HW_PARAMS_NO_PERIOD_WAKEUP`，`pcm_mmap_transfer:1536-1613` 按 `noirq_frames_per_msec=rate/1000` 计算 poll 超时。原厂 HAL 因而走 MMAP+NOIRQ 时间戳轮询，不依赖 E-066 证实的缺失 period 唤醒。
+ - 证据：`research/NOTES-068.md`（7,440 B，sha256 `9e09a520263674744928ec6b36bef9cafffedaeae073e3e578ec9be6a88fb595`）；`research/evidence/2026-12-23/e067_hal_audio_policy.txt`（5,121 B，sha256 `d5c97ebe3f357c1b86bddcf9eb45a92ac98bc186053c2855f429bd1de2d93808`）；私有 HAL/反汇编 `qin2pro-local/work/e067/`（不提交专有二进制）；E-066 运行对照见 C-131。
+ - 反证/局限：静态分析，未在 Android 用户态实际运行 vendor HAL，未观察音频策略选择 `pcm_config_mm`/`pcm_config_mm_ul`/offload 分支；只完整扫描 `out_write`；无听感/声学测量。
+ - 影响范围：P4 音频；说明原厂 HAL 不依赖 period 唤醒，E-057/E-059/E-060 的慢速属于测试工具路径；若需 TWRP 播放工具应改用支持 NOIRQ 或持续刷新 hw_ptr 的客户端。
+
+## C-134 [CONFIRMED（E-067 静态 + E-066 运行）] tinyplay 默认非 MMAP 阻塞写路径不含 PCM_NOIRQ，是 E-057/E-059/E-060 音频慢速的直接来源
+ - 主张：`qin2pro-local/work/tinyalsa/utils/tinyplay.c:58` 默认 `cmd->flags=PCM_OUT`；L362-363 的 `-M` 只加 `PCM_MMAP`，L365-366 的 `-E` 只设 eos，均不设 `PCM_NOIRQ`；主循环 L487-503 调 `pcm_writei` → `src/pcm.c:1676-1694` 非 MMAP 的 `SNDRV_PCM_IOCTL_WRITEI_FRAMES` 阻塞写，依赖 period 唤醒/hw_ptr 刷新。E-057/E-059/E-060 使用 `-p 1024 -n 4 -E`（无 `-M`/NOIRQ），在 AON DMA 缺 period 唤醒时被外部 status 轮询节流（E-066：1 Hz 约 2.3–2.9k frames/s，紧轮询 4.008295 s 播完 4.000 s WAV=99.79%）；原厂 HAL 不经过该阻塞路径（C-133）。
+ - 证据：`research/NOTES-068.md`、`research/evidence/2026-12-23/e067_hal_audio_policy.txt`、`qin2pro-local/work/tinyalsa/{utils/tinyplay.c,src/pcm.c}`；E-066 见 `research/NOTES-067.md`。
+ - 反证/局限：未重跑带 `-M` 或 NOIRQ 的 tinyplay；未运行 vendor HAL 的 Android 音频通路；无听感/声学测量；tinyplay 源码本地为同版本 tinyalsa，设备 `tinyplay_static` 行为已由 E-066 运行证实。
+ - 影响范围：P4 音频根因收尾；后续测试用 tinyplay 应改造成 MMAP+NOIRQ/轮询客户端，不以它的默认阻塞写评价内核音频。
