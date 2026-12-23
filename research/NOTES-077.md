@@ -51,3 +51,9 @@
 - 新增 `scripts/e077_platform_diag_marker.sh`：设备端 detached 运行，先写 `/data/local/tmp/e077_platform_diag_marker.txt` 的 START/ARMED（含 cmdline/uname/lsmod/vendor mount 与原始 console_suspend/pm_print_times），运行时写 `console_suspend=0` 与 `pm_print_times=1`（不刷镜像），再写 `platform` + `echo mem`；若 `echo mem` 返回则写 `RETURNED rc=...`、恢复 `pm_test=none` 与两个原始开关、追加 `dmesg | tail -n 200` 并 sync。仅 START 表示内核未从 suspend 返回；有 RETURNED 则看 dmesg/检查 USB/adbd。
 - 另：`suspend_late` 枚举（drivers/**/*.c 中 `.suspend_late=`/`SET_LATE_SYSTEM_SLEEP_PM_OPS`）命中 19 文件，均为 ACPI/i915/DMA/IOMMU 等非 SPRD 平台驱动，SPRD/ARM64 相关仍只有 genpd（domain.c）与 `i2c-sprd-v2` 的 noirq 路径。
 - 脚本尚未在设备上执行（设备仍 ADB offline）。
+
+## Round 58 离线补充：platform 阶段新增的 genpd/I2C 候选范围
+- 运行时 DTS `dev_runtime.dts:1107` `disp-power-domain@402b0058`（phandle 0x5c）仅被 3 个设备引用：`dispc@63000000`（L1772-1777）、`dsi@63100000`（L1862-1868）、`sprd-gsp`（L4728-4733）；全 DTS 无其他 `power-domains` consumer。
+- genpd noirq（`drivers/base/power/domain.c:785-810`）：`pm_genpd_suspend_noirq` 先 `genpd_stop_dev`，`suspended_count++`，仅当 `suspended_count == device_count` 且 `sd_count==0` 时（同文件 L592-596）才调用 `genpd_power_off` → `disp_power_off`；`pm_genpd_resume_noirq`（L818-840）反向先 `pm_genpd_sync_poweron` 再 `genpd_start_dev`。
+- `disp_pm_domain_sharkl3.c:36-68` 的 power_on/off 仅 mdelay(10)+`regmap_update_bits` 写 `REG_PMU_APB_PD_DISP_CFG` bit25 `BIT_PMU_APB_PD_DISP_FORCE_SHUTDOWN`（off 置 1，on 清 0），并 pr_info；无寄存器状态等待。
+- 结论：platform 相对 devices 额外进入的路径中，候选仍为 genpd（disp 域 3 个 consumer）与 `i2c-sprd-v2` noirq；本轮未获得能区分“内核挂死”与“已 resume 仅 USB/adbd 不可达”的新证据（无现场/无 marker/pstore）。设备 07:30 仍 `qin2pro offline transport_id:1`。
