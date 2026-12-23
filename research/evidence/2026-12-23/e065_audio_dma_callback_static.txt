@@ -1,0 +1,31 @@
+E-065 — 音频慢速静态证据：DMA period 回调缺失与 /proc 状态读的唤醒副作用
+日期: 2026-12-23
+基线: qin2pro-kernel main f113679 + 本轮证据（仅离线复核，未上机）
+源码: qin2pro-kernel-tree @02656cbf
+输入: qin2pro-local/E-057/logs/e057_run_v2/dmesg_t3.txt (2982 行, 210,775 B); result.txt; tinyplay.log (0 B); qin2pro-local/work/e059_audio_test_v2.sh
+
+[1] 全播放日志无 'DMA Callback CALL'
+- 对 E-057/E-059/E-060 全部 playback 日志 grep 'DMA Callback CALL' → 0 命中。E-057 v2 dmesg_t3 时间覆盖 375.677→545.681，播放从 543.09 起，完整覆盖；无该行。
+- sp_asoc_pr_info: sound/soc/sprd/include/sprd-asoc-common.h:60-64 if (sp_audio_debug(SP_AUDIO_DEBUG_BASIC)) pr_info(...); SP_AUDIO_DEBUG_BASIC=(1<<0) :30; SP_AUDIO_DEBUG_DEFAULT (:33)=BASIC; static int sp_audio_debug_flag = SP_AUDIO_DEBUG_DEFAULT（sound/soc/sprd/sprd-asoc-common.c:36；getter :38-42）。
+- 同宏输出 dmesg:2922 '[ASoC: PCM ] chan=2 totsize=0x4100 period=0x1040'（源 sprd-2stage-dmaengine-pcm.c:2286-2287）存在 → SP_AUDIO_DEBUG_BASIC 已开。
+- sprd_pcm_dma_buf_done（sound/soc/sprd/platform/sprd-2stage-dmaengine-pcm.c:1323-1365）: 1332 if(!rtd->cb_called){ 1333 rtd->cb_called=1; 1334 sp_asoc_pr_info("DMA Callback CALL cpu_dai->id =%d\n",...);} 1338 if(rtd->hw_chan==1) goto irq_fast; 1364 snd_pcm_period_elapsed(dma_cb_data->substream)。字段 rtd->cb_called :124；:2689 sprd_pcm_hw_params 每次重置 0 → 每次 hw_params 后的首次回调必打印。dmesg:2938 'dma_cfg_hw, Register Callback func for DMA chan ID 0' → 回调已注册。
+→ 缺该行 = 整个 6s 播放中 sprd_pcm_dma_buf_done 从未被调用，snd_pcm_period_elapsed 也没发生。
+
+[2] 缺日志不是缺中断打印的旁证（pr_dma 编译为空）; IRQ 路径本应回调
+- drivers/dma/sprd_dma.c:35-40: 有 SPRD_DMA_DEBUG 时 pr_dma=pr_emerg，否则 #define pr_dma(fmt,...) 空 → 'DMA channel ...' 0 条不能说明没有 IRQ。
+- drivers/dma/sprd_dma.c:1058-1069 dma_irq_handle→sprd_dma_check_int→tasklet_schedule；:790-852 sprd_dma_check_int 读 dma_glb_reg->int_msk_sts、逐 bit 读 dma_reg->intc、:817 clear；:826-831 if(mdesc->cycle==1){desc=&mdesc->desc; if(desc->callback) desc->callback(desc->callback_param); ... return;}。
+- :733-734 sprd_dma_linklist_config: if (cfg_list[node_size-1].is_end > 1) mdesc->cycle=1；E-057 dmesg:2937 末节点 is_end=2 → cycle=1 → 中断送到且被识别时会回调。→ 现状看不到回调，嫌疑在 IRQ 未到/未被识别（E-057 播放时未采 /proc/interrupts，待设备恢复复测 GICv3 82 sprd_dma 计数）。
+
+[3] 读 /proc/asound/card0/pcm0p/sub0/status 不是纯读：会刷新 hw_ptr 并唤醒写线程
+- sound/core/pcm.c:450-465 snd_pcm_substream_proc_status_read → err = snd_pcm_status(substream, &status)；sound/core/pcm_native.c:728-801 的 :756-757 if(snd_pcm_running(substream)) snd_pcm_update_hw_ptr(substream)。
+- sound/core/pcm_lib.c:491-494 snd_pcm_update_hw_ptr → :487 return snd_pcm_update_state(substream,runtime); :228-230 if (runtime->twake) { if (avail >= runtime->twake) wake_up(&runtime->tsleep); }；:2057-2059 snd_pcm_lib_write1 在 wait_for_avail 前 runtime->twake=min_t(...,size,avail_min)=1（avail_min 非0）。
+→ 每次 cat status 都会：snd_pcm_update_hw_ptr 刷新 status->hw_ptr，并在 twake 下 wake_up(&runtime->tsleep) 唤醒等空间的写线程。
+
+[4] 无回调时 wait 的 2 秒超时会被 1Hz 的 status 轮询不断打断
+- pcm_lib.c:1903-1926 wait_for_avail: wait_time=2（秒），t=period_size*2/rate=1040*2/48000=0.0433，wait_time=max(t,2)=2，msecs_to_jiffies(wait_time*1000)；:1949 schedule_timeout(wait_time)；:1974-1979 if(!tout){ pcm_dbg(...'%s write error (DMA or IRQ trouble?)\n'...); err=-EIO; break;}。
+- 若没有周期回调且无外部唤醒，缓冲区写满后 2s 应超时 -EIO；但 E-057 v2 6s 仍 state RUNNING、tinyplay.log 0 B 无报错 → 被 1 秒一次的 /proc 读唤醒（读时上述唤醒副作用）。
+- 实测吻合：E-057 v2 result t1..t6 uptime 544.12/545.25/546.37/547.60/548.73/549.85（5.73s）hw_ptr 4320/8240/12160/13120/17200/21120；每步 +3920/+3920/+960/+4080/+3920，间隔 1.13/1.12/1.23/1.13/1.12s；总 +16800 ≈ 4×4160（buffer_size=4160）。avg 2931.9 frames/s。qin2pro-local/work/e059_audio_test_v2.sh:26-37 每轮 sleep1→cat /proc/uptime→cat .../status（还 cat hw_params 等）→1Hz 状态读。
+→ 强嫌疑（H-073）：无 DMA period 回调（无真唤醒）下，慢速是测量本身造成的假象——每次 status 读调用 snd_pcm_update_hw_ptr 并 twake 唤醒 writer 再填一个 buffer（≈4160 帧）。48kHz 正常周期 21.7ms，不是 ~1.13s。
+
+[5] 待设备恢复后的可证伪检查（尚未执行）
+1) 不读 /proc（不算无关文件）播放：若无周期回调，预计 ~2s 后 tinyplay 报 -EIO；2) 播放前后 /proc/interrupts GICv3 82 sprd_dma 计数（期待少/0 判断 IRQ 是否到）；3) 播放中读 /proc 的现状与不读对照 hw_ptr 曲线。仅只读、窗口外禁声。

@@ -246,3 +246,9 @@
 - 影响范围：P4 音频；禁止再全范围 regmap dump；恢复后改单寄存器小范围读；声测仅 10:00–12:00/19:00–23:00；boot 未改。
 - E-063 静态补充（C-128）：DMA 1-stage 参数、pointer 折算、AUD_DAC_CTL 48k 写值、clk_audif consumer 四条路径均复算自洽，不能解释 ~1/16 慢速；H-072 的 AON APB 门控/寄存器仍为待验证候选。见 research/NOTES-064.md。
 - E-064 静态补充（C-129）：E-057 v2 t3 VBC dump 的 VBC_ENABLE_CTRL=0x303、CHN_EN=3、DAC_SRC_CTRL=0、DAC01_FIFO_LVL AF/AE=80/240、FIFO_STS bit18=0 全部符合驱动预期 → 未发现使能位缺位，不改变 H-072 待验证状态。见 research/NOTES-065.md。
+
+## H-073 [HYPOTHESIS（E-065 静态证据，待机验证）] E-057 音频慢速 = DMA period 回调缺失 + 1Hz /proc status 读的 hw_ptr 刷新/twake 唤醒测量假象
+- 假设：E-057/E-059/E-060 音频慢速来自 sprd_pcm_dma_buf_done 从未被调用（无 DMA period 回调）且 1Hz 的 /proc/asound/card0/pcm0p/sub0/status 读调用 snd_pcm_update_hw_ptr 并通过 runtime->twake wake_up 写线程，每次读放行约一个 buffer（4160 帧）→ hw_ptr 曲线是测量副作用。
+- 支持证据（若成立）：全部 playback 日志 0 条 `DMA Callback CALL`（SP_AUDIO_DEBUG_BASIC 默认开、首次回调必打、cb_called 每次 hw_params 重置）→ 6s 未回调；pcm_native.c:756-757→pcm_lib.c:228-230→:2057-2059 的唤醒链；E-057 v2 步差 +3920/+3920/+960/+4080/+3920 总 16,800≈4×4160；6s RUNNING/tinyplay.log 0B 与 2s timeout 应 -EIO 矛盾。见 research/NOTES-066.md。
+- 可证伪/局限：设备恢复后不读 /proc 播放若仍正常或更快 → 推翻；若 ~2s -EIO 且 /proc/interrupts sprd_dma 0 → 支持。纯离线，无 interrupt 计数/无读对照/未读物理寄存器。
+- 影响范围：P4 音频；待设备恢复（用户长按 ~10s）验证；声测仅 10:00–12:00/19:00–23:00；boot 未改。

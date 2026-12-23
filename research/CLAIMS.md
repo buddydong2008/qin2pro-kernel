@@ -686,3 +686,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：research/NOTES-065.md（sha256 f5f178dd…）；research/evidence/2026-12-23/e064_vbc_playback_register_decode.txt（2,667 B，sha256 ec3b3217…）。
 - 反证/局限：仅单点 t3 离线解码，无新设备数据（qin2pro ADB/fastboot 仍空）；不能证明 APB 时钟门控/模拟时钟状态；源内位段解释对保留位未知。
 - 下一步：设备恢复后按 E-062 白名单单寄存器读；窗口外只读；boot 保持原厂。
+
+## C-130 [HYPOTHESIS（E-065 静态证据）] E-057 音频 hw_ptr 慢速可由「DMA period 回调缺失 + 1Hz /proc status 读唤醒副作用」解释（待机验证）
+- 主张：E-057/E-059/E-060 全部 playback 日志无 `DMA Callback CALL` →（sp_asoc_pr_info 的 SP_AUDIO_DEBUG_BASIC 默认开，dmesg:2922 同宏行可证）sprd_pcm_dma_buf_done 的首次回调必打印且 cb_called 每次 hw_params 重置（:2689）→ 6s 内回调从未调用、snd_pcm_period_elapsed 未发生；读 `/proc/asound/card0/pcm0p/sub0/status` 经 pcm_native.c:756-757 snd_pcm_update_hw_ptr→pcm_lib.c:487→:228-230 twake wake_up，1Hz 读把 2s wait_for_avail 超时（pcm_lib.c:1903-1926,1949,1974-1979）不断打断（否则应 -EIO，而 E-057 v2 6s RUNNING/tinyplay.log 0B）。E-057 v2 步差 +3920/+3920/+960/+4080/+3920，总 16,800≈4×4160 buffer → 每次读≈放行一个 buffer 的测量假象；H-073。
+- 证据：research/NOTES-066.md（sha256 5cc89b153fd3d667b1107dfda6e52b7d1053bda6a937c520353379d6e9102283）；research/evidence/2026-12-23/e065_audio_dma_callback_static.txt（5,071 B，sha256 454fbcc8afc17e2cc2c67b7f4b96deb3cf2cf6b1d8818c4de4c77689bf373f48）。
+- 反证/局限：纯离线（qin2pro ADB/fastboot 空）；无播放时 /proc/interrupts sprd_dma 计数与无读对照；snd_pcm_lib_write1:2045-2047 入口 update 次路径未排除；未读物理寄存器。
+- 下一步：设备恢复确认 E-056 哈希后，①读 /proc/interrupts 82 基线 ②不读 /proc 播放验 ~2s -EIO ③对照读/不读 hw_ptr（声测仅 10:00–12:00/19:00–23:00）；boot 保持原厂。
