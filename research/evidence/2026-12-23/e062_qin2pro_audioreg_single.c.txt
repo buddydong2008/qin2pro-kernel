@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-2.0
+/* E-062 diagnostic module: ONE whitelisted audio APB register per insmod.
+ * Replaces the E-061 wide-range dump loop that hung the device at 13:17:29.
+ * Never loop over ranges. whitelist values 0..5 only. */
+#include <linux/module.h>
+#include <linux/kernel.h>
+#include <linux/init.h>
+#include <linux/mfd/syscon.h>
+#include <linux/regmap.h>
+#include <linux/err.h>
+
+static int which = -1;
+module_param(which, int, 0444);
+MODULE_PARM_DESC(which, "0=AON_APB_EB0 0x0; 1=AON_APB_RST0 0x8; 2=AON_APB_VBC_CTRL 0x20; 3=PMU_XTLBUF1_REL_CFG 0x90; 4=PMU_SLEEP_XTLON_CTRL 0x168; 5=PMU_LIGHT_SLEEP_ENABLE 0x230");
+
+static int __init q2_single_init(void)
+{
+	struct regmap *map;
+	const char *tag;
+	unsigned int off = 0, v = 0;
+	int ret;
+
+	switch (which) {
+	case 0: tag = "AON_APB_EB0"; map = syscon_regmap_lookup_by_compatible("sprd,sys-aon-apb"); off = 0x0000; break;
+	case 1: tag = "AON_APB_RST0"; map = syscon_regmap_lookup_by_compatible("sprd,sys-aon-apb"); off = 0x0008; break;
+	case 2: tag = "AON_APB_VBC_CTRL"; map = syscon_regmap_lookup_by_compatible("sprd,sys-aon-apb"); off = 0x0020; break;
+	case 3: tag = "PMU_XTLBUF1_REL_CFG"; map = syscon_regmap_lookup_by_compatible("sprd,sys-pmu-apb"); off = 0x0090; break;
+	case 4: tag = "PMU_SLEEP_XTLON_CTRL"; map = syscon_regmap_lookup_by_compatible("sprd,sys-pmu-apb"); off = 0x0168; break;
+	case 5: tag = "PMU_LIGHT_SLEEP_ENABLE"; map = syscon_regmap_lookup_by_compatible("sprd,sys-pmu-apb"); off = 0x0230; break;
+	default: pr_err("qin2pro_audioreg_single: invalid which=%d (only 0..5 allowed)\n", which); return -EINVAL;
+	}
+	if (IS_ERR(map))
+		return PTR_ERR(map);
+	ret = regmap_read(map, off, &v);
+	pr_info("qin2pro_audioreg_single: which=%d %s off=%#x ret=%d val=%#x\n", which, tag, off, ret, v);
+	return 0;
+}
+
+static void __exit q2_single_exit(void)
+{
+	pr_info("qin2pro_audioreg_single: unload which=%d\n", which);
+}
+
+module_init(q2_single_init);
+module_exit(q2_single_exit);
+MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("Qin2Pro E-062 one whitelisted audio APB register reader");

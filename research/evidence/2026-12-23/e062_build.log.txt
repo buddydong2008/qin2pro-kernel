@@ -1,0 +1,9 @@
+make: Entering directory '/home/drq-b/projects/qin2pro/src-e056'
+make[1]: Entering directory '/home/drq-b/projects/qin2pro/out-e056/build-gcc49'
+  CC [M]  /home/drq-b/projects/qin2pro/out-e056/module-audioreg-single/qin2pro_audioreg_single.o
+  Building modules, stage 2.
+  MODPOST 1 modules
+  CC      /home/drq-b/projects/qin2pro/out-e056/module-audioreg-single/qin2pro_audioreg_single.mod.o
+  LD [M]  /home/drq-b/projects/qin2pro/out-e056/module-audioreg-single/qin2pro_audioreg_single.ko
+make[1]: Leaving directory '/home/drq-b/projects/qin2pro/out-e056/build-gcc49'
+make: Leaving directory '/home/drq-b/projects/qin2pro/src-e056'

@@ -1,0 +1,22 @@
+E-062 SAFE SINGLE-REGISTER READ PLAN (prepared, NOT_RUN) — 2026-12-23
+Status: NOT_RUN; device qin2pro still absent from adb after E-061 hang. No push/insmod.
+
+Artifact hashes (local):
+  qin2pro-local/E-062/module/qin2pro_audioreg_single.c 2058 B sha256 b373c6efe0469d19eabd888b2360ae854d562372bc437ae28f2b13a8fce06c87
+  qin2pro-local/E-062/module/Makefile 35 B sha256 0fe630e18ccf2aef43e28f3aecc08edc2fecd2c13276de028af1d6a4007f5d68
+  qin2pro-local/E-062/module/qin2pro_audioreg_single.ko 167136 B sha256 929316f7c5f36667340ef687b2311ec8b7aca4d500d09c3b5317993f1dd12b59
+  qin2pro-local/E-062/logs/build.log 633 B sha256 eaa5e36adf0887f44b5bccbf603a6de9ff511c9dc2c7c8da529c2715219fba06
+
+Build: make -C /home/drq-b/projects/qin2pro/src-e056 ARCH=arm64 CROSS_COMPILE=/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android- O=/home/drq-b/projects/qin2pro/out-e056/build-gcc49 M=$D LOCALVERSION= -j8 modules -> rc0; .ko has vermagic expected. Initial try omitted ARCH/CROSS_COMPILE -> rc2 x86 header error; fixed after.
+
+Whitelist (which -> map, offset, bits):
+  0 AON_APB_EB0 0x0000 bit19=VBC_EB bit18=AUD_EB bit17=AUDIF_EB
+  1 AON_APB_RST0 0x0008 bit20=VBC_SOFT_RST bit19=AUD_SOFT_RST bit18=AUDIF_SOFT_RST
+  2 AON_APB_VBC_CTRL 0x0020 bit20=AUDIF_CKG_AUTO_EN + vbc dma/int sys sel fields
+  3 PMU_XTLBUF1_REL_CFG 0x0090 bit1=WTLCP_SEL bit0=AP_SEL
+  4 PMU_SLEEP_XTLON_CTRL 0x0168
+  5 PMU_LIGHT_SLEEP_ENABLE 0x0230
+One regmap_read per insmod; invalid which=-EINVAL; no loops, no range dumps.
+Source refs: aon_apb.h:232-234,287-320,397-410; sharkl3/pmu_apb.h:52,102,147,628-629.
+
+Next after device restore: adb reboot recovery -> verify E-056 hashes -> push ko, insmod which=0 -> dmesg line -> rmmod -> optionally 1..5 one per load -> record only what dmesg reads.
