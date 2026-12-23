@@ -1,0 +1,39 @@
+E-069 — Qin 2 Pro 硬件按键输入路径只读盘点（sprd-gpio-keys）
+日期: 2026-12-24 00:02:44 +0800 (host local UTC+0800)
+设备: qin2pro recovery (E-056 TWRP), serial transport_id=2; uname Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64
+操作: 仅读 /proc/bus/input/devices、getevent -pl、/sys/class/input/input1/*；无按键注入、无 mixer/音频操作、无写入、无重启。
+
+输入设备清单 (/proc/bus/input/devices):
+- input0/event0: fts_ts，Bus=0018，Phys=(空)，Sysfs=/devices/platform/soc/soc:ap-apb/70800000.i2c/i2c-3/3-0038/input/input0，Handlers=sysdump event0，PROP=2，EV=b，ABS=261800000000000
+- input1/event1: sprd-gpio-keys，Bus=0019 Vendor=0001 Product=0001 Version=0100，Phys=gpio-keys/input0，Sysfs=/devices/platform/gpio-keys/input/input1，Handlers=sysdump event1，PROP=0，EV=3 (EV_SYN|EV_KEY)，KEY=200000 0 1c000000000000 0
+- input2/event2: sprdphone Headset Jack，Bus=0000，Phys=ALSA，Handlers=event2，EV=21 (EV_SW)，SW=14
+- input3/event3: sprdphone Headset Keyboard，Bus=0000，Phys=ALSA，Handlers=sysdump event3，EV=3，KEY=18 400000000 0 c000000000000 0
+
+getevent -pl /dev/input/event1 输出:
+  name:     "sprd-gpio-keys"
+  events:   KEY (0001): KEY_VOLUMEDOWN  KEY_VOLUMEUP  KEY_POWER  KEY_SOUND
+  input props: <none>
+
+sysfs 属性:
+- /sys/class/input/input1/name = sprd-gpio-keys
+- /sys/class/input/input1/phys = gpio-keys/input0
+- /sys/class/input/input1/uniq = (空)
+- /sys/class/input/input1/properties = 0
+- id/bustype=0019, id/vendor=0001, id/product=0001, id/version=0100
+- event1 uevent: MAJOR=13, MINOR=65, DEVNAME=input/event1
+
+DTS 键位映射（设备 runtime DTS：qin2pro-local/work/dts/dev_runtime.dts:30-67，节点 gpio-keys, compatible="gpio-keys", input-name="sprd-gpio-keys"）:
+| 子节点 | label | linux,code | Linux 名 | gpios (phandle pin flag) | wakeup | debounce |
+| key-power | Power Key | 0x74 (116) | KEY_POWER | <0x33 0x01 0x01> | gpio-key,wakeup | (未写) |
+| key-voice | Voice Key | 0xd5 (213) | KEY_SOUND | <0x154 0x0f 0x01> | gpio-key,wakeup | 2 |
+| key-volumeup | Volume Up Key | 0x73 (115) | KEY_VOLUMEUP | <0x14 0x7c 0x01> | gpio-key,wakeup | 2 |
+| key-volumedown | Volume Down Key | 0x72 (114) | KEY_VOLUMEDOWN | <0x14 0x4c 0x01> | gpio-key,wakeup | 2 |
+- 四键均带 gpio-key,wakeup；power/voice/volumeup 带 gpio-key,level-trigger（volumedown 未写 level-trigger）。
+- Linux 源 include/uapi/linux/input-event-codes.h: KEY_VOLUMEDOWN 114, KEY_VOLUMEUP 115, KEY_POWER 116, KEY_SOUND 213。
+
+结论:
+- PASS（驱动/枚举）：gpio-keys 驱动已 probe，input1/event1 注册为 sprd-gpio-keys，EV_KEY 能力与四个键码与 DTS 一一对应；输入节点可被 getevent 打开。
+- NOT_TESTED（物理事件）：本轮未按任何实体按键，未采集 EV_KEY 事件、未验证 TWRP/Android 的按键行为、长按/组合键/唤醒。
+- 下一最小动作：在设备上按住音量加/减/语音键各 1 次，同时 adb 侧 `getevent -lt /dev/input/event1` 抓事件；电源键短按可能改变 TWRP 界面/息屏，需单独确认。
+
+原始设备输出: qin2pro-local/E-069/logs/key_inventory.txt（本轮生成，见同目录副本 e069_key_inventory_raw.txt）。

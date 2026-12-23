@@ -265,3 +265,9 @@
  - 支持证据：`out_write` 5 处 `pcm_open` 的 r2 均 `0xb`（0x22b5e/0x22c36/0x23312/0x2389e/0x23f2a）；无 `pcm_write`/`pcm_writei`，5 处 `pcm_mmap_write`、1 处 `pcm_get_htimestamp`、3 处 `pcm_set_avail_min`、7 处 `usleep`；`audio_hw.xml` `interrupt_playback_support=false`；tinyalsa `src/pcm.c:460-469` NOIRQ 设置 `SNDRV_PCM_HW_PARAMS_NO_PERIOD_WAKEUP`；tinyplay `-M` 不加 NOIRQ、`-E` 只设 eos；E-066 紧轮询 99.79%。见 `research/NOTES-068.md`、C-133/C-134。E-068 运行确认：自建 tinyalsa 客户端 flags=0xb（PCM_MMAP|PCM_NOIRQ|PCM_MONOTONIC）、avail_min=1024，播放期间不读 /proc/asound/status，在 E-056 TWRP 上 192,000 帧写入 4.034968 s（47,584.0 fps，99.13%；总 4.191714 s），rc=0，无 DMA Callback CALL、sprd_dma IRQ 0；见 `research/NOTES-069.md`、C-135。
  - 反证/局限：静态分析，未运行 vendor HAL；只完整扫描 `out_write`；未观察音频策略最终 PCM 配置/offload 选择；无听感/声学测量。
  - 影响范围：P4 音频；原厂 HAL 已规避 period 唤醒，内核侧无需为该 HAL 增加唤醒路径；TWRP 下播放工具需使用 MMAP+NOIRQ/轮询客户端（修改前另析/授权）。
+
+## H-076 [HYPOTHESIS] gpio-keys 四键的物理按下会在 /dev/input/event1 产生对应 EV_KEY，并能被 TWRP/Android 消费
+ - 假设：Power、Voice(KEY_SOUND)、Volume Up、Volume Down 任一实体键按下时，input1/event1 产生与 DTS 键码一致的 EV_KEY press/release；TWRP 及 Android 可在其输入路径中接收/消费。
+ - 支持证据：E-069 已确认驱动 probe、input1/event1 注册、`getevent -pl` 四键能力与 DTS 一一对应；四键均 `gpio-key,wakeup`。见 `research/NOTES-070.md`、C-136。
+ - 反证条件：按键不产生事件、产生不同键码、事件无法被 `getevent` 读取，或 TWRP/Android 不消费预期键。
+ - 影响范围：P4 硬件按键；需人工短按音量加/减、语音键并采集 `getevent -lt /dev/input/event1`；电源键可能改变界面/息屏，单独确认。

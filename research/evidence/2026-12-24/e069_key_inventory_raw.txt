@@ -1,0 +1,74 @@
+DATE=2026-12-24 00:02:44 +0800
+List of devices attached
+qin2pro                recovery model:qin2pro transport_id:2
+
+UNAME=Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64
+===PROC_BUS_INPUT===
+I: Bus=0018 Vendor=0000 Product=0000 Version=0000
+N: Name="fts_ts"
+P: Phys=
+S: Sysfs=/devices/platform/soc/soc:ap-apb/70800000.i2c/i2c-3/3-0038/input/input0
+U: Uniq=
+H: Handlers=sysdump event0 
+B: PROP=2
+B: EV=b
+B: KEY=2ba100000000 0 0 0 0 400 0 0 0 0 0
+B: ABS=261800000000000
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="sprd-gpio-keys"
+P: Phys=gpio-keys/input0
+S: Sysfs=/devices/platform/gpio-keys/input/input1
+U: Uniq=
+H: Handlers=sysdump event1 
+B: PROP=0
+B: EV=3
+B: KEY=200000 0 1c000000000000 0
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="sprdphone Headset Jack"
+P: Phys=ALSA
+S: Sysfs=/devices/platform/sound@0/sound/card0/input2
+U: Uniq=
+H: Handlers=event2 
+B: PROP=0
+B: EV=21
+B: SW=14
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="sprdphone Headset Keyboard"
+P: Phys=ALSA
+S: Sysfs=/devices/platform/sound@0/sound/card0/input3
+U: Uniq=
+H: Handlers=sysdump event3 
+B: PROP=0
+B: EV=3
+B: KEY=18 400000000 0 c000000000000 0
+
+===GETEVENT_PL===
+add device 1: /dev/input/event1
+  name:     "sprd-gpio-keys"
+  events:
+    KEY (0001): KEY_VOLUMEDOWN        KEY_VOLUMEUP          KEY_POWER             KEY_SOUND            
+  input props:
+    <none>
+===SYSFS===
+name=sprd-gpio-keys
+
+phys=gpio-keys/input0
+
+uniq=
+
+properties=0
+
+/sys/class/input/input1/id/bustype=0019
+
+/sys/class/input/input1/id/product=0001
+
+/sys/class/input/input1/id/vendor=0001
+
+/sys/class/input/input1/id/version=0100
+
+MAJOR=13
+MINOR=65
+DEVNAME=input/event1
