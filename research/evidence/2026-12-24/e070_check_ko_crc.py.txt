@@ -1,0 +1,26 @@
+import base64, gzip, io, sys, struct
+from elftools.elf.elffile import ELFFile
+stream = open(r'C:/Users/drq-b/dsh/qin2pro-local/E-070/logs/symvers_stream.txt', 'r', encoding='ascii', errors='ignore').read().splitlines()
+b64 = ''.join(l.strip() for l in stream[stream.index('SYMVERS_B64_BEGIN')+1:stream.index('SYMVERS_B64_END')])
+raw = gzip.decompress(base64.b64decode(b64)).decode('utf-8', 'replace')
+open(r'C:/Users/drq-b/dsh/qin2pro-local/E-070/logs/Module.symvers.e056', 'w', encoding='utf-8', newline='\n').write(raw)
+sm = {}
+for line in raw.splitlines():
+    p = line.split('\t')
+    if len(p) >= 2 and p[0].startswith('0x'):
+        sm[p[1]] = int(p[0], 16)
+print('symvers entries', len(sm), 'module_layout', hex(sm.get('module_layout', 0)))
+for path in sys.argv[1:]:
+    with open(path, 'rb') as f:
+        elf = ELFFile(f)
+        d = elf.get_section_by_name('__versions').data()
+        ents = []
+        for i in range(0, len(d) - 63, 64):
+            crc = struct.unpack_from('<Q', d, i)[0]
+            nm = d[i+8:i+64].split(b'\0', 1)[0].decode('ascii', 'replace')
+            ents.append((nm, crc))
+    missing = [(n, c) for n, c in ents if n not in sm]
+    mism = [(n, c, sm[n]) for n, c in ents if n in sm and sm[n] != c]
+    print('---', path, 'total', len(ents), 'missing', len(missing), 'mismatch', len(mism))
+    for n, c in missing[:20]: print('  MISSING', n, hex(c))
+    for n, c, k in mism[:30]: print('  MISMATCH', n, 'mod', hex(c), 'kernel', hex(k))

@@ -1,0 +1,23 @@
+import struct, sys
+from elftools.elf.elffile import ELFFile
+imgs = {'stock': r'C:/Users/drq-b/dsh/qin2pro-local/E-059/stock/stock-boot-Image', 'e056': r'C:/Users/drq-b/dsh/qin2pro-local/E-056/artifacts/Image'}
+blobs = {k: open(p, 'rb').read() for k, p in imgs.items()}
+for ko in sys.argv[1:]:
+    with open(ko, 'rb') as f:
+        elf = ELFFile(f)
+        d = elf.get_section_by_name('__versions').data()
+        ents = []
+        for i in range(0, len(d) - 63, 64):
+            crc = struct.unpack_from('<Q', d, i)[0]
+            nm = d[i+8:i+64].split(b'\0', 1)[0].decode('ascii', 'replace')
+            ents.append((nm, crc))
+    print('===', ko.split('/')[-1], 'symbols', len(ents))
+    for k, blob in blobs.items():
+        hit = [(n, c) for n, c in ents if blob.find(struct.pack('<I', c)) >= 0]
+        print(' ', k, 'crc_present', len(hit), '/', len(ents))
+        if k == 'e056':
+            miss = [n for n, c in ents if blob.find(struct.pack('<I', c)) < 0]
+            print('   e056_missing_examples:', ' '.join(miss[:15]))
+        else:
+            miss = [n for n, c in ents if blob.find(struct.pack('<I', c)) < 0]
+            if miss: print('   stock_missing:', ' '.join(miss[:20]))

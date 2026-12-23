@@ -1,0 +1,84 @@
+== DEVICES
+List of devices attached
+qin2pro                recovery model:qin2pro transport_id:2
+
+== UNAME
+Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64
+Linux version 4.4.147 (builder@qin2pro-build) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT 2026-12-23 06:00:00 UTC
+== NET
+dummy0
+ip6_vti0
+ip6tnl0
+ip_vti0
+lo
+seth_lte0
+seth_lte1
+seth_lte2
+seth_lte3
+seth_lte4
+seth_lte5
+seth_lte6
+seth_lte7
+sit0
+== SDIO
+== MODULES
+RC=0
+== RFKILL
+== DRIVER_BIND
+sprd-wlan -> NO_DRIVER
+wcn_bt -> NO_DRIVER
+wcn_fm -> NO_DRIVER
+wcn_wifi_cmd -> ../../../bus/platform/drivers/swcnblk
+wcn_wifi_data0 -> ../../../bus/platform/drivers/swcnblk
+wcn_wifi_data1 -> ../../../bus/platform/drivers/swcnblk
+cpwcn_btwf -> NO_DRIVER
+88000000.cpwcn_btwf -> ../../../bus/platform/drivers/wcn_integrate_platform
+20400000.sdio -> ../../../../../bus/platform/drivers/sprd_sdhcr11
+sipc@88180000 -> ../../../bus/platform/drivers/sipc
+== UEVENT
+---sprd-wlan
+OF_NAME=sprd-wlan
+OF_FULLNAME=/sprd-wlan
+OF_COMPATIBLE_0=sprd,sp9863a
+OF_COMPATIBLE_N=1
+MODALIAS=of:Nsprd-wlanT<NULL>Csprd,sp9863a
+---wcn_bt
+OF_NAME=wcn_bt
+OF_FULLNAME=/wcn_bt
+OF_COMPATIBLE_0=sprd,wcn_internal_chip
+OF_COMPATIBLE_N=1
+MODALIAS=of:Nwcn_btT<NULL>Csprd,wcn_internal_chip
+---wcn_fm
+OF_NAME=wcn_fm
+OF_FULLNAME=/wcn_fm
+OF_COMPATIBLE_0=sprd,wcn_internal_chip
+OF_COMPATIBLE_N=1
+MODALIAS=of:Nwcn_fmT<NULL>Csprd,wcn_internal_chip
+== KALLSYMS_WCN
+marlin_reset_register_notify
+marlin_reset_unregister_notify
+start_marlin
+stop_marlin
+swcnblk_create
+swcnblk_debug_open
+swcnblk_debug_show
+swcnblk_destroy
+swcnblk_get
+swcnblk_get_arrived_count
+swcnblk_get_cp_cache_range
+swcnblk_get_free_count
+swcnblk_init
+swcnblk_init_debugfs
+swcnblk_poll_wait
+swcnblk_probe
+swcnblk_put
+swcnblk_query
+swcnblk_receive
+swcnblk_register_notifier
+swcnblk_release
+swcnblk_remove
+swcnblk_send
+swcnblk_send_ex
+swcnblk_send_prepare
+swcnblk_thread
+wcn_get_aon_chip_id

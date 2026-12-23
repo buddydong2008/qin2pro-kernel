@@ -271,3 +271,9 @@
  - 支持证据：E-069 已确认驱动 probe、input1/event1 注册、`getevent -pl` 四键能力与 DTS 一一对应；四键均 `gpio-key,wakeup`。见 `research/NOTES-070.md`、C-136。
  - 反证条件：按键不产生事件、产生不同键码、事件无法被 `getevent` 读取，或 TWRP/Android 不消费预期键。
  - 影响范围：P4 硬件按键；需人工短按音量加/减、语音键并采集 `getevent -lt /dev/input/event1`；电源键可能改变界面/息屏，单独确认。
+
+## H-077 [REFUTED（E-070 静态 CRC 核对；未执行 insmod）] E-056 可在 CONFIG_MODVERSIONS=y 下直接加载 stock vendor WCN 模块
+ - 假设：E-056 自研 4.4.147 内核可直接 insmod stock vendor `sprdwl_ng.ko`、`sprdbt_tty.ko`、`sprd_fm.ko` 并运行。
+ - 支持证据（若成立）：三者 vermagic 均为 `4.4.147 SMP preempt mod_unload modversions aarch64`；WCN 相关符号名在 E-056 `/proc/kallsyms` 均存在；E-056 与 stock config 无 module/lock/WCN 差异。
+ - 反证：E-056 Module.symvers 与模块 `__versions` 对比，sprdwl_ng 82/164、sprdbt_tty 40/70、sprd_fm 24/55 个 CRC 不一致（含 module_layout），CONFIG_MODVERSIONS 加载必拒绝；stock #2 Image 含全部模块 CRC，E-056 Image 不含这些 CRC。见 C-137/C-138、`research/NOTES-071.md`。
+ - 影响范围：P4 Wi-Fi/蓝牙/FM；不能直接把 stock vendor 模块加载到 E-056；不得 force-load/关闭 modversions。下一步需找 ABI 更匹配的 4.4.147 源码树或基于 E-056 自建 WCN 驱动/模块。

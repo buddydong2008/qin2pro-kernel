@@ -1,0 +1,16 @@
+import struct, sys
+paths = [r'C:/Users/drq-b/dsh/qin2pro-local/E-059/stock/stock-boot-Image', r'C:/Users/drq-b/dsh/qin2pro-local/E-056/artifacts/Image', r'C:/Users/drq-b/dsh/qin2pro-local/E-056/recovery/recovery-qin2pro-e056-payload.img']
+pats = {'module_crc_vendor': 0xbcfc8bf4, 'module_crc_e056': 0xe76c9f7d, 'kmalloc_crc_vendor': 0x362cdeed, 'kmalloc_crc_e056': 0x5dc8e256, 'mutex_unlock_vendor': 0xfed450d3, 'mutex_unlock_e056': 0x3dd3036f}
+for p in paths:
+    try: d = open(p, 'rb').read()
+    except Exception as e: print('ERR', p, e); continue
+    print('===', p, 'size', len(d), 'head', d[:4].hex())
+    for k, v in pats.items():
+        pat = struct.pack('<I', v)
+        offs = []
+        i = 0
+        while len(offs) < 6:
+            j = d.find(pat, i)
+            if j < 0: break
+            offs.append(hex(j)); i = j + 1
+        print(k, hex(v), 'count<6', len(offs), offs)

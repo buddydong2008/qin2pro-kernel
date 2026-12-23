@@ -1,0 +1,12 @@
+=== sprdwl_ng.ko symbols 164
+  stock crc_present 164 / 164
+  e056 crc_present 82 / 164
+   e056_missing_examples: module_layout register_netdevice cfg80211_rx_unprot_mlme_mgmt netdev_info kmalloc_caches cfg80211_cqm_rssi_notify wiphy_free cfg80211_unlink_bss debugfs_create_dir wakeup_source_add cfg80211_inform_bss_data genl_unregister_family __pm_stay_awake netif_carrier_on netif_carrier_off
+=== sprdbt_tty.ko symbols 70
+  stock crc_present 70 / 70
+  e056 crc_present 30 / 70
+   e056_missing_examples: module_layout kmalloc_caches single_open wakeup_source_add __pm_stay_awake single_release seq_puts remove_proc_entry of_property_read_u32_array tty_register_driver mutex_unlock __pm_wakeup_event put_tty_driver seq_read sysfs_remove_group
+=== sprd_fm.ko symbols 55
+  stock crc_present 55 / 55
+  e056 crc_present 31 / 55
+   e056_missing_examples: module_layout kmalloc_caches wakeup_source_add __pm_stay_awake gpio_to_desc of_property_read_u32_array mutex_unlock __pm_wakeup_event __platform_driver_register wakeup_source_prepare misc_register __mutex_init of_property_read_string mutex_lock gpiod_direction_output_raw

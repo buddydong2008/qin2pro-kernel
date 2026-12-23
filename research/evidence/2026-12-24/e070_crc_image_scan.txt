@@ -1,0 +1,21 @@
+=== C:/Users/drq-b/dsh/qin2pro-local/E-059/stock/stock-boot-Image size 17357464 head 10000014
+module_crc_vendor 0xbcfc8bf4 count<6 2 ['0xbd9548', '0xed0400']
+module_crc_e056 0xe76c9f7d count<6 0 []
+kmalloc_crc_vendor 0x362cdeed count<6 2 ['0xbd8d80', '0xedd420']
+kmalloc_crc_e056 0x5dc8e256 count<6 0 []
+mutex_unlock_vendor 0xfed450d3 count<6 2 ['0xbd9600', '0xec95c0']
+mutex_unlock_e056 0x3dd3036f count<6 0 []
+=== C:/Users/drq-b/dsh/qin2pro-local/E-056/artifacts/Image size 17306720 head 10000014
+module_crc_vendor 0xbcfc8bf4 count<6 0 []
+module_crc_e056 0xe76c9f7d count<6 2 ['0xc02330', '0xefc5e8']
+kmalloc_crc_vendor 0x362cdeed count<6 0 []
+kmalloc_crc_e056 0x5dc8e256 count<6 2 ['0xc01b68', '0xf09608']
+mutex_unlock_vendor 0xfed450d3 count<6 0 []
+mutex_unlock_e056 0x3dd3036f count<6 2 ['0xc023e8', '0xef57a8']
+=== C:/Users/drq-b/dsh/qin2pro-local/E-056/recovery/recovery-qin2pro-e056-payload.img size 31225856 head 414e4452
+module_crc_vendor 0xbcfc8bf4 count<6 0 []
+module_crc_e056 0xe76c9f7d count<6 2 ['0xc02b30', '0xefcde8']
+kmalloc_crc_vendor 0x362cdeed count<6 0 []
+kmalloc_crc_e056 0x5dc8e256 count<6 2 ['0xc02368', '0xf09e08']
+mutex_unlock_vendor 0xfed450d3 count<6 0 []
+mutex_unlock_e056 0x3dd3036f count<6 2 ['0xc02be8', '0xef5fa8']

@@ -1,0 +1,154 @@
+=== E-070/vendor-modules/sprdwl_ng.ko
+class 64 machine EM_AARCH64
+modinfo: license=GPL
+modinfo: author=Spreadtrum WCN Division
+modinfo: description=Spreadtrum Wireless LAN Driver
+modinfo: parm=tcp_ack_drop_cnt:valid values: [1, 13]
+modinfo: parmtype=tcp_ack_drop_cnt:uint
+modinfo: parm=wfa_cap:set capability for WFA test
+modinfo: parmtype=wfa_cap:uint
+modinfo: alias=of:N*T*Csprd,sp9850e*
+modinfo: alias=of:N*T*Csprd,sp9863a*
+modinfo: alias=of:N*T*Csprd,sp7731e*
+modinfo: alias=of:N*T*Csprd,sp9832e*
+modinfo: alias=of:N*T*Csprd,sc2332*
+modinfo: depends=
+modinfo: vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+undef_total 163
+undef_relevant 12
+marlin_reset_register_notify marlin_reset_unregister_notify start_marlin stop_marlin swcnblk_get swcnblk_get_free_count swcnblk_put swcnblk_query swcnblk_receive swcnblk_register_notifier swcnblk_release swcnblk_send_prepare
+versions_count 164 bytes 10496
+  ver 0xbcfc8bf4 module_layout
+  ver 0x346959b9 register_netdevice
+  ver 0x12fb4821 cfg80211_rx_unprot_mlme_mgmt
+  ver 0x8487a2b6 flush_work
+  ver 0x2d3385d3 system_wq
+  ver 0xae330e6e netdev_info
+  ver 0x362cdeed kmalloc_caches
+  ver 0xd2b09ce5 __kmalloc
+  versions_swcnblk 8 swcnblk_get swcnblk_register_notifier swcnblk_release swcnblk_send_prepare swcnblk_receive swcnblk_get_free_count swcnblk_put swcnblk_query
+  versions_wcn 8 swcnblk_get swcnblk_register_notifier swcnblk_release swcnblk_send_prepare swcnblk_receive swcnblk_get_free_count swcnblk_put swcnblk_query
+init_exit_syms __init_waitqueue_head __mutex_init init_module init_net init_timer_key sprdwl_cmd_deinit sprdwl_cmd_init sprdwl_core_deinit sprdwl_core_init sprdwl_deinit_npi sprdwl_deinit_vif sprdwl_deinit_work sprdwl_driver_exit sprdwl_driver_init sprdwl_init sprdwl_init_fw sprdwl_init_npi sprdwl_init_work sprdwl_intf_deinit sprdwl_intf_init
+interesting_strings 478
+  str 3sprdwl sipc:%s %s Failed to get free swcnblk(%d)!
+
+  str 3sprdwl sipc:%s %s The size of swcnblk is so tiny!
+
+  str 3sprdwl sipc:%s %s err:%d
+
+  str 3sprdwl sipc:%s Failed to regitster data0 swcnblk notifier(%d)!
+
+  str 3sprdwl sipc:%s Failed to regitster data1 swcnblk notifier(%d)!
+
+  str 3sprdwl sipc:%s Failed to regitster event swcnblk notifier (%d)!
+
+  str 3sprdwl sipc:%s Invalid data0 swcnblk notify:%d
+
+  str 3sprdwl sipc:%s Invalid data1 swcnblk notify:%d
+
+  str 3sprdwl sipc:%s Invalid event swcnblk notify:%d
+
+  str 3sprdwl sipc:%s allocate fail
+
+  str 3sprdwl sipc:%s cp swcnblk not ready (%d %d)!
+
+  str 3sprdwl sipc:%s release data0 rubbish num:%d
+
+  str 3sprdwl sipc:%s release data1 rubbish num:%d
+
+  str 3sprdwl sipc:%s release event rubbish num:%d
+
+  str 3sprdwl sipc:%s release swcnblk[%d] err:%d
+
+  str 3sprdwl sipc:%s start wcn err
+
+  str 6sprdwl sipc:%s %s	net: stop %u, start %u	drop cnt: cmd %u, sta %u, p2p %u	
+  str sprdwl_vendor_memory_dump
+  str %s failed to alloc sprdwl_ieee80211_regdomain!
+
+  str /build/proj/qin2/vendor/sprd/modules/wcn/wlan/sc2332/sprdwl_ng.mod.c
+  str __mod_of__sprdwl_of_match_device_table
+  str alias=of:N*T*Csprd,sp9863a*
+  str compatible
+  str fw_capa
+  str fw_stat
+  str fw_std
+  str fw_ver
+  str fw_ver:%d, fw_std:0x%x, fw_capa:0x%x
+
+  str fw_version
+  str g_sprdwl_cmd
+  str g_sprdwl_priv
+  str gpl_compatible
+  str marlin_platform.h
+  str marlin_reset_register_notify
+  str marlin_reset_unregister_notify
+  str p_sprdwl_intf
+  str sprd,sp9863a
+  str sprdwl.h
+  str sprdwl_2ghz_channels
+  str sprdwl_5ghz_channels
+=== E-070/vendor-modules/sprdbt_tty.ko
+class 64 machine EM_AARCH64
+modinfo: license=GPL
+modinfo: description=SIPC/stty driver
+modinfo: author=Spreadtrum Bluetooth
+modinfo: license=GPL
+modinfo: description=Bluetooth Sleep Mode Driver ver %s marlin2 V0.1
+modinfo: depends=
+modinfo: vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+undef_total 69
+undef_relevant 3
+start_marlin stop_marlin wcn_get_aon_chip_id
+versions_count 70 bytes 4480
+  ver 0xbcfc8bf4 module_layout
+  ver 0x362cdeed kmalloc_caches
+  ver 0xf9a482f9 msleep
+  ver 0x13d0adf7 __kfifo_out
+  ver 0xd6ee688f vmalloc
+  ver 0x5b03dbf9 single_open
+  ver 0x97868aef __kfifo_alloc
+  ver 0xdc8b7e7d wakeup_source_add
+  versions_wcn 1 wcn_get_aon_chip_id
+init_exit_syms __mutex_init bluesleep_exit bluesleep_init init_module rfkill_bluetooth_init rfkill_init_sw_state stty_exit stty_init tty_port_init
+interesting_strings 7
+  str compatible
+  str description=Bluetooth Sleep Mode Driver ver %s marlin2 V0.1
+  str sprd,wcn_internal_chip
+  str start_marlin
+  str stop_marlin
+  str ttyBT
+  str wcn_marlin_sub_sys
+=== E-070/vendor-modules/sprd_fm.ko
+class 64 machine EM_AARCH64
+modinfo: version=v0.0
+modinfo: license=GPL
+modinfo: author=WCN FM
+modinfo: description=FM
+modinfo: srcversion=7C84CAF0C4148584C745C30
+modinfo: alias=of:N*T*Csprd,wcn_internal_chip*
+modinfo: depends=
+modinfo: vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+undef_total 54
+undef_relevant 2
+start_marlin stop_marlin
+versions_count 55 bytes 3520
+  ver 0xbcfc8bf4 module_layout
+  ver 0x362cdeed kmalloc_caches
+  ver 0xd2b09ce5 __kmalloc
+  ver 0x405c1144 get_seconds
+  ver 0x98cf60b3 strlen
+  ver 0xdc8b7e7d wakeup_source_add
+  ver 0xc604dbae __pm_stay_awake
+  ver 0x47229b5c gpio_request
+init_exit_syms __init_waitqueue_head __mutex_init exit_fm_driver fm_device_exit_driver fm_device_init_driver fm_rds_init init_fm_driver init_module rds_parser_init tasklet_init
+interesting_strings 9
+  str 6 marlin2 FM driver 
+  str 6fm_open start_marlin failed
+  str 6fm_open stop_marlin failed
+  str alias=of:N*T*Csprd,wcn_internal_chip*
+  str compatible
+  str sprd,wcn_internal_chip
+  str start_marlin
+  str stop_marlin
+  str wcn_marlin_sub_sys

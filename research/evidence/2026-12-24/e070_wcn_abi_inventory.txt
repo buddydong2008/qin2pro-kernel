@@ -1,0 +1,63 @@
+E-070 — Qin 2 Pro WCN（Wi-Fi/BT/FM）只读盘点与 stock vendor 模块 modversions CRC 静态核对
+日期: 2026-12-24 00:09–00:41 UTC+0800 (host local UTC+0800)
+设备: qin2pro recovery（E-056 TWRP，transport_id=2），uname `Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64`
+操作: 只读 /sys、/proc、DT、/tmp/vendor 挂载内容；adb exec-out 拉取 vendor .ko 到本地私有目录；本地静态解析 ELF/Module.symvers/Image。未 insmod、未写设备、未重启、未刷写、无构建。
+
+1. 设备运行时盘点（E-056 TWRP）
+- /sys/class/net: 只有 dummy0, ip6_vti0, ip6tnl0, ip_vti0, lo, seth_lte0..7, sit0；无 wlan0。
+- /sys/bus/sdio/devices: 空（无 SDIO 枚举设备）。
+- /proc/modules: 空（RC=0）；/sys/class/rfkill: 空。
+- platform 设备:
+  * sprd-wlan: uevent compatible=`sprd,sp9863a`, modalias=`of:Nsprd-wlanT<NULL>Csprd,sp9863a`, NO_DRIVER
+  * wcn_bt: compatible=`sprd,wcn_internal_chip`, NO_DRIVER
+  * wcn_fm: compatible=`sprd,wcn_internal_chip`, NO_DRIVER
+  * wcn_wifi_cmd / wcn_wifi_data0 / wcn_wifi_data1: 绑定 swcnblk
+  * 88000000.cpwcn_btwf: 绑定 wcn_integrate_platform（cpwcn_btwf 符号链接旁路显示 NO_DRIVER）
+  * 20400000.sdio: 绑定 sprd_sdhcr11（无 SDIO 卡）
+  * sipc@88180000: 绑定 sipc
+
+2. 设备 runtime DTS（qin2pro-local/work/dts/dev_runtime.dts）相关节点
+- cpwcn_btwf (L5761): compatible `sprd,integrate_marlin`, reg 0x88000000 size 0x180000, file-name `/dev/block/.../20600000.sdio/by-name/wcnmodem` length 0x178000, vddwcn/vddwifipa supply
+- cpwcn_gnss: 0x88300000; sipc@88180000 (L5827): sprd,sipc-v1, name sipc-wcn
+- wcn_wifi_cmd (L5845): sprd,swcnblk, channel 0x07 (tx 0x800x4, rx 0x800x0x10)
+- wcn_wifi_data0 (L5856): channel 0x08 (0x680x0x40, rx 0x680x0x100); wcn_wifi_data1 (L5867): channel 0x09 (rx 0)
+- wcn_bt (L5878): compatible sprd,wcn_internal_chip, sprd,name ttyBT, dst 3, channel 4, tx_bufid 0x0b, rx_bufid 0x0a
+- wcn_fm (L5887): name fm, tx/rx ch4, bufid 0x0e/0x0d
+- sprd-wlan (L6001): compatible sprd,sp9863a
+
+3. 配置对照
+- E-056 `/proc/config.gz` 解码: qin2pro-local/E-070/logs/e056_config.txt（4177 行，3317 keys）。
+- stock #2 config（E-059/logs/e059_config.txt）: 4156 行，3296 keys。
+- key 级差异 27 个: BATTERY_CAPACITY_LEARNING, CHARGER_SYV697, INPUT_N2DM_I2C, INPUT_STK8BAXX_I2C, INPUT_SX932X, LEDS_SPRD_BLTC_RGB, NFC_PN533, NFC_PN80T, NFC_SIM, PN5XX_NFC, SECURITY_SELINUX_POLICYPROC, SND_SOC_AW87339, SPRD_VIBRATOR, TOUCHSCREEN_CHIPONE, TOUCHSCREEN_FTS_DIRECTORY, TOUCHSCREEN_FTS_V2_2, TOUCHSCREEN_FTS_V3, TOUCHSCREEN_HIMAX_CHIPSET_ONCELL, TOUCHSCREEN_SYNAPTICS_DSX_V27, TOUCHSCREEN_TLSC6X, TS_FIRMWARE, TS_FTS_MTK_INTERFACE, USB_MAC, ZTE_LCD_COMMON_FUNCTION, ZTE_LCD_ESD_ERROR_CTRL, ZTE_SENSOR_COMMON, ZTE_TOUCHSCREEN；无 WCN/BT/FM/module/modversions/lock 相关差异。
+- WCN 相关过滤行 md5 两侧均为 63e0c9a47cc99340bf4458c6bca0f284。
+- 两侧共同关键配置: CONFIG_MODVERSIONS=y, CONFIG_MODULE_UNLOAD=y, CONFIG_SMP=y, CONFIG_PREEMPT=y, CONFIG_SLUB=y, CONFIG_TRACEPOINTS=y, CONFIG_EVENT_TRACING=y, CONFIG_FTRACE=y, CONFIG_KALLSYMS=y, CONFIG_MUTEX_SPIN_ON_OWNER=y, CONFIG_CGROUPS=y, CONFIG_SECURITY_SELINUX=y；无 MEMCG/MEMCG_KMEM/DEBUG_MUTEXES/DEBUG_LOCK_ALLOC/LOCKDEP/PROVE_LOCKING。
+
+4. vendor 模块（仅本地私有 qin2pro-local/E-070/vendor-modules/，不入公共仓库）
+- TWRP 已只读挂载 /tmp/vendor（/dev/block/mmcblk0p32 ext4 ro）。/tmp/vendor/lib/modules/ 列表: leds-sprd-bltc-rgb.ko 265952, microarray_fp.ko 472000, pvrsrvkm.ko 27806168, sprd_fm.ko 659112, sprd_vibrator.ko 233880, sprdbt_tty.ko 732384, sprdwl_ng.ko 4511368, tcs3430.ko 327992。
+- 拉取方式: `adb -s qin2pro exec-out 'cat /tmp/vendor/lib/modules/<m>.ko' > local.ko`（远程命令整体单引号；Git Bash 路径转换/管道会破坏）。
+- sha256: sprdwl_ng.ko b4e2c86c7bbdc717c83fddc627898598782b97e85ec34994c8805fce80e8c3f7; sprdbt_tty.ko 8e1bc5db1712b14639a216071ddea76faeaf3498828b9eab09dae24b914fd55a; sprd_fm.ko 354201f4338f80b2636f580dc70aee880b54b044290063d22d5492f51cc5e06a（与设备 sha256sum 一致）。
+- ELF 元数据（ko_inspect.txt）: 三者 ELF64 AArch64；vermagic=`4.4.147 SMP preempt mod_unload modversions aarch64`；license GPL。
+  * sprdwl_ng.ko: 164 __versions, 163 未定义符号；WCN 相关导入: swcnblk_get/get_free_count/put/query/receive/register_notifier/release/send_prepare, marlin_reset_register_notify/unregister_notify, start_marlin/stop_marlin；alias 含 of:N*T*Csprd,sp9863a*；init/exit sprdwl_driver_init/sprdwl_driver_exit；build 字符串 /build/proj/qin2/vendor/sprd/modules/wcn/wlan/sc2332/sprdwl_ng.mod.c
+  * sprdbt_tty.ko: 70 __versions, 69 未定义；导入含 start_marlin/stop_marlin/wcn_get_aon_chip_id；字符串 sprd,wcn_internal_chip, ttyBT；init 含 bluesleep_init/stty_init/rfkill_bluetooth_init
+  * sprd_fm.ko: 55 __versions, 54 未定义；导入含 start_marlin/stop_marlin；alias of:N*T*Csprd,wcn_internal_chip*；init/exit init_fm_driver/fm_device_exit_driver
+
+5. E-056 Module.symvers 与 CRC 对比（tools: qin2pro-local/work/check_ko_crc.py）
+- 远程 Module.symvers: /home/drq-b/projects/qin2pro/out-e056/build-gcc49/Module.symvers（449,199 B，8,272 entries），经 project-build.sh gzip+base64 抓回；本地 qin2pro-local/E-070/logs/Module.symvers.e056。
+- E-056 `module_layout` CRC = 0xe76c9f7d。
+- sprdwl_ng.ko: 164 versions / 0 missing / 82 mismatch；sprdbt_tty.ko: 70 / 0 / 40 mismatch；sprd_fm.ko: 55 / 0 / 24 mismatch。
+- 所有导入符号名在 E-056 Module.symvers 都存在（missing 0），但大量 CRC 不同。典型: module_layout (vendor 0xbcfc8bf4 vs E-056 0xe76c9f7d), kmalloc_caches (0x362cdeed vs 0x5dc8e256), mutex_unlock (0xfed450d3 vs 0x3dd3036f), __mutex_init, mutex_lock, wakeup_source_add/prepare, __pm_stay_awake/relax/wakeup_event, single_open/release, seq_puts/read, tty_*, __platform_driver_register, of_property_read_*, gpio_to_desc, misc_register, register_netdevice, cfg80211_*。
+
+6. 内核 Image CRC 存在性扫描（tools: crc_presence.py, scan_crc_bytes.py；纯字节匹配 4 字节 CRC 值）
+- stock #2 Image (17,357,464 B, sha256 d8fd3603e968d222fa4d557b5f95a6a36a5c9ed8db5aa07e44b32ac96a53ab39): 含 sprdwl_ng 164/164、sprdbt_tty 70/70、sprd_fm 55/55 的 CRC。
+- E-056 Image (17,306,720 B, sha256 249b9929ade296a19c2d4185d8aca1932c2302ebe5dadcfa379a8a9b8e6c9785): 仅 82/164、30/70、31/55。
+- 示例字节位置: stock Image 中 0xbcfc8bf4 在 0xbd9548,0xed0400；0x362cdeed 在 0xbd8d80,0xedd420；0xfed450d3 在 0xbd9600,0xec95c0；E-056 中 0xe76c9f7d 在 0xc02330,0xefc5e8；0x5dc8e256 在 0xc01b68,0xf09608；0x3dd3036f 在 0xc023e8,0xef57a8；E-056 Image 无任何上述 vendor CRC 值。
+- E-056 vmlinux.nm 含 `__crc_module_layout` 等绝对符号（值 0xe76c9f7d）；stock nm（vmlinux-to-elf）无 __crc_* 符号，有 STT_FUNC module_layout 0xffffff8008137570。
+- E-056 /proc/kallsyms 中 WCN 相关符号存在（地址 0）: swcnblk_create/debug_open/debug_show/destroy/get/get_arrived_count/get_cp_cache_range/get_free_count/init/init_debugfs/poll_wait/probe/put/query/receive/register_notifier/release/remove/send/send_ex/send_prepare/thread, marlin_reset_register_notify/unregister_notify, start_marlin/stop_marlin, wcn_get_aon_chip_id。
+
+7. 结论与边界
+- stock #2 设备运行时 /proc/modules 已加载 sprdwl_ng、sprdbt_tty、sprd_fm（research/evidence/2026-12-19/device_modules.txt），且 stock Image 包含全部对应 CRC → 这些 vendor 模块是配套 stock #2 内核构建的。
+- E-056 虽提供全部导入符号名且配置在 WCN/module/lock 项一致，但 module_layout 等大量 CRC 不一致 → CONFIG_MODVERSIONS 下 insmod 将被拒绝（disagrees about version / invalid module format）；本轮未执行 insmod（只读）。
+- 根因（INFERRED）: Hadenix 4.4.147 源码树与 stock #2 构建时的基础类型/头文件布局不同（struct/module ABI），不是已知 27 个 config key 差异；不建议/未进行 force-load 或关闭 modversions。
+- 下一步: 寻找与 stock #2 更接近的源码基线/对齐模块 ABI，或基于 E-056 自建同 CRC 依赖的 WCN 驱动；继续 P4 其他子系统离线盘点；物理按键仍需人工按一次。
+
+原始文本证据（同目录）: e070_ko_crc_check.txt, e070_ko_crc_image_presence.txt, e070_crc_image_scan.txt, e070_device_wcn_survey.txt, e070_ko_inspect.txt, e070_cfg_diff_e056_vs_stock.txt；脚本: e070_check_ko_crc.py.txt, e070_crc_presence.py.txt, e070_scan_crc_bytes.py.txt。
