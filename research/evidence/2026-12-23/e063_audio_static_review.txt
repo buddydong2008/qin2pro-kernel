@@ -1,0 +1,35 @@
+E-063 — E-057 音频慢速静态复核证据（2026-12-23）
+状态：仅静态复核；设备 qin2pro ADB/fastboot 仍空（14:20:54 UTC+0800 复测），无设备侧新数据。
+
+A. E-057 v2 dmesg_t3 的 1-stage DMA 配置（dmesg_t3.txt:2920-2956）
+- sprd_pcm_hw_params use 1 stage dma; chan=2 totsize=0x4100 period=0x1040; linklist_node_size=0x2a0
+- dma_buff_phys[0] 0xf9250000; dma_buff_phys[1] 0xf9250002
+- datawidth=1 fragmens_len=0xa0 block_len=0x820 trans_len=0x820 req_mode=0 irq_mode=2
+- src_step=0x4 dst_step=0x0 source_offset=0x1040 dst_offset=0x0 step_num=0x410 fact=0x2 node_bytes=0x820
+- node0..3 src 0xf9250000/0xf9251040/0xf9252080/0xf92530c0, dst 0x40021000, dev_id 7, node_count 4
+- chan1 node0..3 src 0xf9250002/0xf9251042/0xf9252082/0xf92530c2, dst 0x40021004, dev_id 8, node_count 4
+
+B. 源码公式复核（全部一致，无截断）
+- sound/soc/sprd/platform/sprd-2stage-dmaengine-pcm.c:2240-2472: fragments_len=dma_data->desc.fragmens_len*((datawidth==SHORT_WIDTH)?2:4); block_len=period/ch_cnt; trans_len=block_len; node_bytes=period/ch_cnt; src_step=dma_step_cal(...)
+- include/linux/dma/sprd_dma.h:62-64: FRG_LEN_MASK=0x1ffff, BLK_LEN_MASK=0x1ffff, TRSC_LEN_MASK=0x1fffffff, TRSF_STEP_MASK=0xffff（值均未溢出）
+- drivers/dma/sprd_dma.c:583-651: frg_len 含 datawidth<<30；blk_len/trsc_len/trsf_step 按上述掩码写入
+- sound/soc/sprd/platform/sprd-2stage-dmaengine-pcm.c:2817-2869 sprd_pcm_pointer_1stage: now_pointer=sprd_pcm_dma_get_addr(...)-runtime->dma_addr; bytes_to_frames(...); 若 ==buffer_size 归 0
+- sound/soc/sprd/platform/sprd-2stage-dmaengine-pcm.h:137-148: sprd_pcm_dma_get_addr 设 dma_state.residue=SPRD_SRC_ADDR → dmaengine_tx_status
+- drivers/dma/sprd_dma.c:440-450 sprd_dma_get_src_addr: readl(base+0x10) | ((readl(base+0x28)&0xF0000000)<<4)（dst 同 +0x14/+0x2C）
+- sound/soc/sprd/platform/sprd-2stage-dmaengine-pcm.c:783-809 is_use_2stage_dma: TWO_STAGE_NORMAL=BIT(0), DEEP=BIT(1), CAPTURE=BIT(2); DTS dma-2stage-usecase=2（全 sc9863a dts 同）→ VBC_DAI_NORMAL 走 1stage（E-057 日志亦写 use 1 stage dma）
+
+C. 采样率寄存器/调用链
+- E-057 v2 codec_t3 数字区: 0x0000 | 0x0005 0x0000 0x0780 0x03f1 → AUD_DAC_CTL(0x0c)=0x03f1 低4位=1 → DAC_FS_MODE_48k（sprd-codec.h:38,63-69）
+- sound/soc/sprd/codec/sprd/sc2721/sprd-codec.c:1225-1266 sprd_codec_set_sample_rate: 48000→SPRD_CODEC_RATE_48000=1（rate_tbl），update_bits(AUD_DAC_CTL,DAC_FS_MODE_MASK,DAC_FS_MODE)
+- sound/soc/sprd/codec/sprd/sc2721/sprd-codec.c:4102-4138 sprd_codec_pcm_hw_params 设 da_sample_val=rate 并调用 set_sample_rate；:4862 默认44100 可被 DT sprd,def_da_fs 覆盖，但 DTS 无该属性
+- sound/soc/sprd/dai/vbc/r1p0v3/vbc.c:556-638 vbc_hw_params 只存 vbc[vbc_idx].rate=params_rate 和 lr_md，无硬件采样率寄存器；vbc-comm.c:1261-1324 vbc_da_src_set 在 48000 时全 0（bypass），仅 32000 设 f0/f1/en
+
+D. 时钟路径
+- runtime DTS dev_runtime.dts:3297-3305 clk@402d0264 muxed-clock clk_audif 只有 3 个父（0x04 ext26m、0xa5 twpll38m4、0xa1 twpll51m2）、全树无 consumer；dev_runtime.dts:3884 的 clk@402e0000 gates 含 audif_eb/aud_eb/vbc_eb
+- E-060-A result.txt:31-35 等六点：clk_audif 0 0 26000000 0 0；vbc_eb 0 0 128000000；clk_audio_gate 0 0 26000000；clk_26m_pmu 0 0 26000000 —— 全是 clk framework 计数 0（APB 直写 gate 时看不见，不能用作未使能证据）
+- sound/soc/sprd/include/sprd-audio-sharkl3.h:387-401 arch_audio_codec_audif_enable 直接置 REG_AON_APB_APB_EB0 的 AUDIF_EB，并清 VBC_CTRL 的 AUDIF_CKG_AUTO_EN；:208-229 _vbc_eb_set 置 VBC_EB
+
+E. 检索记录
+- web_search: "SPRD VBC hw_ptr slow", "vbc_da_src_set", "sprd_pcm_pointer_1stage", "DAC_FS_MODE" — 无可用新来源；本地代码为唯一依据。
+
+结论：DMA 链接节点参数、pointer 折算、AUD_DAC_CTL 采样率写值、clk_audif consumer 四条静态路径均未发现可解释 12 倍慢速的错误或除法；E-057 的 ~2.9k frames/s 仍只由时间序列事实确认，根因未定。下一步必须在设备恢复后按 E-062 的单寄存器白名单读实际 AON_APB_EB0/AUDIF_CKG_AUTO_EN。

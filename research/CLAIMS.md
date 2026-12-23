@@ -674,3 +674,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：research/NOTES-062.md（sha256 c35756b8eaf00af954066836e78c11773da5a2510df67fac2ab6bc175d078b68）；research/evidence/2026-12-23/e061_audio_reg_module_incident.txt（sha256 28ea2c353f3c038d3e16c94f0735361b9952c26c7743fff33ff303d0ee787a25）；qin2pro-local/E-061/logs/incident.txt（sha256 198831d8…）、build.log（6435aef6…）。
 - 反证/局限：无设备侧证据；失联原因为时间相关推断，具体寄存器未知；H-072 未验证（INCONCLUSIVE）。不能引用任何寄存器结论。
 - 下一步：用户长按电源键 ~10s 强制重启（预计原 Android GSI serial Qin2ProSM2001021418 → adb reboot recovery）；恢复后仅单寄存器小范围读，禁止全范围 dump；boot 保持原厂。
+
+## C-128 [INFERRED（E-063 静态复核）] E-057 音频慢速的四条静态路径自洽，未找到可解释 ~1/16 的算术或配置错误
+- 主张：对 E-057 v2 dmesg_t3:2920-2956 的 1-stage DMA 配置（chan=2 totsize=0x4100 period=0x1040 linklist_node_size=0x2a0；datawidth=1 fragmens_len=0xa0 block_len=0x820 trans_len=0x820；src_step=4 dst_step=0 source_offset=0x1040 step_num=0x410 fact=2 node_bytes=0x820；4 节点 src 0xf9250000/…30c0 des 0x40021000 dev_id7）按 sprd-2stage-dmaengine-pcm.c:2240-2472、sprd_dma.c:583-651、sprd_dma.h:62-64 逐项复算一致；sprd_pcm_pointer_1stage:2817-2869 + sprd-2stage-dmaengine-pcm.h:137-148 + sprd_dma.c:440-450 的 src 地址折算无位宽/算术错误；AUD_DAC_CTL 0x03f1 低4位=1=DAC_FS_MODE_48k（sprd-codec.c:1225-1266,4102-4138）；clk_audif mux（dev_runtime.dts:3297-3305）全树无 consumer 且 E-060-A 六点 clk_summary 全为 0（clk framework count 看不到 APB 直写 gate）→ 四条静态路径均不能解释 ~2.3–2.9k frames/s，根因仍未定。
+- 证据：research/NOTES-064.md；research/evidence/2026-12-23/e063_audio_static_review.txt（4,133 B，sha256 cabc92e2…）；E-057 v2 dmesg_t3.txt; E-060-A result.txt。
+- 反证/局限：纯离线静态复核，无设备侧新数据（qin2pro ADB/fastboot 空）；未读 AON APB/PMU/VBC 物理寄存器，clk framework count 0 不能证明 APB gate/时钟选择位状态，不能排除未覆盖路径。
+- 下一步：设备恢复后按 E-062 白名单做单寄存器读（AON_APB_EB0 bit17-19 等）；窗口外只读；boot 保持原厂。
