@@ -692,3 +692,15 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：research/NOTES-066.md（sha256 88d4daf94c90dc92069816a4e830d76fc6fb41a512df6dce2eb5cace8e227fa6）；research/evidence/2026-12-23/e065_audio_dma_callback_static.txt（5,104 B，sha256 144f9f902b7a877e1dc5a07bc92a5121a652b018d99a3be6331416968c5df81c）。
 - 反证/局限：纯离线（qin2pro ADB/fastboot 空）；无播放时 /proc/interrupts sprd_dma 计数与无读对照；snd_pcm_lib_write1:2045-2047 入口 update 次路径未排除；未读物理寄存器。
 - 下一步：设备恢复确认 E-056 哈希后，①读 /proc/interrupts 82 基线 ②不读 /proc 播放验 ~2s -EIO ③对照读/不读 hw_ptr（声测仅 10:00–12:00/19:00–23:00）；boot 保持原厂。
+
+## C-131 [CONFIRMED（E-066 运行对照）] E-057/E-059/E-060 音频慢速 = 缺 period 唤醒下外部 /proc status 轮询节流，不是 48 kHz 采样时钟变慢；紧轮询 4.000 s 音频 4.008 s 播完（47,900.7 frames/s，99.79%）
+- 主张：E-066 在 E-056 TWRP（recovery bd31e489…、boot e0a0a46c…、vbmeta b8e0bf43…）同一 48 kHz/2ch/S16_LE 4.000 s WAV 与同一低音量 mixer 路由下：不读 /proc/asound 状态 5 s 时 tinyplay 仍存活（ALIVE_AFTER_5S yes、WAIT_RC=143、tinyplay.log 0 B；原 H-073 的“约 2 s -EIO 退出”预测被反证）；~9–10 Hz status 读 30 点时 hw_ptr 1760→31120（Δt 3.1262567 s，9,391.4 frames/s）；紧循环 status 读时 tinyplay rc=0、`Played 768000 bytes. Remains 0 bytes.`、dmesg trigger cmd:1 3969.025745 → cmd:0 3973.034040（4.008295 s，192,000 帧 = 47,900.7 frames/s，48 kHz 的 99.79%）。全程 dmesg 0 条 `DMA Callback CALL`、/proc/interrupts `sprd_dma` GICv3 82 前后为 0。→ 慢速是缺 period 唤醒时依赖外部 status 读刷新 hw_ptr 并唤醒写线程的轮询节流；硬件 DAC/VBC 路径在紧轮询下实时 48 kHz。
+- 证据：research/NOTES-067.md（7,276 B，sha256 `e47c6869a8327f51cf9b3ec5a98789dc5a582ee06a81591f50051e5d3659fc5f`）；research/evidence/2026-12-23/e066_audio_polling_controls.txt（7,355 B，sha256 `7c5abf0e826c6080e1b40e77c7cca36254a92e33ab08b4ae9dc951b6dc2d2f1e`）；脚本副本 e066_hifreq2.sh.txt（`fe30225a…`）、e066_pollbusy.sh.txt（`e12869a4…`）、e066_nopoll_test.sh.txt（`227a6b8e…`）；本地原始日志 qin2pro-local/E-066/logs/{run1,hifreq2,pollbusy}；hw_params 48000/S16_LE/2ch/period 1040/buffer 4160；codec_t AUD_DAC_CTL=0x03f1。
+- 反证/局限：无麦克风/人耳/示波器声学测量；48 kHz 判据是 ALSA 帧计数+dmesg trigger 时间+WAV 大小+tinyplay 完成日志；pollbusy 不是产品级修复（CPU 开销/长时稳定性未测）；未验证原厂 Android HAL 正常播放如何规避缺唤醒。
+- 下一步：P4 音频查原厂 HAL/音频策略；如需根治，评估 AON DMA/VBC 唤醒路径或客户端持续刷新 hw_ptr 策略；声测仅 10:00–12:00/19:00–23:00；boot 保持原厂。
+
+## C-132 [INFERRED（E-066 运行时 + 源码/DT）] AON DMA（40100000）无 interrupts 属性、probe 不注册 IRQ，与音频 VBC DMA 0 次完成回调/0 中断计数一致
+- 主张：运行时 dev_runtime.dts:930-940 的 AON DMA 节点 dma-controller@40100000（sprd,aon-dma-v2.0，9 chan）无 `interrupts` 属性，而 sprd-pcm-audio 的 dmas 用 phandle 0xe0（AON DMA，dev_runtime.dts:4369-4379）；drivers/dma/sprd_dma.c:1720-1726 仅 of_find_property("interrupts") 存在才 platform_get_irq，:1826-1837 仅 irq != -ENXIO 才 request_irq/tasklet_init。→ 可解释 E-066 全部 playback 0 条 `DMA Callback CALL`、/proc/interrupts 仅 GICv3 82 sprd_dma 且计数 0（AP DMA 路径未参与 VBC 音频），sprd_pcm_dma_buf_done/snd_pcm_period_elapsed 不运行 → 无 period 唤醒。
+- 证据：research/NOTES-067.md；research/evidence/2026-12-23/e066_audio_polling_controls.txt；dev_runtime.dts:930-940,4369-4379；drivers/dma/sprd_dma.c:1720-1726,1826-1837；sprd-2stage-dmaengine-pcm.c:1046-1057,1323-1365,2384-2385；E-066 hifreq2 的 clk_play。
+- 反证/局限：AON DMA 硬件无中断/无其它唤醒路由为源码+DT+运行时无 IRQ/无回调推断（未读物理寄存器、未示波/IRQ trace）；C-131 的运行对照已确认节流机制本身。
+- 下一步：若需根治，离线评估为 AON DMA/VBC 增加 period 唤醒或改用不依赖 period 唤醒的 PCM 客户端；修改前单独分析/授权。

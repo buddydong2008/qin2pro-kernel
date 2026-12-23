@@ -1,0 +1,69 @@
+E-066 — 音频慢速根因验证：缺 period 唤醒 + 外部 /proc status 轮询节流；紧轮询恢复 48 kHz 实时
+日期: 2026-12-23 19:08–19:53 UTC+0800（声测窗口 19:00–23:00 内）
+项目 HEAD（执行时）: c8bea3d4d0008f499b92b4f3c68177b2aaecf283
+设备: qin2pro TWRP recovery（E-056），ADB -s qin2pro
+uname: Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64
+分区哈希（19:53 只读复核）:
+  recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f
+  boot     e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a
+  vbmeta   b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2
+本轮未刷写；无构建。
+
+测试资产:
+- /data/local/tmp/e057_tone.wav: 768,044 B = 44 B WAV header + 768,000 B PCM (S16_LE, 2 ch, 48000 Hz, 192,000 帧 = 4.000 s)
+- /data/local/tmp/tinyplay_static, tinymix_static
+- tinyplay 参数统一: -D 0 -d 0 -p 1024 -n 4 -E
+- mixer 设置（与 E-057 v2 相同，低音量）: SPKL/HPL/HPR/DAC Playback Volume = 1/1/1/1；HPL EAR Sel=HPL；HPL Mixer DACLHPL Switch=1；HPR Mixer DACRHPR Switch=1；SPKL Mixer DACLSPKL Switch=1；Virt HP Jack Switch=1；Speaker Function=1；Speaker Mute=0
+- 脚本哈希:
+  prep/e066_nopoll_test.sh 227a6b8e5ad416107979877d95c961863b549e8c104b6c98e050be557194c889
+  prep/e066_hifreq2.sh      fe30225aaaf6d05dd654932bdc85f799d3ae02dca013a51081deb83674b6c88b
+  prep/e066_pollbusy.sh     e12869a4b2777f4e1ee9d2e861d12d678b9e371403b3a50a29e95789bdc4a4f7
+
+[A] run1：完全不读 /proc/asound 状态，持续 5 s（19:08:42）
+- before uptime 2403.23；after uptime 2408.37；tinyplay pid=848；ALIVE_AFTER_5S yes；WAIT_RC=143（脚本 kill 15）。
+- tinyplay.log 0 B；mixer_before→after diff 显示 11 项进入播放路由。
+- dmesg:
+  [ 2403.318270] [ASoC: VBC ] vbc[0].rate=48000
+  [ 2403.318280] [ASoC: PCM ] sprd_pcm_hw_params use 1 stage dma
+  [ 2403.433759] [ASoC: PCM ] sprd_pcm_trigger, VBC cpu_dai->id = 0 Trigger Playback cmd:1
+  [ 2408.325670] [ASoC: PCM ] sprd_pcm_trigger, VBC cpu_dai->id = 0 Trigger Playback cmd:0
+  [ 2408.332136] [ASoC: VBC ] vbc_da01_fifo_enable_raw wait fifo empty 2 channel, cnt_1=589, cnt_2=0
+- dmesg 全程 0 条 "DMA Callback CALL"；/proc/interrupts sprd_dma (GICv3 82) 前后均 0。
+- 判读：5 s 未因 2 s wait_for_avail 超时退出，H-073 旧预测"无 status 读→约 2 s -EIO 退出"不成立。ALSA 写路径在已拷贝部分帧时即使超时也返回部分 xfer（sound/core/pcm_lib.c:2107-2112），tinyplay -E 还会在 drain 调 pcm_wait(-1)（utils/tinyplay.c:404-406,512），不能把 5 s 存活当作硬件 48 kHz 的证据。
+
+[B] hifreq2：~9–10 Hz 读 status（19:32）
+- 30 点 log（ptr_raw.txt）：i0 state SETUP；i1 RUNNING tstamp=1798025558.023050639 hw_ptr=1760 appl_ptr=4480；i29 RUNNING tstamp=1798025561.149307252 hw_ptr=31120 appl_ptr=34320。
+- i1→i29：Δt=3.1262567 s，Δhw=29360 → 9,391.4 frames/s；相邻 0.106–0.109 s 采样区间 hw 步进 960/1040/1120（约一个 1024 帧写块）；i8→i9 因额外抓日志 Δt=0.2323 s、Δhw=2880。
+- i8 同步抓取: hw_params = RW_INTERLEAVED, S16_LE, 2 ch, rate 48000, period_size 1040, buffer_size 4160；codec_t AUD_DAC_CTL=0x03f1（低 4 位 1=48k），模拟区寄存器非 0（0x403C8700 起多行非零，audif 0x403C8140 非零）；clk_play: clk_audif/clk_audio_gate/clk_26m_pmu enable/prepare=0/0 @26 MHz，vbc_eb/aud_eb/audif_eb 0/0 @128 MHz（clk framework 计数看不到 APB 直写 gate）。
+- result.txt：alive_at_end yes；wait_rc=143；前后 sprd_dma IRQ 0；tinyplay.log 空；stop drain cnt_1=560。
+- 判读：DMA 消费随轮询频率上升；进度不是独立于读取的 48k。
+
+[C] pollbusy：紧循环读 status 直到 tinyplay 结束（19:34:47–51）
+- result.txt：tinyplay pid=2017 t0=3968.92；FINISHED_WITHIN_15S；tinyplay_rc=0；t0=3968.92 t1=3973.08 loops=34。
+- tinyplay.log:
+  playing '/data/local/tmp/e057_tone.wav': 2 ch, 48000 hz, 16-bit signed PCM
+  Played 768000 bytes. Remains 0 bytes.
+- dmesg:
+  [ 3969.025745] sprd_pcm_trigger, VBC cpu_dai->id = 0 Trigger Playback cmd:1
+  [ 3973.034040] sprd_pcm_trigger, VBC cpu_dai->id = 0 Trigger Playback cmd:0
+  [ 3973.039129] vbc_da01_fifo_enable_raw wait fifo empty 2 channel, cnt_1=462, cnt_2=0
+  触发到停止 Δt=4.008295 s → 192,000 帧 / 4.008295 s = 47,900.7 frames/s = 48,000 的 99.79%。
+- /proc/interrupts sprd_dma (GICv3 82) before/after 均 0；dmesg 无 DMA Callback CALL；无 AP/AON DMA 音频完成中断证据。
+- 判读：硬件/VBC/DAC 路径在 48 kHz 实时消费 4.000 s 音频仅用 4.008 s；E-057/E-059/E-060 的 2.3–2.9k frames/s 是缺 period 唤醒时依赖低频外部 status 读刷新 hw_ptr/twake 的轮询节流，不是 1/12 采样时钟。
+
+[D] 与源码/运行时结构的一致（根因链）
+- sound/core/pcm_lib.c:2013-2112 snd_pcm_lib_write1：:2046-2047 仅 RUNNING 时 snd_pcm_update_hw_ptr；:2057-2059 设 twake 后 wait_for_avail；wait_for_avail 超时 2 s（:1917-1926）后 :1974-1979 打印/返回 -EIO，但已经拷贝的部分帧按 :2107-2112 返回。
+- sound/core/pcm_native.c:756-757 的 /proc status 读会 snd_pcm_update_hw_ptr；pcm_lib.c:228-230 在 avail>=twake 时 wake_up(&runtime->tsleep)。
+- sprd_pcm_hw_params 注册 DMA callback（sound/soc/sprd/platform/sprd-2stage-dmaengine-pcm.c:2384-2385）且 sprd_pcm_dma_buf_done 首次回调必打印 "DMA Callback CALL"（:1332-1335），并在 :1364 snd_pcm_period_elapsed；本轮 0 次回调、sprd_dma IRQ 0。
+- DT：dev_runtime.dts:930-940 的 AON DMA 节点 dma-controller@40100000（compatible sprd,aon-dma-v2.0，9 chan）无 interrupts 属性；sprd-pcm-audio 的 dmas 用 phandle 0xe0=AON DMA（dev_runtime.dts:4369-4379）。drivers/dma/sprd_dma.c:1720-1726 只在 of_find_property("interrupts") 存在时 platform_get_irq；:1826-1837 只有 irq != -ENXIO 才 request_irq/tasklet_init。→ 无 DMA 完成回调/period_elapsed 与运行时观测一致（无 IRQ 计数、无 Callback 日志）。
+- 说明：上述 DT/probe 因果是源码+运行时结构推断（C-132 INFERRED）；运行对照已确认的是"缺 period 唤醒 → 依赖外部 status 读轮询节流"的机制（C-131 CONFIRMED）。
+
+[E] 复原与设备状态（19:45–19:53）
+- 测试后已将 10 个 mixer 控制恢复默认：Speaker Function=Off(0)、Speaker Mute=0、Virt HP Jack Switch=0、HPL/HPR/SPKL Mixer DACL* Switch=0、HPL EAR Sel=EAR、SPKL Playback Volume=0、HPL/HPR Playback Volume=7、DAC Playback Volume=2。
+- diff --strip-trailing-cr logs/run1/mixer_before.txt logs/mixer_restored.txt 为空（rc=0）；mixer_restored.txt sha256 d7c96daa4f68adedfe2612756ae6a6afdab742e92ffdf3041beea63bdb50f542（与 E-056 恢复后的默认一致）。
+- 未改分区；19:53 只读复核 recovery/boot/vbmeta 哈希同前（见上）。
+
+局限:
+- 无麦克风/人耳声学验证，也无示波器测 I2S/LRCK 时序；48 kHz 的判断基于 ALSA 帧计数、dmesg trigger 时间、WAV 大小与 tinyplay 完成日志。
+- pollbusy 每秒数十次 status 读取是测试触发器，不是产品级修复；额外 CPU 开销未测。
+- 未验证原厂 Android 音频 HAL 在正常播放时如何避免缺 period 唤醒（可能自身轮询/不同 PCM flags/其它路径）；AON DMA 无 interrupts 的硬件因果未通过寄存器/IRQ 路由进一步证明。

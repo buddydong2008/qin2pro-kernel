@@ -1,0 +1,42 @@
+#!/system/bin/sh
+OUT=/data/local/tmp/e066_pollbusy
+rm -rf $OUT; mkdir -p $OUT
+T=/data/local/tmp
+{ echo before; date; cat /proc/uptime; grep sprd_dma /proc/interrupts; } > $OUT/result.txt 2>&1
+$T/tinymix_static -D 0 reset > $OUT/mixer_reset.txt 2>&1
+$T/tinymix_static -D 0 set 'SPKL Playback Volume' 1 > $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPL Playback Volume' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPR Playback Volume' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'DAC Playback Volume' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPL EAR Sel' HPL >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPL Mixer DACLHPL Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPR Mixer DACRHPR Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'SPKL Mixer DACLSPKL Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'Virt HP Jack Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'Speaker Function' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'Speaker Mute' 0 >> $OUT/mixer_set.txt 2>&1
+$T/tinyplay_static $T/e057_tone.wav -D 0 -d 0 -p 1024 -n 4 -E > $OUT/tinyplay.log 2>&1 &
+PID=$!
+t0=$(cut -d' ' -f1 /proc/uptime)
+echo "tinyplay pid=$PID t0=$t0" >> $OUT/result.txt
+( while kill -0 $PID 2>/dev/null; do cat /proc/asound/card0/pcm0p/sub0/status >/dev/null 2>&1; done ) &
+POLL=$!
+echo "poller pid=$POLL" >> $OUT/result.txt
+i=0; ALIVE=1
+while [ $i -lt 150 ]; do
+  if ! kill -0 $PID 2>/dev/null; then ALIVE=0; break; fi
+  sleep 0.1; i=$((i+1))
+done
+t1=$(cut -d' ' -f1 /proc/uptime)
+if [ $ALIVE -eq 1 ]; then
+  echo "TIMEOUT_ALIVE_AFTER_15S" >> $OUT/result.txt
+  kill $PID 2>/dev/null
+else
+  echo "FINISHED_WITHIN_15S" >> $OUT/result.txt
+fi
+wait $PID 2>/dev/null; echo "tinyplay_rc=$?" >> $OUT/result.txt
+kill $POLL 2>/dev/null; wait $POLL 2>/dev/null
+echo "t0=$t0 t1=$t1 loops=$i" >> $OUT/result.txt
+{ echo ===tinyplay.log===; cat $OUT/tinyplay.log; echo; echo ===after===; date; cat /proc/uptime; grep sprd_dma /proc/interrupts; echo ===audio_dmesg===; dmesg | grep -E "vbc_hw_params|sprd_pcm_hw_params|DMA Callback|vbc_da01_fifo_enable_raw|sprd_pcm_trigger|Played|DMA" | tail -40; } >> $OUT/result.txt 2>&1
+$T/tinymix_static -D 0 reset > $OUT/mixer_reset_end.txt 2>&1
+echo DONE > $OUT/done.txt

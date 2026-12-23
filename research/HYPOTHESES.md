@@ -247,9 +247,15 @@
 - E-063 静态补充（C-128）：DMA 1-stage 参数、pointer 折算、AUD_DAC_CTL 48k 写值、clk_audif consumer 四条路径均复算自洽，不能解释 ~1/16 慢速；H-072 的 AON APB 门控/寄存器仍为待验证候选。见 research/NOTES-064.md。
 - E-064 静态补充（C-129）：E-057 v2 t3 VBC dump 的 VBC_ENABLE_CTRL=0x303、CHN_EN=3、DAC_SRC_CTRL=0、DAC01_FIFO_LVL AF/AE=80/240、FIFO_STS bit18=0 全部符合驱动预期 → 未发现使能位缺位，不改变 H-072 待验证状态。见 research/NOTES-065.md。
 
-## H-073 [HYPOTHESIS（E-065 静态证据，待机验证）] E-057 音频慢速 = DMA period 回调缺失 + 1Hz /proc status 读的 hw_ptr 刷新/twake 唤醒测量假象
+## H-073 [REFUTED（E-066 运行对照；保留“无 DMA period 回调”观测）] E-057 音频慢速 = DMA period 回调缺失 + 1Hz /proc status 读的 hw_ptr 刷新/twake 唤醒测量假象
 - 假设：E-057/E-059/E-060 音频慢速来自 sprd_pcm_dma_buf_done 从未被调用（无 DMA period 回调）且 1Hz 的 /proc/asound/card0/pcm0p/sub0/status 读调用 snd_pcm_update_hw_ptr 并通过 runtime->twake wake_up 写线程，每次读放行约一个 buffer（4160 帧）→ hw_ptr 曲线是测量副作用。
 - 支持证据（若成立）：全部 playback 日志 0 条 `DMA Callback CALL`（SP_AUDIO_DEBUG_BASIC 默认开、首次回调必打、cb_called 每次 hw_params 重置）→ 6s 未回调；pcm_native.c:756-757→pcm_lib.c:228-230→:2057-2059 的唤醒链；E-057 v2 步差 +3920/+3920/+960/+4080/+3920 总 16,800≈4×4160；6s RUNNING/tinyplay.log 0B 与 2s timeout 应 -EIO 矛盾。见 research/NOTES-066.md。
 - 可证伪/局限：设备恢复后不读 /proc 播放若仍正常或更快 → 推翻；若 ~2s -EIO 且 /proc/interrupts sprd_dma 0 → 支持。纯离线，无 interrupt 计数/无读对照/未读物理寄存器。
 - 影响范围：P4 音频；待设备恢复（用户长按 ~10s）验证；声测仅 10:00–12:00/19:00–23:00；boot 未改。
-- E-066 预案（NOT_RUN）：不读 /proc/asound status 的对照播放脚本已备（e066_nopoll_test.sh，sleep5 + /proc/interrupts）——若 ~2s -EIO 且 sprd_dma 计数不增则支持 H-073。见 research/NOTES-067.md。
+- E-066 结果（2026-12-23 19:08–19:53，见 research/NOTES-067.md）：run1 不读 status 5 s tinyplay 仍存活（ALIVE_AFTER_5S yes、WAIT_RC=143、tinyplay.log 0 B）→“无 status 读约 2 s -EIO 退出”预测 REFUTED（ALSA 部分写返回 xfer + tinyplay -E 的 pcm_wait(-1)）；hifreq2 ~9–10 Hz 轮询 9,391.4 frames/s；pollbusy 紧轮询 4.000 s WAV 于 4.008 s 播完（47,900.7 frames/s，48 kHz 的 99.79%）。“0 条 DMA Callback CALL、sprd_dma IRQ 0”的运行观测保留，慢速机制改述为缺唤醒下的轮询节流，见 H-074/C-131/C-132。
+
+## H-074 [CONFIRMED（E-066 运行对照）] E-057 系列音频慢速 = 缺 period 唤醒下的外部 /proc status 轮询节流；48 kHz 硬件路径实时正常
+- 假设：AON DMA 无 interrupts → DMA 完成回调/period_elapsed 不发生 → ALSA 写端只在外部 status 读更新 hw_ptr 并 twake 唤醒后前进；因此低频 status 轮询表观为 2.3–2.9k frames/s，紧轮询恢复 48 kHz。
+- 支持证据：E-066 run1 不读 status 5 s 仍存活（ALIVE_AFTER_5S yes；WAIT_RC=143；原 H-073 的 ~2 s -EIO 预测被反证）；hifreq2 ~9–10 Hz 轮询 9,391.4 frames/s；pollbusy 紧轮询 4.000 s 音频 4.008295 s 播完（47,900.7 frames/s，99.79%）；全程 0 条 DMA Callback CALL、sprd_dma IRQ 0；hw_params 48000/S16_LE/2ch/period 1040/buffer 4160；codec AUD_DAC_CTL=0x03f1。见 research/NOTES-067.md、C-131。
+- 反证/局限：无听感/声学测量；AON DMA 无 interrupts 为 DT/驱动源码推断（C-132）；pollbusy 仅测试 workaround；未验证原厂 Android HAL 行为。
+- 影响范围：P4 音频；E-057/E-059/E-060 慢速解释；后续查原厂 HAL 或设计不依赖 period 唤醒的客户端/唤醒路径；声测仅 10:00–12:00/19:00–23:00；boot 未改。

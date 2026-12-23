@@ -1,0 +1,44 @@
+#!/system/bin/sh
+OUT=/data/local/tmp/e066_hifreq2
+rm -rf $OUT; mkdir -p $OUT
+mount -t debugfs none /sys/kernel/debug 2>/dev/null
+T=/data/local/tmp
+{ echo before; date; cat /proc/uptime; grep sprd_dma /proc/interrupts; } > $OUT/result.txt 2>&1
+$T/tinymix_static -D 0 reset > $OUT/mixer_reset.txt 2>&1
+$T/tinymix_static -D 0 set 'SPKL Playback Volume' 1 > $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPL Playback Volume' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPR Playback Volume' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'DAC Playback Volume' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPL EAR Sel' HPL >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPL Mixer DACLHPL Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPR Mixer DACRHPR Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'SPKL Mixer DACLSPKL Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'Virt HP Jack Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'Speaker Function' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'Speaker Mute' 0 >> $OUT/mixer_set.txt 2>&1
+$T/tinyplay_static $T/e057_tone.wav -D 0 -d 0 -p 1024 -n 4 -E > $OUT/tinyplay.log 2>&1 &
+PID=$!
+echo "tinyplay pid=$PID" >> $OUT/result.txt
+i=0
+while [ $i -lt 30 ]; do
+  t=$(cut -d' ' -f1 /proc/uptime)
+  s=$(cat /proc/asound/card0/pcm0p/sub0/status 2>/dev/null | tr '\n' '|')
+  echo "$i $t $s" >> $OUT/ptr_raw.txt
+  if [ $i -eq 8 ]; then
+    cat /proc/asound/card0/sprd-codec > $OUT/codec_t.txt 2>&1
+    grep -E 'clk_audif|clk_audio_gate|vbc_eb|audif_eb|aud_eb|clk_26m_pmu|ext_26m|clk_twpll' /sys/kernel/debug/clk/clk_summary > $OUT/clk_play.txt 2>&1
+    grep -E 'sprd_dma' /proc/interrupts > $OUT/irq_t.txt 2>&1
+    cat /proc/asound/card0/pcm0p/sub0/hw_params > $OUT/hw_params_t.txt 2>&1
+  fi
+  sleep 0.04
+  i=$((i+1))
+done
+if kill -0 $PID 2>/dev/null; then
+  echo alive_at_end yes >> $OUT/result.txt
+  kill $PID 2>/dev/null; wait $PID 2>/dev/null; echo wait_rc=$? >> $OUT/result.txt
+else
+  wait $PID 2>/dev/null; echo "alive_at_end no wait_rc=$?" >> $OUT/result.txt
+fi
+{ echo after; date; cat /proc/uptime; grep sprd_dma /proc/interrupts; echo ===tinyplay.log===; cat $OUT/tinyplay.log; echo ===dmesg===; dmesg | tail -80; } >> $OUT/result.txt 2>&1
+$T/tinymix_static -D 0 reset > $OUT/mixer_reset_end.txt 2>&1
+echo DONE > $OUT/done.txt

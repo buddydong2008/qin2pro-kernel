@@ -1,0 +1,49 @@
+#!/system/bin/sh
+# E-066 v2 / H-073 verification — playback WITHOUT reading /proc/asound status.
+# v2 adds the same mixer setup as E-057 v2 (low volumes), then no-poll tinyplay 5s.
+T=/data/local/tmp
+OUT=/data/local/tmp/e066_run
+mkdir -p $OUT
+rm -f $OUT/*
+{
+  echo '=== before ==='
+  date
+  cat /proc/uptime
+  grep sprd_dma /proc/interrupts
+} > $OUT/result.txt 2>&1
+$T/tinymix_static -D 0 contents > $OUT/mixer_before.txt 2>&1
+$T/tinymix_static -D 0 set 'SPKL Playback Volume' 1 > $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPL Playback Volume' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPR Playback Volume' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'DAC Playback Volume' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPL EAR Sel' HPL >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPL Mixer DACLHPL Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'HPR Mixer DACRHPR Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'SPKL Mixer DACLSPKL Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'Virt HP Jack Switch' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'Speaker Function' 1 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 set 'Speaker Mute' 0 >> $OUT/mixer_set.txt 2>&1
+$T/tinymix_static -D 0 contents > $OUT/mixer_after.txt 2>&1
+$T/tinyplay_static $T/e057_tone.wav -D 0 -d 0 -p 1024 -n 4 -E > $OUT/tinyplay.log 2>&1 &
+PID=$!
+echo "tinyplay pid=$PID" >> $OUT/result.txt
+sleep 5
+if kill -0 $PID 2>/dev/null; then
+  echo "ALIVE_AFTER_5S yes" >> $OUT/result.txt
+  kill $PID 2>/dev/null
+  wait $PID 2>/dev/null
+  echo "WAIT_RC=$?" >> $OUT/result.txt
+else
+  wait $PID 2>/dev/null
+  echo "ALIVE_AFTER_5S no WAIT_RC=$?" >> $OUT/result.txt
+fi
+{
+  echo '=== after ==='
+  date
+  cat /proc/uptime
+  grep sprd_dma /proc/interrupts
+  echo '=== tinyplay.log ==='
+  cat $OUT/tinyplay.log
+  echo '=== dmesg tail ==='
+  dmesg | tail -120
+} >> $OUT/result.txt 2>&1
