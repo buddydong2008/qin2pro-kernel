@@ -668,3 +668,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：research/NOTES-061.md（sha256 `8064774c83afa5b8efe69f2f1c7f32ef116041add5728224155f61accff13745`）；research/evidence/2026-12-23/e060_audio_env_control.txt（sha256 `2c952604004cffbdcf58bfb49640f2f3cd283d6216e0c5655486f66180d72683`）；qin2pro-local/E-060/logs/e060_run/{result.txt,dmesg_t3.txt}（result sha256 `8d17535e…`、dmesg `6a02e39e…`）、e060_android_run/{result.txt,dmesg_t3.txt}（result `220eb8d3…`、dmesg `c516bfbf…`）；result 原文在 qin2pro-local/E-060/logs。
 - 反证/局限：GSI 是 Android 11 userspace，不是原厂 Android 9 完整系统；非纯单一变量（TWRP→正常 Android GSI）；hw_ptr 是软件指针非频域测速；6 s 短样本；clk_summary 全 0 只说明 clk framework 未计数，不能证明 APB gate 硬件状态；未读物理寄存器。
 - 下一步：继续 stock 4.4.147 音频栈根因（读 AON APB/PMU 寄存器 / VBC-codec 时钟门控 / DMA pointer）；声测仅 10:00–12:00/19:00–23:00；boot 保持原厂。
+
+## C-127 [OBSERVED（E-061 中止）] E-061 音频寄存器只读调试模块 insmod 成功；全量 /proc 读取超时后 qin2pro ADB 失联，无寄存器数据
+- 主张：E-061 out-of-tree 只读模块 qin2pro_audiodebug.ko（212,528 B，sha256 6460f318…）在 E-056 TWRP 上 insmod RC=0（dmesg taints kernel、aon=ffffffc07d7b7800 pmu=ffffffc07d329000 vbc=ffffff800f500000），但 13:17:29 adb -s qin2pro exec-out cat /proc/qin2pro_audioreg 30s 超时（rc124，0 B），13:18:43 后 qin2pro 从 adb devices 消失（USB PnP 仍枚举 Android ADB Interface，fastboot 空）。宽范围 regmap 读（AON 0x0..0xfc、PMU 0x0..0x2fc、VBC 0x0..0x1fc）后设备挂死/ADB 无响应。未取得任何寄存器值。
+- 证据：research/NOTES-062.md（sha256 c35756b8eaf00af954066836e78c11773da5a2510df67fac2ab6bc175d078b68）；research/evidence/2026-12-23/e061_audio_reg_module_incident.txt（sha256 28ea2c353f3c038d3e16c94f0735361b9952c26c7743fff33ff303d0ee787a25）；qin2pro-local/E-061/logs/incident.txt（sha256 198831d8…）、build.log（6435aef6…）。
+- 反证/局限：无设备侧证据；失联原因为时间相关推断，具体寄存器未知；H-072 未验证（INCONCLUSIVE）。不能引用任何寄存器结论。
+- 下一步：用户长按电源键 ~10s 强制重启（预计原 Android GSI serial Qin2ProSM2001021418 → adb reboot recovery）；恢复后仅单寄存器小范围读，禁止全范围 dump；boot 保持原厂。

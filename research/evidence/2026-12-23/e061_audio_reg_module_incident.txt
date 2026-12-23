@@ -1,0 +1,27 @@
+E-061 audio register debug module — INCIDENT EVIDENCE (2026-12-23 UTC+0800)
+STATUS: INCONCLUSIVE / device ADB lost after full-range /proc read; no register data.
+
+Artifacts (local):
+  qin2pro-local/E-061/module/qin2pro_audiodebug.c 2746 B sha256 07e3a7685525542af0e49151dd2316e37aae96d36a4ad4b809f26a191c34c964
+  qin2pro-local/E-061/module/Makefile 30 B sha256 6a94418ffaba25eddaaf55d2e9e577ad160c3f591d6ed51915bb19142c8c2fe0
+  qin2pro-local/E-061/module/qin2pro_audiodebug.ko 212528 B sha256 6460f3188bf74be8bb33a6e2fc44a3989b3077dde0f8e44e223ad2c903a2377c
+  qin2pro-local/E-061/logs/build.log 747 B sha256 6435aef6e554ea7014f1399652f999a17e7d6090965cfe1c78c0155068dc80cd
+  qin2pro-local/E-061/logs/incident.txt 1045 B sha256 198831d8c25da4f99294db05fb47bd5823585ff20f80aec10613ce911fe6fe99
+
+Before-state: E-056 TWRP; recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a; vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2; uname 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64; serial qin2pro.
+
+Build: VM /home/drq-b/projects/qin2pro/out-e056/module-audiodebug; make -C src-e056 O=.../out-e056/build-gcc49 M=$D LOCALVERSION= -j8 modules -> rc0; CC/MODPOST 1 modules/LD; vermagic 4.4.147 SMP preempt mod_unload modversions aarch64.
+
+Timeline (from incident.txt):
+13:17:01 adb -s qin2pro push + insmod /data/local/tmp/qin2pro_audiodebug.ko -> INSMOD_RC=0; dmesg: qin2pro_audiodebug: loading out-of-tree module taints kernel; aon=ffffffc07d7b7800 pmu=ffffffc07d329000 vbc=ffffff800f500000; /proc/qin2pro_audioreg exists
+13:17:29 adb -s qin2pro exec-out cat /proc/qin2pro_audioreg -> TIMEOUT after 30000 ms, output file 0 bytes (renamed audioreg_idle_TIMEOUT_EMPTY.bin)
+13:18:43 adb -s qin2pro shell echo ALIVE -> TIMEOUT after 10000 ms
+13:24:00 adb devices -l -> qin2pro missing (only 10.144.144.7:5555 PLK110); adb -s qin2pro get-state -> error: device not found
+13:25:35 30-iteration poll (60s) -> qin2pro absent
+13:26:22 adb kill-server + start-server -> qin2pro absent
+13:27:09 pnputil /restart-device USB\VID_18D1&PID_4EE7\QIN2PRO -> Access is denied; adb devices still absent
+13:29:16 fastboot devices -> empty; adb reconnect offline -> still absent
+Windows PnP: Android ADB Interface USB\VID_18D1&PID_4EE7\QIN2PRO present, Status OK (device-side USB still enumerated, ADB not responding).
+
+Conclusion: INCONCLUSIVE. Wide-range regmap read (AON 0x0..0xfc, PMU 0x0..0x2fc via regmap_read; VBC 0x0..0x1fc via ioremap) likely hung device; no register values obtained. DO NOT repeat wide-range scanning.
+Recovery: user hard reboot (power ~10s); after reboot expect Android GSI serial Qin2ProSM2001021418, then adb reboot recovery to TWRP.

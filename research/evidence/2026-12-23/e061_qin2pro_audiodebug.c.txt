@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: GPL-2.0
+/* E-061 diagnostic-only module: read AON APB / PMU APB / VBC registers without /dev/mem. */
+#include <linux/module.h>
+#include <linux/kernel.h>
+#include <linux/init.h>
+#include <linux/proc_fs.h>
+#include <linux/seq_file.h>
+#include <linux/mfd/syscon.h>
+#include <linux/regmap.h>
+#include <linux/of.h>
+#include <linux/of_address.h>
+#include <linux/ioport.h>
+#include <linux/io.h>
+
+static struct regmap *q2_aon_apb;
+static struct regmap *q2_pmu_apb;
+static void __iomem *q2_vbc;
+
+static void q2_dump_regmap(struct seq_file *m, const char *tag,
+			    struct regmap *map, unsigned int last)
+{
+	unsigned int v;
+	unsigned int i;
+	if (IS_ERR_OR_NULL(map)) {
+		seq_printf(m, "%s unavailable\n", tag);
+		return;
+	}
+	for (i = 0; i <= last; i += 4) {
+		if (regmap_read(map, i, &v) == 0)
+			seq_printf(m, "%s %04x %08x\n", tag, i, v);
+	}
+}
+
+static int q2_audioreg_show(struct seq_file *m, void *v)
+{
+	unsigned int i;
+	unsigned int x;
+	seq_printf(m, "QIN2PRO_AUDIOREG_V1\n");
+	seq_printf(m, "AON_APB_EB0 bit19=VBC_EB bit18=AUD_EB bit17=AUDIF_EB; APB_RST0 off8; VBC_CTRL off20 bit20=AUDIF_CKG_AUTO_EN\n");
+	q2_dump_regmap(m, "AON", q2_aon_apb, 0x0fc);
+	q2_dump_regmap(m, "PMU", q2_pmu_apb, 0x2fc);
+	if (q2_vbc) {
+		for (i = 0; i <= 0x1fc; i += 4) {
+			x = readl_relaxed(q2_vbc + i);
+			seq_printf(m, "VBC %04x %08x\n", i, x);
+		}
+	} else {
+		seq_printf(m, "VBC ioremap unavailable\n");
+	}
+	return 0;
+}
+
+static int q2_audioreg_open(struct inode *inode, struct file *file)
+{
+	return single_open(file, q2_audioreg_show, NULL);
+}
+
+static const struct file_operations q2_audioreg_fops = {
+	.owner = THIS_MODULE,
+	.open = q2_audioreg_open,
+	.read = seq_read,
+	.llseek = seq_lseek,
+	.release = single_release,
+};
+
+static int __init q2_audioreg_init(void)
+{
+	struct device_node *np;
+	struct resource res;
+	struct proc_dir_entry *p;
+	q2_aon_apb = syscon_regmap_lookup_by_compatible("sprd,sys-aon-apb");
+	q2_pmu_apb = syscon_regmap_lookup_by_compatible("sprd,sys-pmu-apb");
+	if (IS_ERR(q2_aon_apb)) q2_aon_apb = NULL;
+	if (IS_ERR(q2_pmu_apb)) q2_pmu_apb = NULL;
+	np = of_find_compatible_node(NULL, NULL, "sprd,vbc-r1p0v3");
+	if (np && of_address_to_resource(np, 0, &res) == 0)
+		q2_vbc = ioremap(res.start, resource_size(&res));
+	if (np) of_node_put(np);
+	pr_info("qin2pro_audiodebug: aon=%p pmu=%p vbc=%p\n", q2_aon_apb, q2_pmu_apb, q2_vbc);
+	p = proc_create("qin2pro_audioreg", 0444, NULL, &q2_audioreg_fops);
+	if (!p) return -ENOMEM;
+	return 0;
+}
+
+static void __exit q2_audioreg_exit(void)
+{
+	remove_proc_entry("qin2pro_audioreg", NULL);
+	if (q2_vbc) iounmap(q2_vbc);
+}
+
+module_init(q2_audioreg_init);
+module_exit(q2_audioreg_exit);
+MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("Qin2Pro E-061 read-only audio register diagnostic");

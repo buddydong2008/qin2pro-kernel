@@ -238,3 +238,9 @@
 - 支持证据（若成立）：E-057 与 E-059 均用同一 E-042 TWRP ramdisk 且都 2–3k frames/s，见 research/NOTES-059.md、NOTES-060.md。
 - 反证：E-060-B 正常 Android 11 GSI 原厂 #2 内核（无 TWRP）同条件 hw_ptr 3040→17440/6.20s=2,322.6 frames/s（48k 4.8%），与 E-059 2,509.0（5.2%）同量级 → 假设 REFUTED；见 research/NOTES-061.md。
 - 影响范围：P4 音频；不再从 TWRP 环境/ramdisk 找根因，转向共享 stock 4.4.147 音频栈（含时钟门控/DMA、物理寄存器未读）；声测仅 10:00–12:00/19:00–23:00；boot 未改。
+
+## H-072 [INCONCLUSIVE（E-061 中止）] out-of-tree syscon 调试模块可读 AON APB/PMU APB/VBC 寄存器，判定音频时钟门控
+- 假设：E-057/E-059/E-060 的 48k PCM 慢速来自运行时音频时钟门控/寄存器状态；用 out-of-tree 只读模块经 syscon regmap 读 AON APB、PMU APB 与 VBC 寄存器可判定。
+- 支持证据（若成立）：AON_APB_EB0 的 VBC/AUDIF/AUD_EB 门控位若播放时为 0。
+- 反证：E-061 模块构建并 insmod 成功，但 /proc/qin2pro_audioreg 全量读 30s 超时后设备 ADB 失联，无寄存器数据 → 未验证，实验中止；见 research/NOTES-062.md。
+- 影响范围：P4 音频；禁止再全范围 regmap dump；恢复后改单寄存器小范围读；声测仅 10:00–12:00/19:00–23:00；boot 未改。
