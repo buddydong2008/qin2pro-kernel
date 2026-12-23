@@ -222,3 +222,13 @@
 - 支持证据：E-056 signed recovery `bd31e489…` 刷入后 TWRP ADB 在线，节点存在且只有 `enable`；write 2000 → t0_ns=1979048577、t200ms=1736072308、t2300ms=0，write 0 → 0；value probe 500/1000 正比，3000 溢出为负，16000/20000 同为约 2.094e9（clamp 15000）；regmap 0xeb4 `000003b4`→`000000b4`→`000003b4`；手动启动 sensorhub 后 IIO baseline（2000 B）vs 振动（6000 B）最大均值偏差 5.624 m/s²、100ms 窗平均偏差升至 5.32 m/s²；第二次冷启动回归触摸/AW87339/tianmao 电池/LED 保持；见 research/NOTES-058.md、research/evidence/2026-12-23/e056_vibrator.txt。
 - 反证/局限：仅 TWRP recovery；get_time 返回 int 对 >2.147s 溢出属既有接口行为；物理振动仅第一次启动手动 sensorhub 后测量；未测 Android HAL/framework、suspend-resume、长时连续振动、电流/功耗；E-056 未包含 E-052 ramdisk 自启。
 - 影响范围：P4 vibrator（recovery）；后续可合并 E-052 ramdisk 自启并做 Android HAL/长时稳定性验证；boot 未修改。
+## H-069 [REFUTED（E-059 对照，TWRP ADB）] E-057 的 hw_ptr 慢速由 E-056 自研内核改动造成
+- 假设：E-057 在 E-056 自研内核上测得 hw_ptr ~2,932 frames/s（48 kHz 6.1%）的慢速，是 E-056 自研内核改动引入的回归；原厂 #2 内核同条件应正常（~48000 frames/s）。
+- 支持证据（若成立）：E-057 的 hw_ptr t1..t6 4320/8240/12160/13120/17200/21120，6 s 仍 RUNNING；见 research/NOTES-059.md。
+- 反证：E-059 原厂 #2 内核 + 同 E-042 TWRP ramdisk 同 v2 脚本 2,509 frames/s（5.2%），同量级同症状；E-056 vs 设备 config 27 key 差无音频项；见 research/NOTES-060.md、research/evidence/2026-12-23/e057_e059_audio_slow.txt。→ 该假设被 E-059 对照 REFUTED。
+- 影响范围：P4 音频/内核 bring-up；后续不再从 E-056 内核差异找根因，转向 TWRP 环境/共享音频栈（clk_audif/DMA/pointer 等）。
+## H-070 [CONFIRMED（E-059 对照，TWRP ADB）] 原厂 #2 内核同条件复现同量级 hw_ptr 慢速（非 E-056 内核回归）
+- 假设：设备原厂 #2 内核（`d8fd3603…`）+ E-042 TWRP ramdisk（signed `00fe6cbf…`）同条件播放 1 kHz 48 kHz WAV，将复现 E-057 同量级慢速（~2,500–3,000 frames/s）→ 慢速出在 TWRP 环境/共享 stock 音频栈，不是 E-056 自研内核改动。
+- 支持证据：E-059 hw_ptr t1..t6 2480/5280/8000/10960/13760/16480，2,509.0 frames/s（48 kHz 5.2%），state 全 RUNNING，dmesg vbc_hw_params/vbc[0].rate=48000/aw87339 spk on；vs E-056 2,931.9 frames/s（6.1%）。见 research/NOTES-060.md。
+- 反证/局限：两次同用 E-042 TWRP ramdisk，未换原厂 ramdisk/正常 Android；hw_ptr 非频域测速；17% 差异不能称完全相同；根因未定。
+- 影响范围：P4 音频；下一轮查 TWRP 内时钟/DMA/pointer，音频声测仅 10:00–12:00/19:00–23:00。

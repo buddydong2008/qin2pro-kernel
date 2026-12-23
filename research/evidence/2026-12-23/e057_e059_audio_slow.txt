@@ -1,0 +1,55 @@
+E-057 / E-059 evidence — TWRP 音频播放通路与 hw_ptr 严重慢速（E-056 自研内核 vs 原厂 #2 内核对照）
+Date: 2026-12-23
+Baseline commit: Hadenix/android_kernel_zte_sc9863a 4.4.147 @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144
+Project HEAD before docs: 61d90b5 (E-056 后)
+
+[Common setup]
+Device qin2pro recovery (TWRP), E-042 signed ramdisk unchanged for both E-056 and E-059; boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a, vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2 unchanged.
+WAV: /data/local/tmp/e057_tone.wav 768044 B, 1 kHz 48 kHz stereo S16_LE (4.0 s).
+Player: /data/local/tmp/tinyplay_static /data/local/tmp/e057_tone.wav -D 0 -d 0 -p 1024 -n 4 -E
+Test script: qin2pro-local/work/e059_audio_test_v2.sh (2435 B) -> /data/local/tmp/e059_audio_test.sh; sets via tinymix_static -D 0 set: SPKL Playback Volume 1; HPL/HPR Playback Volume 1; DAC Playback Volume 1; HPL EAR Sel HPL; HPL Mixer DACLHPL Switch 1; HPR Mixer DACRHPR Switch 1; SPKL Mixer DACLSPKL Switch 1; Virt HP Jack Switch 1; Speaker Function 1; Speaker Mute 0.
+
+[E-057 valid v2 run — E-056 self-built kernel, E-056 signed recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f]
+date (device): Wed Dec 23 02:39:27 GMT 2026 (local 10:39:27 UTC+0800)
+t1 uptime 544.12 s: hw_ptr 4320, appl_ptr 4480, delay 160, avail 4000; state RUNNING; 48000 (48000/1) S16_LE 2ch period 1040 buffer 4160
+t2 545.25: hw_ptr 8240, appl_ptr 8560, delay 320, avail 3840
+t3 546.37: hw_ptr 12160, appl_ptr 12400, delay 240, avail 3920
+t4 547.60: hw_ptr 13120, appl_ptr 16320, delay 3200, avail 960
+t5 548.73: hw_ptr 17200, appl_ptr 17680, delay 80, avail 4080
+t6 549.85: hw_ptr 21120, appl_ptr 21360, delay 240, avail 3920
+All six state RUNNING. (21120-4320)/(549.85-544.12)=16800/5.73=2931.9 frames/s = 6.1% of 48000 (~1/16). Per-interval: 3469/3500/780/3611/3500 frames/s.
+tinyplay.log 0 B; 6 s after start still RUNNING; script ended 550.99.
+dmesg_t3: [543.094502] [ASoC: VBC ] vbc_hw_params VBC(DAC01); [543.094514] vbc[0].rate=48000; [543.143050] [ASoC:BOARD] aw87339 id=0 spk_on=1; [543.148970] aw87339_l spk on
+mixer_after sha256 dfa359ae53c44f3f86d6f28e986ba9222afa2719b4146102efe20ef786580a54 equals E-059 mixer_after; settings in effect (Speaker Function On, SPKL Playback Volume 1, HPL EAR Sel HPL, Virt HP Jack On).
+clk_summary unavailable: /sys/kernel/debug/clk/clk_summary: No such file or directory
+
+[E-059 control — stock #2 kernel d8fd3603e968d222fa4d557b5f95a6a36a5c9ed8db5aa07e44b32ac96a53ab39 + E-042 TWRP ramdisk, signed recovery 00fe6cbfa7faf68f9dcd4d3634d3afc2e6a551cd1942de2c7e8ddd31dffe025f]
+Stock #2: from qin2pro-local/small/boot; /proc/version: Linux version 4.4.147 (dqbldsvr2@jenkins-4) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #2 SMP PREEMPT Sat Nov 7 11:19:39 CST 2020
+10:45 flash from E-056 via adb -s qin2pro reboot bootloader -> fastboot flash recovery E-059 signed -> fastboot reboot -> Android GSI Qin2ProSM2001021418 sys.boot_completed=1 -> adb reboot recovery -> qin2pro recovery; uname #2 Nov 7 2020; flash_v2.log sha256 d11f0ac0f27975be88d399667bc1a81082512f2e43a870a6e3d01d0a1a0253fb.
+date (device): Wed Dec 23 02:45:45 GMT 2026 (local 10:45:45); t1..t6 uptime 33.09/34.19/35.29/36.47/37.57/38.67
+hw_ptr 2480/5280/8000/10960/13760/16480; appl_ptr 4480/6640/9440/12160/15120/17920; delay 2000/1360/1440/1200/1360/1440; all six state RUNNING; hw_params same 48000/2ch/S16_LE/period 1040/buffer 4160.
+(16480-2480)/(38.67-33.09)=14000/5.58=2509.0 frames/s = 5.2% of 48000 (~1/19). Per-interval: 2545/2473/2508/2545/2473. tinyplay.log 0 B; still RUNNING at 6 s.
+dmesg_t3: [32.073507] [ASoC: VBC ] vbc_hw_params VBC(DAC01); [32.073517] vbc[0].rate=48000; [32.130116] [ASoC:BOARD] aw87339 id=0 spk_on=1; [32.146504] aw87339_r spk on
+E-059 /proc/config.gz: 4156 lines sha d5cd8a5c... equals device config; vs E-056 resolved.config only 27 keys diff, none audio.
+
+[Invalid runs — DO NOT USE]
+E-057/logs/e057_run, E-057/logs/e057_run_stdout.txt, E-059/logs/e059_run, E-059/logs/e059_run.tar, E-059/logs/e059_android_run: e059_audio_test.sh v1 used old tinymix syntax 'tinymix_static NAME VALUE' (no 'set'); mixer_before==mixer_after; no mixer values set; hw_ptr stuck ~320 and tinyplay EIO. All invalid, superseded by e059_audio_test_v2.sh. Do not report those numbers as evidence.
+Original first observation (~1/12) is not part of this evidence file; only v2 legal runs are reported here.
+
+[Conclusion]
+Both E-056 (2932 frames/s, 6.1%) and stock #2 E-059 (2509 frames/s, 5.2%) are severely slow on the same E-042 TWRP ramdisk. This excludes E-056 self-built kernel as the cause of the 1/12-slow issue; points to TWRP environment/shared stock audio stack; root cause open.
+
+[Files and sha256 — qin2pro-local]
+E-057/logs/e057_run_v2/result.txt b0ccbd45027497f478dc2709003c4b0ce99dd542ebb46d2c274d1de01c292feb
+E-057/logs/e057_run_v2/mixer_after.txt dfa359ae53c44f3f86d6f28e986ba9222afa2719b4146102efe20ef786580a54
+E-057/logs/e057_run_v2/mixer_before.txt dceb8c21798b2192ff312c60a8e0196add977055e5cd7874793400b204466922
+E-057/logs/e057_run_v2/dmesg_t3.txt 53e9434b6d00ec47410d66b7a08a8e6f828e7f1ba28896da294cea66bd449a96
+E-057/logs/e057_run_v2.tar 74f179baafee3a02cbc315e41fcee3d92d16ae20ddc6c9ea0a450f67cc3ed6e5
+E-059/logs/e059_run_v2/result.txt a49eb34c37ab56d708d6959ac0ce19a3cb940b71064b58255807c96ded12d085
+E-059/logs/e059_run_v2/dmesg_t3.txt e5ddcf79d0b0ec9c6f409bd72c1b897f793d9d05731dd4decd84d2c49606e52a
+E-059/logs/e059_run_v2.tar c8c969ff249c138e8b2764efeac06bb54fa2daac78a777e73863492c161d3d64
+E-059/logs/flash_v2.log d11f0ac0f27975be88d399667bc1a81082512f2e43a870a6e3d01d0a1a0253fb
+E-059/logs/restore_e056_v2.log 0513697b2487b0c5f87e5252effa9bea61af1ba5a8a7701f9526c97179173cdb
+E-059/logs/tinymix_after_restore_e056.txt d7c96daa4f68adedfe2612756ae6a6afdab742e92ffdf3041beea63bdb50f542
+E-059/stock/stock-boot-Image d8fd3603e968d222fa4d557b5f95a6a36a5c9ed8db5aa07e44b32ac96a53ab39
+E-059/recovery/recovery-qin2pro-e059-signed.img 00fe6cbfa7faf68f9dcd4d3634d3afc2e6a551cd1942de2c7e8ddd31dffe025f
