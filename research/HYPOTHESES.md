@@ -283,3 +283,15 @@
  - 支持证据：E-071 只读观测到相机 `/dev/sprd_image`/`sprd_cpp`/`sprd_sensor`/`sprd_jpg`/`sprd_vsp`/`ion` 与 dcam/jpeg/cpp/vsp/iommu 驱动绑定；SIPC 四个平台节点绑定 `sipc`，存在 spipe_lte0..14、spipe_wcn0..15、stty_lte0..31、seth_lte0..7（0/1 down）。见 C-139/C-140、`research/NOTES-072.md`。
  - 反证/局限：这是接口层确认，不等于相机/ISP 实际取帧、modem 固件/驻网/通话/数据可用；这些数据通路仍 NOT_TESTED。
  - 影响范围：P4 相机/modem 的内核入口已具备；下一阶段需在 Android GSI 下做 HAL/硬件数据通路验证。
+
+## H-079 [REFUTED（E-072 构建 + 静态 CRC）] 用 stock #2 提取 config 重建可对齐 vendor WCN 模块 modversions CRC
+ - 假设：E-070 中 vendor WCN 模块（sprdwl_ng/sprdbt_tty/sprd_fm）对 E-056 Module.symvers 的 mismatch 是由 E-056 config 与 stock #2 config 的差异造成，改用 stock #2 config 重建即可对齐。
+ - 支持证据（若成立）：E-056 与 stock 的 27 个 config key 差异本不含 WCN/module/lock 项；stock #2 Image 含三个模块的全部 CRC；stock #2 正常运行时三模块 Live。
+ - 反证：E-072 用 stock #2 config + 必需 `CONFIG_SND_SOC_AW87339=y` 重建成功，其 Module.symvers 与 E-056 共有 8,270 个符号且 crc_diff 0，module_layout 两侧均 0xe76c9f7d；vendor 三模块 mismatch 数完全不变（24/55、40/70、82/164）。见 C-141、`research/NOTES-073.md`、`research/evidence/2026-12-24/e072_stockcfg_crc_compare.txt`。
+ - 影响范围：P4 WCN 模块路线；不再以 config 对齐 CRC 为方向；剩余差异指向源码树/核心 ABI 布局（未定位到具体头文件/struct）。
+
+## H-080 [CONFIRMED（E-073 TWRP 运行，probe/控制/扫描）] 公开 sprdwl_ng 源码自建 out-of-tree 模块可在 E-056 TWRP 启动 WCN 固件并注册 wlan0/phy3，完成控制与 2.4GHz 扫描
+ - 假设：针对 E-056 4.4.147 构建的 Marlin2 SIPC `sprdwl_ng.ko` 在 TWRP 下挂载 /vendor 并清 carddump 状态后可加载、启动 WCN 固件、注册 wlan0/phy3，并完成 ifconfig up/down 与 scan。
+ - 支持证据：E-073 中模块 4,502,840 B sha256 `143276d3…` 加载 rc=0；dmesg `WCN: finish OK!`、`after start2 ... WIFI:4`、GET_INFO chip_model 0x2332/fw_ver 28887、`iface 'wlan0' ... type 2 added`；出现 wlan0、phy3、sprd-wlan 驱动绑定、rfkill0；ifconfig up rc=0 且控制命令有响应、down rc=0；iw 6.9 静态客户端 `scan trigger` + `scan dump` 得 36,716 B / 21 BSS（固件日志 34 BSSes）。见 C-142、`research/NOTES-074.md`、`research/evidence/2026-12-24/e073_wcn_selftest.txt`。
+ - 反证/局限：未测关联/认证/DHCP/数据吞吐/AP 模式/5GHz/suspend-resume/Android HAL/wpa_supplicant/BT/FM；仅 TWRP 且 /vendor 手动只读挂载；iw 合并 scan 阻塞按 iw 源码 race 注释解释，未抓包验证；原始 BSS/SSID 不入库。
+ - 影响范围：P4 Wi-Fi；下一步 Android GSI/自研 boot 下验证 HAL/wpa_supplicant、关联与数据面，并扩展 BT/FM。

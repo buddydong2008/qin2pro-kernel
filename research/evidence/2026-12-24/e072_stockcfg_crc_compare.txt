@@ -1,0 +1,22 @@
+E-072 — stock #2 config rebuild vs vendor WCN module modversions CRC (static, 2026-12-24)
+
+Purpose: test whether rebuilding with the exact stock #2 extracted config resolves the vendor WCN module modversions CRC mismatches seen in E-070.
+Inputs:
+- stock config kernel/configs/qin2pro-device-4.4.147.config 108482 B sha256 d5cd8a5c0e3d24513a83f77650dd8690b38d6b047a0450482f700f8931bb0169
+- base tree src-e056 (Hadenix 02656cbf + E-056 patches), GCC 4.9 toolchain, O=out-e072-stockcfg
+- stock config build first failed at link: undefined reference to aw87339_audio_off_receiver / aw87339_audio_drcv_receiver (sprd-asoc-card-utils-hook.c:260,272) because stock config lacks CONFIG_SND_SOC_AW87339; stock_with_aw.config adds CONFIG_SND_SOC_AW87339=y only
+- stock_with_aw.config sha256 f99421d734e0eb260cedaf03b4a05d2d0517e972bc3d1864a899a970d743bdfb; resolved.config sha256 ca850290c9869fc837002cace42c380a3783dec53146f3d26f8d59b820e99190
+Build: make O=out-e072-stockcfg LOCALVERSION= -j$(nproc) Image, ARCH=arm64, CROSS_COMPILE=aarch64-linux-android-4.9/bin/aarch64-linux-android-, KBUILD_BUILD_TIMESTAMP='2026-12-23 06:00:00 UTC'; exit 0; log sha256 a41fed19f9acb2b2186b40dc4679e84c65cc040d18a3ba334e8b2aeb9eca5728
+Artifacts: Image 17098208 B sha256 3606f68100ffadbfb687d02ddb608d1a576a067cc5e364df909ccde3c73c6c4f; Module.symvers sha256 7ab9b901daf489d8d62750201153fb08faf540dd28e362af8a19712851cef75f
+
+CRC comparison (e056 Module.symvers vs E-072 Module.symvers, vendor modules in qin2pro-local/E-070/vendor-modules):
+- entries e056 8272 e072 8270 only_e056 2 only_e072 0
+- common 8270 crc_diff 0
+- module_layout e056 0xe76c9f7d e072 0xe76c9f7d
+- sprd_fm.ko total 55 missing 0 mismatch 24 (both e056 and e072)
+- sprdbt_tty.ko total 70 missing 0 mismatch 40 (both)
+- sprdwl_ng.ko total 164 missing 0 mismatch 82 (both)
+- example mismatches (module -> kernel): module_layout 0xbcfc8bf4 -> 0xe76c9f7d; kmalloc_caches 0x362cdeed -> 0x5dc8e256; register_netdevice 0x346959b9 -> 0xd0bc3f97; mutex_unlock 0xfed450d3 -> 0x3dd3036f
+
+Conclusion: rebuilding with stock #2 config (plus required CONFIG_SND_SOC_AW87339=y) does not change the CRC set relative to E-056; config differences are not the cause of the WCN modversions mismatch. Remaining cause points to source-tree/core ABI differences (compiler baseline is the same 4.9 prerelease family), not proven by this experiment.
+Raw comparison log: qin2pro-local/E-072/crc_compare.txt (2424 B, sha256 e4ff354c57d18bead2a90ae8dc28c9750fb8d0e9537e527c3a43b01507018588).
