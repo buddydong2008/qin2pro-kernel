@@ -402,5 +402,10 @@
 - E-079 运行时（2026-12-25 01:20 UTC+0800，E-056 TWRP）：BT/FM 两模块 insmod rc=0，`/dev/ttyBT0`、`/dev/fm`、rfkill0 bluetooth 注册成功，ttyBT→wcn_bt、sprd-fm→wcn_fm 绑定；无 start_marlin/download_done。证据 `research/evidence/2026-12-24/e079_bt_fm_runtime.txt`、`research/NOTES-099.md`、C-171。功能面（rfkill 切换/FM open/BT 协议栈）仍 NOT_TESTED。
 - E-100（2026-12-25）：干净 E-090（功能同 E-056）上 `pm_test platform` 4 次全部 RETURNED rc=0，完整 dmesg 显示 noirq 段各设备回调 0–70 us，否证 H-089 的 i2c/display genpd 长阻塞，也否证 H-090 把 E-074 挂死归为 noirq 通用缺陷。
 
-## H-096 [HYPOTHESIS] E-074 式挂死由“先 pm_test devices 再 platform”的顺序与 WCN 已启动状态组合触发
+## H-096 [REFUTED（E-101/E-102 实机，2026-12-25）] E-074 式挂死由“先 pm_test devices 再 platform”的顺序与 WCN 已启动状态组合触发
   - 预期：WCN 已 boot（chip_model 0x2332 / fw 28887）且 sprdwl_ng 已加载时，单独 `platform` 返回 rc=0（Run D），但先 `devices` 后 `platform` 会挂死（Run E 已复现）；反证条件：marker 显示 devices 阶段就未返回（改指向 devices 路径），或多次不能复现；消元：无 WCN 的 devices→platform、有 WCN 的仅 devices。
+- E-102/E-103（2026-12-25）：E-101 marker 显示 devices 与 platform 均 RETURNED rc=0、uptime 连续，故“先 devices 后 platform 就挂死”不成立；ADB 丢失是 FunctionFS gadget unbind（USB 层），与内核 suspend 阶段无关。
+
+## H-097 [CONFIRMED（E-102/E-103 实机，2026-12-25）] platform(noirq) resume 后 FunctionFS gadget 被 unbind 且不自恢复；UDC 重绑或 VBUS 重插可恢复
+  - 预期：platform 轮 dmesg 出现 `unbind function 'Function FS Gadget'` + `USB_STATE=DISCONNECTED`，host adb 掉线，但内核 uptime 连续；写 UDC 空串再写回 `musb-hdrc.0.auto` 后 1–3 s 恢复 CONNECTED/CONFIGURED。已全部观察到（E-102 两次 heal 均在数秒内恢复；E-103 20 轮均 heal 成功保持 adb 可用）。
+  - 反证条件：若某次 platform 后不 heal 也能自动恢复，或 devices 轮也出现 unbind 且不恢复，则不成立（当前 devices 轮可自恢复 CONNECTED/CONFIGURED）。

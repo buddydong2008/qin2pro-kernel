@@ -1,0 +1,25 @@
+E-102 / E-103 — ADB 失联真因：FunctionFS gadget 在 platform(noirq) resume 后 unbind；UDC 重绑可软件自愈；20 轮 devices+platform 全 PASS（2026-12-25 02:15–02:31 UTC+0800）
+设备：E-090 诊断 recovery（recovery `5980ee2c…`，boot `e0a0a46c…`/vbmeta `b8e0bf43…` 未变）；uname `4.4.147 #1 SMP PREEMPT 2026-12-24 20:00:00 UTC aarch64`。**全程未重启**：uptime 由 2059.07 → 2399 → 2551 → 2654 → 2810 连续递增（说明没有任何一次挂死/看门狗复位/长按重启）。
+
+## 1. E-101 事后判读（用户重插 USB 后 ADB 恢复）
+`/data/local/tmp/e101_marker.txt`：START uptime=1225.27 → DEVICES_ARMED 1225.45 → **DEVICES_RETURNED rc=0 uptime=1240.98** → PLATFORM_ARMED 1243.25 → **PLATFORM_RETURNED rc=0 uptime=1259.13** → DONE 1259.38。→ devices 与 platform 均正常返回；02:01 起的 `adb offline` 期间内核并未挂死，只是 USB 传输不可用。
+dmesg_after_devices：`[1230.555759] PM: resume of devices complete after 35.168 msecs`、`[1240.539756] PM: suspend exit 2026-12-24 18:02:07.494523793 UTC`。dmesg_after_platform：`[1248.334128] calling musb-hdrc.0.auto+`、`[1248.364857] sprd_musb_enable:MUSB_POWER_SOFTCONN`、`[1248.364878] call musb-hdrc.0.auto+ returned 0 after 30024 usecs`、`[1258.692230] PM: suspend exit 2026-12-24 18:02:25.646997165 UTC`。
+重插后 dmesg：`[1901.741099] musb-sprd: enter into idle mode` → `[1902.530921] musb_sprd_vbus_handler called vbus = 1` → `[1902.914532] USB_STATE=CONNECTED` → `[1903.081279] USB_STATE=CONFIGURED`（即 VBUS 边沿触发重新枚举；adbd 进程 pid 294 一直在，未重启）。
+
+## 2. E-102：UDC 重绑软件自愈（无需物理插拔）PASS
+脚本 `/data/local/tmp/e102_udc_selfheal_test.sh`：`cyc devices; cyc platform; heal`，heal = `echo '' > /config/usb_gadget/g1/UDC; sleep 1; echo musb-hdrc.0.auto > /config/usb_gadget/g1/UDC; sleep 2`。
+marker（`e102_marker.txt`）：START uptime=2399.10 → ARMED devices 2399.17 → RETURNED devices rc=0 2404.67 → ARMED platform 2404.70 → RETURNED platform rc=0 2410.43 → `HEAL_START udc_before=musb-hdrc.0.auto state=configured` → `HEAL_DONE udc_after=musb-hdrc.0.auto state=configured` → AFTER_HEAL 2419.64 → DONE 2420.13。
+host 侧轮询：脚本启动后 `t=1 02:21:36 none`，`t=2 02:21:44 qin2pro recovery` —— **heal 完成后约 1–3 秒 ADB 自动恢复，全程未插拔、未重启**。
+`dmesg_usb.txt` 关键：devices 轮 `[2404.409610] dma interrupt clear channel` → `[2404.409697] USB_STATE=DISCONNECTED` → `[2404.497258] USB_STATE=CONNECTED` → `[2404.566820] USB_STATE=CONFIGURED`（自恢复）；platform 轮 `[2410.080721] configfs-gadget gadget: unbind function 'Function FS Gadget'` → `DISCONNECTED`（**此即 ADB 失联根因**）→ heal 后 `[2411.133446] sprd_musb_enable` → `[2411.383817] CONNECTED` → `[2411.588630] CONFIGURED`。
+
+## 3. E-103：10×(devices+platform)=20 轮连续 suspend/resume PASS
+脚本 `e103_suspend_cycles.sh 10`；marker 每轮 `CYCLE=n MODE=devices|platform RC=0`，各轮 UP0→UP1 约 5.49–5.70 s（= 5 s pm_test 等待 + resume）；START uptime=2654.72 → END uptime=2810.79，`pm_test=[none]`、`udc=musb-hdrc.0.auto`、`state=configured`；20/20 RC=0，**零失败、零重启**。
+`pm_exit_lines` 末三条：`[2787.589462] suspend debug: Waiting for 5 second(s)` → `[2792.627258] PM: suspend exit 2026-12-24 18:27:59.582027991 UTC`；`[2795.401921]`→`[2800.438081] 18:28:07.392851985 UTC`；`[2803.217439]`→`[2808.255298] 18:28:15.210068211 UTC`。
+温区（循环后）：cpu-thmzone 33150、gpu-thmzone 33346、board-thmzone 32500（≈33.2/33.3/32.5 ℃），无过温。
+
+## 4. 结论与更正
+- **无内核 suspend 挂死**：E-074 / E-101 的 `adb offline` 均为 **FunctionFS gadget 在 platform(noirq) resume 后被 unbind 且不自动重绑**，导致 USB 设备对 host 不可见；内核本身完成 resume（marker rc=0、uptime 连续）。
+- **恢复手段**：物理重插（VBUS 边沿，`musb_sprd_vbus_handler vbus=1`）或软件 `UDC` unbind/rebind，二者均在 1–3 s 内恢复 ADB。此前“必须长按电源 10 s”的判断被推翻——长按只是重插之外的另一条死路，并非必要。
+- E-074 的 `pm_test platform` 结果应从“ADB 可达性 FAIL”改判为“内核 PASS、ADB 传输层丢失”，并补记 UDC 自愈。
+
+本地证据 `qin2pro-local/E-102/logs/`、`qin2pro-local/E-103/logs/`：`e101_marker.txt` `fafda045…`、`dmesg_after_devices.txt` `ee5ac8d7…`、`dmesg_after_platform.txt` `e2288fb8…`、`e102_marker.txt` `391da317…`、`dmesg_usb.txt` `03be98f6…`、`e103_marker.txt` `31b5b825…`、`pm_exit_count.txt` `a9742eb8…`、`pm_exit_lines.txt` `edb49a9c…`。

@@ -954,3 +954,13 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/evidence/2026-12-25/e100_101_platform_noirq.txt`；`research/NOTES-100.md`；E-101 脚本 `qin2pro-local/E-101_dev_then_platform.sh`；设备端 marker/OUT 待重启采集。
   - 反证/局限：未读 marker，无法判定 devices 或 platform 阶段挂死；多变量未消元；一次复现。
   - 影响范围：H-096 新假设待验证；E-074 归因从“noirq 通用缺陷”改为“特定状态组合”。
+## C-174 [CONFIRMED（E-102/E-103 实机，2026-12-25 Round 85）] platform(noirq) suspend 不挂死；ADB 失联源于 FunctionFS gadget unbind，UDC 重绑可软件自愈
+  - 主张：E-090 诊断 recovery 上 `pm_test devices`/`platform` 均返回 rc=0（E-101 marker：DEVICES_RETURNED rc=0 uptime=1240.98、PLATFORM_RETURNED rc=0 uptime=1259.13）；设备 uptime 2059→2810 连续无重启。platform 轮 dmesg：`configfs-gadget gadget: unbind function 'Function FS Gadget'` 紧跟 `USB_STATE=DISCONNECTED`，故 host 侧 adb 不可见；执行 `echo '' > /config/usb_gadget/g1/UDC; echo musb-hdrc.0.auto > /config/usb_gadget/g1/UDC` 后 1–3 s 内 `USB_STATE=CONNECTED/CONFIGURED`，host `adb devices` 恢复（E-102：t=2 02:21:44 恢复）。物理重插（VBUS，`musb_sprd_vbus_handler vbus=1`）等效。10×(devices+platform)=20 轮全部 RC=0（E-103，每轮 5.49–5.70 s，温区 32.5–33.3 ℃）。
+  - 证据：`research/evidence/2026-12-25/e102_103_udc_selfheal_cycles.txt`；`research/NOTES-101.md`；本地 `qin2pro-local/E-103/logs/{e103_marker.txt 31b5b825…,e102_marker.txt 391da317…,dmesg_usb.txt 03be98f6…,pm_exit_lines.txt edb49a9c…}`。
+  - 反证/局限：E-090 含日志补丁；recovery 环境；未在 E-097 候选重复。
+  - 影响范围：推翻“必须长按电源 10 s”的操作结论；多轮 suspend/resume（G5）在 E-090 上达成；H-096 REFUTED、H-097 CONFIRMED。
+
+## C-175 [OBSERVED（更正，2026-12-25 Round 85）] E-074 的 platform 结果重判：内核 PASS、ADB 传输层丢失
+  - 主张：E-074 当时以「`adb offline` 且 raw bulk 超时」判 platform FAIL（C-143、H-081）。E-102/E-103 证明同源内核 platform 完整返回（rc=0、uptime 连续），且 E-074 观察到 `GET_DESCRIPTOR 0x80/6` 成功（USB 控制面在线）与 gadget unbind/未重枚举一致。故 E-074 platform 在**内核层面 PASS**，失败仅在 USB/ADB 传输层且可用 UDC 重绑恢复。
+  - 证据：本条 + `research/evidence/2026-12-25/e102_103_udc_selfheal_cycles.txt`；E-074 原始 `qin2pro-local/E-074/logs/`。
+  - 影响范围：G5 suspend/resume 由“FAIL”改“PASS（E-090）”；E-074 不再作为内核挂死证据。

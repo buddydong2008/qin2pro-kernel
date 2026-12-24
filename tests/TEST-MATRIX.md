@@ -26,8 +26,8 @@
 | 蓝牙/FM | E-070 vendor 模块 CRC mismatch；E-078 自建 `sprdbt_tty.ko`/`sprd_fm.ko` 对 E-056 0 missing/0 mismatch；E-079 在 E-056 TWRP 上 insmod rc=0，`/dev/ttyBT0`、`/dev/fm`、rfkill0 bluetooth 注册（C-171/H-084） | PASS（load-only：仅模块加载与接口注册；rfkill 切换、FM open/ioctl、BT 协议栈/音频 NOT_TESTED） |
 | GPU/指纹/ALS | E-085 /vendor 模块盘点（pvrsrvkm/microarray_fp/tcs3430）；E-086 指纹=SPI platform 驱动、ALS=i2c 驱动但 runtime DT disabled，实例化来源未知 | NOT_TESTED（ABI UNKNOWN，H-087/H-088） |
 | Wi-Fi ABI 路线（E-072） | stock #2 config 重建后 Module.symvers 与 E-056 crc_diff 0，vendor 模块 CRC mismatch 仍 24/55、40/70、82/164 | FAIL（负结果，H-079 REFUTED） |
-| suspend/resume 分级 pm_test | E-074：`pm_test devices` + mem 完成设备级 suspend/resume（430.264 ms/5 s/32.643 ms，ADB 重连）；`pm_test platform` 后 ADB offline（USB 枚举在，bulk 超时），需人工重启；根因候选 5×r8p0 i2c-sprd-v2/musb wakeup IRQ/display genpd（E-081/E-087/E-088/E-089/E-090，C-143/H-081/H-089/H-090/H-092） | devices PASS；platform FAIL（ADB 可达性），根因待设备恢复后定位（BLOCKED：设备 offline） |
-| 多轮真实 suspend/resume/温控 | 多轮挂起恢复与稳定性（E-074 仅单次 pm_test devices；platform 测试中断） | NOT_TESTED |
+| suspend/resume 分级 pm_test | E-074：`pm_test devices` + mem 完成设备级 suspend/resume（430.264 ms/5 s/32.643 ms，ADB 重连）；`pm_test platform` 后 ADB offline（USB 枚举在，bulk 超时），需人工重启；根因候选 5×r8p0 i2c-sprd-v2/musb wakeup IRQ/display genpd（E-081/E-087/E-088/E-089/E-090，C-143/H-081/H-089/H-090/H-092） | devices/platform 均 PASS（E-101/E-102：两项均 RETURNED rc=0、uptime 连续无重启）；ADB 失联为 platform(noirq) resume 后 FunctionFS gadget unbind（USB 层），`echo '' > UDC; echo musb-hdrc.0.auto > UDC` 或 VBUS 重插 1–3 s 自愈（E-102，C-174/H-097）；E-074 重判内核 PASS（C-175） |
+| 多轮真实 suspend/resume/温控 | E-103：10×(devices+platform)=20 轮连续，每轮 RC=0、5.49–5.70 s；温区 cpu 33.15/gpu 33.35/board 32.50 ℃；C-174 | PASS（E-090 诊断 recovery；最终候选 E-097 重复待做） |
 | P5 集成交付就绪 | E-096 评估 1 MET / 3 PARTIAL / 1 NOT_MET；E-097 后 G1（最终候选 `0cdfa3fb…`/signed `56a63bd4…`）、G2（`handoff/DIAGNOSTIC-IMAGES.md`）、G3（本表 Round 83）、G4（`handoff/CHANGES|KNOWN-RISKS|PRE-INSTALL-CHECKLIST|ROLLBACK.md`）已离线完成；G5 稳定性/多轮 suspend、G6 P4 剩余 | PARTIAL（G1–G4 完成；G5/G6 待设备与后续） |
 
 ## 历史构建/静态记录（E-007..E-041；以下 NOT_TESTED 为当时状态，最新见上表）
