@@ -1,0 +1,32 @@
+E-080 离线准备证据：低 loglevel 诊断 recovery + platform/noirq PM 回调日志方案
+日期：2026-12-24（UTC+0800），设备 qin2pro 仍 ADB/fastboot 空；未操作设备、未刷写。
+
+1) E-080 signed recovery 产物（仅 cmdline 与 E-056 不同）
+- 模板/E-056 signed recovery：41,943,040 B，sha256 bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f；kernel 249b9929ade296a19c2d4185d8aca1932c2302ebe5dadcfa379a8a9b8e6c9785；ramdisk aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a；recovery_dtbo 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af。
+- 命令：pack_bootimg_qin_full.py --template E-056 signed --kernel E-056/artifacts/Image --append-cmdline 'loglevel=0 no_console_suspend initcall_debug' --out E-080/recovery/diag-unsigned.img。
+- cmdline_before: console=ttyS1,115200n8 buildvariant=user buildvariant=eng
+- cmdline_after : console=ttyS1,115200n8 buildvariant=user buildvariant=eng loglevel=0 no_console_suspend initcall_debug
+- new_end=31,225,856；payload 与 E-056 payload 等长 31,225,856 B，差异 45 B 连续区间 121..165，其余字节一致；kernel/ramdisk/dtbo preserved True。
+- unsigned sha256 4034a1a02124c223141b98184400b1a1f460548ac18ddaf51b28d43f02321e35（41,943,040 B）；payload sha256 73ab86aed9becc0eef64bd305aec716bdd5812070bb2d8ac444294d3656616d8。
+- 同 sign.pem、salt 792b4a012f9b1a7f2b94791ee5cfbacf36eb26c65cd69bb9eb8df7a04ca05164 签出 diag-recovery-signed.img：41,943,040 B，sha256 f5501f04e95c03f58ff7bd889a6be0fcd73159dc23ef3bad14020f54dd8e045d；verify_image RC=0：footer+vbmeta SHA256_RSA4096 通过，recovery hash 31,225,856 B 通过。
+- 本地日志：qin2pro-local/E-080/logs/pack.log sha256 bf0718fbe6a677c26894807d5f4c00331220e47e19196ae921551b9b186a1395；verify.log 298720dd660c2c4d1c6961d259a602362911a00bd3d0290d0977bb3695f287d0；sign.log 0 B。
+
+2) 运行时 PM 回调日志开关（源码）
+- kernel/power/main.c:245-281：CONFIG_PM_SLEEP_DEBUG 下 /sys/power/pm_print_times 可写 0/1，直接设置 pm_print_times_enabled；pm_print_times_init() 仅在启动时用 !!initcall_debug 初始化。
+- drivers/base/power/main.c:194-225 initcall_debug_start/initcall_debug_report：实际判断的是 pm_print_times_enabled，为真即 pr_info("calling  %s+ @ %i, parent: %s") 与 pr_info("call %s+ returned %d after %Ld usecs")；dpm_run_callback 在 388-396 与 1331-1338 调用它们。故运行时 echo 1 > /sys/power/pm_print_times 即可逐设备打印 suspend/resume 回调，无需 cmdline initcall_debug；E-075 的 initcall_debug 不是必须。
+- kernel/printk/printk.c:2137-2147 console_suspend 参数（0644）运行时可写；写 0 使 console 在 suspend 期间保持活动，PM 日志可写入 pstore console。
+- E-056 config：CONFIG_PM_SLEEP_DEBUG=y、CONFIG_PSTORE=y、CONFIG_PSTORE_CONSOLE=y、CONFIG_PSTORE_RAM=y；DT ramoops@877c0000 record/console/pmsg-size 各 0x8000（console 32 KB）。
+
+3) pstore 保留方案（本轮新增 E-080 镜像与脚本的动机）
+- 普通启动（cmdline 无 loglevel=0）时，重启后的 boot 日志会覆盖 32 KB ramoops console，H-082 风险成立概率高。
+- E-080 启动 cmdline 增加 loglevel=0：新 boot 的 console_loglevel=0，pr_info 等不写入 console（含 pstore console），上一轮挂死前的日志可保留；测试脚本在 echo mem 前把 /proc/sys/kernel/printk 写成 '7 4 1 7'，让 PM 回调 pr_info 写入 pstore；挂死后需再次以 E-080 诊断 recovery 启动（recovery 按键组合，尚未本机验证）再运行 e080_dump_pstore.sh 读 /sys/fs/pstore；若此时正常启动 Android(boot 分区)，pstore 仍可能被 Android 启动日志覆盖。
+- 局限：recovery 按键组合、TWRP init 是否改动 printk 级别、ramoops 是否在重启间完整保留均未实测；marker 文件（/data/local/tmp/e080_platform_diag.txt）不依赖 pstore，仍可判 START/RETURNED。
+
+4) noirq 候选更正（接 E-076/C-145）
+- 全树 grep suspend_noirq 复核：SPRD/ARM64 平台相关 noirq 回调除 genpd（domain.c:785-816）外，还有 i2c-sprd-v2（r8p0-i2c，7 个 DT 节点；i2c-sprd-v2.c:632-652，suspend_noirq 先 i2c_lock_adapter 再 pm_runtime_force_suspend）与 i2c-sprd-v3（r9p0-i2c，1 个 AON DT 节点 0x40080000；i2c-sprd-v3.c:532-540，直接 pm_runtime_force_suspend，无 adapter 锁）。C-145 中“仅 i2c-sprd-v2”应更正为 v2+v3（另 i2c-sprd.c 匹配 sprd,r7p0-i2c，DT 无此节点）。E-056 resolved.config:1716-1718 三驱动均 =y。
+- 对比 mainline i2c-sprd.c（chromiumos/third_party/kernel-raspberrypi 24611369，drivers/i2c/busses/i2c-sprd.c）：suspend_noirq 也是 i2c_lock_bus(I2C_LOCK_ROOT_ADAPTER)+is_suspended=true+unlock，再 pm_runtime_force_suspend；说明 v2 的锁模式并非该厂商独有异常。公开检索未发现 sprd_i2c_suspend_noirq / disp_power_off 的已知死锁报告。
+- display genpd（disp_pm_domain_sharkl3.c:34-70）：disp_power_off mdelay(10) 后 regmap_update_bits(REG_PMU_APB_PD_DISP_CFG, FORCE_SHUTDOWN, FORCE_SHUTDOWN)，power_on 反向清除；domain.c:583-605 pm_genpd_sync_poweroff 在 suspended_count==device_count 且 sd_count==0 时调用 genpd_power_off(genpd,timed)；genpd_power_off 调用 power_off 后 ktime_get，无 mutex。仍为静态候选，无现场证据。
+
+5) 新增脚本
+- scripts/e080_platform_diag_pstore.sh 2,917 B sha256 f589cc050e5de2c86ea060e67801c842bc3e23b79482418af2fbed10591e2a66；bash -n RC=0。记录 START/ARMED/RETURNED、pm_test、console_suspend、pm_print_times、printk、cmdline、lsmod、mount、pm_genpd_summary；写 console_suspend=0、pm_print_times=1、printk='7 4 1 7' 后 echo platform > pm_test; echo mem > /sys/power/state；返回则恢复原值并追加 dmesg tail 300。
+- scripts/e080_dump_pstore.sh 754 B sha256 86d547e4539c4bc1d9a12822877b27a42e83b01083545ee4ae28936278fe73fa；bash -n RC=0。挂载 pstore（若需要）并复制 /sys/fs/pstore/* 到指定目录，输出 console-ramoops tail 400。
