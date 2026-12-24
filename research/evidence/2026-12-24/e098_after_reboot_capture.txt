@@ -1,0 +1,15 @@
+E-098 — 设备重启后只读采集（Round 83 补充，2026-12-25 01:04–01:07 UTC+0800）
+命令：`bash qin2pro-kernel/scripts/capture-after-reboot-pstore.sh qin2pro-local/E-097/logs/after_reboot qin2pro`（只读；脚本自动选 serial）。
+
+设备状态：`adb devices -l` → `qin2pro recovery`（TWRP，uname `Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64`，即 E-056）；另有无关设备 10.144.144.11:5555 / 10.144.144.7:5555（所有 adb 均加 -s qin2pro）。
+分区哈希（未变）：recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f；boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a；vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2。
+`/sys/power/pm_test` = `[none] core processors platform devices freezer`（none）；`/proc/sys/kernel/printk` = `1 4 1 7`；uptime 2478.02 s。
+/data/local/tmp 下 e074/e077/e080/e084/e090 marker 均不存在（TWRP 会话未保留），故无法从 marker 判断上次 platform 测试的返回状态。
+pstore（/sys/fs/pstore）现有三项：console-ramoops-0（433 B，2026-12-24 16:23，当前启动日志尾部，仅 `reboot: Restarting system with command 'recovery'` 等 5 行）；dmesg-ramoops-0（32,732 B，**2026-12-22 13:22 旧崩溃**：Oops#1，调用栈 `sprd_battery_init+0x18/0x20` → `__platform_driver_register` → `driver_attach` → `bus_for_each_dev`，`Code: bad PC value`，与本次 suspend 无关）；pmsg-ramoops-0（2,347 B）。
+结论：设备已恢复为 E-056 TWRP 且分区未变；本次重启**没有**留下 E-074 `pm_test platform` 挂死的新 pstore（符合“挂死在 dpm_suspend_noirq/late 段时内核不产生 panic 记录”的预期，C-158/H-090）；旧的 dmesg-ramoops 属 2026-12-22 sprd_battery_init Oops，需单独归档但非本轮目标。
+下一步：在 E-056 上做 platform/noirq A/B（`scripts/e084_platform_diag_selfheal.sh`，运行时会写 console_suspend=0、pm_print_times=1）；若需要 KERN_ERR 级 PM 行，则先刷 E-090 诊断 recovery（`5980ee2c…`，仅 recovery 分区）再跑 `scripts/e090_platform_diag_pstore_err.sh`。两次都会导致 ADB 失联，需长按电源 ~10 s 恢复。
+采集文件 sha256：
+summary.txt  2354 B  sha256 219ee8159453bbdea6c865d74fb991b340ab8c795b0971e143f756a1cdec4498
+console-ramoops-0.txt  433 B  sha256 10cb91fd9f3502c43c15acc6f53272f4d444356de4221949ba29f5676917b03f
+dmesg-ramoops-0.txt  32732 B  sha256 959c2a2fb15aa1ee573333a5fa4071700e5e7919fb37d3b2485a12fedb936f6d
+pmsg-ramoops-0.bin  2347 B  sha256 64391a3cc1c1b8f59b1042542909b3cfd10f7ed1d8b0949b9d3190f70b823403
