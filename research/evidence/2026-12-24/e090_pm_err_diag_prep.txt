@@ -1,0 +1,66 @@
+E-090 — PM-at-KERN_ERR diagnostic recovery and residual console-log quantification (Round 76)
+Date: 2026-12-24 (UTC+0800)  Author: lead  Status: prepared, NOT_RUN on device (qin2pro offline)
+
+1. Why E-089 alone is not enough (measured from E-056 boot dmesg)
+   Source: qin2pro-local/E-056/logs/dmesg_boot2_e056.txt (2,858 lines), analysis of sprd_deep_print_thread and battery work.
+   a) sprd_deep_print_thread: drivers/soc/sprd/pm-sharkl3.c:715-733; PM_PRINT_ENABLE at :33;
+      print_thread_interval=30 s and print_thread_enable default 1 (:80); debugfs knob
+      /sys/kernel/debug/power/print_thread_enable 0644 (:748).
+      First dump at t=30.301 s = 112 lines / 7,320 bytes
+      ('#####Enter Deepsleep  Condition Check!######' block) plus 3 lines
+      ('PM: has wakeup events in progressing', 'active wakeup source: musb-sprd', 'pm_message_wakelock').
+   b) Battery/charger log: 26 lines / 1,579 bytes every 10 s.
+      sprd_battery.c:2434 sprdbat_battery_works calls sprdbat_print_battery_log() and re-queues
+      queue_delayed_work(system_power_efficient_wq, &battery_work, cycle*HZ) (:2477-2479);
+      sprdbat_suspend (:3522) only calls sprdfgu_pm_op(1) and does not cancel the work;
+      system_power_efficient_wq is WQ_POWER_EFFICIENT, not freezable (kernel/workqueue.c:5359-5360),
+      while monitor_wqueue is create_freezable_workqueue (:3403).
+   c) Consequence at console_loglevel=7 (e084 script '7 4 1 7') even with E-089 quiet-saudio:
+      approx. 7.3 KB + 3 x 1.58 KB = ~12 KB per 30 s -> the 32 KB ramoops console ring
+      (dev_runtime.dts:5702 pstore@877c0000 reg 0x877c0000 size 0x40000; record/console/pmsg 0x8000 each)
+      is overwritten in about 80 s. With print_thread_enable=0 only ~4.7 KB per 30 s remain (~3.5 min).
+
+2. E-090 kernel change (pm-print-err.patch, sha256 a7b103f4456a73a5905f983a0f67f7d65978274a03a4f8e25bef0c4b1aa2183f)
+   Base 02656cbf2b9dfde4bbfc8fe584a02e25943d2144 + the 11 E-056 patches + quiet-saudio (f74b293d…) + this patch.
+   5 print sites moved from KERN_INFO to KERN_ERR so console_loglevel=4 still shows them:
+     drivers/base/power/main.c:199  'calling  %s+ @ %i, parent: %s'
+     drivers/base/power/main.c:218  'call %s+ returned %d after %Ld usecs'
+     drivers/base/power/main.c:374  dpm_show_time 'PM: %s%s%s of devices complete after %ld.%03ld msecs'
+     kernel/power/suspend.c:261    'suspend debug: Waiting for %d second(s).'
+     kernel/power/suspend.c:619    pm_suspend_marker 'PM: suspend %s ... UTC'
+   With console_loglevel=4 only levels 0-3 reach the console, so battery/deep-sleep pr_info spam is dropped
+   while PM callback progress lines persist in ramoops for an arbitrarily delayed user power-button press.
+
+3. Build (VM los-b1, cloud-idle project-build qin2pro, aarch64-linux-android-4.9)
+   BUILD_RC=0 WARNINGS=0 ERRORS=0; KBUILD_BUILD_TIMESTAMP='2026-12-24 20:00:00 UTC' USER=builder HOST=qin2pro-build VERSION=1
+   Image        17,306,720 B sha256 792c2693af5adf5d6ccaccc68e69f6952ed6404b353845fbaeeeb13e74d1e421
+   Image.gz               - sha256 6db915380cadc45ad614d6901cac77065c77644ae6dc4d5d82f760b82d24dce0
+   resolved.config  109,261 B sha256 affb55c49f262b6062b531710e3bc3deb03c5d0dc230e2aaf67e4ebe5ef887e9 (identical to E-056; config_vs_e056.diff 0 lines)
+   kernel-release.txt sha256 9dc2bc9aa4ac1517118a14274d6b6a3a1b80f3e4b190a18038c89a01b7f6c12c
+   Local copy: qin2pro-local/E-090/build/{Image,resolved.config,kernel-release.txt,quiet-saudio.patch,pm-print-err.patch,sha256sums.txt,source-diff-stat.txt,config_vs_e056.diff}
+
+4. Diagnostic script scripts/e090_platform_diag_pstore_err.sh
+   4,783 B sha256 6001e47960b87886aa68c78631a99ae827bdbebdd053cd71d499fbd30bf6ff38 (bash -n RC=0)
+   Marker /data/local/tmp/e090_platform_diag.txt with START/ARMED/RETURNED/RESTORED (compatible with scripts/e083_parse_pm_pstore.py);
+   sets console_suspend=0, pm_print_times=1, print_thread_enable=0 when the knob exists, printk '4 4 1 7',
+   then 'echo platform > /sys/power/pm_test' + 'echo mem > /sys/power/state', restores every knob afterwards,
+   dumps dmesg tail 300 and pm_genpd_summary; optional AUTO_REBOOT_SYSRQ=1 self-heals via sysrq-b when UDC is not 'configured'.
+   scripts/capture-after-reboot-pstore.sh updated to 4,689 B sha256 b32db20d20f449965e0c6c0d49132588c3633e145d697c0e6f74a2d9471be1c4
+   (adds /data/local/tmp/e090_platform_diag.txt and e090_run/{dmesg_after,console_suspend_before,pm_print_times_before,printk_before,print_thread_enable_before}.txt).
+
+5. Packed and signed diagnostic recovery (same key as E-042/E-056/E-089)
+   template: qin2pro-local/E-056/recovery/recovery-qin2pro-e056-signed.img sha256 bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f
+   kernel 792c2693…; ramdisk aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a preserved;
+   recovery_dtbo 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af preserved; new_end 31,225,856
+   cmdline before: console=ttyS1,115200n8 buildvariant=user buildvariant=eng
+   cmdline after : console=ttyS1,115200n8 buildvariant=user buildvariant=eng loglevel=0 no_console_suspend initcall_debug
+   header differences only at offsets 121-165 (cmdline) and 576-595 (boot id); all other header fields identical
+   unsigned 41,943,040 B sha256 2dc42f4ec703b981a3d5b851b9af0ee85ce98ac0dc957413b7fe259ca24caece
+   payload  31,225,856 B sha256 20a85a4684ab8cb2120989c6bc7d9792476fcaf4d851fc91cfbba112597f9f61
+   signed   41,943,040 B sha256 5980ee2c2840bb2476830738c4e42756da27461a06fdd72b1e5523a4071cd558
+   avbtool add_hash_footer --partition_size 41943040 --partition_name recovery --algorithm SHA256_RSA4096
+     --key sign.pem --rollback_index 0 --flags 0 --salt 0eced1defdc62718bbd9a7f9a02a8638610fffb911a1ff7ace719599ea71dd41 --internal_release_string 'avbtool 1.1.0'
+   avbtool verify_image RC=0 (footer + SHA256_RSA4096 vbmeta struct + sha256 of 31,225,856-byte image verified)
+   Local copy: qin2pro-local/E-090/recovery/{diag-unsigned.img,diag-payload.img,diag-recovery-signed.img,recovery.img}
+
+6. Not done in this round: no flash, no device write, no sound output, no reboot; device stayed 'qin2pro offline' during the whole round.

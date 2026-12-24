@@ -371,3 +371,10 @@
  - 支持证据（若成立）：C-159（刷屏速率与覆盖时间）、C-160（E-089 构建/签名与配置一致）；E-089 Image 字符串核对 `saudio_wait_monitor_cmd error` 1→0、`sblock_receive dst` 1→0。
  - 反证条件：刷 E-089 并重跑 platform 挂死、长按重启后，`console-ramoops*` 仍无 PM calling/returned 行（日志被其它源覆盖或 pm_print_times 未生效）；或 marker 出现 RETURNED（说明挂点在 resume 之后而非 noirq 阻塞）。
  - 影响范围：P4 suspend-resume（H-081/H-083/H-089/H-090）；待设备恢复（用户长按电源 ~10 s）后按 capture→clean E-056 platform→必要时 E-089 顺序执行。
+
+
+## H-092 [HYPOTHESIS] 把 PM 进度打印提升为 KERN_ERR 并用 console_loglevel=4，可在任意延迟的重启后仍从 ramoops 读出最后未返回的 PM 回调
+ - 假设：E-089 只静音 saudio/sblock，残余深睡检查与电池日志仍约 12 KB/30 s（C-161），32 KB 环约 80 s 覆盖；若将 `main.c:199,218,374` 与 `suspend.c:261,619` 改为 `pr_err`（E-090），并把诊断脚本 console_loglevel 设为 4，则电池/深睡 `pr_info` 被 console 过滤，只有 PM 回调行与其它 KERN_ERR 进入 ramoops，最后一条 `calling  <dev>+` 可在任意延迟的长按重启后读取，由 `scripts/e083_parse_pm_pstore.py` 判为 HANG_IN_CALLBACK 并给出候选设备。
+ - 支持证据（若成立）：C-161（残余打印速率）、C-162（E-090 构建/签名、pm-print-err.patch、脚本就绪）；E-090 kernel `792c2693…` 与 E-056 仅差 5 处打印级别。
+ - 反证条件：刷入 E-090 并按 `LOGLEVEL=4` 执行 e090 脚本、platform 挂死并长按重启后，`console-ramoops*` 仍无任何 `calling  ` 行，或环内仍是电池/深睡刷屏；或 marker 出现 RETURNED（说明挂点在平台测试返回之后）。
+ - 影响范围：P4 suspend-resume（H-081/H-083/H-089/H-090/H-091）；设备恢复后先做 clean E-056 A/B，仍挂死再刷 E-090（`5980ee2c…`，回退 E-056 `bd31e489…`）。
