@@ -1,0 +1,54 @@
+E-086 — Qin 2 Pro 指纹/ALS 内核绑定与使能来源静态核查（Android 9 设备快照，离线）
+日期: 2026-12-24 12:55–13:15 UTC+0800 (host local UTC+0800)
+设备: qin2pro ADB offline（transport_id:2404 @13:14），fastboot devices 空；本轮仅只读分析本机已有设备快照，无设备写入/重启/构建/加载模块/发声。
+数据源（qin2pro-local/logs/device/，2026-12-19 只读采集）与 sha256：
+- kallsyms 48960 行 sha256 e5a5bd998a954c5364d76348422ad1ddf8c779c41ed7a8589b10e38f37ad77a7
+- sys_class sha256 5c5823ab2ed5570b4967536b7753c6f206a27523c77094697855906031efc2ac
+- modules sha256 bbef1fc12e7559dc6049a09785fd2a237097b0550664e0d4824e2d6ae69eb9ca
+- getprop 505 行 sha256 cab79f7372e40fd56dcbe93b2411ddf36d6b8af8cdbdeafcd54e7f1cd854473c
+- input_devices sha256 7daa18566ef9a941a46e2bffad2f9f7480c3d0a53ecf174188334befdab2d762
+- interrupts sha256 36b8b1641375376bdbb3f41446e0b9c63b4b70b01279591489128980112e1739
+- dmesg 2374 行 sha256 3a0587d39bbd0c95743bdfb852bb802b818f58a4aca4c59db0426d929bdb5de3
+- pstore-console-ramoops-0.txt 804 B sha256 7724d09eaa48a3e684f10d02f4e193de5fc34f4ca1da2ba2c740539bda6612ac
+- pstore-pmsg-ramoops-0.bin 32756 B（grep -a -i -c 'tcs3430|microarray|afs121|silead' = 0）
+
+1. kallsyms 模块符号计数（grep -cF "[<mod>]" kallsyms）
+pvrsrvkm 9088; sprdwl_ng 1179; sprd_fm 464; sprdbt_tty 157; tcs3430 137; microarray_fp 123; leds_sprd_bltc_rgb 104; sprd_vibrator 29
+
+2. tcs3430 模块符号（kallsyms 行号）
+- 39540 tcs3430_remove; 39543 tcs3430_i2c_read.isra.9; 39548 tcs3430_irq_clr; 39559 tcs3430_flush_regs
+- 39581 tcs3430_suspend; 39590 tcs3430_irq_handler; 39595 tcs3430_resume; 39604 tcs3430_irq; 39608 tcs3430_probe; 39643 tcs3430_exit; 39645 cleanup_module
+- sysfs 属性：39510-39537 als_{mux,persist,enable,gain,ir2,ir1,z,y,x,atime}_show；39553 als_enable_store、39565 als_mux_store、39568 als_persist_store（其余 store 行略）
+→ 存在标准 i2c_driver probe/remove/suspend/resume/irq_handler + als sysfs，模块内自包含 i2c 读函数 tcs3430_i2c_read。
+
+3. microarray_fp 模块符号（kallsyms 行号）
+- 39652 mas_work; 39656 mas_interrupt; 39659 mas_ioctl; 39711 mas_exit; 39751 mas_get_platform; 39752 cleanup_module; 39753 mas_finger_set_spi; 39755 mas_plat_remove; 39764 mas_plat_probe; 39767 ma_spi_change
+- 其余（kallsyms 39750-39775 段）: mas_get_irq、mas_set_enable_gpio、mas_finger_set_gpio_info、mas_enable_spi_clock、mas_finger_set_eint、mas_select_transfer、mas_mmap、mas_switch_power、mas_finger_get_gpio_info、mas_disable_spi_clock、mas_finger_set_power、mas_remove_platform、mas_get_interrupt_gpio
+→ 含 platform_driver probe/remove（mas_plat_probe/mas_plat_remove）、SPI 控制（mas_finger_set_spi/ma_spi_change/mas_enable_spi_clock）、字符设备接口（mas_ioctl/mas_mmap），无 input 子系统符号。
+
+4. 运行时 sysfs 快照（sys_class）
+- /sys/bus/i2c/devices（L1-20）：0-0020、1-0020、1-002a、1-006c、3-0038、4-006a、5-0058、5-0059、7-0060、7-0061 与 i2c-0/1/3/4/5/7；无 4-0039（DT tcs3430@39 disabled 未实例化）
+- /sys/bus/platform/drivers（L22-139，115 项）：第 63 行 pvrsrvkm；全表无 microarray/afs/mas/fingerprint/tcs3430/silead 名称的驱动目录（grep -niE 'mas|afs|micro|fp|tcs|ams' 仅命中 L164-169 的 leds 软链接）
+- /sys/class/input（L146-159）、leds（L160-170）、thermal（L171+）无指纹/ALS 相关条目
+
+5. 运行时属性（getprop；注意快照为 Android 11 GSI + vendor 9 混合：L314-315 ro.build.version.release=11，L446 ro.vendor.build.fingerprint=SPRD/s9863a1h10_Natv/s9863a1h10:9/.../12117）
+- L89 [init.svc.gpu]: [running]；L142 [init.svc.vendor.face_hal]: [running]；L143 [init.svc.vendor.fps_hal]: [running]；L146 [init.svc.vendor.gralloc-2-0]: [running]；L162 [init.svc.vendor.sensors-hal-1-0]: [running]
+
+6. input_devices：仅 event0 fts_ts、event1 sprd-gpio-keys、event2/3 Headset；无指纹 input 设备
+
+7. interrupts（运行时快照）
+- L5-9：i2c 70500000=21、70600000=0、70800000=4725、70900000=13108、71500000=4；L13 sprd_dma=0；L29 spi5.0=1340
+- grep -niE 'wlan|wcn|tcs|mas|sprd_dma|i2c|spi' 无指纹/ALS 专属 IRQ 行
+
+8. dmesg / pstore：dmesg 2374 行最早时间 13157.37s（环形覆盖），无 tcs/fp/gpu 行；pstore console 804 B 仅 sysdump/sprd_wdt 8 行；pmsg 32756 B 对 tcs3430|microarray|afs121|silead 0 命中
+
+9. DT（dev_runtime.dts / dev_dtbo.dts）
+- dev_runtime.dts L77-82：根节点下 fingerprint@0 { fpint-gpios = <0x14 0x82 0x00>; compatible = "microarray,afs121"; status = "disabled"; }
+- dev_runtime.dts L525-539：i2c@70900000 下 tcs3430@39 { status="disabled"; compatible="ams,tcs3430"; reg=<0x39>; als_name="ams_als"; persist=0; als_time_ms=0x64; als_gain=0x40; int_config=0; als_can_wake=1; interrupt-parent=<0x14>; interrupts=<0x85 8>; phandle=<0x144>; }
+- dev_runtime.dts L633-640：spi@70b00000（okay，phandle 0x149）下 spi-ir { spi-max-frequency=<0x124f800>; en_gpio=<0x14 0x07 0x01>; reg=<0x00>; compatible="Silead,silead_fp"; }（无 status → 启用）
+- dev_dtbo.dts L15-19 fingerprint@0（overlay 未解析 phandle <0xffffffff 0x82 0x00>）；L179-185 spi-ir（en_gpio <0xffffffff 0x07 0x01>）
+
+10. 静态结论
+- microarray_fp 为 SPI+platform 驱动（probe=mas_plat_probe），但运行时 /sys/bus/platform/drivers 无对应目录且 DT fingerprint@0 disabled、根节点无父总线；同时无指纹 input 设备，模块对外为 ioctl/mmap 字符接口（与 vendor.fps_hal 运行一致）。
+- tcs3430 为 i2c 驱动（probe=tcs3430_probe），但运行时 /sys/bus/i2c/devices 无 4-0039；模块仍加载且 sensors-hal 运行。
+- 两者使能/实例化路径（模块 init 自建 i2c client / platform_device，或 init 脚本操作，或驱动注册名不含上述子串）均未证实，标 UNKNOWN；需拉取模块本体与 /vendor/etc/init 只读验证。

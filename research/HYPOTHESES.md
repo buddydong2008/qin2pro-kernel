@@ -347,3 +347,9 @@
  - 支持证据（若成立）：E-070 对 WCN 三模块的同类实测（C-137/C-138）；E-085 盘点三模块本体不在本地、E-056 无对应源码/配置项。
  - 反证条件：设备恢复后拉取三模块，`check_ko_crc.py` 对 E-056 Module.symvers missing=0 且 mismatch=0 → 假设被否证（可直接 insmod）。
  - 影响范围：P4 GPU/指纹/ALS 路线选择；设备恢复后先做只读拉取与静态 CRC 核对，未验证前不 insmod。
+
+## H-088 [HYPOTHESIS] microarray_fp 与 tcs3430 不依赖 DT `status=okay` 节点实例化，而由模块 init 自建设备或 `/vendor/etc/init` 脚本触发
+ - 假设：原厂 Android 9 已加载 `microarray_fp`（SPI+platform，`mas_plat_probe`）与 `tcs3430`（i2c，`tcs3430_probe`），但 runtime DT 对应节点均 `status="disabled"` 且 sysfs 无 `4-0039`/platform 驱动目录；因此两者实例化来自模块自身创建 `platform_device`/`i2c_client`，或由 `/vendor/etc/init` 脚本写 `new_id`/bind 触发，而非标准 DT 探测。
+ - 支持证据（若成立）：C-156 的符号与 sysfs/DT 观测；`init.svc.vendor.fps_hal`/`sensors-hal-1-0` 运行；DT 中 `fingerprint@0` 位于根节点无父总线。
+ - 反证条件：设备恢复后拉取模块，`strings`/反汇编显示无 `platform_device_register`/`i2c_new_device` 等自建调用且 `/vendor/etc/init` 无相关动作 → 假设被否证；或发现 sysfs 快照不完整、实际有对应驱动目录/设备。
+ - 影响范围：P4 指纹/ALS 恢复路线；设备恢复后只读拉取 `microarray_fp.ko`/`tcs3430.ko` 与 `/vendor/etc/init` 验证。
