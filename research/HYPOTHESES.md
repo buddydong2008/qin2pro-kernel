@@ -393,8 +393,9 @@
  - Round 80 补充（E-094，C-166）：不重编，对 E-090 与 E-093B 两份 Image 把 .note.gnu.build-id 20 字节清零后 sha256 同为 746e9581… → build-id 是唯一剩余差异；`--build-id=none` 重编仍未做。
  - Round 81 验证（E-095/E-095B，C-167）：同 worktree src-e090 + `LDFLAGS_BUILD_ID=` 两次独立构建 Image 同为 17b6ad94…、Image.gz 同为 4a8f8df3…（逐字节相同）；相对 E-093B 仅 36 字节 note 区清零 + 2 处地址 -0x24 + 1 处 section index 减 1。H-094 CONFIRMED。
 
-## H-095 [HYPOTHESIS] 以 E-056 生产源（@02656cbf + 11 补丁 + defconfig，无诊断补丁）在同一 worktree 加 `LDFLAGS_BUILD_ID=` 两次构建，可得到逐字节相同的最终候选 Image
+## H-095 [CONFIRMED（E-097）] 以 E-056 生产源（@02656cbf + 11 补丁 + defconfig，无诊断补丁）在同一 worktree 加 `LDFLAGS_BUILD_ID=` 两次构建，可得到逐字节相同的最终候选 Image
   - 假设：E-095 已在 E-090 诊断源证明 bit-for-bit 可复现（C-167）；E-056 生产源只差 quiet-saudio/pm-print-err 两个日志级补丁，关闭 build-id 后同样两次构建逐字节一致，可作为 P5 G1 的“最终候选”基线。
   - 支持证据（若成立）：C-167（E-095/E-095B）；E-056 Image 249b9929… 构建记录；defconfig 2c37de91… 与 resolved.config affb55c4… 一致。
   - 反证条件：两次构建 Image sha256 不同；或构建出现 warning/error；或 resolved.config 与 E-056 不一致。
   - 影响范围：P5 G1（最终候选声明与哈希清单）；待 VM los-b1 可用时执行（设备状态无关）。
+  - E-097（Round 83）验证：R2/R3（`LDFLAGS_BUILD_ID=`）Image 均 `0cdfa3fb…`、Image.gz 均 `feb81ff6…`，逐字节相同；R1 默认构建与 E-056 `249b9929…` 仅差 20 字节 build-id → 假设成立。见 C-169、`research/NOTES-097.md`。

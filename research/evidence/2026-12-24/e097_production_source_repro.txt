@@ -1,0 +1,29 @@
+E-097 — E-056 生产源逐字节可复现重建 + 最终候选签名镜像（Round 83，2026-12-25 00:15–00:40 UTC+0800）
+环境：VM los-b1（34.9.70.42）/home/drq-b/projects/qin2pro；worktree src-e056；gcc 4.9.x toolchain/aarch64-linux-android-4.9；离线；无设备操作/无刷写。
+
+输入（与 E-056 完全一致）：
+- source.diff sha256 572189e9eeb874d8979e14a15a561c24e6258a8299b66c72798d7429756b4d50 == out-e056/E-056/source.diff 同值
+- defconfig.used sha256 2c37de91291fe84e42e39f47e7b35be8a75fc727a7e479bc2803bc06aac9172d
+- KBUILD_BUILD_TIMESTAMP='2026-12-23 06:00:00 UTC' KBUILD_BUILD_USER=builder KBUILD_BUILD_HOST=qin2pro-build KBUILD_BUILD_VERSION=1
+- ARCH=arm64 CROSS_COMPILE=$T/bin/aarch64-linux-android- LOCALVERSION=
+
+三次构建（make O=<out> LOCALVERSION= qin2pro_touch_audio_led_vib_defconfig → olddefconfig → make O=<out> LOCALVERSION= [LDFLAGS_BUILD_ID=] -j$(nproc) Image）：
+E-097R1 (default, build-id on)   BUILD_RC=0 WARNINGS=0 ERRORS=0  Image 998126d11ee3e45c229b5546a507d2cb7015940cbdc12eaf931e57862ec1604b  Image.gz e541333150dd8c9ad7d35f4b02467444d66cfb5a1e0186a53362953858ee6a42
+E-097R2 (LDFLAGS_BUILD_ID=)       BUILD_RC=0 WARNINGS=0 ERRORS=0  Image 0cdfa3fb110e5514835f75f9124e70955becc0449fc52620072179ca403e8da1  Image.gz feb81ff620b5f2019b51f3ffd0e98031e2c776656f1f107aff98d4c41e2e7101
+E-097R3 (LDFLAGS_BUILD_ID=)       BUILD_RC=0 WARNINGS=0 ERRORS=0  Image 0cdfa3fb110e5514835f75f9124e70955becc0449fc52620072179ca403e8da1  Image.gz feb81ff620b5f2019b51f3ffd0e98031e2c776656f1f107aff98d4c41e2e7101
+（三次均 17,306,720 B；resolved.config 均 affb55c49f262b6062b531710e3bc3deb03c5d0dc230e2aaf67e4ebe5ef887e9；kernel-release 均 9dc2bc9aa4ac1517118a14274d6b6a3a1b80f3e4b190a18038c89a01b7f6c12c）
+build.log sha256：R1 8592d08ee3f69ce4959c1d503b3a7fb405c2c2d2e20a2e3d71a2b4895b3c69ec；R2 84179dd933fc6289f17e81a97136d5ec8ba16d639a01d1125587844e9ad3235e；R3 ca4e24adfceb5e9677fff20e6ce709931cf0f7a042fa3ec859cb86fa2105775e
+
+比较（VM python e097_cmp.py，逐字节）：
+- R1 vs E-056 Image 249b9929ade296a19c2d4185d8aca1932c2302ebe5dadcfa379a8a9b8e6c9785：DIFF ranges=1 bytes=20 → [12827280,12827300)（.note.gnu.build-id 的 20 字节 SHA1 负载）。→ R1 与 E-056 只差 build-id，E-056 的构建输入/参数被精确复现。
+- R1 vs R2：DIFF ranges=8 bytes=29 → [12827264,12827300) note 区（1+1+1+3+20 字节）+ 12866224(1) + 15661856(1) + 16280134(1)（与 E-095 的 29 字节差同构）。
+- R2 vs R3：0 差异（Image 与 Image.gz 均逐字节相同）→ H-095 CONFIRMED（bit-for-bit）。
+
+打包签名（E-097 最终候选；本地 qin2pro-local/E-097/recovery/）：
+- template = E-056 signed bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f；kernel 0cdfa3fb…（17,306,720 B 同模板）；ramdisk aa93ef94… 保留；recovery_dtbo 67523e7b… 保留；new_end 31225856；cmdline 不变（console=ttyS1,115200n8 buildvariant=user buildvariant=eng）；header 差异仅 boot id 576..595。
+- recovery-qin2pro-e097-unsigned.img sha 17e25b830f32ab09288c97a3853d5b66029de27c7318d08e7d34058ffc3bfc8c (41,943,040 B)
+- recovery-qin2pro-e097-presign.img sha 56d33fa28fa6d4e19084440dca024d917fecd02e21a802f313774afd4aba9aef (31,225,856 B)
+- salt c3e934962135a2d857559478cd9ac13c24f0bba5ec42203216a29e490afbc0d9；add_hash_footer --partition_size 41943040 --partition_name recovery --algorithm SHA256_RSA4096 --key sign.pem --rollback_index 0 --flags 0 --internal_release_string 'avbtool 1.1.0'
+- recovery-qin2pro-e097-signed.img sha 56a63bd43627db360bf9c3f8b46eb97972b329178ea2fb74d28e26c94c78cfb3 (41,943,040 B)；avbtool verify_image RC=0（Successfully verified footer and SHA256_RSA4096 vbmeta struct, sha256 hash of recovery.img for image of 31225856 bytes）
+
+局限：E-097R1 的 build-id 与 E-056 不同（build-id 依赖构建路径），故 E-056 signed 的 249b9929 Image 无法逐位再生成；选用 LDFLAGS_BUILD_ID= 的 0cdfa3fb 作为可复现最终候选（未刷写，未做 runtime 测试）。
