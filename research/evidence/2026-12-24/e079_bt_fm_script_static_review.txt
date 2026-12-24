@@ -1,0 +1,83 @@
+E-079 BT/FM runtime test prep - static review (NOT_RUN; device offline)
+date: 2026-12-24 UTC+0800
+
+== script ==
+-rw-r--r-- 1 user user     3110 Dec 24 08:07 /c/Users/drq-b/dsh/qin2pro-kernel/scripts/e079_bt_fm_insmod_test.sh
+40eaeb511b962762876b3263507a8c76bc86962c09b13c5c069685bfa1fa9048  /c/Users/drq-b/dsh/qin2pro-kernel/scripts/e079_bt_fm_insmod_test.sh
+bash -n result: SYNTAX_RC=0
+
+== DT wcn_bt/wcn_fm (dev_runtime.dts:5878-5895) ==
+	wcn_bt {
+		compatible = "sprd,wcn_internal_chip";
+		sprd,name = "ttyBT";
+		sprd,dst = <0x03>;
+		sprd,channel = <0x04>;
+		sprd,tx_bufid = <0x0b>;
+		sprd,rx_bufid = <0x0a>;
+	};
+
+	wcn_fm {
+		compatible = "sprd,wcn_internal_chip";
+		sprd,name = "fm";
+		sprd,dst = <0x03>;
+		sprd,tx_channel = <0x04>;
+		sprd,rx_channel = <0x04>;
+		sprd,tx_bufid = <0x0e>;
+		sprd,rx_bufid = <0x0d>;
+	};
+
+== BT source probe/init lines ==
+bluetooth/driver/tty-sipc/tty.c:476:	ret = tty_register_driver(driver);
+bluetooth/driver/tty-sipc/tty.c:583:	rval = sbuf_register_notifier(pdata->dst, pdata->channel,
+bluetooth/driver/tty-sipc/tty.c:601:	rfkill_bluetooth_init(pdev);
+bluetooth/driver/tty-sipc/tty.c:610:	rval = sbuf_register_notifier(stty->pdata->dst, stty->pdata->channel,
+bluetooth/driver/tty-sipc/tty.c:627:	{ .compatible = "sprd,wcn_internal_chip", },
+bluetooth/driver/tty-sipc/tty.c:635:		.of_match_table = stty_match_table,
+bluetooth/driver/tty-sipc/tty.c:643:	return platform_driver_register(&stty_driver);
+bluetooth/driver/tty-sipc/tty.c:651:late_initcall(stty_init);
+bluetooth/driver/tty-sipc/rfkill.c:39:	ret = start_marlin(WCN_MARLIN_BLUETOOTH);
+bluetooth/driver/tty-sipc/rfkill.c:41:        ret = stop_marlin(WCN_MARLIN_BLUETOOTH);
+
+== FM source probe/init lines ==
+fm/driver/fm_sipc/fmdrv_main.c:174:int start_marlin(int type)
+fm/driver/fm_sipc/fmdrv_main.c:179:int stop_marlin(int type)
+fm/driver/fm_sipc/fmdrv_main.c:493:	if (start_marlin(WCN_MARLIN_FM) < 0) {
+fm/driver/fm_sipc/fmdrv_main.c:494:		pr_info("fm_open start_marlin failed");
+fm/driver/fm_sipc/fmdrv_main.c:542:	/* stop_marlin(MARLIN_FM); */
+fm/driver/fm_sipc/fmdrv_main.c:1388:late_initcall(init_fm_driver);
+fm/driver/fm_sipc/fmdrv_ops.c:236:    /*stop_marlin(MARLIN_FM);*/
+fm/driver/fm_sipc/fmdrv_ops.c:240:	if (stop_marlin(WCN_MARLIN_FM) < 0) {
+fm/driver/fm_sipc/fmdrv_ops.c:241:		pr_info("fm_open stop_marlin failed");
+fm/driver/fm_sipc/fmdrv_ops.c:274:static const struct of_device_id  of_match_table_fm[] = {
+fm/driver/fm_sipc/fmdrv_ops.c:278:MODULE_DEVICE_TABLE(of, of_match_table_fm);
+fm/driver/fm_sipc/fmdrv_ops.c:315:    ret = of_property_read_u32(np, "sprd,lna_gpio", (uint32_t *)&pdata->lna_gpio);
+fm/driver/fm_sipc/fmdrv_ops.c:316:    ret = of_property_read_u32(np, "sprd,ana_inner", (uint32_t *)&pdata->ana_inner);
+fm/driver/fm_sipc/fmdrv_ops.c:350:	ret = sbuf_register_notifier(pdata->dst, pdata->tx_channel,
+fm/driver/fm_sipc/fmdrv_ops.c:357:	ret = misc_register(&fm_misc_device);
+fm/driver/fm_sipc/fmdrv_ops.c:359:		pr_info("misc_register failed!");
+fm/driver/fm_sipc/fmdrv_ops.c:360:		rval = sbuf_register_notifier(fmdev->pdata->dst, fmdev->pdata->tx_channel,
+fm/driver/fm_sipc/fmdrv_ops.c:373:	rval = sbuf_register_notifier(fmdev->pdata->dst, fmdev->pdata->tx_channel,
+fm/driver/fm_sipc/fmdrv_ops.c:402:		.of_match_table = of_match_ptr(of_match_table_fm),
+fm/driver/fm_sipc/fmdrv_ops.c:424:	ret = platform_driver_register(&fm_driver);
+fm/driver/fm_sipc/fmdrv.h:26:#define FM_DEV_NAME	"fm"
+
+== config/symbols ==
+1244:CONFIG_SC23XX=y
+1245:CONFIG_SC2342_INTEG=y
+1249:# CONFIG_SDIOHAL is not set
+1250:CONFIG_WCN_SIPC=y
+1252:# CONFIG_WCN_BOOT is not set
+1254:CONFIG_WCN_PLATFORM=y
+3126:CONFIG_SPRD_SIPC_SWCNBLK=y
+8737:000000008c8cc800 A __crc_start_marlin
+8745:000000000d983391 A __crc_stop_marlin
+9801:000000001b1dc143 A __crc_wcn_get_aon_chip_id
+22155:ffffff8008c8bc68 r __kcrctab_start_marlin
+22163:ffffff8008c8bca0 r __kcrctab_stop_marlin
+23219:ffffff8008c8ce28 r __kcrctab_wcn_get_aon_chip_id
+31143:ffffff8008ca2a12 r __kstrtab_start_marlin
+31151:ffffff8008ca2a06 r __kstrtab_stop_marlin
+
+== E-078 modules to deploy ==
+6fbae4f7ef0d3f599e4411ec85b20ce6469ced87182938c548de748c22c3f37a  /c/Users/drq-b/dsh/qin2pro-local/E-078/sprdbt_tty.ko
+df84fb7a9c1b7189bc9c99902ae1339768e48ecc64f5a55cb3df2676ed73b0eb  /c/Users/drq-b/dsh/qin2pro-local/E-078/sprd_fm.ko

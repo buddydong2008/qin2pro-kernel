@@ -788,3 +788,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
  - 证据：`research/NOTES-078.md`（6,735 B，sha256 `36e695d1…`）；`research/evidence/2026-12-24/e078_bt_fm_build.txt`（6,412 B，sha256 `066ce037…`）；本地 `qin2pro-local/E-078/{sprdbt_tty.ko,sprd_fm.ko,logs/}`；源码 `sprd_wcn_sipc` HEAD 9e96d958。
  - 反证/局限：未上机、未 insmod（设备 offline）；公开源可能为同代 sc9832e marlin2 通用层，probe 依赖 DT/固件/start_marlin；`CONFIG_BT` 未启用；静态对齐不保证运行成功。
  - 影响范围：P4 BT/FM；设备恢复后按 E-078 下一步尝试 insmod 并读 rfkill/ttyBT/fm/dmesg。
+
+## C-147 [OBSERVED（E-079 静态核查）] 自建 BT/FM 模块 probe 所需 DT 属性与 E-056 平台依赖在静态层面齐备
+ - 主张：`sprd_wcn_sipc` @9e96d958 的 BT `stty_parse_dt` 必需属性（`sprd,name`、`sprd,dst`、`sprd,channel`、`sprd,tx_bufid`、`sprd,rx_bufid`）与 FM `fm_parse_dt` 必需属性（`sprd,name`、`sprd,dst`、`sprd,tx_channel`、`sprd,rx_channel`、`sprd,tx_bufid`、`sprd,rx_bufid`）在运行时 DT 的 `wcn_bt`/`wcn_fm`（dev_runtime.dts:5878-5895）中全部存在；BT/FM probe 只调用 `sbuf_register_notifier`、`tty_register_driver`/`rfkill_register`/`misc_register`，不在 insmod 时调用 `start_marlin`（BT `rfkill.c:39-48` 的 set_block、FM open 才可能触发）；E-056 配置含 SC23XX=y、SC2342_INTEG=y、WCN_PLATFORM=y、WCN_SIPC=y、SPRD_SIPC_SWCNBLK=y，`start_marlin/stop_marlin/wcn_get_aon_chip_id` 符号存在（`wcn_integrate_boot.c:1025`）。
+ - 证据：`research/NOTES-079.md`（5,322 B，sha256 `5322f8d5…`）；`research/evidence/2026-12-24/e079_bt_fm_script_static_review.txt`（4,301 B，sha256 `6f313f4c…`）；`scripts/e079_bt_fm_insmod_test.sh`（3,110 B，sha256 `40eaeb51…`，bash -n RC=0）；源码 `sprd_wcn_sipc/bluetooth/driver/tty-sipc/tty.c:495-655`、`rfkill.c:39-96`、`fm/driver/fm_sipc/fmdrv_ops.c:295-390`；DT `qin2pro-local/work/dts/dev_runtime.dts:5878-5895`。
+ - 反证/局限：未实机 insmod（设备 offline）；`sbuf_register_notifier` 依赖 SIPC 运行时初始化；`stty_remove` 未调用 `rfkill_bluetooth_remove`，成功加载后不单独 rmmod sprdbt_tty，恢复 clean 状态以重启为主；FM 缺少 `sprd,lna_gpio`/`sprd,ana_inner` 时驱动忽略返回值、字段保持 0。
+ - 影响范围：P4 BT/FM；E-079 运行脚本已备，待设备恢复和 clean E-056 platform A/B 之后执行。

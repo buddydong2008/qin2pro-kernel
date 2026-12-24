@@ -21,7 +21,7 @@
 | 相机内核接口 | 无 V4L2 节点（CONFIG_MEDIA_SUPPORT off）；`/dev/sprd_image`/`sprd_sensor`/`sprd_cpp`/`sprd_jpg`/`sprd_vsp`/`ion` 存在；dcam/jpeg/cpp/vsp 与 4 个 i2c sensor 驱动绑定（E-071） | PASS（接口/驱动绑定）；实际取帧/HAL NOT_TESTED |
 | modem/SIPC 内核接口 | `sipc@0xd000`/`0x87800000`/`0x88180000`/`0x8841b000 -> sipc`；`spipe_lte0..14`、`spipe_wcn0..15`、`stty_lte0..31`、`sctl_pm`、`slog_lte`、`sdiag_lte`；`seth_lte0..7`（0/1 down）（E-071） | PASS（接口枚举）；驻网/通话/数据 HAL NOT_TESTED |
 | Wi-Fi（自建 sprdwl_ng） | E-056 TWRP 手动 /vendor ro + rebootwcn 复位后 insmod rc=0；WCN finish OK/WIFI:4，wlan0/phy3 注册，ifconfig up/down rc=0，iw 6.9 scan trigger+dump 21 BSS（E-073） | PASS（probe/控制/2.4GHz 扫描）；关联/数据面/Android HAL/wpa_supplicant NOT_TESTED |
-| 蓝牙/FM | vendor sprdbt_tty/sprd_fm 模块与平台节点存在，但未在 E-056 加载或验证 | NOT_TESTED |
+| 蓝牙/FM | E-070 vendor 模块存在但 CRC mismatch；E-078 用 KGVHub/sprd_wcn_sipc @9e96d958 自建 `sprdbt_tty.ko`/`sprd_fm.ko`（对 E-056 0 missing/0 mismatch）；E-079 仅备 insmod 测试脚本 | NOT_TESTED（构建静态 PASS；设备 offline，未加载/未 rfkill/未 FM open） |
 | Wi-Fi ABI 路线（E-072） | stock #2 config 重建后 Module.symvers 与 E-056 crc_diff 0，vendor 模块 CRC mismatch 仍 24/55、40/70、82/164 | FAIL（负结果，H-079 REFUTED） |
 | suspend/resume 分级 pm_test | E-074：pm_test devices + mem 完成设备级 suspend/resume（430.264 ms/5 s/32.643 ms，ADB 重连）；pm_test platform 后 ADB offline（USB 枚举在，bulk 超时），需人工重启 | devices PASS；platform FAIL（ADB 可达性），根因待查（C-143/H-081） |
 | 多轮真实 suspend/resume/温控 | 多轮挂起恢复与稳定性（E-074 仅单次 pm_test devices；platform 测试中断） | NOT_TESTED |

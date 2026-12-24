@@ -320,3 +320,4 @@
  - 支持证据（若成立）：两模块对 E-056 `Module.symvers` 0 missing/0 mismatch，vermagic 相同，导入符号集合与 vendor 模块一致（C-146）；运行时 DT 已有 `wcn_bt`/`wcn_fm` 节点（dev_runtime.dts L5878-5895）；E-056 配置 CONFIG_RFKILL=y、CONFIG_WCN_PLATFORM=y、CONFIG_WCN_SIPC=y。
  - 反证条件：insmod 返回 unknown symbol/Invalid module format；probe 失败或未创建 rfkill/tty/misc；dmesg 显示 start_marlin/WCN 固件/通道错误。
  - 影响范围：P4 BT/FM；验证需先完成设备恢复与 clean E-056 platform A/B（避免 suspend 失败混杂），再按 E-078 下一步只读挂载 /vendor 后加载自建模块。
+ - E-079 静态补充：DT 必需属性全部存在；insmod 阶段仅 register notifier/rfkill/misc，不调用 start_marlin；脚本 `scripts/e079_bt_fm_insmod_test.sh`（sha256 `40eaeb51…`，NOT_RUN）已备，详见 C-147。
