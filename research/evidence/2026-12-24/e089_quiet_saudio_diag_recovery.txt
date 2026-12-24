@@ -1,0 +1,54 @@
+E-089 quiet-saudio diagnostic recovery image (offline build; NOT_FLASHED)
+time: 2026-12-24 18:30-19:12 UTC+0800; repo baseline commit ba56bbb7dad5482cadfa3504cfbf85cbc1aadb3d
+device: qin2pro offline transport_id 6116 (18:27 UTC+0800); no flash / no reboot / no build on device
+
+1) Motivation (measured from E-056 boot dmesg)
+- E-056 boot dmesg steady-state saudio/sblock spam: 216 lines / 15,408 B over 35.0 s = 6.17 lines/s, 440.2 B/s (2 threads x 1 Hz x 3 lines).
+- ramoops console zone = 0x8000 = 32,768 B (dev_runtime.dts:5702) -> a hung platform test log is fully overwritten in ~74 s; E-074 hang lasted 14+ h, so its pstore console was almost certainly overwritten.
+- Cannot stop saudio via sysfs unbind: snd_saudio_remove() calls kthread_stop(saudio->thread_id) (saudio.c:1666-1688) but saudio_ctrl_thread -> saudio_snd_wait_modem_restart (saudio.c:1237-1268) has while(1) loop that only breaks on saudio_wait_common_cmd()==0 and never checks kthread_should_stop() -> kthread_stop blocks forever. DO NOT unbind saudio.
+
+2) Source change (quiet-saudio.patch, 4 hunks, 3 log sites)
+- drivers/misc/sprd_audio/saudio/saudio.c:479 ETRACE("sblock_receive dst %d, channel %d result is %d\n", ...) -> pr_debug(...)
+- drivers/misc/sprd_audio/saudio/saudio.c:1250 pr_err("saudio_wait_monitor_cmd error %d\n", result) -> pr_debug(...)
+- drivers/misc/sprd_audio/saudio/saudio.c:1290 pr_err("saudio_wait_monitor_cmd error %d\n", result) -> pr_debug(...)
+- drivers/staging/sprd/modem/sipc/sblock.c:770 (sblock_receive) pr_err("%s:sblock-%d-%d not ready!\n", ...) -> pr_debug(...)
+- pr_debug is no_printk because # CONFIG_DYNAMIC_DEBUG is not set (E-056 resolved.config:3737) and neither file defines DEBUG (include/linux/printk.h:284-292).
+- Binary string check (python bytes count in Image): "saudio_wait_monitor_cmd error" E-056=1 -> E-089=0; "sblock_receive dst" E-056=1 -> E-089=0; "saudio.c:saudio_snd_notify_mdem_clear out" 1 -> 1 (pr_info kept); "sblock-%d-%d not ready" remains 3 in both (shared literal used by other sblock_* functions, not the saudio_receive path).
+
+3) Build (VM los-b1, cloud-idle project qin2pro)
+- worktree from qin2pro-kernel-tree @02656cbf2b9dfde4bbfc8fe584a02e25943d2144 + 11 E-056 patches (0002-0004 aw87339, 0005-0010 fts v2_2, 0017-0018 battery) + quiet-saudio.patch
+- defconfig copied from E-056 qin2pro_touch_audio_led_vib_defconfig; KBUILD_BUILD_TIMESTAMP=2026-12-24 18:00:00 UTC, USER=builder, HOST=qin2pro-build, VERSION=1
+- BUILD_RC=0 WARNINGS=0 ERRORS=0; resolved.config sha256 affb55c49f262b6062b531710e3bc3deb03c5d0dc230e2aaf67e4ebe5ef887e9 = E-056 resolved.config; config_vs_e056.diff = 0 bytes
+- version string in Image: Linux version 4.4.147 (builder@qin2pro-build) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT 2026-12-24 18:00:00 UTC
+- first attempt 18:46-18:51 failed python assert (old2 count 2, not 1) so patch was empty (quiet-saudio.patch sha e3b0c442...), Image f8ebbe06...; fixed and rebuilt 18:53-18:58.
+
+4) Pack + AVB sign (same sign.pem / salt as E-056, no vbmeta reflash needed per 方案 B)
+- python qin2pro-kernel/scripts/pack_bootimg_qin_full.py --template qin2pro-local/E-056/recovery/recovery-qin2pro-e056-signed.img --kernel qin2pro-local/E-089/build/Image --append-cmdline 'loglevel=0 no_console_suspend initcall_debug' --out qin2pro-local/E-089/recovery/diag-unsigned.img
+- template kernel_size 17306720 = new kernel_size 17306720; ramdisk aa93ef94d0d2f522b8faafb9203513068366c7e7ded3672c7eac83f8b1bc3b4a preserved; recovery_dtbo 67523e7baa3a6f5a1ccacb52f8844c3c339fd46d83b37909a28ddad19fb155af preserved; new_end 31225856
+- cmdline_before: console=ttyS1,115200n8 buildvariant=user buildvariant=eng
+- cmdline_after : console=ttyS1,115200n8 buildvariant=user buildvariant=eng loglevel=0 no_console_suspend initcall_debug
+- header_diff_offsets: cmdline 121..165 (45 B), boot id 576..595; all other header fields identical
+- payload head -c 31225856; avbtool add_hash_footer --partition_size 41943040 --partition_name recovery --algorithm SHA256_RSA4096 --key qin2pro-local/keys/sign.pem --rollback_index 0 --flags 0 --salt 792b4a012f9b1a7f2b94791ee5cfbacf36eb26c65cd69bb9eb8df7a04ca05164 --internal_release_string 'avbtool 1.1.0'
+- verify_image --key sign.pem RC=0: vbmeta footer and recovery sha256 of 31225856 bytes verified
+
+5) Artifacts (size, sha256)
+- build/Image                          17306720  9207c36cba831b4e6eeca8d639859d8aefab7b263d552afd75a443b5df774be5
+- build/Image.gz                        6999355  752a3c80951b2633176402a5f4fea531752267b4b4563718d8f8e77c6bdb2380
+- build/resolved.config                  109261  affb55c49f262b6062b531710e3bc3deb03c5d0dc230e2aaf67e4ebe5ef887e9
+- build/kernel-release.txt                    8  9dc2bc9aa4ac1517118a14274d6b6a3a1b80f3e4b190a18038c89a01b7f6c12c
+- build/quiet-saudio.patch                 1886  f74b293d7a3d3cd30f8349e32bbe16bba738fa9c455b0a4a828538649c3b7331
+- build/source.diff                       22348  383b2cf70ad3b9fd238ae0b5d3afa81be53f7c315fb4e7f6967da4d510c1f73c
+- build/config_vs_e056.diff                   0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+- build/vmlinux.nm                      4053256  8843cbe0aaaab720dda7b499f2bb06d40202c507d12b6143fbb1f9e36041bf32
+- build/sha256sums.txt                      619  c1c0443dee095626c0923c4305c3431c802dee3ab4c5eed862f1b4c9db3c6993
+- recovery/diag-unsigned.img           41943040  cdb75f022e858b109c5dcde11325c3773cdc4ce8f769060c332517c44c22a1ab
+- recovery/diag-payload.img            31225856  0e0794024034eace510a77f156fd36664550801882661e4089a1f15847776652
+- recovery/diag-recovery-signed.img    41943040  dcebd70555bfafb02250eb13985cd548d7261395c3bd882a275dd54818e17ad4
+- logs/build.log                           2014  6ce55f1828959cdbf0e998a834deccf6458ba06e914de8eef2483057f2a6e0da
+- logs/pack.log                            1618  6b70e77de8e3b18b441f963dab7ef3149fe65a0fd0cf42e537b5749bb42b9c75
+- logs/sign.log                               0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+- logs/verify.log                           334  e5943b864d02db04b4349bd7ef1b174d5e40046bd12ea4da980f750a52d4161d
+
+6) Status / next use
+- NOT_FLASHED. Device partitions unchanged: recovery bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f, boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a, vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2.
+- After device recovery: (a) capture-after-reboot-pstore.sh + e083_parse_pm_pstore.py on current E-056; (b) if pstore lacks PM calling lines or clean E-056 platform hangs without usable log, flash E-089 diag-recovery-signed.img (dcebd705...), run scripts/e084_platform_diag_selfheal.sh (or e080_platform_diag_pstore.sh), long-press power, then capture pstore again and parse with e083.

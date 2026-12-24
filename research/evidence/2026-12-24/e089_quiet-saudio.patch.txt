@@ -1,0 +1,44 @@
+diff --git a/drivers/misc/sprd_audio/saudio/saudio.c b/drivers/misc/sprd_audio/saudio/saudio.c
+index 203f9316..dd6a5db5 100644
+--- a/drivers/misc/sprd_audio/saudio/saudio.c
++++ b/drivers/misc/sprd_audio/saudio/saudio.c
+@@ -476,7 +476,7 @@ static int saudio_wait_common_cmd(uint32_t dst, uint32_t channel,
+ 	ADEBUG();
+ 	result = sblock_receive(dst, channel, (struct sblock *)&blk, timeout);
+ 	if (result < 0) {
+-		ETRACE("sblock_receive dst %d, channel %d result is %d\n", dst,
++		pr_debug("sblock_receive dst %d, channel %d result is %d\n", dst,
+ 		       channel, result);
+ 		return result;
+ 	}
+@@ -1247,7 +1247,7 @@ static void saudio_snd_wait_modem_restart(struct snd_saudio *saudio)
+ 					   SAUDIO_CMD_HANDSHAKE, 0, -1);
+ 		if (result) {
+ 			schedule_timeout_interruptible(msecs_to_jiffies(1000));
+-			pr_err("saudio_wait_monitor_cmd error %d\n", result);
++			pr_debug("saudio_wait_monitor_cmd error %d\n", result);
+ 			continue;
+ 		} else {
+ 			while (1) {
+@@ -1287,7 +1287,7 @@ static int saudio_snd_notify_modem_clear(struct snd_saudio *saudio)
+ 			dev_ctrl->monitor_channel,
+ 			SAUDIO_CMD_RESET_RET, 0, CMD_MODEM_RESET_TIMEOUT);
+ 		if (result)
+-			pr_err("saudio_wait_monitor_cmd error %d\n", result);
++			pr_debug("saudio_wait_monitor_cmd error %d\n", result);
+ 	}
+ 	pr_info("saudio.c:saudio_snd_notify_mdem_clear out");
+ 
+diff --git a/drivers/staging/sprd/modem/sipc/sblock.c b/drivers/staging/sprd/modem/sipc/sblock.c
+index e57c2730..d2076875 100644
+--- a/drivers/staging/sprd/modem/sipc/sblock.c
++++ b/drivers/staging/sprd/modem/sipc/sblock.c
+@@ -767,7 +767,7 @@ int sblock_receive(u8 dst, u8 channel,
+ 	sblock = sblocks[dst][ch_index];
+ 
+ 	if (!sblock || sblock->state != SBLOCK_STATE_READY) {
+-		pr_err("%s:sblock-%d-%d not ready!\n", __func__, dst, channel);
++		pr_debug("%s:sblock-%d-%d not ready!\n", __func__, dst, channel);
+ 		return sblock ? -EIO : -ENODEV;
+ 	}
+ 

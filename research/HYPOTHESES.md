@@ -365,3 +365,9 @@
  - 支持证据（若成立）：C-158 第③点；E-074 NOTES-075.md:31,36（GET_DESCRIPTOR 18 B 成功、CNXN bulk [Errno 10060]）；`musb_core.c:2243` enable_irq_wake。
  - 反证条件：设备恢复后 pstore/marker 出现 `RETURNED`（suspend 返回）或最后 `calling` 后紧跟 `returned`，则挂死不在 noirq 段，需转向 adbd/USB gadget resume 方向。
  - 影响范围：P4 suspend-resume；待设备恢复后用 `e083_parse_pm_pstore.py` 判别。
+
+## H-091 [HYPOTHESIS] E-089 quiet-saudio 诊断 recovery（4 处日志降 pr_debug + loglevel=0 no_console_suspend initcall_debug）可在 platform 挂死并延迟长按重启后保留 pstore 中最后 PM calling 行
+ - 假设：E-056 的 32 KB ramoops console 环被 saudio/sblock 1 Hz 刷屏约 74 s 覆盖（C-159）；将 `saudio.c:479,1250,1290`、`sblock.c:770` 降为 `pr_debug`（no-op）后，`pm_print_times=1` 的 `calling/returned` 行可在挂死后长时间留存于 `console-ramoops*`，由 `scripts/e083_parse_pm_pstore.py` 给出最后未返回的 `calling <dev>+` 设备。
+ - 支持证据（若成立）：C-159（刷屏速率与覆盖时间）、C-160（E-089 构建/签名与配置一致）；E-089 Image 字符串核对 `saudio_wait_monitor_cmd error` 1→0、`sblock_receive dst` 1→0。
+ - 反证条件：刷 E-089 并重跑 platform 挂死、长按重启后，`console-ramoops*` 仍无 PM calling/returned 行（日志被其它源覆盖或 pm_print_times 未生效）；或 marker 出现 RETURNED（说明挂点在 resume 之后而非 noirq 阻塞）。
+ - 影响范围：P4 suspend-resume（H-081/H-083/H-089/H-090）；待设备恢复（用户长按电源 ~10 s）后按 capture→clean E-056 platform→必要时 E-089 顺序执行。

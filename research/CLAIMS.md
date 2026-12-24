@@ -864,3 +864,15 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/evidence/2026-12-24/e088_watchdog_autorecovery_saudio.txt`（4,757 B，sha256 `1fcd732cb6ab5efcde599d5daf52f32a869fc4d6548d5be4d8709e22665b10be`）；`research/NOTES-088.md`（2,267 B，sha256 `f49e7a3512a828cdd98c4f56d1c596b6947733a0ea75b604ed7029e7b435e21d`）。
   - 反证/局限：未实测 debugfs 写 en=0 的硬件效果；pstore console 32 KB 覆盖风险未实测；E-074 挂点仍未由运行时 pstore 判别。
   - 影响范围：P4 suspend-resume（H-081/H-089/H-090）；恢复后按 `capture-after-reboot-pstore.sh` + `e083_parse_pm_pstore.py` → clean E-056 `e084_platform_diag_selfheal.sh` 判别。
+
+## C-159 [OBSERVED（源码/日志静态）] saudio/sblock 1 Hz 刷屏约 74 s 覆盖 32 KB ramoops console 环；snd_saudio_remove 的 kthread_stop 永久阻塞（禁止 sysfs unbind saudio）
+  - 主张：①E-056 启动 dmesg（`qin2pro-local/E-056/logs/dmesg_boot2_e056.txt`）稳态 t>=2s 段 216 行 / 15,408 B / 35.0 s = 6.17 行/s、440.2 B/s，来自 `saudio.c:479` ETRACE、`saudio.c:1250/1290` pr_err 与 `sblock.c:770` `sblock_receive` pr_err（每线程 1 Hz × 2 线程 × 3 行）；ramoops console zone 0x8000=32,768 B（`dev_runtime.dts:5702`）→ 约 74 s 被覆盖；②`saudio.c:1666-1688` `snd_saudio_remove()` 调 `kthread_stop(saudio->thread_id)`，而 `saudio_ctrl_thread`（L1449-1512）调用的 `saudio_snd_wait_modem_restart()`（L1237-1268）为 `while(1)` 循环且不检查 `kthread_should_stop()` → `kthread_stop` 永不返回；③`include/linux/printk.h:284-292` + `# CONFIG_DYNAMIC_DEBUG is not set`（resolved.config:3737）→ `pr_debug` 为 no_printk。
+  - 证据：`research/evidence/2026-12-24/e089_quiet_saudio_diag_recovery.txt`；`research/NOTES-089.md`。
+  - 反证/局限：刷屏速率取自 E-056 启动日志，未在挂死现场实测；`snd_saudio_remove` 阻塞为静态推断（未执行 unbind）。
+  - 影响范围：E-074 platform 挂死 pstore 取证（H-085/H-091）；禁止 sysfs unbind saudio；E-089 诊断内核以此为依据降级 4 处日志。
+
+## C-160 [OBSERVED（离线构建/签名校验）] E-089 quiet-saudio 诊断 recovery 构建成功、配置与 E-056 完全一致、AVB 签名验证通过（未刷写）
+  - 主张：在 VM los-b1 上以 `@02656cbf` + 11 个 E-056 补丁 + quiet-saudio.patch（`saudio.c:479,1250,1290`、`sblock.c:770` pr_err/ETRACE→pr_debug）构建：BUILD_RC=0、WARNINGS=0、ERRORS=0，resolved.config sha256 `affb55c49f262b6062b531710e3bc3deb03c5d0dc230e2aaf67e4ebe5ef887e9` 与 E-056 相同（config_vs_e056.diff 0 B）；Image 17,306,720 B sha256 `9207c36cba831b4e6eeca8d639859d8aefab7b263d552afd75a443b5df774be5`；用 E-056 signed recovery 模板 + `--append-cmdline 'loglevel=0 no_console_suspend initcall_debug'` 打包（ramdisk `aa93ef94…`、dtbo `67523e7b…` 保持），unsigned `cdb75f02…`、payload `0e079402…`、signed 41,943,040 B sha256 `dcebd70555bfafb02250eb13985cd548d7261395c3bd882a275dd54818e17ad4`，`verify_image` RC=0。
+  - 证据：`research/evidence/2026-12-24/e089_quiet_saudio_diag_recovery.txt`（含全部产物哈希与日志 sha256）、`e089_quiet-saudio.patch.txt`；`research/NOTES-089.md`。
+  - 反证/局限：未刷写、未运行；32 KB pstore 环仍可能被其它周期日志覆盖；进入 recovery 按键组合未验证。
+  - 影响范围：E-089 诊断镜像（`qin2pro-local/E-089/recovery/diag-recovery-signed.img`）；设备恢复后先做 E-056 clean platform A/B，必要时再刷 E-089。
