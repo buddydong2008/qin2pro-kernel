@@ -909,3 +909,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 反证/局限：未做第三次重复；未比对 vmlinux 本体（build-id 中间来源未定位）；未验证统一路径 + `--build-id=none` 能否达到 bit-for-bit（H-094）；VM 旧 out-e090 已清理，对照基准为本机 `qin2pro-local/E-090/build/Image`。
   - 影响范围：P5 交付说明（复现到等价镜像的步骤与差异清单）；不改变任何上机镜像哈希记录。
   - 运维教训：VM `/` 194G 曾被旧 out-e046..e090/out-e072-stockcfg/src-e089/e090 用满导致 objcopy `No space left on device`，清理后 28G 可用；defconfig 已固化到 `$ROOT/keep/`；每次构建前先 `df -h`。
+
+## C-166 [OBSERVED（E-094 本地重放/归一化）] E-090 与 E-093B 的 Image 仅差 20 字节 .note.gnu.build-id；清零该 20 字节后两份 sha256 完全相同
+  - 主张：把 E-090 Image（`792c2693…`）的 1 MiB 块 [12,582,912,13,631,488) 换成 E-093B 的同块（`qin2pro-local/work/e093b_blk.bin`）后 sha256 = `722d3ec42e2869e2934245fde37b500a068c177a229f7d610e6cf16f16f11519` = E-093B；该块内唯一差异在 12,827,280 起 20 字节（.note.gnu.build-id 的 SHA1）。对两份 Image 均把该 20 字节清零，sha256 同为 `746e9581af02dd36ff2cf64ebce3208e818afe94d21ae23b6c1751d87171ad48` → 统一 worktree 路径 + build-id 清零即得到逐字节一致的规范化 Image。
+  - 证据：`research/evidence/2026-12-24/e094_buildid_canonical.txt`（1,964 B sha256 `61882ad890630a2bf9b566846019a83466c4301d9ace076408a7b6aab051a27c`）；`research/NOTES-094.md`（1,515 B sha256 `e8f1188f4d70acd6879cdd18c3876667fbf9b321e5d23eca9ee21a684585b3c9`）；脚本 `qin2pro-local/work/e094_canonical_hash.py`。
+  - 反证/局限：未做 `--build-id=none` 的实际重编（H-094 仍为 HYPOTHESIS，部分支持）；清零用硬编码 offset，未通用化 ELF note 解析。
+  - 影响范围：P5 复现口径（比较前清零 build-id 或用规范化哈希）；不改变上机镜像哈希。

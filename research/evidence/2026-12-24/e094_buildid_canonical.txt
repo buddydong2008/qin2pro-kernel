@@ -1,0 +1,21 @@
+E-094 GNU build-id 归一化验证（E-093 后续，2026-12-24 Round 80，离线）
+
+目标：验证 E-093 留下的唯一非确定差异（.note.gnu.build-id 20 字节）可以通过确定性归一化消除，从而给出“等价 Image 的规范化哈希”。
+
+A) 本地重放/重建校验
+- 取 E-090 完整 Image（qin2pro-local/E-090/build/Image，17,306,720 B，sha256 792c2693…），把 1 MiB 块 [12,582,912, 13,631,488) 换成 VM 上取回的 E-093B 同块（qin2pro-local/work/e093b_blk.bin，1,048,576 B）：得到文件 sha256 = 722d3ec42e2869e2934245fde37b500a068c177a229f7d610e6cf16f16f11519，与 E-093B 记录完全一致 → 可确认 E-093B = E-090 + 仅该块内 20 字节差异（无其他差异）。
+
+B) build-id 清零归一化
+- 差异位置：12,582,912 + 244,368 = 12,827,280，长 20 字节，ELF note `\x04\x00\x00\x00\x14\x00\x00\x00\x03\x00\x00\x00GNU\x00` + 20 字节 SHA1。
+- 对 E-090 与 E-093B 两份 Image 均把该 20 字节置零后计算 sha256：两者都等于 `746e9581af02dd36ff2cf64ebce3208e818afe94d21ae23b6c1751d87171ad48`。
+- 原始 sha256：E-090 `792c2693…`、E-093B `722d3ec4…`。
+- 脚本：qin2pro-local/work/e094_canonical_hash.py。
+
+C) 结论
+- 在 worktree 路径相同的条件下，E-090 与 E-093B 的 Image 只差 20 字节 GNU build-id；将其清零后两份 Image 的 sha256 完全相同（746e9581…） → 该归一化口径可以达到“逐字节一致”。
+- H-094 获得证据：统一路径是前提；build-id 是唯一剩余差异源。尚未做 `--build-id=none` 的实际重编（该窗口未开新 VM 构建，属于可选优化）。
+- 对 P5：可给出 `sha256` 对比时说明——比较前把 .note.gnu.build-id 20 字节清零（或从规范化哈希脚本产出）；原始 sha256 以实际构建产物为准。
+
+D) 复用
+- 规范化命令（离线）：python qin2pro-local/work/e094_canonical_hash.py（硬编码 offset；通用化需解析 ELF note，未做）。
+
