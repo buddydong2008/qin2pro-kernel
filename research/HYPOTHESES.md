@@ -378,3 +378,9 @@
  - 支持证据（若成立）：C-161（残余打印速率）、C-162（E-090 构建/签名、pm-print-err.patch、脚本就绪）；E-090 kernel `792c2693…` 与 E-056 仅差 5 处打印级别。
  - 反证条件：刷入 E-090 并按 `LOGLEVEL=4` 执行 e090 脚本、platform 挂死并长按重启后，`console-ramoops*` 仍无任何 `calling  ` 行，或环内仍是电池/深睡刷屏；或 marker 出现 RETURNED（说明挂点在平台测试返回之后）。
  - 影响范围：P4 suspend-resume（H-081/H-083/H-089/H-090/H-091）；设备恢复后先做 clean E-056 A/B，仍挂死再刷 E-090（`5980ee2c…`，回退 E-056 `bd31e489…`）。
+
+## H-093 [CONFIRMED（静态 E-091 + 运行时 E-068）] VBC 播放的 period 唤醒缺失源自 AON DMA 无 interrupts（而非时钟/codec）；对传统阻塞客户端是设计性限制，对 MMAP+NOIRQ 客户端无影响
+ - 假设：AON DMA 节点无 `interrupts` → `drivers/dma/sprd_dma.c:1721-1726,1826-1829` 不 request_irq → `sprd_pcm_dma_buf_done`/`snd_pcm_period_elapsed` 不执行 → 阻塞 RW 客户端无 period 唤醒，只能靠外部轮询 status；MMAP+NOIRQ 客户端不依赖 period 唤醒，故实测 99.13%。
+ - 支持证据：C-132（静态链 Quintuple）、C-163（结论）、`research/NOTES-091.md`、`research/evidence/2026-12-24/e091_audio_period_wakeup_irq.txt`；E-068 NOTES-069.md 实测 47,584 fps；E-066 紧轮询 99.79%。
+ - 反证条件（若将来推翻）：在 AON DMA 上出现非 0 的 sprd_dma 中断计数、或 dmesg 出现 `DMA Callback CALL`、或阻塞 tinyplay 在无任何 status 读取时仍能以接近 48k 播完。
+ - 影响范围：P4 音频验证方法固定为 MMAP+NOIRQ/原厂 HAL 等价客户端；不再追查采样率/时钟/codec；长期可选路线 B（给 AON DMA 补 interrupts）需 SoC 手册证据，禁止试刷未知 SPI 编号。

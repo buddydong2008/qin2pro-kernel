@@ -1,0 +1,45 @@
+E-091 音频慢速根因静态取证：AON DMA 无 interrupts → 不注册 IRQ → 无 period BUF_DONE → 无 period 唤醒（只读/离线，2026-12-24 Round 77）
+
+0) 目的：把 C-132 从 INFERRED 升级为 CONFIRMED（静态链完整），并给出两条可选修复路线；不涉及任何设备写入。
+
+1) DT：音频播放 PCM 平台绑定 AON DMA（无 interrupts）
+- qin2pro-local/work/dts/dev_runtime.dts:4369-4379  sprd-pcm-audio（compatible sprd,pcm-platform-sharkl2, phandle 0x109）
+  dmas = <0xe0 0x01 0xe0 0x02 0xe0 0x03 0xe0 0x04 0xe0 0x05 0xe0 0x06 0xe0 0x07 0xe0 0x08 0xe0 0x05 0xe0 0x06>
+  dma-names = da01-l, da01-r, da23-l, da23-r, normal-2stage-p, normal-2stage-c, deep-2stage-p, ad23-2stage-c, ad01-l, ad01-r
+  sprd,dma-2stage-usecase=<0x02>; sprd,node-count-2stage-level-1=<0x01>; sprd,dma-2stage-level-1-int-source=<0x01>; sprd,syscon-pmu-apb=<0x39>
+- phandle 0xe0 = dev_runtime.dts:930-940 dma-controller@40100000  compatible "sprd,aon-dma-v2.0"  reg <0 0x40100000 0 0x4000>  #dma-cells=<1>  #dma-channels=<9>  sprd,full-type-offset=<0>  sprd,syscon-dma-glb=<0x34>  clock-names="enable"  clocks=<0x4e 0x16>
+  → 该节点只含 reg/#dma-cells/#dma-channels/syscon/clock，**没有 interrupts / interrupt-names**。
+- 对照：AP DMA dev_runtime.dts:706-716 dma-controller@20100000 compatible "sprd,ap-dma-v4.0" 具备 interrupts=<0x00 0x32 0x04>（GIC SPI 50）；sprd-pcm-iis 用 phandle 0x22（I2S 路径，非 VBC 播放）。
+- BSP 同源确认（非 Qin 私有裁剪）：qin2pro-kernel-tree 内 sharkl3.dtsi:565-574、sharkle.dtsi:456-465、sharklj1.dtsi:684 aon_dma 节点同样无 interrupts → AON DMA 无中断是平台设计。
+
+2) 驱动：无 interrupts 属性 → probe 不取 IRQ、不 request_irq
+- drivers/dma/sprd_dma.c:1721-1726  if (of_find_property(pdev->dev.of_node, "interrupts", NULL)) { dma_irq = platform_get_irq(pdev, 0); if (dma_irq < 0) return dma_irq; }  （dma_irq 初值 -ENXIO，:1665）
+- drivers/dma/sprd_dma.c:1826-1829  /* irq request, if there is no irq, do not request */  if (dma_irq != -ENXIO) { devm_request_irq(&pdev->dev, dma_irq, dma_irq_handle, 0, "sprd_dma", (void *)sdev); tasklet_init(...) }
+- 中断处理链（仅当注册时存在）：dma_irq_handle drivers/dma/sprd_dma.c:1058-1069 → sprd_dma_check_int :790-852 → 完成描述符 → desc->callback()（含 PCM 的 sprd_pcm_dma_buf_done）
+- AON DMA（无 interrupts）→ dma_irq 保持 -ENXIO → 无 IRQ、无 tasklet、无 desc 完成回调。
+
+3) PCM：period 推进与 period elapsed 都挂在该回调上
+- sound/soc/sprd/platform/sprd-2stage-dmaengine-pcm.c:1323-1365 sprd_pcm_dma_buf_done()：首次调用打印 "DMA Callback CALL cpu_dai->id =%d"（sp_asoc_pr_info，:1332-1334，cb_called 于 hw_params :2689 清零），随后 irq_ready/irq_fast: snd_pcm_period_elapsed(dma_cb_data->substream)（:1320/:1364）。
+- 回调不执行 ⇒ ①snd_pcm_period_elapsed 不调用 ⇒ runtime period 计数不前进、waiter 不被唤醒；②用户可见 hw_ptr 仅在下一次 snd_pcm_update_hw_ptr（status/ioctl）时按 DMA 源地址重算（sprd_pcm_pointer_1stage）。
+- 驱动 self-declaring：hw_params_config() :1040-1049 —— I2S 用 SPRD_SNDRV_PCM_INFO_COMMON（:173-177 MMAP|MMAP_VALID|INTERLEAVED|PAUSE|RESUME）；非 I2S（VBC）额外 | SNDRV_PCM_INFO_NONINTERLEAVED | SNDRV_PCM_INFO_NO_PERIOD_WAKEUP ⇒ VBC 路径驱动本身就声明“不支持 period 唤醒”。
+
+4) 客户端行为与实测完全吻合
+- tinyalsa src/pcm.c:460-469：PCM_NOIRQ 必须配 PCM_MMAP，置 params.flags |= SNDRV_PCM_HW_PARAMS_NO_PERIOD_WAKEUP，并设 noirq_frames_per_msec=rate/1000。
+- tinyalsa src/pcm.c:1568-1590 pcm_mmap_transfer：PCM_NOIRQ 时 time=(avail_min-avail)/noirq_frames_per_msec（最少 1 ms）后用 pcm_wait 轮询 → MMAP 客户端不依赖 period 唤醒。
+- tinyalsa src/pcm.c:1676-1691 pcm_rw_transfer：非 MMAP 走 SNDRV_PCM_IOCTL_WRITEI_FRAMES 阻塞 ioctl → 依赖 period 唤醒/avail 更新，AON DMA 无 IRQ 时只能靠外部 status 读取推动。
+- 因此实测：E-057/E-059/E-060 无 DMA Callback CALL 行、sprd_dma IRQ 0、hw_ptr ~2.3–2.9k fps（外部每秒读 status 才推进）；E-066 hifreq ~9–10 Hz status 读 → 9,391.4 fps，紧轮询 status → 4.008 s 播完 4.000 s WAV（47,900.7 fps=99.79%）；E-068 MMAP+PCM_NOIRQ|MONOTONIC 客户端不读 status → write 4.034968 s / 47,584 fps（99.13%），total 4.191714 s。
+- 原厂 HAL（C-133）：out_write 以 flags 0xb = PCM_OUT|PCM_MMAP|PCM_NOIRQ|PCM_MONOTONIC 打开，用 pcm_mmap_write + pcm_get_htimestamp + pcm_set_avail_min + usleep 轮询 → 与 C-133/C-134 一致，说明慢速是测试工具（tinyplay 默认非 MMAP）而非硬件/48k 时钟问题。
+
+5) 结论与影响
+- 静态链完整（DT 无 interrupts → probe 不 request_irq → 无 desc 回调 → 无 snd_pcm_period_elapsed → 无 period 唤醒；驱动仅对 VBC 声明 NO_PERIOD_WAKEUP），与全部运行时观测一致 ⇒ C-132 升级 CONFIRMED（静态），C-131 的运行结论不变。
+- 影响面：P4 音频“自研内核 48k 播放正常”在使用 MMAP+NOIRQ 客户端时成立（E-068 实测 99.13%）；仅对“传统阻塞 RW 客户端”表现为慢速节流。不是采样率/时钟/codec 配置缺陷，无需改 VBC/AUDIO 时钟。
+
+6) 两条候选修复路线（均未实施，需授权/单独实验）
+- 路线 A（客户端侧，零内核改动，推荐）：产品化/验证统一使用 PCM_MMAP|PCM_NOIRQ|PCM_MONOTONIC + pcm_get_htimestamp/avail_min 轮询（等价原厂 HAL，E-068 已验证）；文档化到测试矩阵，避免再用默认 tinyplay 阻塞模式判定“音频慢”。
+- 路线 B（内核侧，风险高）：为 AON DMA 节点补 interrupts（需先确认 AON DMA 在本 SoC 的 GIC SPI 编号，BSP 全部 dtsi 均无该属性，未知），使传统阻塞客户端获得 period 中断唤醒；改的是 recovery_dtbo/boot dtb 与 DTS，需评估 IRQ 误配/与 AON 域共享中断风险，且不能用未验证编号试刷。
+- 建议：先路线 A 结案音频慢速；路线 B 仅作为长期可选项，需要 SoC 手册或原厂 aon-dma 中断证据后再评估。
+
+7) 未验证/局限
+- 未读 AON DMA 物理寄存器（E-061 宽范围 regmap 读已导致设备挂死，禁止再扫描）；未做 IRQ trace/ftrace（CONFIG_FUNCTION_TRACER not set）。
+- 未测 route B；未取得 AON DMA GIC SPI 编号的权威来源。
+- 设备当前 qin2pro offline，本轮无任何设备写入/构建/发声。
