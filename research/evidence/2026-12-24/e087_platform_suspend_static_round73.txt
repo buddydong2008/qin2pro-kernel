@@ -1,0 +1,40 @@
+E-087 — E-074 pm_test platform 挂死的离线静态复核（genpd / wakeup IRQ / watchdog / I2C-clk 锁）
+日期：2026-12-24（Round 72–73，离线只读）；仓库基线：qin2pro-kernel @ bcb4047
+设备：qin2pro offline（transport_id 递增），fastboot 空；未刷写/未构建/未重启/未发声
+源码树：qin2pro-kernel-tree @ 02656cbf（4.4.147）
+
+1) platform 与 devices 的增量（kernel/power/suspend.c）
+- suspend.c:364 platform_suspend_prepare_noirq；:368 if (suspend_test(TEST_PLATFORM)) goto Platform_wake；:390 arch_suspend_disable_irqs；:393 syscore_suspend；:419 platform_resume_noirq；:420 dpm_resume_noirq。
+- TEST_PLATFORM 门在关闭中断与 syscore_suspend 之前，5 s 等待（pm_test_delay=5）期间中断仍开、watchdog feeder 仍可运行；因此 E-074 platform 后无自动复位与 C-151/H-082 一致。
+
+2) display genpd（唯一 genpd，dev_runtime.dts disp-power-domain@402b0058，仅 dispc/dsi/gsp 引用）
+- disp_pm_domain_sharkl3.c:36 disp_power_on；:42 regmap_update_bits；:47 mdelay(10)；:53 disp_power_off；:59 mdelay(10)；:61 regmap_update_bits；:88-89 绑定 power_off/power_on；:97 pm_genpd_init；:98 of_genpd_add_provider_simple；:105 core_initcall。
+- drivers/base/power/domain.c:30 GENPD_DEV_CALLBACK 读 genpd->dev_ops.callback（disp 域未注册 → 空操作）；:77 genpd_stop_dev；:82 genpd_start_dev；:132 genpd_power_off；:584 pm_genpd_sync_poweroff；:596 调 genpd_power_off；:785 pm_genpd_suspend_noirq；:799 genpd_stop_dev；:807 pm_genpd_sync_poweroff；:818 pm_genpd_resume_noirq；:840 genpd_start_dev。
+- 结论：disp_power_off/on 仅 mdelay(10)+regmap_update_bits+pr_info，无状态等待；noirq 路径不使用 genpd->lock。
+
+3) regmap 锁（更正后复核）
+- drivers/base/regmap/regmap-mmio.c:239 .fast_io=true；drivers/base/regmap/regmap.c:556 map->lock=regmap_lock_spinlock。普通 regmap_update_bits 不取 syscon hwlock（Round 64 C-149 更正成立）。
+
+4) 中断挂起与 wakeup IRQ（kernel/irq/pm.c、manage.c、musb_core.c）
+- kernel/irq/pm.c:74 无 action/chained/no_suspend_depth 才挂起；:78 irqd_is_wakeup_set → IRQD_WAKEUP_ARMED 并 return true 强制调用方 synchronize_irq；:134 synchronize_irq 调用点。
+- kernel/irq/manage.c:98-113 synchronize_irq：先 __synchronize_hardirq 再 wait_event(desc->wait_for_threads, !threads_active)。
+- drivers/usb/musb/musb_core.c:2236 request_irq(nIrq, musb->isr, 0, ...) flags=0；:2243 enable_irq_wake(nIrq)==0 → irq_wake=1 + device_init_wakeup(dev,1)。故 musb IRQ 为 wakeup 源，在 dpm_suspend_noirq 的 suspend_device_irqs() 中被 ARM 并 synchronize_irq（等待 threaded handler 结束；handler 可完成，未见确定性挂点）。
+
+5) I2C noirq（5×r8p0 i2c-sprd-v2 + 1×r9p0 i2c-sprd-v3）
+- i2c-sprd-v2.c:591 request_threaded_irq(..., IRQF_NO_SUSPEND|IRQF_ONESHOT)；:632 sprd_i2c_suspend_noirq；:636 i2c_lock_adapter（rt_mutex）；:640 pm_runtime_force_suspend；:643 sprd_i2c_resume_noirq；:647 i2c_lock_adapter；:651 pm_runtime_force_resume；:654 runtime_suspend 仅 clk_disable_unprepare；:663 runtime_resume clk_prepare_enable。
+- drivers/clk/clk.c:91-98 clk_prepare_lock：trylock 失败且 prepare_owner==current 则重入，否则 mutex_lock；:118 clk_enable_lock spin_trylock_irqsave 同样 owner 重入。
+- 静态候选：若冻结瞬间 I2C 事务持 adapter bus_lock（rt_mutex，owner 为被冻结任务）则 noirq i2c_lock_adapter 可能长期阻塞；clk prepare_lock 若被冻结任务持有亦同理。均为 vendor 基线同构（E-076 stock #2 反汇编 5/5 ratio 1.000，C-145），非 E-056 补丁回归。
+
+6) watchdog feeder（drivers/watchdog/sprd_wdt_sys.c、kernel/kthread.c）
+- sprd_wdt_sys.c:115-118 irq_timeout=9/reset_timeout=12/pmic_timeout=15/feed_period=3；:336-350 sprd_wdt_feeder 循环 sprd_wdt_kick()+set_current_state(TASK_INTERRUPTIBLE)+schedule_timeout(feed_period*HZ)；:352-376 feeder_init；:401 module_param_call(enabled,...,0664)；:616 debugfs info；:623 register_syscore_ops。
+- kernel/kthread.c:518 kthreadd 设 current->flags |= PF_NOFREEZE（子 kthread 继承），feeder 不可冻结 → platform 5 s 及挂死期间持续喂狗，不会自动复位。
+
+7) 配置（qin2pro-local/E-056/logs/resolved.config）
+- :493 CONFIG_SUSPEND=y；:497 PM_SLEEP=y；:503 PM=y；:511 PM_GENERIC_DOMAINS=y；:1716-1718 I2C_SPRD/V2/V3=y；:3171 HWSPINLOCK=y；DPM_WATCHDOG not set；FUNCTION_TRACER/DYNAMIC_DEBUG not set。
+
+8) 候选与判别
+- E-056 可达 late/noirq 候选维持：display genpd（无锁等待）、5×r8p0 i2c-sprd-v2（adapter rt_mutex + clk prepare_lock）、1×r9p0 i2c-sprd-v3、musb wakeup IRQ synchronize_irq。
+- 判别需设备恢复后：capture-after-reboot-pstore.sh + e083_parse_pm_pstore.py → clean E-056 platform A/B（e084_platform_diag_selfheal.sh）→ 必要时 E-080 诊断镜像或 E-059 stock #2 对照。
+
+9) 局限
+- 纯静态只读；无运行时 pstore/dmesg；不能区分 i2c lock 争用、musb IRQ 等待或 resume 后 USB/adbd 恢复失败。

@@ -353,3 +353,9 @@
  - 支持证据（若成立）：C-156 的符号与 sysfs/DT 观测；`init.svc.vendor.fps_hal`/`sensors-hal-1-0` 运行；DT 中 `fingerprint@0` 位于根节点无父总线。
  - 反证条件：设备恢复后拉取模块，`strings`/反汇编显示无 `platform_device_register`/`i2c_new_device` 等自建调用且 `/vendor/etc/init` 无相关动作 → 假设被否证；或发现 sysfs 快照不完整、实际有对应驱动目录/设备。
  - 影响范围：P4 指纹/ALS 恢复路线；设备恢复后只读拉取 `microarray_fp.ko`/`tcs3430.ko` 与 `/vendor/etc/init` 验证。
+
+## H-089 [HYPOTHESIS] E-074 pm_test platform 挂死（若未返回）发生在 i2c-sprd-v2 noirq 锁路径（adapter rt_mutex / clk prepare_lock）或 musb wakeup IRQ synchronize_irq，而非 display genpd
+ - 假设：静态核查表明唯一 genpd（display）的 `disp_power_off/on` 仅 `mdelay(10)+regmap_update_bits`（spinlock、无 hwlock、noirq 无 `genpd->lock`）且无状态等待；若 clean E-056 在 `pm_test platform` 中确实未从 `dpm_suspend_noirq` 返回，更可能的阻塞点是 5×r8p0 `i2c-sprd-v2` 的 `i2c_lock_adapter`/`clk_prepare_lock` 锁争用，或 `suspend_device_irqs()` 对 musb wakeup IRQ 的 `synchronize_irq` 等待。
+ - 支持证据（若成立）：C-157 源码行号核验（`domain.c:785-840`、`disp_pm_domain_sharkl3.c:36-68`、`i2c-sprd-v2.c:632-663`、`clk.c:91-98`、`irq/pm.c:74-134`、`manage.c:98-113`、`musb_core.c:2236,2243`）。
+ - 反证条件：设备恢复后跑 `e084_platform_diag_selfheal.sh`（或 E-080 诊断镜像）并在 pstore 看到最后未返回的 `calling` 设备落在 display genpd（dispc/dsi/gsp），或 marker 出现 `RETURNED`（说明挂点在 resume 后 USB/adbd 而非 noirq 阻塞），则本假设被否证。
+ - 影响范围：P4 suspend-resume（H-081/H-083 细化）；待设备恢复后用 `e083_parse_pm_pstore.py` 判别。
