@@ -810,3 +810,21 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
  - 更正补充：树内确有显式 `regmap_hwlock_update_bits` 使用者（`sound/soc/sprd/include/sprd-audio.h:63,65,130,132`、`global_dsi.c:95,99`、`phy-sprd-sharkl3.c:179`、`phy-snps-usb2.c:80,84,124,134,138,142,147,151,178,182,186`、`sprd_ap_mult_thm.c:282,285`、`sprd_dma.c:254,256`），但不在 `disp_power_off` 或 enabled noirq 回调中；仅保留为未来 hwlock 争用的潜在检查项。
  - 更正后剩余可达 noirq 候选：5 个 active r8p0 `i2c-sprd-v2` adapter（`i2c_lock_adapter` rt_mutex）、1 个 r9p0 `i2c-sprd-v3`（无 adapter 锁）与唯一 display genpd（普通 regmap spinlock + mdelay(10)）；E-080 脚本 `scripts/e080_platform_diag_pstore.sh:42-45` 在 platform 测试前把 printk 设为 `7 4 1 7` 并设 `console_suspend=0`/`pm_print_times=1`，可让 `pr_info` PM 回调行进入 pstore。
  - 更正证据：`research/evidence/2026-12-24/e081_noirq_hwlock_correction.txt`；`research/NOTES-081.md`。
+
+## C-150 [OBSERVED（静态；platform 测试增量面）] platform 测试新增的 PM 路径为 dpm_suspend_late（仅 genpd 壳）、dpm_suspend_noirq（suspend_device_irqs + 可达 noirq 回调）及 5 s 等待与逆序 resume
+ - 主张：E-056 `suspend_enter` 中 TEST_PLATFORM 门在 `arch_suspend_disable_irqs()/syscore_suspend()` 之前；platform 比 devices 多 `dpm_suspend_late`、`dpm_suspend_noirq`、快照等待 5 s 与逆序 resume。E-056 在 late 阶段无启用的 SPRD 驱动回调（仅 genpd 壳）。静态可达 noirq 回调仍为 disp genpd、5 个 active r8p0 i2c-sprd-v2（adapter 锁）与 1 个 r9p0 i2c-sprd-v3（无 adapter 锁）。
+ - 证据：`research/evidence/2026-12-24/e082_platform_test_scope_static.txt` 第 1 节；`qin2pro-kernel-tree/kernel/power/suspend.c:333-431`（:368 TEST_PLATFORM、:390-393 syscore）；`drivers/soc/sprd/pm.c:96-114`；`drivers/base/power/domain.c:765-776,1493-1496`；`drivers/base/power/generic_ops.c:88-94`；`drivers/base/power/main.c:1105-1154`；`kernel/irq/pm.c:71-136`。
+ - 反证/局限：静态扫描，未在设备上执行新的 platform 测试；E-074 结果来自含 `sprdwl_ng.ko` 与 `/vendor` 的运行，存在混杂。
+ - 影响范围：E-074/H-081 根因定位；恢复后 clean E-056 A/B 与 pstore 解释仍以实际测试为准。
+
+## C-151 [INFERRED（待运行时验证）] E-074 platform 测试挂死期间 watchdog 仍被 CPU0 kthread 喂狗且未进入 syscore suspend，故不会自动复位
+ - 主张：`sprd_wdt_sys.c` 的 sprd,sharkl2-wdt 使用 AP watchdog v2（irq 9s/rst 12s/feed 3s，dmesg 显示 probe OK）；feeder kthread 由 kthreadd 继承 PF_NOFREEZE、绑 CPU0、无 set_freezable，不被 freezer 冻结；platform 测试的 5 s 与返回门在 `arch_suspend_disable_irqs`/`syscore_suspend` 之前，CPU0 可调度、本地 IRQ 开，feeder 每 3 s 喂狗。因此挂死不会触发 watchdog reset，需人工长按电源。更正：watchdog 参数暴露于 `/sys/kernel/debug/sprd_wdt/info`（debugfs），不是 `/proc/sprd_wdt`；feed<=irq、reset<=chip 校验。
+ - 证据：`research/evidence/2026-12-24/e082_platform_test_scope_static.txt` 第 2 节；`qin2pro-kernel-tree/drivers/watchdog/sprd_wdt_sys.c:115-120,137-147,189-193,282-314,336-375,436-474,487-518,616-621`；`kernel/kthread.c:508-518`；`kernel/fork.c:1398-1399`；`kernel/freezer.c:49`；`kernel/power/process.c:55-58`；`qin2pro-local/E-056/logs/dmesg_boot2_e056.txt:552-556`。
+ - 反证/局限：未运行时读 `/sys/kernel/debug/sprd_wdt/info`、未观测 feeder 调度或 watchdog 寄存器；属源码静态推断。若实际 feeder 被停止或 IRQ 状态不同，结论需修正。
+ - 影响范围：解释 E-074 需长按电源及为何不应期待自动 watchdog 复位；后续 suspend 测试需人工恢复。
+
+## C-152 [OBSERVED（cmdline 与 printk 过滤源码）；INFERRED（pstore 保留）] 原厂 boot/recovery cmdline 为 loglevel=1，pstore console 受 console_loglevel 过滤，E-080 的 loglevel=0 镜像非首次 clean 运行必需
+ - 主张：设备原厂 cmdline（`qin2pro-local/logs/device/cmdline`）含 `loglevel=1`；`kernel/printk/printk.c:1493,1022` 过滤 level>=console_loglevel 的 console 输出，pstore console 作为 console driver 注册（`fs/pstore/platform.c:378-417,509`）。`scripts/e080_platform_diag_pstore.sh:42-45` 在测试前写 console_suspend=0、pm_print_times=1、printk `7 4 1 7`，使 PM pr_info calling/returned 进入 pstore；Android 重启的 loglevel=1 应少写入 console 环。因此可先在 clean E-056 用该脚本 + 长按重启 + `capture-after-reboot-pstore.sh` 取最后 PM 回调；E-080 diag recovery（cmdline loglevel=0）作为 pstore 空/覆盖后的回退。
+ - 证据：同上证据文件第 3-4 节；`qin2pro-kernel-tree/kernel/printk/printk.c:1493,1022`；`fs/pstore/platform.c:378-417,509`；`kernel/panic.c:144`；`fs/pstore/ram.c:300-308`；`scripts/e080_platform_diag_pstore.sh`；`qin2pro-local/logs/device/cmdline`。
+ - 反证/局限：pstore 跨长按复位并在 Android 启动后仍保留，尚未实测；运行时 printk/pm_print_times/console_suspend 写入可写性未测；KERN_EMERG 级别日志仍可写入 32 KB console 环。
+ - 影响范围：设备恢复后的捕获顺序；若 clean E-056 A/B 仍挂死，优先运行 e080 脚本，不必先刷 E-080 镜像。

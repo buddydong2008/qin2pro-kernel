@@ -331,3 +331,11 @@
  - 影响范围：P4 suspend/resume；设备恢复后用 clean E-056 runtime marker A/B 优先，若仍挂死再刷 E-080 诊断镜像。
  - Round 62 静态补充：E-056 TWRP init/init.rc 静态不修改 printk/logd level，支持 H-085 的 boot 日志不覆盖 pstore 前提；`loglevel=0` 不阻止 KERN_EMERG(level 0) 写 console，仍有部分覆盖风险；TWRP 运行时 `/proc/sys/kernel/printk` 未上机确认。
  - Round 64 补充（E-081）：`scripts/e080_platform_diag_pstore.sh:42-45` 在 platform 测试前写 `console_suspend=0`、`pm_print_times=1`、printk `7 4 1 7`，因此 `drivers/base/power/main.c:199,218` 的 pr_info `calling/returned` 行应能进入 console/pstore；同时更正 C-149 的 hwlock 误判。仍为 HYPOTHESIS，运行时 NOT_RUN，待设备恢复后用 E-080 pstore 验证。
+ - Round 65 静态补充（E-082）：原厂 boot/recovery cmdline 为 loglevel=1，`printk.c:1493,1022` 对 console 输出过滤；`scripts/e080_platform_diag_pstore.sh:42-45` 运行时会写 printk `7 4 1 7` 并设 console_suspend=0/pm_print_times=1，故可先在 clean E-056 上用现有脚本捕获 pstore，E-080 镜像的 cmdline loglevel=0 仅作为回退。watchdog 在 platform 挂死期间仍由 PF_NOFREEZE 的 CPU0 feeder 喂狗（C-151），不会自动复位。详见 `research/NOTES-082.md`、`research/evidence/2026-12-24/e082_platform_test_scope_static.txt`。
+
+## H-086 [HYPOTHESIS] clean E-056 + e080_platform_diag_pstore.sh 运行时诊断可在长按重启后保留最后 PM calling 行（无需先刷 E-080 镜像）
+ - 假设：在 clean E-056 TWRP（不加载 sprdwl_ng.ko、不挂 /vendor）上运行 `scripts/e080_platform_diag_pstore.sh`（nohup 分离），其写 console_suspend=0、pm_print_times=1、printk `7 4 1 7` 后执行 `pm_test platform`；若仍挂死，长按电源约 10 s 重启进入 Android GSI（loglevel=1），立即运行 `scripts/capture-after-reboot-pstore.sh`，可在 `/sys/fs/pstore/console-ramoops*` 读到最后一条 `calling/returned <dev>` 及 marker 的 START/ARMED（无 RETURNED），从而定位挂死回调；无需先刷 E-080 诊断镜像。
+ - 支持证据（若成立）：C-150 的 platform 增量面；C-151 的解释（不自动 watchdog 复位）；C-152 的 loglevel=1 与 printk/pstore 过滤机制；`scripts/e080_platform_diag_pstore.sh` 已具备运行时开关与恢复逻辑；E-074 挂死现象可重复（待 clean 验证）。
+ - 反证条件：clean E-056 platform 测试正常返回（则 E-074 挂死由 sprdwl_ng.ko/其他混杂导致，可另行归因）；e080 脚本无法写运行时 sysfs；挂死重启后 marker 无 START 或 pstore 空/被覆盖；或 watchdog 自动复位而非需长按。
+ - 影响范围：P4 suspend/resume/H-081/H-085；若成立，E-080 镜像降级为回退工具，首个实机动作只读采集 + 运行时诊断。
+ - Round 65 静态补充（E-082）：已确认原厂 cmdline loglevel=1、printk/pstore console 过滤与 E-080 运行时开关源码；H-086 仍为 HYPOTHESIS，运行时 NOT_RUN。
