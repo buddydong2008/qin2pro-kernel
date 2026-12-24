@@ -1,0 +1,25 @@
+E-100 / E-101 — E-090 干净内核 platform(NOIRQ) 测试通过 ×4，以及 devices→platform 序列复现挂死（2026-12-25 01:43–02:04 UTC+0800）
+设备：E-090 诊断 recovery（仅 recovery 分区写入）：recovery `5980ee2c2840bb2476830738c4e42756da27461a06fdd72b1e5523a4071cd558`；boot `e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a`、vbmeta `b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2` 未变；uname `Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-24 20:00:00 UTC aarch64`（builder@qin2pro-build）。E-090 = E-056 源 + quiet-saudio + PM 打印改 KERN_ERR（不改功能路径）。
+脚本：`scripts/e090_platform_diag_pstore_err.sh`（marker START/ARMED/RETURNED/RESTORED；console_suspend=0、pm_print_times=1、printk `4 4 1 7`、print_thread_enable=0；`echo platform > pm_test; echo mem > state`）。
+
+## Run A（干净无模块，01:43:30–01:43:47）PASS
+START uptime=124.23 pm_test=[none] console_suspend=Y pm_print_times=0 printk=1 4 1 7；ARMED uptime=124.79（console_suspend=N pm_print_times=1 pte=0）；RETURNED rc=0 uptime=140.77 pm_test=none core processors [platform] devices freezer；RESTORED uptime=140.92。dmesg tail：`PM: resume of devices complete after 4987.441 msecs`、`PM: suspend exit 2026-12-24 17:43:47.283071038 UTC`。
+
+## Run B（干净无模块，01:49:53–01:50:09）PASS（完整 dmesg，1907 行）
+`[506.564859] PM: suspend entry 2026-12-24 17:49:53.151171507 UTC` → `[511.970022] PM: suspend of devices complete after 5389.466 msecs` → `[512.151866] suspend debug: Waiting for 5 second(s).` → `[517.268530] PM: noirq resume of devices complete after 110.598 msecs` → `[517.324587] PM: early resume of devices complete after 48.922 msecs` → `[522.318788] PM: resume of devices complete after 4987.230 msecs` → `[522.328241] PM: suspend exit 2026-12-24 17:50:09.283004346 UTC`；marker RETURNED rc=0 uptime=522.79。
+NOIRQ 段逐设备回调（全部微秒级返回 0）：`sprd-gsp` 0us、`63100000.dsi` 0us、`63000000.dispc` 0us、`gpio-keys` 70us、`40080000.i2c`(r9p0) 1us、`71500000.i2c` 1us、`70900000.i2c` 1us、`70800000.i2c` 1us、`70600000.i2c` 1us、`70500000.i2c` 1us。
+
+## Run C（仅 insmod sprdwl_ng，WCN 未 boot，01:54:36–01:54:52）PASS
+ARMED uptime=790.45 → RETURNED rc=0 uptime=806.29（RESTORED 806.44）。
+
+## Run D（`echo rebootwcn > /proc/mdbg/at_cmd` + insmod，WCN 已 boot：`chip_model:0x2332, chip_ver:0x1050000`、`fw_ver:28887`、wlan0 phy1；01:58:45–01:59:01）PASS
+ARMED uptime=1038.67 → RETURNED rc=0 uptime=1054.50（RESTORED 1054.66）。→ 加载模块/启动 WCN 芯片本身不导致 platform 挂死。
+
+## Run E（E-101：先 `pm_test devices` 再 `platform`；sprdwl_ng 已加载且 WCN 已 boot）→ 复现 ADB 失联
+脚本 `/data/local/tmp/e101_dev_then_platform.sh`（marker `/data/local/tmp/e101_marker.txt`；OUT `/data/local/tmp/e101_run/dmesg_after_devices.txt`、`dmesg_after_platform.txt`）。02:00:55 nohup 启动；02:01:00 起 `adb devices` = `qin2pro offline transport_id:10356`；02:03:09 与 02:04:53 仍 offline（>3 分钟），fastboot 空 → 与 E-074 现象一致。待长按电源后读 marker/pstore 判定阶段与最后 `calling` 设备。
+
+## 重要更正
+- H-089（i2c-sprd-v2 adapter 锁 / display genpd 导致 noirq 挂死）REFUTED：干净 E-090 上 4 次 PASS，noirq 回调 0–70 us。
+- H-090（E-074 挂死即 dpm_suspend_noirq/late 段挂死）作为一般结论 REFUTED：干净内核可完整返回；E-074 式挂死需附加条件。新 H-096：先 devices 后 platform 的顺序 + WCN 状态组合触发（Run E 复现，Run D 单独 platform 不触发）。
+
+本地证据（`qin2pro-local/E-100/logs/`）：`e090_platform_diag.txt`（sha256 `37477e5881ec980b909fb99d9839dec97bbf978e55d38628d462c2e982da670f`，Run A marker）；`e090_run/dmesg_after.txt`（`e489b7cfee223c7be35ca151ea739ba25e5e9b08296c98c184c8fc1f2ec8c73e`，Run A tail 300）；`e090_run2_dmesg_full.txt`（`cb53944b7c9b7d6b1734e35a293c9f395a6c2ecda06a420383ff555787c45516`，Run B full）。Run C/D/E marker 待重启采集。

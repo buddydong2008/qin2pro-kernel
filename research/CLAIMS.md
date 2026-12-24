@@ -943,3 +943,14 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/evidence/2026-12-24/e079_bt_fm_runtime.txt`；`research/NOTES-099.md`；本地副本 `qin2pro-local/E-079/logs/result.txt`（5,437 B sha256 `a092e28a19fedba8fed32c3f5a82f694656457bf387d6e7227767b294f786005`）、`dmesg_filtered.txt`（1,615 B sha256 `01c4e302fea4e25d4a482c141f014b3a1d270eec2df1ce3fee300662ba46dcdc`）。
   - 反证/局限：仅 load-only；未做 rfkill block/unblock、未 open FM、未验证 BT 协议栈/音频；模块保持加载（`stty_remove` 无 rfkill cleanup，需重启清态）；设备端 `grep` SIGSEGV 属工具问题。
   - 影响范围：H-084 CONFIRMED（接口注册层）；P4 BT/FM 由 NOT_TESTED 升为 PASS(load-only)，功能面仍 NOT_TESTED。
+## C-172 [CONFIRMED（E-100 实机，2026-12-25 Round 84）] 干净 E-090（功能等同 E-056）上 `pm_test platform` 完整通过；noirq 回调全部微秒级
+  - 主张：E-090 诊断 recovery（仅 PM 打印改 KERN_ERR + quiet-saudio，功能路径同 E-056）上 `echo platform > /sys/power/pm_test; echo mem > /sys/power/state` 共 4 次（干净 2 次、加载 sprdwl_ng 但 WCN 未 boot 1 次、WCN 已 boot 1 次）全部返回 rc=0；完整 dmesg：suspend entry 506.564859 → suspend of devices complete 511.970022 (5389.466 ms) → suspend debug Waiting 5 s 512.151866 → noirq resume complete 110.598 ms 517.268530 → early resume 48.922 ms → resume of devices complete 4987.230 ms 522.318788 → suspend exit 522.328241；noirq 段 `63000000.dispc`/`63100000.dsi`/`sprd-gsp`/`gpio-keys`/`40080000.i2c`/`70500000/70600000/70800000/70900000/71500000.i2c` 全部 `returned 0 after 0–70 usecs`。
+  - 证据：`research/evidence/2026-12-25/e100_101_platform_noirq.txt`；`research/NOTES-100.md`；本地 `qin2pro-local/E-100/logs/{e090_platform_diag.txt,e090_run/dmesg_after.txt,e090_run2_dmesg_full.txt}`（sha256 `37477e58…`/`e489b7cf…`/`cb53944b…`）；recovery 实测 `5980ee2c…`、boot `e0a0a46c…`、vbmeta `b8e0bf43…`。
+  - 反证/局限：E-090 含日志补丁（不改 PM 路径）；仅 recovery 环境（无 Android 用户态）；4 次非统计。
+  - 影响范围：H-089（i2c adapter 锁/display genpd 导致 noirq 挂死）REFUTED；H-090（E-074 挂死即 noirq 段挂死）作为一般结论 REFUTED；E-056 suspend/noirq 基础能力 PASS。
+
+## C-173 [OBSERVED（E-101 实机，2026-12-25 Round 84）] 先 `pm_test devices` 再 `platform`（WCN 已 boot、sprdwl_ng 已加载）复现 ADB 失联
+  - 主张：02:00:55 以 nohup 运行 `/data/local/tmp/e101_dev_then_platform.sh`（先 devices 后 platform，marker `/data/local/tmp/e101_marker.txt`），02:01:00 起 `adb devices` = `qin2pro offline transport_id:10356`，至 02:04:53 仍 offline（>3 分钟），fastboot 空 → 与 E-074 一致；而单独 platform（Run D，同一 WCN 已 boot 状态）在同一内核返回 rc=0。
+  - 证据：`research/evidence/2026-12-25/e100_101_platform_noirq.txt`；`research/NOTES-100.md`；E-101 脚本 `qin2pro-local/E-101_dev_then_platform.sh`；设备端 marker/OUT 待重启采集。
+  - 反证/局限：未读 marker，无法判定 devices 或 platform 阶段挂死；多变量未消元；一次复现。
+  - 影响范围：H-096 新假设待验证；E-074 归因从“noirq 通用缺陷”改为“特定状态组合”。

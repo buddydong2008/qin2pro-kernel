@@ -354,13 +354,13 @@
  - 反证条件：设备恢复后拉取模块，`strings`/反汇编显示无 `platform_device_register`/`i2c_new_device` 等自建调用且 `/vendor/etc/init` 无相关动作 → 假设被否证；或发现 sysfs 快照不完整、实际有对应驱动目录/设备。
  - 影响范围：P4 指纹/ALS 恢复路线；设备恢复后只读拉取 `microarray_fp.ko`/`tcs3430.ko` 与 `/vendor/etc/init` 验证。
 
-## H-089 [HYPOTHESIS] E-074 pm_test platform 挂死（若未返回）发生在 i2c-sprd-v2 noirq 锁路径（adapter rt_mutex / clk prepare_lock）或 musb wakeup IRQ synchronize_irq，而非 display genpd
+## H-089 [REFUTED（E-100 实机，2026-12-25）] E-074 pm_test platform 挂死（若未返回）发生在 i2c-sprd-v2 noirq 锁路径（adapter rt_mutex / clk prepare_lock）或 musb wakeup IRQ synchronize_irq，而非 display genpd
  - 假设：静态核查表明唯一 genpd（display）的 `disp_power_off/on` 仅 `mdelay(10)+regmap_update_bits`（spinlock、无 hwlock、noirq 无 `genpd->lock`）且无状态等待；若 clean E-056 在 `pm_test platform` 中确实未从 `dpm_suspend_noirq` 返回，更可能的阻塞点是 5×r8p0 `i2c-sprd-v2` 的 `i2c_lock_adapter`/`clk_prepare_lock` 锁争用，或 `suspend_device_irqs()` 对 musb wakeup IRQ 的 `synchronize_irq` 等待。
  - 支持证据（若成立）：C-157 源码行号核验（`domain.c:785-840`、`disp_pm_domain_sharkl3.c:36-68`、`i2c-sprd-v2.c:632-663`、`clk.c:91-98`、`irq/pm.c:74-134`、`manage.c:98-113`、`musb_core.c:2236,2243`）。
  - 反证条件：设备恢复后跑 `e084_platform_diag_selfheal.sh`（或 E-080 诊断镜像）并在 pstore 看到最后未返回的 `calling` 设备落在 display genpd（dispc/dsi/gsp），或 marker 出现 `RETURNED`（说明挂点在 resume 后 USB/adbd 而非 noirq 阻塞），则本假设被否证。
  - 影响范围：P4 suspend-resume（H-081/H-083 细化）；待设备恢复后用 `e083_parse_pm_pstore.py` 判别。
 
-## H-090 [HYPOTHESIS] E-074 platform 测试后设备仍处于 dpm_suspend_noirq/late 段（wakeup IRQ 仍 armed、用户态冻结），而非 suspend 返回后 adbd 崩溃
+## H-090 [REFUTED（作为一般结论；E-100 实机，2026-12-25）] E-074 platform 测试后设备仍处于 dpm_suspend_noirq/late 段（wakeup IRQ 仍 armed、用户态冻结），而非 suspend 返回后 adbd 崩溃
  - 假设：E-074 后 `GET_DESCRIPTOR` 成功（内核 gadget 响应）但 ADB bulk 超时（adbd 冻结）与 `irq/pm.c:69-105` 的 wakeup IRQ 语义一致；若 pstore 显示最后 `calling` 设备无对应 `returned`，则挂点在 noirq 回调（i2c-sprd-v2 锁 / genpd / musb synchronize_irq 候选，H-089）。
  - 支持证据（若成立）：C-158 第③点；E-074 NOTES-075.md:31,36（GET_DESCRIPTOR 18 B 成功、CNXN bulk [Errno 10060]）；`musb_core.c:2243` enable_irq_wake。
  - 反证条件：设备恢复后 pstore/marker 出现 `RETURNED`（suspend 返回）或最后 `calling` 后紧跟 `returned`，则挂死不在 noirq 段，需转向 adbd/USB gadget resume 方向。
@@ -400,3 +400,7 @@
   - 影响范围：P5 G1（最终候选声明与哈希清单）；待 VM los-b1 可用时执行（设备状态无关）。
   - E-097（Round 83）验证：R2/R3（`LDFLAGS_BUILD_ID=`）Image 均 `0cdfa3fb…`、Image.gz 均 `feb81ff6…`，逐字节相同；R1 默认构建与 E-056 `249b9929…` 仅差 20 字节 build-id → 假设成立。见 C-169、`research/NOTES-097.md`。
 - E-079 运行时（2026-12-25 01:20 UTC+0800，E-056 TWRP）：BT/FM 两模块 insmod rc=0，`/dev/ttyBT0`、`/dev/fm`、rfkill0 bluetooth 注册成功，ttyBT→wcn_bt、sprd-fm→wcn_fm 绑定；无 start_marlin/download_done。证据 `research/evidence/2026-12-24/e079_bt_fm_runtime.txt`、`research/NOTES-099.md`、C-171。功能面（rfkill 切换/FM open/BT 协议栈）仍 NOT_TESTED。
+- E-100（2026-12-25）：干净 E-090（功能同 E-056）上 `pm_test platform` 4 次全部 RETURNED rc=0，完整 dmesg 显示 noirq 段各设备回调 0–70 us，否证 H-089 的 i2c/display genpd 长阻塞，也否证 H-090 把 E-074 挂死归为 noirq 通用缺陷。
+
+## H-096 [HYPOTHESIS] E-074 式挂死由“先 pm_test devices 再 platform”的顺序与 WCN 已启动状态组合触发
+  - 预期：WCN 已 boot（chip_model 0x2332 / fw 28887）且 sprdwl_ng 已加载时，单独 `platform` 返回 rc=0（Run D），但先 `devices` 后 `platform` 会挂死（Run E 已复现）；反证条件：marker 显示 devices 阶段就未返回（改指向 devices 路径），或多次不能复现；消元：无 WCN 的 devices→platform、有 WCN 的仅 devices。
