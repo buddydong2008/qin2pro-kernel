@@ -1,0 +1,11 @@
+E-079 运行时（Round 83 补充，2026-12-25 01:20–01:22 UTC+0800）— E-056 TWRP 上加载自建 sprdbt_tty.ko / sprd_fm.ko
+设备：`qin2pro recovery`，uname `Linux localhost 4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC aarch64`（E-056）；pm_test=[none]；cmdline 含 androidboot.mode=recovery、lcd_name=lcd_rm67191_edo_mipi_fhd。
+命令：push `qin2pro-local/E-078/{sprdbt_tty.ko,sprd_fm.ko}` → /data/local/tmp/e078/，push `scripts/e079_bt_fm_insmod_test.sh`，执行 `sh /data/local/tmp/e079_bt_fm_insmod_test.sh /data/local/tmp/e079_run`。
+加载前：/proc/modules 无 sprdbt_tty/sprd_fm；/sys/class/rfkill 空；无 /dev/ttyBT*、无 /dev/fm。
+BT：`BT_INSMOD_RC=0`；dmesg `stty: after parse device tree, name=ttyBT, dst=3, channel=4, tx_bufid=11, rx_bufid=10`、`stty_probe init device addr: 0xffffffc0794a1e18`、`-->rfkill_bluetooth_init` / `<--rfkill_bluetooth_init`；`/dev/ttyBT0`（c 236,0）创建；`/sys/bus/platform/drivers/ttyBT` 绑定 `wcn_bt`；`/sys/class/rfkill/rfkill0 name=bluetooth type=bluetooth state=1 soft=0`。附注：`ttyBT: probe of wcn_fm failed with error -22`（ttyBT 先被匹配到 wcn_fm 节点、因属性不符返回 -EINVAL 后绑定 wcn_bt，属预期噪声）。
+FM：`FM_INSMOD_RC=0`；dmesg `marlin2 FM driver Version: v0.0`、`fm: after parse device tree, name=fm, dst=3, tx_channel=4, rx_channel=4, tx_bufid=14, rx_bufid=13`、`fm: probe success: 0`；`/dev/fm`（c 10,22，/proc/misc 10:22）创建；`/sys/bus/platform/drivers/sprd-fm` 绑定 `wcn_fm`。
+未触发 WCN 固件下载：dmesg 无 `start_marlin`/`start_integrate_wcn`/`download_done` 行（符合静态预期：insmod 只注册 rfkill/misc，rfkill set_block 或 FM open 才启动 marlin）；`sprd_dma`/`sprd_codec_dp` IRQ 计数为 0。
+RFKILL/杂项：脚本末 `grep` 在设备 toybox 下 SIGSEGV（`libc: Fatal signal 11 ... in tid 1196 (grep)`），为设备端工具崩溃，不影响采集（result.txt 已含所需各段）。
+模块现状：两模块保持加载（`sprd_fm 57344 0 - Live (O)`、`sprdbt_tty 24576 0 - Live (O)`）；`stty_remove` 不调用 `rfkill_bluetooth_remove` → 干净状态需重启（本次后续 suspend 对照前会重启）。
+本地副本：`qin2pro-local/E-079/logs/result.txt`（5,437 B sha256 `a092e28a19fedba8fed32c3f5a82f694656457bf387d6e7227767b294f786005`）、`dmesg_filtered.txt`（1,615 B sha256 `01c4e302fea4e25d4a482c141f014b3a1d270eec2df1ce3fee300662ba46dcdc`）。
+结论：PASS（load-only）—— 两模块在 E-056 上 insmod 成功、平台 probe 成功、字符设备与 rfkill 注册成功；BT/FM 的功能面（rfkill 切换、FM open/ioctl、关联/音频）仍 NOT_TESTED。

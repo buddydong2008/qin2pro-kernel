@@ -317,7 +317,7 @@
  - 反证条件：若 clean E-056 platform 返回且 ADB 在线，或 stock #2 同条件正常而 clean E-056 挂死，则本假设被否证。
  - 影响范围：P4 电源管理/suspend-resume；验证需设备恢复后 clean E-056 与 stock #2 A/B，配合 marker START/RETURNED 与 pstore。
 
-## H-084 [HYPOTHESIS] E-078 自建 BT/FM 模块可在 E-056 上 insmod 并经平台设备 probe 注册接口
+## H-084 [CONFIRMED（E-079 运行时，2026-12-25）] E-078 自建 BT/FM 模块可在 E-056 上 insmod 并经平台设备 probe 注册接口
  - 假设：设备恢复后，在 E-056 TWRP（clean，不加载 vendor 模块）上 `insmod sprdbt_tty.ko` 与 `sprd_fm.ko` 成功；`wcn_bt`（compatible `sprd,wcn_internal_chip`, `ttyBT`）与 `wcn_fm`（`fm`）平台设备 probe，出现对应的 tty/rfkill 与 `/dev/fm` misc 节点，dmesg 无 ABI/符号错误。
  - 支持证据（若成立）：两模块对 E-056 `Module.symvers` 0 missing/0 mismatch，vermagic 相同，导入符号集合与 vendor 模块一致（C-146）；运行时 DT 已有 `wcn_bt`/`wcn_fm` 节点（dev_runtime.dts L5878-5895）；E-056 配置 CONFIG_RFKILL=y、CONFIG_WCN_PLATFORM=y、CONFIG_WCN_SIPC=y。
  - 反证条件：insmod 返回 unknown symbol/Invalid module format；probe 失败或未创建 rfkill/tty/misc；dmesg 显示 start_marlin/WCN 固件/通道错误。
@@ -399,3 +399,4 @@
   - 反证条件：两次构建 Image sha256 不同；或构建出现 warning/error；或 resolved.config 与 E-056 不一致。
   - 影响范围：P5 G1（最终候选声明与哈希清单）；待 VM los-b1 可用时执行（设备状态无关）。
   - E-097（Round 83）验证：R2/R3（`LDFLAGS_BUILD_ID=`）Image 均 `0cdfa3fb…`、Image.gz 均 `feb81ff6…`，逐字节相同；R1 默认构建与 E-056 `249b9929…` 仅差 20 字节 build-id → 假设成立。见 C-169、`research/NOTES-097.md`。
+- E-079 运行时（2026-12-25 01:20 UTC+0800，E-056 TWRP）：BT/FM 两模块 insmod rc=0，`/dev/ttyBT0`、`/dev/fm`、rfkill0 bluetooth 注册成功，ttyBT→wcn_bt、sprd-fm→wcn_fm 绑定；无 start_marlin/download_done。证据 `research/evidence/2026-12-24/e079_bt_fm_runtime.txt`、`research/NOTES-099.md`、C-171。功能面（rfkill 切换/FM open/BT 协议栈）仍 NOT_TESTED。

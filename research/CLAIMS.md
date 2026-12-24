@@ -938,3 +938,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/evidence/2026-12-24/e098_after_reboot_capture.txt`（sha256 `a025ad1281a99652a161da69225d22f9d6613f9291621c4f5e49105df54ea1bc`）；`research/NOTES-098.md`（sha256 `5e0656c435168113a09c6d301ab4283cc0317d63a0e888b97e13b1c4f3d4afbd`）；采集目录 `qin2pro-local/E-097/logs/after_reboot/`。
   - 反证/局限：marker 缺失使上次测试的结束状态不可判定（只能依赖分区/uptime/pm_test 复原事实）；旧 dmesg-ramoops 与本轮 suspend 目标无关，但其 sprd_battery_init Oops 仍需单独归档核因。
   - 影响范围：支持 C-158/H-090（platform 挂死在 dpm_suspend_noirq/late 段不产生 panic/log 记录，需人工长按）；E-074 根因仍待 clean E-056 platform A/B 或 E-090 诊断镜像（`5980ee2c…`）取证。
+## C-171 [OBSERVED（E-079 运行时，2026-12-25 Round 83 补充）] 自建 sprdbt_tty/sprd_fm 模块在 E-056 上 insmod 与平台 probe 成功
+  - 主张：E-056 TWRP（4.4.147 #1 2026-12-23 06:00 UTC）上 `insmod sprdbt_tty.ko` 与 `insmod sprd_fm.ko` 均 rc=0；dmesg 见 `stty: after parse device tree, name=ttyBT, dst=3, channel=4, tx_bufid=11, rx_bufid=10` 与 `-->rfkill_bluetooth_init`，`/dev/ttyBT0`(236,0) 创建、`/sys/class/rfkill/rfkill0 name=bluetooth type=bluetooth state=1 soft=0`、ttyBT 绑定 wcn_bt；FM 见 `marlin2 FM driver`、`fm: probe success: 0`、`/dev/fm`(10,22) 创建、sprd-fm 绑定 wcn_fm。无 `start_marlin`/`download_done`，即 insmod 本身不触发 WCN 固件下载。
+  - 证据：`research/evidence/2026-12-24/e079_bt_fm_runtime.txt`；`research/NOTES-099.md`；本地副本 `qin2pro-local/E-079/logs/result.txt`（5,437 B sha256 `a092e28a19fedba8fed32c3f5a82f694656457bf387d6e7227767b294f786005`）、`dmesg_filtered.txt`（1,615 B sha256 `01c4e302fea4e25d4a482c141f014b3a1d270eec2df1ce3fee300662ba46dcdc`）。
+  - 反证/局限：仅 load-only；未做 rfkill block/unblock、未 open FM、未验证 BT 协议栈/音频；模块保持加载（`stty_remove` 无 rfkill cleanup，需重启清态）；设备端 `grep` SIGSEGV 属工具问题。
+  - 影响范围：H-084 CONFIRMED（接口注册层）；P4 BT/FM 由 NOT_TESTED 升为 PASS(load-only)，功能面仍 NOT_TESTED。
