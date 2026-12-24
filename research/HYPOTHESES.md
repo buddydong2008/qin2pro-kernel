@@ -304,6 +304,7 @@
  - 影响范围：P4 电源管理/suspend-resume 与恢复链；验证需在设备恢复后先读残留 dmesg、pm_test 状态与分区哈希，再考虑串口/受控复测。
 - Round 53 静态补充：device-only 测试在 `suspend.c:451-459` 不进入 `suspend_enter`；platform 测试新增 `dpm_suspend_late` → `dpm_suspend_noirq`（`suspend_device_irqs`、I2C v2/v3 noirq、genpd noirq → 首次显示域 `disp_power_off`）→ 5 s → `dpm_resume_noirq`/`dpm_resume_early`。同时期 `sprdwl_ng.ko` 已加载（E-073）为混杂因素；恢复后先抓 `/sys/fs/pstore`（ramoops DT 可用）再用 clean E-056（无模块、不挂 /vendor）A/B platform 测试。
  - Round 62 静态补充：`disp_power_off` 在普通 display runtime suspend 多次成功（dmesg_e052:2352-2357 等），只弱化“display genpd 必然死锁”；新增 PMU APB syscon hwlock 候选（`dev_runtime.dts:163-169` hwlocks=<2 1>，`syscon.c:54-60` 用 ~0U 超时且 sprd relax=ndelay(10)），若 noirq 期间被 remote CP/WCN 持有会在 regmap_update_bits 处 busy-wait；仅静态、无争用现场，详见 C-149。
+ - Round 64 更正（E-081）：PMU syscon hwlock busy-wait 候选被静态否证——普通 `regmap_update_bits` 只用 `map->lock`（fast_io 时 spinlock），不调用 `map->hw_lock`；`disp_power_off` 使用普通 `regmap_update_bits`（`disp_pm_domain_sharkl3.c:61-64`），不取 hwlock。显式 `regmap_hwlock_*` 使用者存在于 audio 宏/global_dsi/USB PHY/thermal/sprd_dma，但不在 enabled noirq 回调。H-081 仍为 HYPOTHESIS；剩余候选为 5×r8p0 i2c-sprd-v2 adapter 锁、1×r9p0 i2c-sprd-v3 与 display genpd。
 ## H-082 [HYPOTHESIS] E-075 的 cmdline `no_console_suspend initcall_debug` 可在 platform/noirq 挂死时保留最后 PM 回调日志
  - 假设：用 E-075 signed recovery（与 E-056 仅 cmdline 不同）启动，`pm_print_times` 打印每个设备 suspend/resume 回调，console 在 suspend 期间保持激活，从而在 `pm_test platform` 挂死点前留下可由 pstore console 读出的最后一条 `calling ...`。
  - 支持证据（若成立）：`console_suspend_enabled` 默认 true、`no_console_suspend` 置 false（printk.c:2137-2145）；`initcall_debug` 使 `pm_print_times_enabled=1`（kernel/power/main.c:278-281,666）；`suspend_console()` 在 dpm_suspend_start 前、`resume_console()` 在 dpm_resume_end 后（suspend.c:449,470）；E-075 镜像产物与 AVB verify 通过（C-144）。
@@ -329,3 +330,4 @@
  - 反证条件：挂死后无法以 E-080 诊断 recovery 启动；重启后 `/sys/fs/pstore` 为空或被覆盖；pstore console 中没有 PM calling/returned 日志（或仅普通 boot 日志）→ 假设被否证/INCONCLUSIVE。
  - 影响范围：P4 suspend/resume；设备恢复后用 clean E-056 runtime marker A/B 优先，若仍挂死再刷 E-080 诊断镜像。
  - Round 62 静态补充：E-056 TWRP init/init.rc 静态不修改 printk/logd level，支持 H-085 的 boot 日志不覆盖 pstore 前提；`loglevel=0` 不阻止 KERN_EMERG(level 0) 写 console，仍有部分覆盖风险；TWRP 运行时 `/proc/sys/kernel/printk` 未上机确认。
+ - Round 64 补充（E-081）：`scripts/e080_platform_diag_pstore.sh:42-45` 在 platform 测试前写 `console_suspend=0`、`pm_print_times=1`、printk `7 4 1 7`，因此 `drivers/base/power/main.c:199,218` 的 pr_info `calling/returned` 行应能进入 console/pstore；同时更正 C-149 的 hwlock 误判。仍为 HYPOTHESIS，运行时 NOT_RUN，待设备恢复后用 E-080 pstore 验证。
