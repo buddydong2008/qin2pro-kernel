@@ -314,3 +314,9 @@
  - 支持证据（若成立）：E-076 静态对比 PM noirq 核心与 I2C PM 回调指令逻辑一致（C-145）；E-056 与 stock #2 的 27 个 config key 差异不含 PM/电源管理项；E-074 前 E-056 上尚未做过 stock 对照。
  - 反证条件：若 clean E-056 platform 返回且 ADB 在线，或 stock #2 同条件正常而 clean E-056 挂死，则本假设被否证。
  - 影响范围：P4 电源管理/suspend-resume；验证需设备恢复后 clean E-056 与 stock #2 A/B，配合 marker START/RETURNED 与 pstore。
+
+## H-084 [HYPOTHESIS] E-078 自建 BT/FM 模块可在 E-056 上 insmod 并经平台设备 probe 注册接口
+ - 假设：设备恢复后，在 E-056 TWRP（clean，不加载 vendor 模块）上 `insmod sprdbt_tty.ko` 与 `sprd_fm.ko` 成功；`wcn_bt`（compatible `sprd,wcn_internal_chip`, `ttyBT`）与 `wcn_fm`（`fm`）平台设备 probe，出现对应的 tty/rfkill 与 `/dev/fm` misc 节点，dmesg 无 ABI/符号错误。
+ - 支持证据（若成立）：两模块对 E-056 `Module.symvers` 0 missing/0 mismatch，vermagic 相同，导入符号集合与 vendor 模块一致（C-146）；运行时 DT 已有 `wcn_bt`/`wcn_fm` 节点（dev_runtime.dts L5878-5895）；E-056 配置 CONFIG_RFKILL=y、CONFIG_WCN_PLATFORM=y、CONFIG_WCN_SIPC=y。
+ - 反证条件：insmod 返回 unknown symbol/Invalid module format；probe 失败或未创建 rfkill/tty/misc；dmesg 显示 start_marlin/WCN 固件/通道错误。
+ - 影响范围：P4 BT/FM；验证需先完成设备恢复与 clean E-056 platform A/B（避免 suspend 失败混杂），再按 E-078 下一步只读挂载 /vendor 后加载自建模块。

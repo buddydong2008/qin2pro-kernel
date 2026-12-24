@@ -782,3 +782,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
  - 证据：`research/NOTES-077.md`（5,273 B，sha256 `d03a7a8b…`）；`research/evidence/2026-12-24/e076_pm_noirq_static.txt`（3,330 B，sha256 `0fb2e361…`）与 `e076_pm_noirq_disasm_diff.txt`（5,087 B，sha256 `e47b362e…`）；本地 `qin2pro-local/E-076/logs/pm_noirq_disasm_diff.txt`；源码 `qin2pro-kernel-tree/drivers/i2c/busses/i2c-sprd-v2.c:632-652`、`drivers/base/power/domain.c`。
  - 反证/局限：未抓到 i2c_lock_adapter 锁持有/等待现场；static 一致性不排除运行时跨模块/锁竞争；stock #2 同条件 platform 行为未实测。
  - 影响范围：P4 suspend/resume；支持 H-083（vendor 基线/环境共因），但根因仍 INCONCLUSIVE。
+
+## C-146 [OBSERVED（E-078 静态构建/ABI）] 公开 marlin2 SIPC BT/FM 源针对 E-056 构建的模块与 E-056 Module.symvers 完全对齐
+ - 主张：`KGVHub/sprd_wcn_sipc` @`9e96d9581881e6bcdbffc27f3076c83b58274ca6` 的 BT/FM 驱动以 E-056 配置/GCC 4.9 构建成功：`sprdbt_tty.ko` 736,848 B sha256 `6fbae4f7…`、`sprd_fm.ko` 658,984 B sha256 `df84fb7a…`；vermagic 均 `4.4.147 SMP preempt mod_unload modversions aarch64`，depends 空；对 E-056 `Module.symvers`（8,272 entries，`module_layout` 0xe76c9f7d）`sprdbt_tty` 70 versions 0 missing/0 mismatch、`sprd_fm` 55 versions 0 missing/0 mismatch；导入符号集与 vendor 模块一致（BT 69 undef 含 start_marlin/stop_marlin/wcn_get_aon_chip_id；FM 54 undef 含 start_marlin/stop_marlin）。
+ - 证据：`research/NOTES-078.md`（6,735 B，sha256 `36e695d1…`）；`research/evidence/2026-12-24/e078_bt_fm_build.txt`（6,412 B，sha256 `066ce037…`）；本地 `qin2pro-local/E-078/{sprdbt_tty.ko,sprd_fm.ko,logs/}`；源码 `sprd_wcn_sipc` HEAD 9e96d958。
+ - 反证/局限：未上机、未 insmod（设备 offline）；公开源可能为同代 sc9832e marlin2 通用层，probe 依赖 DT/固件/start_marlin；`CONFIG_BT` 未启用；静态对齐不保证运行成功。
+ - 影响范围：P4 BT/FM；设备恢复后按 E-078 下一步尝试 insmod 并读 rfkill/ttyBT/fm/dmesg。

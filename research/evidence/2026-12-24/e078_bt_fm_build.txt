@@ -1,0 +1,127 @@
+E-078 BT/FM out-of-tree build (offline static validation; runtime NOT_RUN)
+date: 2026-12-24 UTC+0800
+device: qin2pro offline (no ADB/fastboot); no module was loaded
+
+== source ==
+repo: https://github.com/KGVHub/sprd_wcn_sipc
+branch: main; HEAD: 9e96d9581881e6bcdbffc27f3076c83b58274ca6 (2026-10-22 01:57:19 +0530)
+imported from kanadenadi/android_kernel_sprd_sc9832e drivers/misc/sprdwcn_bsp/sipc_modules (marlin2 BT/FM SIPC drivers)
+
+== target ABI check (E-056 Module.symvers, 8272 entries, module_layout 0xe76c9f7d) ==
+symvers entries 8272 module_layout 0xe76c9f7d
+--- E-078/sprdbt_tty.ko total 70 missing 0 mismatch 0
+--- E-078/sprd_fm.ko total 55 missing 0 mismatch 0
+
+== module metadata / imports ==
+=== E-078/sprdbt_tty.ko
+class 64 machine EM_AARCH64
+modinfo: license=GPL
+modinfo: description=Bluetooth Sleep Mode Driver ver %s marlin2 V0.1
+modinfo: license=GPL
+modinfo: description=SIPC/stty driver
+modinfo: author=Spreadtrum Bluetooth
+modinfo: depends=
+modinfo: vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+undef_total 69
+undef_relevant 3
+start_marlin stop_marlin wcn_get_aon_chip_id
+versions_count 70 bytes 4480
+  ver 0xe76c9f7d module_layout
+  ver 0x5dc8e256 kmalloc_caches
+  ver 0xf9a482f9 msleep
+  ver 0x13d0adf7 __kfifo_out
+  ver 0xd6ee688f vmalloc
+  ver 0x7e38fb86 single_open
+  ver 0x97868aef __kfifo_alloc
+  ver 0x31948c1a wakeup_source_add
+  versions_wcn 1 wcn_get_aon_chip_id
+init_exit_syms __mutex_init bluesleep_exit bluesleep_init init_module rfkill_bluetooth_init rfkill_init_sw_state stty_exit stty_init tty_port_init
+interesting_strings 7
+  str compatible
+  str description=Bluetooth Sleep Mode Driver ver %s marlin2 V0.1
+  str sprd,wcn_internal_chip
+  str start_marlin
+  str stop_marlin
+  str ttyBT
+  str wcn_marlin_sub_sys
+=== E-078/sprd_fm.ko
+class 64 machine EM_AARCH64
+modinfo: version=v0.0
+modinfo: license=GPL
+modinfo: author=WCN FM
+modinfo: description=FM
+modinfo: srcversion=E015CDB2AB906C3E71654A8
+modinfo: alias=of:N*T*Csprd,wcn_internal_chip*
+modinfo: depends=
+modinfo: vermagic=4.4.147 SMP preempt mod_unload modversions aarch64
+undef_total 54
+undef_relevant 2
+start_marlin stop_marlin
+versions_count 55 bytes 3520
+  ver 0xe76c9f7d module_layout
+  ver 0x5dc8e256 kmalloc_caches
+  ver 0xd2b09ce5 __kmalloc
+  ver 0x405c1144 get_seconds
+  ver 0x98cf60b3 strlen
+  ver 0x31948c1a wakeup_source_add
+  ver 0x9bb64d1 __pm_stay_awake
+  ver 0x47229b5c gpio_request
+init_exit_syms __init_waitqueue_head __mutex_init exit_fm_driver fm_device_exit_driver fm_device_init_driver fm_rds_init init_fm_driver init_module rds_parser_init tasklet_init
+interesting_strings 9
+  str 6 marlin2 FM driver 
+  str 6fm_open start_marlin failed
+  str 6fm_open stop_marlin failed
+  str alias=of:N*T*Csprd,wcn_internal_chip*
+  str compatible
+  str sprd,wcn_internal_chip
+  str start_marlin
+  str stop_marlin
+  str wcn_marlin_sub_sys
+
+== artifacts sha256 ==
+6fbae4f7ef0d3f599e4411ec85b20ce6469ced87182938c548de748c22c3f37a  E-078/sprdbt_tty.ko
+df84fb7a9c1b7189bc9c99902ae1339768e48ecc64f5a55cb3df2676ed73b0eb  E-078/sprd_fm.ko
+959fd0cae40336b6adb6cf829eef0abc1ea593e0aca0c70758f43042074f6ab7  E-078/logs/bt_build.log
+ae1f5441c65c79045c0c01b32ca5ff88988f0e75ea9db1622ac884f41e553fb0  E-078/logs/fm_build.log
+
+== build commands (VM los-b1, /home/drq-b/projects/qin2pro) ==
+make -C /home/drq-b/projects/qin2pro/src-e056 O=/home/drq-b/projects/qin2pro/out-e056/build-gcc49 ARCH=arm64 CROSS_COMPILE=/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android- M=$E/src/bluetooth/driver BSP_BOARD_UNISOC_WCN_SOCKET=sipc LOCALVERSION= -j8 modules  # BT_RC=0
+make -C /home/drq-b/projects/qin2pro/src-e056 O=/home/drq-b/projects/qin2pro/out-e056/build-gcc49 ARCH=arm64 CROSS_COMPILE=/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9/bin/aarch64-linux-android- M=$E/src/fm/driver BSP_BOARD_UNISOC_WCN_SOCKET=sipc LOCALVERSION= -j8 modules  # FM_RC=0
+
+== bt_build.log ==
+make: Entering directory '/home/drq-b/projects/qin2pro/src-e056'
+make[1]: Entering directory '/home/drq-b/projects/qin2pro/out-e056/build-gcc49'
+  CC [M]  /home/drq-b/projects/qin2pro/out/e078/src/bluetooth/driver/tty-sipc/dump.o
+  CC [M]  /home/drq-b/projects/qin2pro/out/e078/src/bluetooth/driver/tty-sipc/lpm.o
+  CC [M]  /home/drq-b/projects/qin2pro/out/e078/src/bluetooth/driver/tty-sipc/rfkill.o
+  CC [M]  /home/drq-b/projects/qin2pro/out/e078/src/bluetooth/driver/tty-sipc/tty.o
+  CC [M]  /home/drq-b/projects/qin2pro/out/e078/src/bluetooth/driver/tty-sipc/alignment/sitm.o
+  LD [M]  /home/drq-b/projects/qin2pro/out/e078/src/bluetooth/driver/sprdbt_tty.o
+  Building modules, stage 2.
+  MODPOST 1 modules
+  CC      /home/drq-b/projects/qin2pro/out/e078/src/bluetooth/driver/sprdbt_tty.mod.o
+  LD [M]  /home/drq-b/projects/qin2pro/out/e078/src/bluetooth/driver/sprdbt_tty.ko
+make[1]: Leaving directory '/home/drq-b/projects/qin2pro/out-e056/build-gcc49'
+make: Leaving directory '/home/drq-b/projects/qin2pro/src-e056'
+
+== fm_build.log ==
+make: Entering directory '/home/drq-b/projects/qin2pro/src-e056'
+make[1]: Entering directory '/home/drq-b/projects/qin2pro/out-e056/build-gcc49'
+  CC [M]  /home/drq-b/projects/qin2pro/out/e078/src/fm/driver/fm_sipc/fmdrv_main.o
+  CC [M]  /home/drq-b/projects/qin2pro/out/e078/src/fm/driver/fm_sipc/fmdrv_ops.o
+  CC [M]  /home/drq-b/projects/qin2pro/out/e078/src/fm/driver/fm_sipc/fmdrv_rds_parser.o
+  LD [M]  /home/drq-b/projects/qin2pro/out/e078/src/fm/driver/sprd_fm.o
+  Building modules, stage 2.
+  MODPOST 1 modules
+  CC      /home/drq-b/projects/qin2pro/out/e078/src/fm/driver/sprd_fm.mod.o
+  LD [M]  /home/drq-b/projects/qin2pro/out/e078/src/fm/driver/sprd_fm.ko
+make[1]: Leaving directory '/home/drq-b/projects/qin2pro/out-e056/build-gcc49'
+make: Leaving directory '/home/drq-b/projects/qin2pro/src-e056'
+
+== DT nodes (dev_runtime.dts) ==
+wcn_bt: compatible sprd,wcn_internal_chip, sprd,name ttyBT, dst3 channel4 tx_bufid 0xb rx_bufid 0xa
+wcn_fm: compatible sprd,wcn_internal_chip, sprd,name fm, dst3 tx/rx_channel 4 tx_bufid 0xe rx_bufid 0xd
+cpwcn_btwf: compatible sprd,integrate_marlin, file-name .../by-name/wcnmodem, file-length 0x178000
+
+== config (E-056 resolved.config == stock device config) ==
+# CONFIG_BT is not set; CONFIG_RFKILL=y; CONFIG_RFKILL_PM=y; # CONFIG_WCN_BOOT is not set; CONFIG_WCN_PLATFORM=y; CONFIG_WCN_SIPC=y; CONFIG_RFKILL_GPIO is not set
