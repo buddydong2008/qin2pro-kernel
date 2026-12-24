@@ -1,0 +1,39 @@
+E-092 recovery 会话前置就绪核查（readiness gate，2026-12-24 Round 78，只读/离线）
+
+目的：设备恢复（长按电源重启）后要在一次会话内完成 pstore 采集 → clean E-056 platform A/B → 必要时升级诊断镜像。本轮把所需全部本地产物、脚本、解析器做一次端到端校验，避免上机后才发现哈希漂移/脚本语法/解析器不匹配。
+
+A) 本地诊断/回退镜像存在性与 sha256（全部与历史记录一致）
+| 用途 | 文件 | 大小 | sha256 |
+| 回退基线 E-056 | qin2pro-local/E-056/recovery/recovery-qin2pro-e056-signed.img | 41,943,040 | bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f |
+| E-056 unsigned | qin2pro-local/E-056/recovery/recovery-qin2pro-e056-unsigned.img | — | c59890be97731e2c6c6702415c9226c71ece6b7c3bd560f8fd48e64ac2ca5738 |
+| stock #2 对照 E-059 | qin2pro-local/E-059/recovery/recovery-qin2pro-e059-signed.img | 41,943,040 | 00fe6cbfa7faf68f9dcd4d3634d3afc2e6a551cd1942de2c7e8ddd31dffe025f |
+| E-080 loglevel0 诊断 | qin2pro-local/E-080/recovery/diag-recovery-signed.img | 41,943,040 | f5501f04e95c03f58ff7bd889a6be0fcd73159dc23ef3bad14020f54dd8e045d |
+| E-089 quiet-saudio 诊断 | qin2pro-local/E-089/recovery/diag-recovery-signed.img | 41,943,040 | dcebd70555bfafb02250eb13985cd548d7261395c3bd882a275dd54818e17ad4 |
+| E-090 PM@KERN_ERR 诊断 | qin2pro-local/E-090/recovery/diag-recovery-signed.img | 41,943,040 | 5980ee2c2840bb2476830738c4e42756da27461a06fdd72b1e5523a4071cd558 |
+（对应 unsigned：E-059 7d856d07…、E-080 4034a1a0…、E-089 cdb75f02…、E-090 2dc42f4e…；均在位。）
+
+B) 脚本语法与解析器自检（本轮实测）
+- bash -n 全部 OK：scripts/capture-after-reboot-pstore.sh、scripts/e084_platform_diag_selfheal.sh、scripts/e090_platform_diag_pstore_err.sh、scripts/e080_platform_diag_pstore.sh、scripts/e077_platform_diag_marker.sh、scripts/e079_bt_fm_insmod_test.sh。
+- python tests/test_e083_parse_pm_pstore.py → Ran 9 tests … OK。
+- 功能测试（合成用例）：把“已返回 alarmtimer/disp-power-domain/dsi，最后一行只有 calling 63000000.dispc 且日志截断”的 console 片段喂给 scripts/e083_parse_pm_pstore.py，输出 verdict=HANG_IN_CALLBACK、candidate_device=63000000.dispc、calls=4 returns=3 pending=1、last_pm_line 正确（合成文件 qin2pro-local/work/e092_synth_console.txt）。→ 解析器能对 E-090 的 KERN_ERR 行工作。
+- 小缺陷（不影响使用）：e083_parse_pm_pstore.py 没有 --help（把 '--help' 当文件名打开报 FileNotFoundError）；参数顺序为 <console-ramoops> [marker] [--json]。
+
+C) 镜像内嵌内容单变量校验（E-056 vs E-090）
+- 用 boot v1 头解析（page 2048）：两者 kernel_size=17,306,720、ramdisk_size=13,908,243、recovery_dtbo_size=5,933 全同。
+- 内嵌 kernel sha256：E-056 = 249b9929…（E-056 自研内核）；E-090 = 792c2693af5adf5d6ccaccc68e69f6952ed6404b353845fbaeeeb13e74d1e421（与 E-090 构建产物完全一致）。
+- 内嵌 ramdisk 段 sha256：两者均 a8de379d70e1c051c009d52878ea7b1a3a921c34b0eb1b287788a35117fec669；recovery_dtbo 段 sha256 均 b0ea8a1f41b0d4bf…。
+- 说明（此前记法的口径差异，非漂移）：pack_bootimg_qin_full.py 打印的 ramdisk_sha256/dtbo_sha256 是对“按页对齐后的楔形区”取哈希，所以历史记录里的 aa93ef94…（ramdisk）/67523e7b…（dtbo）与这里按 header 长度精确切片的 a8de379d…/b0ea8a1f… 不同；两者在 E-056 与 E-090 上各自稳定一致，可作交叉校验。
+- 结论：E-090 相对 E-056 只替换 kernel（+cmdline 追加 loglevel=0 no_console_suspend initcall_debug），ramdisk/second/recovery_dtbo 逐字节保持，符合单变量原则。
+
+D) 设备恢复后的执行顺序（runbook，供下一次会话直接照做）
+1. 只读采集：`bash qin2pro-kernel/scripts/capture-after-reboot-pstore.sh <OUTDIR> <SERIAL>`（自动识别 qin2pro / Qin2ProSM2001021418，root 或 su -c），得到 pm_test/uptime/cmdline/uname/pstore(console-ramoops)/last_kmsg/三分区 sha256/wakeup_sources/interrupts 及 e074/e077/e080/e090 marker 与 e0xx_run 前后文件。
+2. 解析：`python qin2pro-kernel/scripts/e083_parse_pm_pstore.py <console-ramoops> <marker>` → 关注 verdict/candidate_device；若 HANG_IN_CALLBACK 且候选在 dispc/dsi/gsp → 支持 display genpd 路径（H-089 反证方向）；候选在 i2c 设备 → 支持 i2c-sprd-v2 adapter 锁方向。
+3. 确认状态：三分区 sha256 必须仍是 recovery bd31e489…、boot e0a0a46c…、vbmeta b8e0bf43…；`/sys/power/pm_test` 必须为 none（pm_test=platform 若未复位则手动写回 none）。
+4. clean E-056 A/B（不加载 sprdwl_ng、不挂 /vendor、先重新挂载 debugfs）：`adb -s qin2pro shell 'nohup sh /data/local/tmp/e084_platform_diag_selfheal.sh >/dev/null 2>&1 &'`（需先 push 脚本），等待 60–90 s，观察 ADB 是否 online；online=platform 返回（读 marker RETURNED）；offline=复现挂死，长按电源重启后重复步骤 1–2。
+5. 若 clean E-056 挂死且 pstore 仍读不到有效 PM 行：刷 E-090（`fastboot flash recovery …/E-090/recovery/diag-recovery-signed.img`，boot/vbmeta 不动；同 sign.pem 重签免重刷 vbmeta）→ 跑 `scripts/e090_platform_diag_pstore_err.sh`（LOGLEVEL 默认 4）→ 挂死后长按重启 → 步骤 1–2。
+6. 对照：E-059 stock #2 signed（00fe6cbf…）同条件确定平台测试在原生 BSP 是否同样挂死；回退始终为 E-056 signed（bd31e489…）。
+红线：boot / vbmeta / boot_b / super / userdata / preloader 一律不写；每次 fastboot 前核对分区与哈希。
+
+E) 局限
+- 全部为本地离线校验，未上机；解析器功能测试使用合成日志，不代表真实 pstore 一定含同样行（取决于 E-090 的 KERN_ERR+loglevel 与 ramoops 覆盖，C-161/H-092）。
+- 设备本轮仍 `qin2pro offline`（transport_id 7995→8059 递增），fastboot 空。
