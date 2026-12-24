@@ -8,7 +8,7 @@
 |---|---|---|
 | 原厂对照启动 | 原厂 #2 boot 冷启动到 Android 11 GSI 且 ADB 在线（E-059/E-060） | PASS（仅原厂内核启动；非完整原厂固件） |
 | 自研内核 recovery 最小启动（P3） | 自编 Image 装入 recovery，TWRP + ADB 在线（E-046/E-047/E-056） | PASS（recovery `bd31e489…`；boot 未写） |
-| 构建可复现（P2/P5） | 同 worktree + `LDFLAGS_BUILD_ID=` 两次构建 Image 同为 `17b6ad94…`（17,306,720 B）、Image.gz 同为 `4a8f8df3…`，0 warning/0 error（E-095/E-095B） | PASS（诊断源；最终候选重建 H-095 待做） |
+| 构建可复现（P2/P5） | E-097：E-056 生产源（source.diff `572189e9…` = E-056、defconfig `2c37de91…`）R1 默认 Image `998126d1…` 与 E-056 `249b9929…` 仅差 20 B build-id；`LDFLAGS_BUILD_ID=` 的 R2/R3 Image 均 `0cdfa3fb…`（17,306,720 B）、Image.gz 均 `feb81ff6…`，0 warning/0 error；E-095/E-095B 诊断源同为 `17b6ad94…` | PASS（**最终候选 bit-for-bit**，C-169/H-095 CONFIRMED） |
 | 诊断/回退镜像就绪 | 5 个 signed 镜像哈希一致（E-056/E-059/E-080/E-089/E-090）；6 脚本 bash -n OK；pstore 解析器 9/9（E-092） | PASS（离线核查；未刷写） |
 | 触摸 FTS V2_2 | 驱动 probe + `/dev/input/event0`（E-047） | PASS（recovery） |
 | 电池/充电控制 | tianmao 识别、capacity/status、`battery_charging_enabled` 双向（E-048/E-054） | PASS（recovery；Android HAL/真插拔未测） |
@@ -28,7 +28,7 @@
 | Wi-Fi ABI 路线（E-072） | stock #2 config 重建后 Module.symvers 与 E-056 crc_diff 0，vendor 模块 CRC mismatch 仍 24/55、40/70、82/164 | FAIL（负结果，H-079 REFUTED） |
 | suspend/resume 分级 pm_test | E-074：`pm_test devices` + mem 完成设备级 suspend/resume（430.264 ms/5 s/32.643 ms，ADB 重连）；`pm_test platform` 后 ADB offline（USB 枚举在，bulk 超时），需人工重启；根因候选 5×r8p0 i2c-sprd-v2/musb wakeup IRQ/display genpd（E-081/E-087/E-088/E-089/E-090，C-143/H-081/H-089/H-090/H-092） | devices PASS；platform FAIL（ADB 可达性），根因待设备恢复后定位（BLOCKED：设备 offline） |
 | 多轮真实 suspend/resume/温控 | 多轮挂起恢复与稳定性（E-074 仅单次 pm_test devices；platform 测试中断） | NOT_TESTED |
-| P5 集成交付就绪 | E-096：1 MET / 3 PARTIAL / 1 NOT_MET；缺口 G1..G6（最终候选重建、矩阵刷新、变更清单/已知风险/安装前检查/回退说明、多轮稳定性、P4 剩余项） | NOT_MET（进行中） |
+| P5 集成交付就绪 | E-096 评估 1 MET / 3 PARTIAL / 1 NOT_MET；E-097 后 G1（最终候选 `0cdfa3fb…`/signed `56a63bd4…`）、G2（`handoff/DIAGNOSTIC-IMAGES.md`）、G3（本表 Round 83）、G4（`handoff/CHANGES|KNOWN-RISKS|PRE-INSTALL-CHECKLIST|ROLLBACK.md`）已离线完成；G5 稳定性/多轮 suspend、G6 P4 剩余 | PARTIAL（G1–G4 完成；G5/G6 待设备与后续） |
 
 ## 历史构建/静态记录（E-007..E-041；以下 NOT_TESTED 为当时状态，最新见上表）
 
