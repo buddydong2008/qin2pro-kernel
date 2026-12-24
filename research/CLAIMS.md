@@ -921,3 +921,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/evidence/2026-12-24/e095_buildid_none_repro.txt`（3,693 B sha256 `7014350ddb65be44869c52aae332860d475125509535224694c7720042afe31f`）；`research/NOTES-095.md`（1,983 B sha256 `e94a112ef20e46e0b35ebbe0340956208e8d17e3db47ece9265581237a703b7b`）；脚本 `qin2pro-local/work/e095_build_remote.sh`、`e095b_build_remote.sh`。
   - 反证/局限：仅比 Image/Image.gz（未比 vmlinux/.debug）；两次构建非多次统计；E-095 布局与 E-056/E-090 略异（缺 build-id 节）且未签名，仅作可复现性验证，非上机镜像。
   - 影响范围：P5 可复现构建交付说明（两种口径：E-094 规范化哈希 / E-095 `LDFLAGS_BUILD_ID=`）；H-094 CONFIRMED。
+
+## C-168 [OBSERVED（E-096 只读评估，2026-12-24 Round 82）] P5 集成交付门槛当前 NOT_MET：1 MET / 3 PARTIAL / 1 NOT_MET
+  - 主张：对照 AGENTS.md §3 P5 五条：①最终固定 commit+配置重建 PARTIAL（@02656cbf + 11 补丁 + defconfig 2c37de91… 固定；E-095 两次 Image `17b6ad94…` 逐字节可复现，但源为 E-090 诊断树，未声明最终交付候选）；②去临时诊断+性能/温度/长期稳定性/多轮 suspend-resume NOT_MET（E-056 候选无诊断补丁，但稳定性/多轮挂起未测）；③功能矩阵 PARTIAL（`tests/TEST-MATRIX.md` 当前状态表 19 条数据行：16 含 PASS、2 含 FAIL、7 含 NOT_TESTED、0 BLOCKED，停在 E-074 未覆盖 E-075..E-095）；④交付文档 NOT_MET（全仓 grep 变更清单/安装前检查/回退说明/已知风险仅 AGENTS.md:135；变更清单/已知风险/安装前检查缺失，回退说明仅 HANDOFF 部分，研究交接文档已有）；⑤不升级大版本 MET（全程 4.4.147）。
+  - 证据：`research/NOTES-096.md`；`research/evidence/2026-12-24/e096_p5_readiness_gate.txt`（4,331 B sha256 `3ab2c55f1d83c88c86b6800b580fcfbc066221866f92189ce92764f2cacbadfe`）；README 当前阶段表（Round 82）。
+  - 反证/局限：仅仓库文档 grep 与矩阵行计数；未运行设备测试；P5 是流程门槛评估，不改变已有 P4 实测结论。
+  - 影响范围：P5 缺口 G1..G6（最终候选声明与 bit-for-bit 重建、诊断路径登记、矩阵刷新、交付文档四件、多轮稳定性、P4 剩余项）；后续轮次按 G1..G4 离线补齐。

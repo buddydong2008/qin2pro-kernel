@@ -1,0 +1,40 @@
+E-096 P5 集成交付 readiness gate（只读静态评估，Round 82）
+时间：2026-12-24 23:30 UTC+0800
+设备：adb `qin2pro offline`（USB 18d1:4ee7 枚举）；fastboot 空；未刷写/未构建/未重启/未发声。
+仓库：qin2pro-kernel main c32e7b6 clean；基线 qin2pro-kernel-tree @02656cbf。
+
+一、P5 门槛条文（AGENTS.md §3 P5）
+1. 用最终固定 commit 与配置重建干净镜像，记录完整构建与哈希。
+2. 移除或关闭临时诊断和未使用实验路径，核查性能/温度/异常日志、休眠唤醒及长期稳定性。
+3. 建立功能矩阵，记录 PASS / FAIL / NOT_TESTED / BLOCKED；多次冷启动和多轮真实挂起恢复。
+4. 提供变更清单、已知风险、安装前检查、回退说明和研究交接文档。
+5. 基线稳定之前不开启内核大版本升级或额外功能修改。
+
+二、逐条评估
+[1] 最终候选干净重建 —— PARTIAL
+  - 基线 commit 固定 @02656cbf2b9dfde4bbfc8fe584a02e25943d2144；E-056 补丁系列 11 个 + defconfig `qin2pro_touch_audio_led_vib_defconfig`（sha256 2c37de91…）已固定；E-056 Image 249b9929…、signed recovery bd31e489…（41,943,040 B）有构建/签名记录。
+  - E-095（VM los-b1，同 worktree + `LDFLAGS_BUILD_ID=`）两次独立构建 Image 均 17b6ad94…（17,306,720 B）、Image.gz 均 4a8f8df3…，0 warning/0 error，resolved.config affb55c4… → bit-for-bit 可复现（C-167）。
+  - 缺口：E-095 可复现的是 E-090 诊断源（E-056 + quiet-saudio + pm-print-err），不是最终交付候选；尚未声明“最终交付镜像”并给出其完整构建记录/哈希。
+[2] 去除临时诊断 + 稳定性 —— NOT_MET
+  - E-056 生产候选不含诊断补丁（quiet-saudio、pm-print-err 仅存在于 E-089/E-090）；诊断/实验镜像 E-075/E-080/E-089/E-090 仍在本地私有目录。
+  - 性能/温度/异常日志、长期稳定性、多轮真实 suspend/resume：NOT_TESTED（E-074 仅单次 pm_test devices PASS；platform 挂死待定位）。
+[3] 功能矩阵 —— PARTIAL
+  - `tests/TEST-MATRIX.md` 存在；“当前实机状态（2026-12-24 E-074 后）”表 19 条数据行：16 条含 PASS（其中 10 条纯 PASS、5 条 PASS+NOT_TESTED、1 条 PASS+FAIL）、2 条含 FAIL、7 条含 NOT_TESTED、0 条 BLOCKED。
+  - 缺口：当前状态表日期停在 E-074，未反映 E-075..E-095（例如 E-091 音频 period 唤醒闭环、E-092 就绪核查、E-095 可复现构建）；多次冷启动与多轮真实挂起恢复未测。
+[4] 交付文档 —— NOT_MET
+  - 全仓 grep “变更清单|安装前检查|回退说明|已知风险” 仅命中 AGENTS.md:135 一处（本次实测）。
+  - 变更清单：缺失；已知风险：缺失（散见 NOTES）；安装前检查：缺失；回退说明：部分（HANDOFF.md:9-10,15-21 有 E-056 回退镜像与 runbook，未成正式章节）；研究交接文档：已有（handoff/HANDOFF.md 2026-12-24 Round 81 版，另有 README/AUDIT/CLAIMS/HYPOTHESES/NOTES）。
+[5] 不做大版本升级/额外功能修改 —— MET
+  - 全程保持 Linux 4.4.147，未尝试升级；实验均为配置/驱动恢复与诊断。
+
+三、P5 门槛判定：NOT_MET（1 MET / 3 PARTIAL / 1 NOT_MET）
+
+四、剩余缺口（G1..G6）
+G1 最终候选声明：建议以 E-056 生产源（@02656cbf + 11 补丁 + defconfig）为候选，用 `LDFLAGS_BUILD_ID=` 做两次 bit-for-bit 重建并记录 Image/Image.gz/signed recovery 哈希。
+G2 诊断路径清理确认：最终候选不含 quiet-saudio/pm-print-err；实验镜像仅作诊断用途并登记。
+G3 刷新 tests/TEST-MATRIX.md 当前状态表至 E-095，补充 BLOCKED 行（如 suspend platform 根因待设备）。
+G4 新增交付文档：变更清单、已知风险、安装前检查、回退说明（回退恒用 E-056 bd31e489…；boot e0a0a46c…/vbmeta b8e0bf43… 不动）。
+G5 设备恢复后：platform/noirq suspend 根因定位（H-081/H-089/H-090/H-092）、多轮真实 suspend/resume、多次冷启动、长期稳定性与温控。
+G6 P4 剩余功能矩阵：BT/FM 运行时（E-079）、物理按键（E-069 待用户“开始”）、Android HAL/声学、相机/modem 实际功能、GPU/指纹/ALS 模块 ABI（H-087/H-088）。
+
+五、本轮未执行：无刷写、无构建、无重启、无发声；仅只读检查与文档。
