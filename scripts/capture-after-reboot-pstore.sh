@@ -70,4 +70,13 @@ mkdir -p "$OUT/pstore" && tar -C "$OUT/pstore" -xf "$OUT/pstore.tar" 2>/dev/null
 cap_cat /sys/kernel/debug/wakeup_sources wakeup_sources.txt
 cap_cat /proc/interrupts interrupts.txt
 cap_cat /proc/asound/cards asound_cards.txt
+
+# E-083: copy suspend-test markers from /data/local/tmp (survive reboot).
+cap_shell 'tmp_markers' 'ls -l /data/local/tmp/e074_resume_marker.txt /data/local/tmp/e077_platform_diag_marker.txt /data/local/tmp/e080_platform_diag.txt 2>&1'
+cap_cat /data/local/tmp/e074_resume_marker.txt e074_resume_marker.txt
+cap_cat /data/local/tmp/e077_platform_diag_marker.txt e077_platform_diag_marker.txt
+cap_cat /data/local/tmp/e080_platform_diag.txt e080_platform_diag.txt
+cap_cat /data/local/tmp/e080_run/console_suspend_before.txt e080_console_suspend_before.txt
+cap_cat /data/local/tmp/e080_run/pm_print_times_before.txt e080_pm_print_times_before.txt
+cap_cat /data/local/tmp/e080_run/printk_before.txt e080_printk_before.txt
 echo DONE | tee -a "$OUT/summary.txt"

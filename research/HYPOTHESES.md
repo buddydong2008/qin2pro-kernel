@@ -339,3 +339,4 @@
  - 反证条件：clean E-056 platform 测试正常返回（则 E-074 挂死由 sprdwl_ng.ko/其他混杂导致，可另行归因）；e080 脚本无法写运行时 sysfs；挂死重启后 marker 无 START 或 pstore 空/被覆盖；或 watchdog 自动复位而非需长按。
  - 影响范围：P4 suspend/resume/H-081/H-085；若成立，E-080 镜像降级为回退工具，首个实机动作只读采集 + 运行时诊断。
  - Round 65 静态补充（E-082）：已确认原厂 cmdline loglevel=1、printk/pstore console 过滤与 E-080 运行时开关源码；H-086 仍为 HYPOTHESIS，运行时 NOT_RUN。
+  - Round 66 补充（E-083）：已新增 `scripts/e083_parse_pm_pstore.py`（9/9 单元测试通过）按 marker+console-ramoops 自动判 RETURNED/HANG_IN_CALLBACK（列出最后未返回 calling 设备）/HANG_BEFORE_FIRST_CALLBACK/HANG_AFTER_TEST_WAIT_BEFORE_RESUME/UNKNOWN_DEBUG_DISABLED/NO_PM_EVIDENCE；`scripts/capture-after-reboot-pstore.sh` 现在复制 `/data/local/tmp` e074/e077/e080 marker 与 e080_run 原值。设备仍 offline，未实测；见 C-153、NOTES-083。

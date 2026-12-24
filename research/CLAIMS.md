@@ -828,3 +828,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
  - 证据：同上证据文件第 3-4 节；`qin2pro-kernel-tree/kernel/printk/printk.c:1493,1022`；`fs/pstore/platform.c:378-417,509`；`kernel/panic.c:144`；`fs/pstore/ram.c:300-308`；`scripts/e080_platform_diag_pstore.sh`；`qin2pro-local/logs/device/cmdline`。
  - 反证/局限：pstore 跨长按复位并在 Android 启动后仍保留，尚未实测；运行时 printk/pm_print_times/console_suspend 写入可写性未测；KERN_EMERG 级别日志仍可写入 32 KB console 环。
  - 影响范围：设备恢复后的捕获顺序；若 clean E-056 A/B 仍挂死，优先运行 e080 脚本，不必先刷 E-080 镜像。
+
+## C-153 [OBSERVED（离线工具自检）] E-083 PM pstore/marker 解析器 9/9 单元测试通过；capture 脚本新增 /data/local/tmp marker 抓取
+  - 主张：`scripts/e083_parse_pm_pstore.py`（10494 B，sha256 `fe46084b14c89b83acd0d70f26fa2c9de2e4f535fdeccf87881202b831b1760e`）从 console-ramoops + marker 判定 RETURNED / HANG_IN_CALLBACK / HANG_BEFORE_FIRST_CALLBACK / HANG_AFTER_TEST_WAIT_BEFORE_RESUME / UNKNOWN_DEBUG_DISABLED / NO_PM_EVIDENCE；`tests/test_e083_parse_pm_pstore.py`（4347 B，sha256 `0c26b923daf93056149a9c4aa5710c3582df155306c0d58fa5b563dee976c437`）9/9 通过（0.001 s）；`scripts/capture-after-reboot-pstore.sh`（3693 B，sha256 `c8f9bc30db6e81f827f36e183fc643539399e8a3e274e05e990cf1e7d85b18f0`，bash -n RC0）现在会把 `/data/local/tmp/{e074_resume_marker.txt,e077_platform_diag_marker.txt,e080_platform_diag.txt}` 及 `/data/local/tmp/e080_run/{console_suspend_before,pm_print_times_before,printk_before}.txt` 复制到采集目录。
+  - 证据：`research/evidence/2026-12-24/e083_pm_pstore_parser_selftest.txt`；`research/NOTES-083.md`；本机 `python tests/test_e083_parse_pm_pstore.py` 输出 `Ran 9 tests in 0.001s — OK`。
+  - 反证/局限：未在真实设备 pstore/marker 上运行；解析依赖 E-080/E-077 marker 固定格式和 PM `calling/returned` 行；pstore 32 KB 仍可能被覆盖，E-080/E-059 对照保留。
+  - 影响范围：设备恢复后的 E-074/H-081/H-086 取证自动化；不改变设备状态或假设状态。

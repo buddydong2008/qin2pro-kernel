@@ -1,0 +1,47 @@
+# E-083 — PM pstore/marker parser self-test and capture-script marker retrieval (offline, 2026-12-24 UTC+0800)
+
+## Files (sha256)
+- scripts/e083_parse_pm_pstore.py  sha256 fe46084b14c89b83acd0d70f26fa2c9de2e4f535fdeccf87881202b831b1760e  10494 B
+- tests/test_e083_parse_pm_pstore.py  sha256 0c26b923daf93056149a9c4aa5710c3582df155306c0d58fa5b563dee976c437  4347 B
+- scripts/capture-after-reboot-pstore.sh  sha256 c8f9bc30db6e81f827f36e183fc643539399e8a3e274e05e990cf1e7d85b18f0  3693 B
+
+## Parser behavior
+- Inputs: console-ramoops text (required) and marker text (optional); scans raw lines with NUL/CR cleanup.
+- Recognizes: PM suspend entry/exit, devices/resume complete ms, 'suspend debug: Waiting for N second(s)', late/noirq suspend failure, and pm_print_times 'calling <dev>+ @ pid, parent: <parent>' / 'call <dev>+ returned <err> after <usec> usecs' lines.
+- Verdicts: RETURNED; HANG_IN_CALLBACK (candidate = last unmatched calling device, including truncated console ring with no entry); HANG_BEFORE_FIRST_CALLBACK; HANG_AFTER_TEST_WAIT_BEFORE_RESUME; UNKNOWN_DEBUG_DISABLED (marker ARMED pm_print_times != 1); NO_PM_EVIDENCE.
+- Marker flags parsed: START, ARMED, RETURNED, RESTORED, armed_pm_print_times.
+- CLI: python scripts/e083_parse_pm_pstore.py <console-ramoops> [marker] [--json]
+
+## Unit test run (Windows python, 2026-12-24)
+Command: cd qin2pro-kernel && python tests/test_e083_parse_pm_pstore.py
+Result: Ran 9 tests in 0.001s — OK
+
+Cases:
+- test_devices_pass_returned ... ok
+- test_hang_in_i2c_callback ... ok
+- test_hang_before_first_callback ... ok
+- test_hang_after_wait ... ok
+- test_marker_returned_but_ring_truncated ... ok
+- test_debug_disabled_warning ... ok
+- test_truncated_ring_with_pending_call ... ok
+- test_empty_pstore ... ok
+- test_render_contains_verdict_and_events ... ok
+
+## CLI synthetic smoke test
+Input: 'PM: suspend entry 2026-12-24 02:00:00 UTC\ncalling  dispc+ @ 52, parent: platform\n' + marker 'START x\nARMED date=x pm_print_times=1\n'
+Output excerpt: verdict=HANG_IN_CALLBACK; candidate_device=dispc; unmatched_calls: dev=dispc parent=platform pid=52 line=2.
+
+## capture-after-reboot-pstore.sh additions (bash -n RC=0)
+After pstore/tar/interrupts capture, copies:
+- /data/local/tmp/e074_resume_marker.txt -> e074_resume_marker.txt
+- /data/local/tmp/e077_platform_diag_marker.txt -> e077_platform_diag_marker.txt
+- /data/local/tmp/e080_platform_diag.txt -> e080_platform_diag.txt
+- /data/local/tmp/e080_run/{console_suspend_before,pm_print_times_before,printk_before}.txt -> e080_*.txt
+- also lists the marker paths (tmp_markers) in summary.txt.
+
+## Device state
+- qin2pro offline in earlier check (transport_id=516); NOT_RUN on device, no reboot/flash/build/audio.
+
+## Usage after user reboot
+1) capture-after-reboot-pstore.sh <OUT> [SERIAL]
+2) python scripts/e083_parse_pm_pstore.py <OUT>/console-ramoops.txt <OUT>/e080_platform_diag.txt (or e077 marker) to classify.
