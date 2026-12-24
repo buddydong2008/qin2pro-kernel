@@ -1,0 +1,34 @@
+E-095 build-id 关闭（LDFLAGS_BUILD_ID=）后的逐字节可复现验证（VM los-b1，2026-12-24 Round 81，离线）
+
+目标：验证 H-094 —— 统一 worktree 路径 + 关闭 GNU build-id 后，两次独立构建的 Image 逐字节相同。
+
+A) 输入（与 E-090/E-093B 完全一致）
+- worktree：/home/drq-b/projects/qin2pro/src-e090（commit 02656cbf + 11 个 E-056 补丁 + quiet-saudio + pm-print-err；source.diff sha256 3ebbd0d0494d3c5d3305c616857aae850101c819f2b2c9b303bedd6afe3b81c6，与 E-093B source.diff 相同）。
+- defconfig：keep/qin2pro_touch_audio_led_vib_defconfig sha256 2c37de91…；resolved.config 构建后 affb55c49f262b6062b531710e3bc3deb03c5d0dc230e2aaf67e4ebe5ef887e9（=E-056）；kernel-release 9dc2bc9aa4ac1517118a14274d6b6a3a1b80f3e4b190a18038c89a01b7f6c12c。
+- 工具链 gcc 4.9.x 20150123；KBUILD_BUILD_TIMESTAMP='2026-12-24 20:00:00 UTC'、USER=builder、HOST=qin2pro-build、VERSION=1、LOCALVERSION=。
+- 新增唯一变量：`make ... LDFLAGS_BUILD_ID= -j$(nproc) Image`（命令行覆盖 Makefile:856-859 的 --build-id 探测结果）。
+- 脚本：qin2pro-local/work/e095_build_remote.sh（out-e095/E-095）与 e095b_build_remote.sh（out-e095b/E-095B），在 VM 上先后运行。
+
+B) 结果
+| 构建 | 输出目录 | Image sha256 (17,306,720 B) | Image.gz sha256 | BUILD_RC / WARN / ERR / CONFIG_DIFF |
+|---|---|---|---|---|
+| E-095 | out-e095/E-095 | 17b6ad940381d92640594059ff05116d2254a8bd2661511e03d436c03dc8c25e | 4a8f8df34eb6a2855e4a69f6d7fe2e9b6bd037066cb1300c2c312183172a1350 | 0 / 0 / 0 / 0 |
+| E-095B | out-e095b/E-095B | 17b6ad940381d92640594059ff05116d2254a8bd2661511e03d436c03dc8c25e | 4a8f8df34eb6a2855e4a69f6d7fe2e9b6bd037066cb1300c2c312183172a1350 | 0 / 0 / 0 / 0 |
+两次独立构建（不同输出目录、相隔约 4 分钟）Image 与 Image.gz 逐字节相同 → 逐字节可复现成立。
+
+C) 与带 build-id 构建（E-093B 722d3ec4… / E-090 792c2693…）的差异（E-095 vs E-093B 直接字节比对）
+- 两文件同为 17,306,720 B；共 29 字节不同，4 个 run：
+  1) 12,827,264..12,827,299（36 字节）：E-093B 为 ELF note `04 00 00 00 14 00 00 00 03 00 00 00 'GNU\0' + 20 字节 SHA1`；E-095 为全 0（build-id 内容被清零，36 字节空间保留）。
+  2) 12,866,224（1 字节）：`a4 ba cb 08 80 ff ff ff` → `80 ba cb 08 80 ff ff ff`（地址值差 0x24 = 36）。
+  3) 15,661,856（1 字节）：同样 0xa4 → 0x80（地址值差 0x24）。
+  4) 16,280,134（1 字节）：`03 00 11 00` → `03 00 10 00`（section index 0x11 → 0x10，少了一个节）。
+- 解释：关闭 build-id 后链接器不再生成该 note 节，后续符号地址前移 0x24（3 处引用随之变化），ELF 节索引减 1。因此 E-095 Image ≠ E-090 的“清零 20 字节规范化哈希”（746e9581…），而是另一份等价布局。
+
+D) 结论
+- H-094 CONFIRMED：同一 worktree 路径 + `LDFLAGS_BUILD_ID=`（关闭 build-id）时，两次独立构建的 Image 逐字节相同（17b6ad94…，Image.gz 4a8f8df3…），即 bit-for-bit 可复现。
+- 两种可复现口径：① 保留 build-id 的默认构建：用规范化哈希（清零 .note.gnu.build-id 20 字节，E-094，hash 746e9581…）；② 关闭 build-id 构建（E-095）：直接得到逐字节一致的 Image，但布局与 E-056/E-090 略有差异（36 字节 note 清零 + 3 处地址 -0x24 + 节索引 -1），故仅用于可复现性验证，不作为上机镜像。
+- E-095/E-095B 未签名、未刷写，不属于实机候选。
+
+E) 局限
+- 未对 vmlinux 本体（.debug_*/符号表）做逐字节比对；仅 Image/Image.gz。
+- 未做更多次重复（2 次足够证明存在性，未做统计）。

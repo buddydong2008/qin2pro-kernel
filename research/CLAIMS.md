@@ -915,3 +915,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/evidence/2026-12-24/e094_buildid_canonical.txt`（1,964 B sha256 `61882ad890630a2bf9b566846019a83466c4301d9ace076408a7b6aab051a27c`）；`research/NOTES-094.md`（1,515 B sha256 `e8f1188f4d70acd6879cdd18c3876667fbf9b321e5d23eca9ee21a684585b3c9`）；脚本 `qin2pro-local/work/e094_canonical_hash.py`。
   - 反证/局限：未做 `--build-id=none` 的实际重编（H-094 仍为 HYPOTHESIS，部分支持）；清零用硬编码 offset，未通用化 ELF note 解析。
   - 影响范围：P5 复现口径（比较前清零 build-id 或用规范化哈希）；不改变上机镜像哈希。
+
+## C-167 [CONFIRMED（E-095/E-095B 两次独立构建）] 同一 worktree 路径 + `LDFLAGS_BUILD_ID=` 关闭 build-id 后，两次构建的 Image 逐字节相同（bit-for-bit 可复现）
+  - 主张：在 VM los-b1 以 src-e090（`@02656cbf` + 11 E-056 补丁 + quiet-saudio + pm-print-err；source.diff `3ebbd0d0…`）与固定 defconfig（`2c37de91…`）、gcc 4.9.x、`KBUILD_BUILD_TIMESTAMP=2026-12-24 20:00:00 UTC`、`LDFLAGS_BUILD_ID=` 构建两次（E-095 `out-e095/E-095`、E-095B `out-e095b/E-095B`）：Image 均 17,306,720 B、sha256 `17b6ad940381d92640594059ff05116d2254a8bd2661511e03d436c03dc8c25e`，Image.gz 均 `4a8f8df34eb6a2855e4a69f6d7fe2e9b6bd037066cb1300c2c312183172a1350`，BUILD_RC=0、0 warning/0 error、resolved.config `affb55c4…`、kernel-release `9dc2bc9a…`、CONFIG_DIFF_LINES=0。相对带 build-id 的 E-093B（`722d3ec4…`）：29 字节差、4 run —— 36 字节 note 区清零（12,827,264..12,827,299）、两处地址字节 0xa4→0x80（-0x24）、一处 section index 0x11→0x10。
+  - 证据：`research/evidence/2026-12-24/e095_buildid_none_repro.txt`（3,693 B sha256 `7014350ddb65be44869c52aae332860d475125509535224694c7720042afe31f`）；`research/NOTES-095.md`（1,983 B sha256 `e94a112ef20e46e0b35ebbe0340956208e8d17e3db47ece9265581237a703b7b`）；脚本 `qin2pro-local/work/e095_build_remote.sh`、`e095b_build_remote.sh`。
+  - 反证/局限：仅比 Image/Image.gz（未比 vmlinux/.debug）；两次构建非多次统计；E-095 布局与 E-056/E-090 略异（缺 build-id 节）且未签名，仅作可复现性验证，非上机镜像。
+  - 影响范围：P5 可复现构建交付说明（两种口径：E-094 规范化哈希 / E-095 `LDFLAGS_BUILD_ID=`）；H-094 CONFIRMED。
