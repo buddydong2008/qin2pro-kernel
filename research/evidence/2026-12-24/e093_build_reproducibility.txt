@@ -1,0 +1,40 @@
+E-093 构建可重复性（determinism）实测（VM los-b1，2026-12-24 Round 79，离线）
+
+目标：P5 要求“用最终固定 commit 与配置重建干净镜像并记录哈希”。本轮验证同一源码/补丁/配置/工具链/时间戳下，重复构建是否给出相同 Image，并定位差异来源。
+
+A) 输入固定项
+- 源码：qin2pro-kernel-tree @ 02656cbf2b9dfde4bbfc8fe584a02e25943d2144（独立 worktree，每轮新 git worktree add --detach）。
+- 补丁/编辑：11 个 E-056 补丁（aw87339 ×3、fts ×6、battery ×2）+ quiet-saudio（saudio.c:479,1250,1290 与 sblock.c:770 → pr_debug，patch sha f74b293d…）+ pm-print-err（main.c:199,218,374、suspend.c:261,619 → pr_err，patch sha a7b103f4…）。两次构建的 quiet-saudio.patch 与 pm-print-err.patch sha256 完全一致。
+- 配置：defconfig `qin2pro_touch_audio_led_vib_defconfig` sha256 2c37de91291fe84e42e39f47e7b35be8a75fc727a7e479bc2803bc06aac9172d（本地 E-056/logs 副本、VM keep/ 副本、构建树副本三者一致），olddefconfig 后 resolved.config sha256 affb55c49f262b6062b531710e3bc3deb03c5d0dc230e2aaf67e4ebe5ef887e9。
+- 工具链：/home/drq-b/projects/qin2pro/toolchain/aarch64-linux-android-4.9（gcc 4.9.x 20150123 prerelease）。
+- 时间戳/身份：KBUILD_BUILD_TIMESTAMP='2026-12-24 20:00:00 UTC'、KBUILD_BUILD_USER=builder、KBUILD_BUILD_HOST=qin2pro-build、KBUILD_BUILD_VERSION=1、LOCALVERSION= 空。kernel-release.txt sha256 9dc2bc9aa4ac1517118a14274d6b6a3a1b80f3e4b190a18038c89a01b7f6c12c（三次构建一致）。
+
+B) 三次构建结果（Image 均 17,306,720 B）
+| 构建 | worktree 路径 | Image sha256 | Image.gz sha256 |
+| E-090（历史，2026-12-24 20:39 记录） | /home/drq-b/projects/qin2pro/src-e090 | 792c2693af5adf5d6ccaccc68e69f6952ed6404b353845fbaeeeb13e74d1e421 | 6db915380cadc45ad614d6901cac77065c77644ae6dc4d5d82f760b82d24dce0 |
+| E-093（本轮首次，不同路径） | /home/drq-b/projects/qin2pro/src-e093 | e13d341c68bb647a29fa3da88c042656ca9ba331a3a7ef883f20ab8efdea5444 | 242bccf994c1982f5c857f4e6b7f05d0e4667bdcd31afbdc15a34e2394e42b7c |
+| E-093B（同路径复现） | /home/drq-b/projects/qin2pro/src-e090 | 722d3ec42e2869e2934245fde37b500a068c177a229f7d610e6cf16f16f11519 | 0f55d3a0ffac39973a90b92c4ac1570fff1224d9584d92dd78a83f1567b531d1 |
+三次均 BUILD_RC=0、WARNINGS=0、ERRORS=0、CONFIG_DIFF_LINES=0（resolved.config 与 E-056 完全相同）。
+
+C) 差异定位（按 1 MiB 分块 sha256 比对）
+- E-093 vs E-090：仅 3 个 1 MiB 块不同（偏移 10,485,760 / 11,534,336 / 12,582,912），在区间 [10,485,760, 13,631,488) 内共 70 个字节不同、43 个连续 run（每个 run 1 字节级）；逐个查看均为内嵌绝对路径字符串：`/home/drq-b/projects/qin2pro/src-e090/...` vs `.../src-e093/...`（如 kernel/params.c、mm/pgtable-generic.c、drivers/video/adf/sprd/drv/dispc/*.c）。这些是 WARN/BUG/panic 使用的 __FILE__ 字符串。
+- E-093B vs E-090（仅 worktree 路径改回 src-e090，其余全同）：只有 1 个 1 MiB 块不同（12,582,912），块内仅 1 个 run、20 字节，位置 12,582,912+244,368=12,827,280，内容为 ELF note：`\x04\x00\x00\x00\x14\x00\x00\x00\x03\x00\x00\x00GNU\x00` + 20 字节 SHA1 —— 即 `.note.gnu.build-id`（GNU build-id）。其余 17.3 MB 在两次独立构建间逐字节相同。
+- 推论：本树构建的非确定项只有两类 —— ① __FILE__ 绝对路径（换目录即变）；② 20 字节 GNU build-id note（链接期生成，随 vmlinux 的中间差异/链接环境变化）。代码段、数据段、rodata（除路径串）、符号与配置全部一致。
+
+D) 运维事件（值得记入 LANDMINES）
+- 首次 E-093 构建在 `objcopy arch/arm64/boot/Image` 阶段失败：`No space left on device`；当时 VM `/dev/root 194G` 已用 194G、仅剩 15M（100%）。原因：/home/drq-b/projects/qin2pro 下累积 out-e046/e047/e048/e049/e050/e072-stockcfg/e089/e090 等旧构建目录（单个 ~2.9 GB，out 合计 67 GB）与 src-e089/src-e090 等 worktree。
+- 处置：先把 E-056 defconfig 复制到 `$ROOT/keep/` 作稳定输入，再删除上述旧 out-* 与 src-e089/src-e090/src-e093 worktree（`git worktree prune`），释放到 28 GB 可用；重跑构建成功。
+- 教训：VM 上每次新实验前先 `df -h /home` 并清理旧 out-*/src-e*；构建输入（defconfig）不要依赖会被清理的 out-e056 目录。
+
+E) 结论
+- 构建高度可重复：固定源码/补丁/配置/工具链/时间戳时，两次独立构建的 Image 除 __FILE__ 路径串与 20 字节 build-id 外逐字节相同；fix 配置与代码语义完全一致（resolved.config、两个 patch、kernel-release 三次全同）。
+- 不满足“逐字节可复现”（bit-for-bit reproducible）：需要额外归一化（统一 worktree 路径 + 屏蔽/固定 build-id，如 `--build-id=none`），本轮未做该改动（避免引入未验证的链接参数）。
+- 对上机无影响：E-056/E-089/E-090 等实机镜像的哈希记录仍以实际构建产物为准；本结论用于 P5 说明“如何复现到等价镜像”。
+
+F) 复现命令（VM 侧，脚本已留档）
+- 脚本：qin2pro-local/work/e093_repro_build.sh（worktree src-e093）、e093b_samepath_build.sh（worktree src-e090）；均通过 cloud-idle/project-build.sh --project qin2pro 执行，输出 out-e093/E-093、out-e093b/E-093B。
+- 本地比对脚本：work/e093_chunks_local.py、e093_diff_region.py、e093_diff_blk.py；VM 侧取块脚本 work/e093_cut*.py（见日志 vm_e093_build2.log、vm_e093b_build.log）。
+
+G) 局限
+- 未做第三次重复以排除偶然；未验证 `--build-id=none` 或统一路径后能否达到逐字节一致（列为 H-094 待验证）。
+- 未对 vmlinux/符号表做逐字节比对（仅 Image；Image 已排除 .debug_* 等段），因此 build-id 差异的具体来源（vmlinux 中间差异）未进一步定位。

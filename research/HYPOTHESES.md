@@ -384,3 +384,9 @@
  - 支持证据：C-132（静态链 Quintuple）、C-163（结论）、`research/NOTES-091.md`、`research/evidence/2026-12-24/e091_audio_period_wakeup_irq.txt`；E-068 NOTES-069.md 实测 47,584 fps；E-066 紧轮询 99.79%。
  - 反证条件（若将来推翻）：在 AON DMA 上出现非 0 的 sprd_dma 中断计数、或 dmesg 出现 `DMA Callback CALL`、或阻塞 tinyplay 在无任何 status 读取时仍能以接近 48k 播完。
  - 影响范围：P4 音频验证方法固定为 MMAP+NOIRQ/原厂 HAL 等价客户端；不再追查采样率/时钟/codec；长期可选路线 B（给 AON DMA 补 interrupts）需 SoC 手册证据，禁止试刷未知 SPI 编号。
+
+## H-094 [HYPOTHESIS] 统一 worktree 路径并关闭/固定 GNU build-id 后，本树可达到逐字节可复现的 Image
+ - 假设：E-093 观察到的两类非确定项（__FILE__ 绝对路径串、20 字节 `.note.gnu.build-id`）是全部差异来源；在同一 worktree 路径下以 `KBUILD_LDFLAGS`/`LDFLAGS_vmlinux` 追加 `--build-id=none`（或等价的固定 build-id 方案）重新构建，所得 Image sha256 与既有构建一致，且两次独立构建逐字节相同。
+ - 支持证据（若成立）：C-165（E-093B vs E-090 仅 20 字节 build-id 不同，其余 17.3 MB 一致）；E-093 同路径构建已消除路径串差异。
+ - 反证条件：关闭 build-id 后仍出现除 build-id 外的差异字节；或构建失败/改变代码段（说明链接参数影响布局，须放弃该方案）。
+ - 影响范围：P5 复现流程文档；不影响设备镜像（属于离线构建卫生项，优先级低于设备恢复后的 suspend 定位）。
