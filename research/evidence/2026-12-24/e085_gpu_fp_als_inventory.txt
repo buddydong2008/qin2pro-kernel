@@ -1,0 +1,46 @@
+E-085 — Qin 2 Pro GPU / 指纹 / ALS-PS 厂商模块与公开源码只读盘点（离线）
+日期: 2026-12-24 12:04–12:20 UTC+0800 (host local UTC+0800)
+设备: qin2pro ADB offline（transport_id:1725 @12:17），fastboot devices 空；本轮无设备写入/重启/构建/加载模块/发声。
+操作: 只读本机已有设备证据（device_modules.txt、vendor_modules 清单、dev_runtime.dts、resolved.config、E-059 vmlinux.nm、E-070 vendor-modules）+ GitHub API/代码检索（代理 127.0.0.1:7897/10808）。
+
+1. 设备 /vendor 模块与固件（qin2pro-local/logs/device/vendor_modules L17-24，2026-12-19 只读采集）
+- /vendor/lib/modules: leds-sprd-bltc-rgb.ko 265952, microarray_fp.ko 472000, pvrsrvkm.ko 27806168, sprd_fm.ko 659112, sprd_vibrator.ko 233880, sprdbt_tty.ko 732384, sprdwl_ng.ko 4511368, tcs3430.ko 327992
+- /vendor/firmware: faceid.elf 74696, mafp.elf 2294972, rgx.fw.signed.22.86.104.218 1363968, focaltech-FT5x46.bin 51208
+- Android 9 运行时 /proc/modules（research/evidence/2026-12-19/device_modules.txt L5-8）: tcs3430 24576 (O); microarray_fp 20480 (O); pvrsrvkm 1454080 refcount 48 (O)
+- 本地副本：仅 qin2pro-local/E-070/vendor-modules/{sprdwl_ng.ko,sprdbt_tty.ko,sprd_fm.ko}；全 qin2pro-local find *pvrsrv*/*microarray*/*tcs3430* 无命中；rescue/qin2pro-q2p-intl-rescue-files.zip 88 项无 vendor；无 vendor.img → 三模块本体未在本地，vermagic/__versions/CRC 静态核对待设备恢复后拉取。
+
+2. 运行时 DT（qin2pro-local/work/dts/dev_runtime.dts）
+- L77-81 fingerprint@0 compatible = "microarray,afs121" status = "disabled" fpint-gpios = <0x14 0x82 0x00>
+- L525-539 tcs3430@39（i2c@70900000）compatible = "ams,tcs3430" status = "disabled" reg 0x39 als_name = "ams_als" persist 0 als_time_ms 0x64 als_gain 0x40 int_config 0 als_can_wake 1 interrupts <0x85 8> phandle 0x144
+- L633-640 spi-ir compatible = "Silead,silead_fp" en_gpio <0x14 0x07 0x01>（内核无 silead 符号，未加载）
+- L1795-1805 gsp@63000000 compatible = "sprd,gsp-core" reg 0x63000000 0x2000 core-id 0 kcfg-num 0x10 interrupts <0 0x33 4> iommus <0x5b> clocks 3 项 phandle 0x106
+- L2139-2156 gpu@60000000 compatible = "sprd,rogue" reg 0x60000000 0x100000 syscon-aon-apb <0x34> syscon-pmu-apb <0x39> interrupts <0 0x27 4> operating-points <0x3e800 0 0x5dc00 0 0x86470 0> dvfs-lists/default/scene-extreme/high/medium/low range-max 2 range-min 0 clocks <0x63 0 0x8b 0x8c 0x5e 0x21 0x5f 0x81 0x60 0x7f 0x8d> phandle 0x186
+- L4728-4736 sprd-gsp compatible = "sprd,gsp-r6p0-sharkl3" core-cnt 1 io-cnt 7 cores <0x106> power-domains <0x5c> phandle 0x1bc
+- L5513 gpu-thmzone; L5618 gpu-cooling0 compatible = "sprd,mali-power-model"（SPRD 通用 cooling 驱动名，非 GPU 类型证据）
+- L5686 sprd-sensorhub compatible = "sprd,sensorhub"
+- aliases L6048 ams_tcs3430, L6153 gsp_core0, L6185 gpu, L6321 clk_gpu_core=/soc/clk@402d0344, L6322 clk_gpu_soc=/soc/clk@402d0348
+- 注：runtime DT 中 fingerprint@0 与 tcs3430@39 status=disabled，而原厂 Android 9 运行时模块已加载 → 节点使能来源（DTBO/overlay/模块自枚举）UNKNOWN。
+
+3. E-056 配置（qin2pro-local/E-056/logs/resolved.config）
+- 已启用: CONFIG_MODULES=y:257, CONFIG_MODULE_UNLOAD=y:259, CONFIG_MODVERSIONS=y:261, CONFIG_INPUT=y:1434, CONFIG_INPUT_UINPUT=y:1599, CONFIG_SPRD_GSP=y:2098, CONFIG_DRM=y:2103, CONFIG_DRM_BRIDGE=y:2108, CONFIG_ION=y:3087, CONFIG_ION_SPRD=y:3090, CONFIG_PM_DEVFREQ=y:3232, CONFIG_DEVFREQ_GOV_SPRD_SCENE=y:3242, CONFIG_IIO=y:3251
+- 未设: # CONFIG_INPUT_SX932X is not set:1619, # CONFIG_IIO_SSP_SENSORHUB is not set:3315, # CONFIG_STK3310 is not set:3401
+- 无 ROGUE/PVR/MALI/FINGERPRINT/TCS3430/SILEAD 配置项（grep -i 无命中）
+
+4. 基线源码树（qin2pro-kernel-tree @02656cbf）
+- 无 pvrsrvkm/rogue_km/microarray/tcs3430/silead 源码；drivers/gpu 仅 drm/host1x/ipu-v3/vga；drivers/media/gsp 有 gsp_core.c/gsp_dev.c/gsp_r1p1..gsp_r6p0 等
+- E-059 stock #2 vmlinux.nm grep -i tcs3430|microarray|pvrsrv|rgx_|rogue = 0 命中；gsp_dev_* 符号存在（L11752-11756）
+
+5. 公开源码检索（GitHub API + web_search，2026-12-24 12:00–12:15）
+- realme-kernel-opensource/realme_C21Y-AndroidR-kernel-source master（192,269 KB，pushed 2022-07-08，license NOASSERTION）: drivers/modules/kernel4.14/gpu/rogue/driver/services/system/rogue/rgx_sprd/{Kbuild.mk,ion_support_sprd.c,sprd_init.h,sprd_trace.h,sysconfig.h,sysinfo.h,platform/} + driver 根 GPL-COPYING/MIT-COPYING/README/build/generated/hwdefs/include/kernel/services（4.14 代，非 4.4）
+- jingpad-bsp/bsp_module_gpu W21.24.3: rogue/driver/services/system/rgx_sprd/...（UD710，5.x）
+- copslock/sprd_bsp_modules master（5,790 KB，pushed 2020-08-17）: gpu/rogue/driver 存在，但 services/system/rogue/rgx_sprd Not Found（较早代，未确认 4.4 兼容）
+- deadman96385/jingpad_android_bsp W20.13.3、lineageos-on-jingpad/android_kernel_jingpad_ud710、mer-hybris/s19mps-kernel-modules 也含 gpu/rogue
+- KevinXu07/android_vendor_qin_qin2pro lineage-19.1（86,298 KB）：README 称含 pvrsrvkm.ko（vendor 预编译，不含源码）
+- microarray_fp 源码在 MTK 树存在：HelloVolla/android_kernel_volla_mt6789 drivers/input/fingerprint/microarray_fp/{microarray_fp.c,.h}；ulefoneofficial/Power-Armor-13 kernel-4.14 同路径；techyminati/android_kernel_gigaset_mt6768；mertsan2007/android_kernel_xiaomi_ums9230 kernel_modules/kernel5.15/microarray
+- tcs3430：代码检索仅 DTS/defconfig 命中（kanadenadi/android_kernel_sprd_sc9832e、parthibx24/android_kernel_zte_L130、Skorpion96/ZTE-Blade-A5-2019-Kernel-Sources kernel4.4 的 sp9863a-1h10-native.dts 含 tcs3430 节点），无驱动 C 源命中
+- CONFIG_PVR_SERVICES/PVRSRVKM/PVR_BUILD 代码检索 total 0；tcs3430 drivers 检索 total 0
+
+6. 结论
+- OBSERVED：设备端存在 pvrsrvkm.ko/microarray_fp.ko/tcs3430.ko 及固件，Android 9 运行时均已加载；E-056 DT 有对应节点（GPU okay；指纹/ALS 节点 disabled 但原厂已加载）；E-056 配置与基线树无对应驱动源码/配置项。
+- 未知：三模块 vermagic/__versions/CRC 未核对（本地无副本）；原厂如何使能 disabled 节点 UNKNOWN；公开 rogue 4.14/5.x 源与 4.4.147 兼容性未验证。
+- 下一步（设备恢复后，只读）：同 E-070 流程从 /tmp/vendor/lib/modules 拉取三模块到本地私有目录，用 qin2pro-local/work/check_ko_crc.py 对照 E-056 Module.symvers 与 stock #2 Image CRC 存在性；再评估源码路线（microarray_fp 有 4.14 MTK GPL 源可参考；rogue 4.14 rgx_sprd 移植成本高；tcs3430 无公开驱动源）。

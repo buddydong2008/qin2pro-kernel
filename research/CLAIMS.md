@@ -840,3 +840,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/evidence/2026-12-24/e084_platform_diag_selfheal_prep.txt`；`research/NOTES-084.md`；`python tests/test_e083_parse_pm_pstore.py` 9/9 通过。
   - 反证/局限：离线静态核查与语法校验，未上机运行（NOT_RUN）；若内核卡死在 noirq 回调内未返回，`AUTO_REBOOT_SYSRQ=1` 无法到达。
   - 影响范围：设备恢复后的 clean E-056 platform/noirq 诊断与自动采集；不改变设备状态。
+
+## C-155 [OBSERVED（只读盘点）；UNKNOWN（三模块 ABI/使能来源）] GPU/指纹/ALS-PS 依赖 /vendor 预编译模块，基线树与 E-056 配置无对应源码，模块本体未在本地
+  - 主张：设备 `/vendor/lib/modules` 含 `pvrsrvkm.ko` 27,806,168 B、`microarray_fp.ko` 472,000 B、`tcs3430.ko` 327,992 B，`/vendor/firmware` 含 `rgx.fw.signed.22.86.104.218` 1,363,968 B、`mafp.elf` 2,294,972 B、`faceid.elf` 74,696 B（`qin2pro-local/logs/device/vendor_modules`）；原厂 Android 9 运行时 `/proc/modules` 已加载 `pvrsrvkm`（refcount 48）、`microarray_fp`、`tcs3430`（`research/evidence/2026-12-19/device_modules.txt:5-8`）。运行时 DT 有 `gpu@60000000`（`sprd,rogue`，okay，phandle 0x186）、`fingerprint@0`（`microarray,afs121`，status=disabled）、`tcs3430@39`（`ams,tcs3430`，status=disabled）、`spi-ir`（`Silead,silead_fp`）；E-056 配置与基线树 `qin2pro-kernel-tree@02656cbf` 无 pvrsrvkm/rogue/microarray/tcs3430/silead 源码或配置项；E-059 stock #2 vmlinux.nm 无这些符号（全部在模块内）。本地仅 `qin2pro-local/E-070/vendor-modules/` 有 WCN 三件，三模块本体不在本地（find 0 命中、无 vendor.img、rescue zip 88 项无 vendor）。公开源：rogue 4.14/5.x `rgx_sprd` 存在（realme_C21Y-AndroidR、jingpad 等），microarray_fp 有 MTK 4.14 源，tcs3430 无公开 C 驱动源。
+  - 证据：`research/evidence/2026-12-24/e085_gpu_fp_als_inventory.txt`；`research/NOTES-085.md`；`qin2pro-local/work/dts/dev_runtime.dts:77-81,525-539,633-640,1795-1805,2139-2156,4728-4736,6048,6153,6185,6321-6322`。
+  - 反证/局限：三模块 vermagic/__versions/CRC 未核对（本体未在本地）；runtime DT 中 fingerprint/tcs3430 为 disabled 而原厂已加载，使能来源 UNKNOWN；公开 rogue 源为 4.14/5.x 代，与 4.4.147 兼容性未验证。
+  - 影响范围：P4 GPU/指纹/ALS；设备恢复后先只读拉取三模块做与 E-070 同流程的 CRC/ABI 核对，再决定自建/移植/放弃路线。

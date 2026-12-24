@@ -341,3 +341,9 @@
  - Round 65 静态补充（E-082）：已确认原厂 cmdline loglevel=1、printk/pstore console 过滤与 E-080 运行时开关源码；H-086 仍为 HYPOTHESIS，运行时 NOT_RUN。
   - Round 66 补充（E-083）：已新增 `scripts/e083_parse_pm_pstore.py`（9/9 单元测试通过）按 marker+console-ramoops 自动判 RETURNED/HANG_IN_CALLBACK（列出最后未返回 calling 设备）/HANG_BEFORE_FIRST_CALLBACK/HANG_AFTER_TEST_WAIT_BEFORE_RESUME/UNKNOWN_DEBUG_DISABLED/NO_PM_EVIDENCE；`scripts/capture-after-reboot-pstore.sh` 现在复制 `/data/local/tmp` e074/e077/e080 marker 与 e080_run 原值。设备仍 offline，未实测；见 C-153、NOTES-083。
   - Round 67 补充（E-084）：新增 `scripts/e084_platform_diag_selfheal.sh`（4087 B，sha256 `7d0031a8…`，`bash -n` OK，NOT_RUN），按本机 ConfigFS/UDC（`/config/usb_gadget/g1/UDC` + `/sys/class/udc/musb-hdrc.0.auto/state` 小写 `configured`）与 `sysrq-trigger` 源码校准，在 E-080/E-083 marker 基础上增加 `sprd_wdt/info`、`pm_genpd_summary`、USB/adbd 快照及默认关闭的可选 `AUTO_REBOOT_SYSRQ=1`；`capture-after-reboot-pstore.sh` 修复 recovery 自动发现并补抓 E-084 输出。设备仍 offline；见 C-154、NOTES-084。
+
+## H-087 [HYPOTHESIS] GPU/指纹/ALS 的 /vendor 预编译模块在 E-056 上存在与 WCN 同类的 modversions CRC mismatch，需自建/移植驱动或对齐 ABI
+ - 假设：`pvrsrvkm.ko`、`microarray_fp.ko`、`tcs3430.ko` 的 vermagic 同为 `4.4.147 SMP preempt mod_unload modversions aarch64`，其 `__versions` 对 E-056 `Module.symvers`（8,272 entries，`module_layout` 0xe76c9f7d）会出现与 E-070 WCN 模块类似的 mismatch（stock #2 Image 含全部 CRC），不能直接 insmod；若成立则恢复路线为源码构建/移植或对齐 ABI，而非直接加载 vendor 模块。
+ - 支持证据（若成立）：E-070 对 WCN 三模块的同类实测（C-137/C-138）；E-085 盘点三模块本体不在本地、E-056 无对应源码/配置项。
+ - 反证条件：设备恢复后拉取三模块，`check_ko_crc.py` 对 E-056 Module.symvers missing=0 且 mismatch=0 → 假设被否证（可直接 insmod）。
+ - 影响范围：P4 GPU/指纹/ALS 路线选择；设备恢复后先做只读拉取与静态 CRC 核对，未验证前不 insmod。
