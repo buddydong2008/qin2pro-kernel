@@ -359,3 +359,9 @@
  - 支持证据（若成立）：C-157 源码行号核验（`domain.c:785-840`、`disp_pm_domain_sharkl3.c:36-68`、`i2c-sprd-v2.c:632-663`、`clk.c:91-98`、`irq/pm.c:74-134`、`manage.c:98-113`、`musb_core.c:2236,2243`）。
  - 反证条件：设备恢复后跑 `e084_platform_diag_selfheal.sh`（或 E-080 诊断镜像）并在 pstore 看到最后未返回的 `calling` 设备落在 display genpd（dispc/dsi/gsp），或 marker 出现 `RETURNED`（说明挂点在 resume 后 USB/adbd 而非 noirq 阻塞），则本假设被否证。
  - 影响范围：P4 suspend-resume（H-081/H-083 细化）；待设备恢复后用 `e083_parse_pm_pstore.py` 判别。
+
+## H-090 [HYPOTHESIS] E-074 platform 测试后设备仍处于 dpm_suspend_noirq/late 段（wakeup IRQ 仍 armed、用户态冻结），而非 suspend 返回后 adbd 崩溃
+ - 假设：E-074 后 `GET_DESCRIPTOR` 成功（内核 gadget 响应）但 ADB bulk 超时（adbd 冻结）与 `irq/pm.c:69-105` 的 wakeup IRQ 语义一致；若 pstore 显示最后 `calling` 设备无对应 `returned`，则挂点在 noirq 回调（i2c-sprd-v2 锁 / genpd / musb synchronize_irq 候选，H-089）。
+ - 支持证据（若成立）：C-158 第③点；E-074 NOTES-075.md:31,36（GET_DESCRIPTOR 18 B 成功、CNXN bulk [Errno 10060]）；`musb_core.c:2243` enable_irq_wake。
+ - 反证条件：设备恢复后 pstore/marker 出现 `RETURNED`（suspend 返回）或最后 `calling` 后紧跟 `returned`，则挂死不在 noirq 段，需转向 adbd/USB gadget resume 方向。
+ - 影响范围：P4 suspend-resume；待设备恢复后用 `e083_parse_pm_pstore.py` 判别。

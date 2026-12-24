@@ -1,0 +1,25 @@
+E-088 — watchdog 自动复位可行性 / saudio PF_NOFREEZE 线程 / E-074 USB 证据再推断
+日期：2026-12-24（Round 74，UTC+0800）；基线树 qin2pro-kernel-tree @ 02656cbf；E-056 resolved.config
+状态：只读静态核查；设备 qin2pro offline；未刷写/未构建/未重启。
+
+1) sprd_wdt_sys 结构与自动恢复可行性（drivers/watchdog/sprd_wdt_sys.c）
+- probe：:598 wdt_flag = 1；:623 register_syscore_ops(&sprd_wdt_syscore_ops)；:352-376 sprd_wdt_feeder_init() 创建 kthread（kthread_create_on_node + kthread_bind(cpu0)），置 sprd_wdt.wdt_enabled = 1，sprd_wdt_start() 后 wake_up_process()。
+- feeder（:336-350）：循环 `if (sprd_wdt.wdt_enabled) sprd_wdt_kick(); set_current_state(TASK_INTERRUPTIBLE); schedule_timeout(feed_period * HZ);`。kthread 默认 PF_NOFREEZE（kernel/kthread.c:518，见 C-157），冻结阶段不被冻结 → suspend 挂死时仍每 3 s 喂狗。
+- 关闭接口 A：debugfs `/sys/kernel/debug/sprd_wdt/info` 写入 "irq reset feed chip en"（:419-465）。约束：reset_time > chip_time → -1；irq_time > reset_time → -1；irq_time < feed_time 或 reset_time < feed_time → -1（故无法令 feed_period 大于 reset_timeout）。en==1 → wdt_enabled=1 + sprd_wdt_start()；en==0 → wdt_enabled=0 + sprd_wdt_stop()。
+- 关闭接口 B：module param `/sys/module/sprd_wdt_sys/parameters/enabled`（:401，param_set_enabled :378-400）：enabled==0 → wdt_enabled=0 + sprd_wdt_stop()；enabled==1 → wdt_enabled=1 + sprd_wdt_start()。
+- sprd_wdt_stop() → sprd_wdt_stop_v2（:287-290）→ ap_wdt_stop（:180-187）清 WDT_CNT_EN_BIT | WDT_RST_EN_BIT | WDT_INT_EN_BIT → 硬件定时器停止，不会复位。因此“停喂但保留 watchdog 运行”的接口不存在；两条关闭路径都会同时停掉 watchdog 硬件。
+- syscore：sprd_wdt_suspend（:488-496）在 syscore_suspend 阶段 sprd_wdt_stop()，sprd_wdt_resume（:498-506）重新 start；但 TEST_PLATFORM 门在 arch_suspend_disable_irqs()/syscore_suspend() 之前（kernel/power/suspend.c:368,390-393，C-157），platform 测试挂死不会到达 syscore。
+- 结论：不修改内核的前提下，pm_test platform 挂死后无法靠 watchdog 自动复位（feeder 持续喂狗；en=0 会连 watchdog 一起停）；人工长按电源是唯一恢复手段。与 E-074 挂死后长时间 offline 未自动重启的观测一致。
+
+2) saudio 内核线程与 console/pstore 预算（drivers/misc/sprd_audio/saudio/saudio.c）
+- saudio_ctrl_thread（:1449-1512）由 kthread_create（:1650）创建，默认 PF_NOFREEZE；循环调用 saudio_snd_wait_modem_restart（:1237-1268）→ saudio_wait_common_cmd → sblock_receive 失败 → schedule_timeout_interruptible(msecs_to_jiffies(1000))（:1249）+ pr_err("saudio_wait_monitor_cmd error %d")（:1250）。
+- 即 suspend 冻结用户态后该内核线程仍以约 1 Hz 输出 sblock_receive/ETRACE + saudio_wait_monitor_cmd error 两行（E-074 pre.txt 时间戳 34813.701303/34813.701314 同组）。
+- 影响：e084 脚本运行时设 printk "7 4 1 7" + console_suspend=0 后，ramoops console 环（0x8000 = 32 KB，dev_runtime.dts:5702 区域 + pstore console-size 0x8000）同时接收 PM calling/returned 行与 saudio 行，存在覆盖风险；因此 marker 文件（e084_platform_diag.txt）与 dmesg_after 是主判据，pstore console 为辅助。
+
+3) E-074 症状再推断（H-090）
+- E-074 事实（NOTES-075.md:31,36）：pm_test platform 后 adb 显示 qin2pro offline；Windows PnP 仍见 VID_18D1 PID_4EE7；pyusb GET_DESCRIPTOR 0x80/6 在 reset 前后均成功（18 B 1201000200000040d118e74e040401020301）；raw ADB CNXN bulk OUT 0x01 超时 [Errno 10060]；无 dmesg。
+- 结合 kernel/irq/pm.c:69-105：suspend_device_irq() 对 wakeup-set IRQ（musb IRQ，musb_core.c:2243 enable_irq_wake）只置 IRQD_WAKEUP_ARMED 并 return true，不 __disable_irq；只有非 wakeup IRQ 才 IRQS_SUSPENDED + __disable_irq。
+- 故若挂死发生在 dpm_suspend_noirq 的 suspend_device_irqs() 之后或设备 noirq 回调中：wakeup IRQ 仍能响应（USB 控制传输由内核 gadget 处理，GET_DESCRIPTOR 成功），用户态已被冻结（adbd 不处理 bulk CNXN，超时）→ 与观测相符。仍不能区分挂点是 i2c-sprd-v2 noirq 锁、genpd、resume 段，还是 suspend 已返回但 adbd/USB 未恢复（后者与 GET_DESCRIPTOR 亦相容）。
+- 判别仍需设备恢复后：capture-after-reboot-pstore.sh + e083_parse_pm_pstore.py → clean E-056 e084_platform_diag_selfheal.sh（pm_print_times=1 逐设备 calling/returned）。
+
+4) 本轮操作：仅只读 grep/sed/read；GitHub open issues 查询结果 []（proxy 10808 成功；7897 curl rc=35 SSL connect error）；adb qin2pro offline、fastboot 空。
