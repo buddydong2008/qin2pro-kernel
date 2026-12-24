@@ -1,0 +1,34 @@
+# E-084 离线静态核查与自愈诊断脚本准备（2026-12-24 Round 67）
+
+## 1. 背景与目标
+- 设备状态：2026-12-24 11:26 UTC+0800，`adb devices -l` 仍为 `qin2pro offline transport_id:1113`，fastboot 空；本轮仅做离线核查与脚本/文档准备，未刷写、未重启、未构建、未发声。
+- 目标：在 E-080/E-083 基础上补齐 platform/noirq 测试返回后的 ConfigFS/UDC/adbd/watchdog 状态采集，并提供默认关闭的可选 sysrq-b 自愈重启路径，同时修复 `capture-after-reboot-pstore.sh` 在 TWRP recovery 模式下的自动设备发现。
+
+## 2. ConfigFS / UDC / SysRq / I2C noirq 源码核查
+- ConfigFS USB（无 legacy android_usb）：
+  - `qin2pro-local/E-052/ramdisk_orig/init.recovery.usb.rc:1-55`：TWRP recovery 通过 ConfigFS 挂载 `/config/usb_gadget/g1`，绑定 UDC `musb-hdrc.0.auto`（`idVendor=0x18d1`, `idProduct=0x4EE7`, `ffs.adb`）。
+  - `qin2pro-local/E-056/logs/resolved.config:2705,2713,2724`：`CONFIG_USB_F_FS=y`、`CONFIG_USB_CONFIGFS=y`、`CONFIG_USB_CONFIGFS_F_FS=y`；无 `CONFIG_USB_ANDROID`/`CONFIG_USB_G_ANDROID`。
+  - `qin2pro-local/E-056/logs/dmesg_boot2_e056.txt:1987,1994`：遗留 `/sys/class/android_usb/android0/enable` 写入失败，证实该节点不存在。
+- UDC sysfs 状态字符串：
+  - `qin2pro-kernel-tree/drivers/usb/gadget/udc/udc-core.c:646-654`：`state_show()` 输出 `usb_state_string(gadget->state)`。
+  - `qin2pro-kernel-tree/drivers/usb/common/common.c:81-100`：`USB_STATE_CONFIGURED` 对应小写字符串 `"configured"`（第 91 行）；其余为 `"not attached"`/`"attached"`/`"powered"`/`"suspended"` 等。
+- Magic SysRq 配置与触发路径：
+  - `qin2pro-local/E-056/logs/resolved.config:3761-3762`：`CONFIG_MAGIC_SYSRQ=y`、`CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE=0x1`。
+  - `qin2pro-kernel-tree/drivers/tty/sysrq.c:1089-1104`：`write_sysrq_trigger()` 调用 `__handle_sysrq(c, false)`，不检查 `sysrq_enabled` 掩码，写 `b` 到 `/proc/sysrq-trigger` 可在内核未死锁时触发立即重启。
+- I2C noirq 上游对照：
+  - 本地 `qin2pro-kernel-tree/drivers/i2c/busses/i2c-sprd-v2.c:591,632-652`：IRQ 标志 `IRQF_NO_SUSPEND | IRQF_ONESHOT`，`sprd_i2c_suspend_noirq`/`resume_noirq` 均先 `i2c_lock_adapter(&pi2c->adap)` 再改 `is_suspended` 并调 `pm_runtime_force_suspend/resume`。
+  - 上游 patchwork.ozlabs.org `[1/2] i2c: sprd: Prevent i2c accesses after suspend is called`（Baolin Wang，4.16.17 stable）采用相同 `i2c_lock_adapter()` + `is_suspended = true` 模式。
+
+## 3. 脚本产物与静态校验
+- 新增 `scripts/e084_platform_diag_selfheal.sh`：4087 B，sha256 `7d0031a835f719366233cf82f188b1ceb69131f76a9f59a6cc468405da18fe9e`，`bash -n` 通过（RC=0）。
+  - 兼容 `scripts/e083_parse_pm_pstore.py` 的 `START`/`ARMED`/`RETURNED`/`RESTORED` marker 格式。
+  - `snap_usb_wdt()` 在 suspend 前后记录 `/sys/kernel/debug/sprd_wdt/info`、`/config/usb_gadget/g1/UDC`、`getprop sys.usb.{config,state,ffs.ready,controller}`、`pidof adbd` 与 `/sys/class/udc/*/state`；同时记录 `pm_genpd_summary` 前后快照与 `dmesg | tail -n 300`。
+  - 可选 `AUTO_REBOOT_SYSRQ=1`（默认 `0`）：仅当 `echo mem > /sys/power/state` 返回、等待 5 s 后 UDC 状态（优先 `/sys/class/udc/musb-hdrc.0.auto/state`）!= `configured` 或 `/config/usb_gadget/g1/UDC` 为空且 `/proc/sysrq-trigger` 可写时，执行 `sync` + `echo b > /proc/sysrq-trigger`。
+- 更新 `scripts/capture-after-reboot-pstore.sh`：4154 B，sha256 `da3e09b47aa2e621e3d227ff103a4e3d8a8650083cd49819f230626b5d5c30f3`，`bash -n` 通过（RC=0）。
+  - 第 12 行 awk 自动设备发现由仅 `$2=="device"` 扩展为 `($2=="device" || $2=="recovery")`，修复 TWRP recovery 模式下未传 `<SERIAL>` 时自动发现失败的问题。
+  - 新增抓取 `/data/local/tmp/e084_platform_diag.txt` 及 `/data/local/tmp/e084_run/{dmesg_after,console_suspend_before,pm_print_times_before,printk_before}.txt`。
+- 回归自检：`python tests/test_e083_parse_pm_pstore.py` -> `Ran 9 tests in 0.001s OK`。
+
+## 4. 局限与下一步
+- 以上均为离线静态核查与语法/单测校验，未在实机运行（NOT_RUN）。
+- `AUTO_REBOOT_SYSRQ=1` 仅在 `echo mem` 返回但 USB/adbd 未恢复时生效；若内核卡死在 noirq 回调内未返回，仍需人工长按电源键约 10 s 强制重启，并通过 `capture-after-reboot-pstore.sh` + `e083_parse_pm_pstore.py` 解析 pstore。

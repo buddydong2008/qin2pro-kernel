@@ -834,3 +834,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/evidence/2026-12-24/e083_pm_pstore_parser_selftest.txt`；`research/NOTES-083.md`；本机 `python tests/test_e083_parse_pm_pstore.py` 输出 `Ran 9 tests in 0.001s — OK`。
   - 反证/局限：未在真实设备 pstore/marker 上运行；解析依赖 E-080/E-077 marker 固定格式和 PM `calling/returned` 行；pstore 32 KB 仍可能被覆盖，E-080/E-059 对照保留。
   - 影响范围：设备恢复后的 E-074/H-081/H-086 取证自动化；不改变设备状态或假设状态。
+
+## C-154 [OBSERVED（离线源码核查与脚本校验）] E-084 诊断脚本按 ConfigFS/UDC（小写 `configured`）与 SysRq 路径校准，capture 脚本补齐 TWRP recovery 自动发现
+  - 主张：E-056 内核启用 `CONFIG_USB_CONFIGFS=y`/`CONFIG_USB_F_FS=y`（`resolved.config:2705,2713,2724`）且无 legacy `android_usb`（`init.recovery.usb.rc:1-55`、`dmesg_boot2_e056.txt:1987,1994`）；UDC sysfs `/sys/class/udc/*/state` 输出 `usb_state_string()` 小写 `configured`（`drivers/usb/common/common.c:91`、`udc-core.c:646-654`）；`CONFIG_MAGIC_SYSRQ=y` 且 `write_sysrq_trigger()` 调 `__handle_sysrq(c, false)`（`drivers/tty/sysrq.c:1097`）。新增 `scripts/e084_platform_diag_selfheal.sh`（4087 B，sha256 `7d0031a835f719366233cf82f188b1ceb69131f76a9f59a6cc468405da18fe9e`，`bash -n` RC=0）兼容 E-083 解析器 marker，采集 `sprd_wdt/info`、ConfigFS `g1/UDC`、`sys.usb.*`、`adbd` PID、UDC `state`、`pm_genpd_summary` 与 `dmesg`，并提供默认关闭的可选 `AUTO_REBOOT_SYSRQ=1`；`scripts/capture-after-reboot-pstore.sh`（4154 B，sha256 `da3e09b47aa2e621e3d227ff103a4e3d8a8650083cd49819f230626b5d5c30f3`，`bash -n` RC=0）修复 recovery 自动发现并新增抓取 E-084 产物。
+  - 证据：`research/evidence/2026-12-24/e084_platform_diag_selfheal_prep.txt`；`research/NOTES-084.md`；`python tests/test_e083_parse_pm_pstore.py` 9/9 通过。
+  - 反证/局限：离线静态核查与语法校验，未上机运行（NOT_RUN）；若内核卡死在 noirq 回调内未返回，`AUTO_REBOOT_SYSRQ=1` 无法到达。
+  - 影响范围：设备恢复后的 clean E-056 platform/noirq 诊断与自动采集；不改变设备状态。
