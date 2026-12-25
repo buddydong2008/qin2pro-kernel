@@ -1,0 +1,30 @@
+# E-111 — guard v2 (trigger on PM suspend exit) and recovery image rebuilt (prepared, not flashed)
+Date: 2026-12-25 (Round 94)  Base commit: 2dd9d09
+
+## Why v2
+- E-110 showed the kernel does NOT unbind the gadget on platform resume; the 'unbind function' line only appears when a rebind is already in progress, so it is useless as a trigger.
+- Therefore guard v2 triggers on a new `PM: suspend exit` dmesg line (cause-aligned), keeping the unbind line as a secondary trigger.
+
+## scripts/udc_adb_guard.sh v2 (2,160 B, sha256 03c1052d07ddf750a4a960852e31a38b308df8cb4ca5e877dcc9d10291699194, bash -n OK)
+- env defaults: UDC_NAME=musb-hdrc.0.auto, UDC=/config/usb_gadget/g1/UDC, LOG=/data/local/tmp/udc_adb_guard.log, INTERVAL=2, GUARD_TRIGGER=both (resume|unbind|both)
+- baselines both `PM: suspend exit` and the unbind line at start, so a pre-existing entry never causes a rebind at boot
+- main loop: on new resume line -> log + rebind (echo '' > UDC; sleep 1; echo UDC_NAME > UDC; sleep 1) and refresh the unbind baseline; otherwise on new unbind line -> rebind; else sleep INTERVAL
+- rebind is exactly the E-102/E-104-validated pair
+
+## Image E-111 (E-097 kernel + ramdisk with v2 guard service)
+- ramdisk: repack from E-097 signed template with init.recovery.usb.rc (2,867 B, service qin2pro_udc_guard as in E-109) and sbin/udc_adb_guard.sh (v2, mode 0755, shebang #!/sbin/sh)
+- REPACK_RC=0: entries 467, cpio 39,364,396 B, gz 13,909,403 B sha256 3787452251141f626259c4fd0d4ec4179033f19a48c4c50cba551ac92b6e82bf
+- PACK_RC=0: new_ramdisk_size 13,909,403; new_ramdisk_off 17,309,696; new_dtbo_off 31,219,712; new_end 31,225,856 (still fits the page-aligned area; kernel 0cdfa3fb… and dtbo 67523e7b… unchanged)
+- unsigned sha256 1b729eb8e318585bf189c213ad7efc1a03573f2c8a9aaf2c8679425a6fb14589; signed sha256 f8736ed4c874accf2430651820ec05033803649c10f96404caed465f953fa27f (41,943,040 B; payload 31,225,856 B)
+- avbtool verify_image: sha256 of the 31,225,856-byte recovery verified, VERIFY_RC=0; salt in qin2pro-local/E-111/logs/sign.log
+
+## Behaviour to verify on hardware
+- boot: guard logs baseline (unbind/resume both from previous boot may be empty) and stays idle; adb works as usual
+- each platform resume: host sees a ~2-3 s USB re-enumeration, then adb returns without any manual UDC write or replug; guard log shows 'resume detected' + 'rebind done'
+- risk: an unconditional rebind after every resume briefly drops the link; acceptable for recovery, not for production Android
+
+## Fallbacks
+- E-097 signed 56a63bd43627db360bf9c3f8b46eb97972b329178ea2fb74d28e26c94c78cfb3 (no guard)
+- E-109 signed 3b152d152ba4a206cb84b15bdb5b1b7ded8524a37ff828fe792c6102586d765f (unbind-only trigger)
+- E-056 signed bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f (baseline TWRP)
+- boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a and vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2 are never written by these tests

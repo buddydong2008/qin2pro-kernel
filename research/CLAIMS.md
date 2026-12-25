@@ -990,3 +990,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/NOTES-106.md`、`research/evidence/2026-12-25/e110_adb_loss_rescope.txt`；`qin2pro-local/E-104/logs/e104_marker.txt`、`qin2pro-local/E-104/logs/dmesg_tail.txt`。
   - 局限：300 行 tail 窗口可能漏掉更早条目；E-104 未采 adbd 进程/属性状态。
   - 影响范围：E-109 内置守护仍可作为执行器（重绑确有效），但其触发条件需按 E-110 结果改写为“adbd 不服务且 UDC 已绑定”，不能以 unbind 文案作为根因证据。
+## C-181 [OBSERVED（E-111，2026-12-25）] 守护 v2 改为按 `PM: suspend exit` 触发，并重建 recovery 镜像（未刷写）
+  - 主张：`scripts/udc_adb_guard.sh` v2（2,160 B sha256 `03c1052d…`）同时跟踪 `PM: suspend exit`（主）与 unbind 文案（备），启动时对两者取基线；E-111 镜像以 E-097 候选为底，ramdisk 换入 v2 守护（`sbin/udc_adb_guard.sh` 0755、`#!/sbin/sh`）与含 `service qin2pro_udc_guard` 的 `init.recovery.usb.rc`；kernel `0cdfa3fb…`、dtbo `67523e7b…` 不变；unsigned `1b729eb8…`、signed `f8736ed4…`（41,943,040 B），avbtool verify RC=0。
+  - 证据：`research/NOTES-107.md`、`research/evidence/2026-12-25/e111_guard_v2_recovery.txt`；本地 `qin2pro-local/E-111/`。
+  - 反证/局限：未上机（设备不在 USB 总线）；每轮 resume 无条件重绑会带来 2–3 s 短断链；recovery 下 oneshot/SELinux 未实测。
+  - 影响范围：若 H-102 成立，P4 可达性可做到“每次 resume 后自动恢复 ADB”，不再依赖人工操作。

@@ -424,3 +424,7 @@
   - 预期：resume 后 `ps` 有 adbd、`getprop sys.usb.ffs.ready=1`、`/dev/usb-ffs/adb/` 存在，但 host adb offline；执行 UDC disable→enable 后 adbd pid 不变且 ADB 恢复（同一进程收到新的 FUNCTIONFS_ENABLE）。
   - 反证条件：adbd 进程不存在；或 ffs.ready=0；或重绑后 adbd pid 改变（说明是 adbd 重启而非端点恢复）。
   - 依据：E-104（不重绑则 offline≥60 s，UDC/state/ffs 均正常）；E-102（重绑 1–3 s 恢复）；E-104 pyusb 仍能 GET_DESCRIPTOR。
+## H-102 [HYPOTHESIS（E-111，2026-12-25）] 以 PM suspend exit 触发 UDC 重绑可在每轮 resume 后自动恢复 ADB
+  - 预期：刷 E-111（`f8736ed4…`）后，每轮 platform resume 触发一次 rebind，host 观察到 2–3 s 重枚举后 adb 自动恢复；守护日志有 resume detected / rebind done。
+  - 反证条件：任一轮 resume 后 10 s 内 adb 未恢复；或守护日志无 rebind 记录；或守护本身导致持续断开。
+  - 依据：E-102 手工重绑 1–3 s 恢复；E-104 不重绑 ≥60 s offline；E-110 表明 suspend 本身不解绑，故以 resume 事件为触发更贴合因果。
