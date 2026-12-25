@@ -1,5 +1,15 @@
 # HANDOFF.md — 项目交接
 
+## Round 120 收尾快照（2026-12-25）— 最新
+
+- 仓库 main = `9a666d4`（round 119 E-137 之后）；P5 最终验收清点见 `research/STATUS-2026-12-25-FINAL.md`。
+- 设备在线：`adb -s qin2pro` recovery，运行 E-116 `ced4388f…`，guard running，`pm_test=none`，UDC `configured`（21:20 实测）。
+- 候选 E-097 `56a63bd4…`；在机 E-116 `ced4388f…`；回退 E-056 `bd31e489…`；对照 E-059 `00fe6cbf…`。boot `e0a0a46c…`、vbmeta `b8e0bf43…` 未动。
+- P5 gate v3 = 4 MET / 1 PARTIAL / 0 NOT_MET（E-135）。剩余 NOT_TESTED：Android HAL 音频、相机真实出帧（需写 JPEG 授权）、BT 配对（需对端）、modem（无 SIM）、电源键语义、传感器实数据（需 Android 环境）。
+- 恢复：优先软件重绑 `echo '' > /config/usb_gadget/g1/UDC; echo musb-hdrc.0.auto > /config/usb_gadget/g1/UDC`，或拔插数据线。
+- 待用户：E-130「三短一长」节拍音听感；音频声测仅本地 10:00–12:00 / 19:00–23:00（m15480）。
+
+
 ## 现状快照（2026-12-25 Round 117）— **最新，覆盖下方全部旧快照**
 
 - 仓库 main = `90f6215`；设备在线（`adb -s qin2pro`，recovery），运行 **E-116** signed recovery `ced4388f81d7ca11430d046b666e3f701b661cad50d0d0e0488791e8e9e189cd`（E-097 内核 `0cdfa3fb…` + TWRP ramdisk + 内置 UDC/ADB 守护 v5，`init.svc.qin2pro_udc_guard=running`）。
