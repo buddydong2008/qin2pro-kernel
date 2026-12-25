@@ -33,3 +33,14 @@ IN PROGRESS（启动阶段 PASS）。终判需在 18:54 后读取 `/data/local/t
 ## 回退
 
 soak 只写 `/sys/power/pm_test` 与 `/sys/power/state`，不写任何分区；中断方式为 `pkill -f e126_soak.sh`，镜像保持 E-116。
+
+## 中途统计（18:08，第 34 轮）
+
+```
+CYCLE 34 END rc_devices=0 rc_platform=0 uptime=2240.53 tz0=28590 guard=rebind done: udc_after=musb-hdrc.0.auto
+CYCLE 35 BEGIN uptime=2249.85 tz0=28590
+cycles=34  rc_nonzero=0  tz0_max=30414 (30.4 C)  tz0_min=27678 (27.7 C)
+```
+
+宿主侧观感与用户观察一致：每轮 USB 拔出/插入（guard 重绑）与 recovery 屏闪（suspend/resume 重绘），属设计行为；adb 每轮离线 4–8 s 后自动恢复。
+
