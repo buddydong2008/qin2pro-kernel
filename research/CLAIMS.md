@@ -1000,3 +1000,14 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/NOTES-108.md`、`research/evidence/2026-12-25/e112_adb_probe_harness.txt`。
   - 反证/局限：未运行（设备不在 USB 总线）；dmesg 环可能覆盖早期 adbd 行。
   - 影响范围：给 E-111 守护的触发策略提供判据——若 H-101 成立，则 resume 后探测式重绑（仅当 adb 不可用）比无条件重绑更优。
+## C-183 [CONFIRMED（E-112，2026-12-25）] platform resume 后 adbd 进程不变，仅需重新 ENABLE 端点
+  - 主张：E-112 判别脚本在无守护的 E-097 上记录 BEFORE/AFTER_RESUME/AFTER_REBIND 三次快照，adbd_pid 均为 299，init.svc.adbd=running、sys.usb.ffs.ready=1、usb.state=adb、UDC 绑定；host 在 suspend 期间掉线，手工重绑后 3-5 s 内恢复。
+  - 证据：`research/NOTES-109.md`、`research/evidence/2026-12-25/e112_e116_guard_cycles.txt`；本地 marker `qin2pro-local/E-112/logs/marker.txt`。
+  - 反证/替代：adbd 进程若退出或 pid 变化则说明崩溃/重启；本次未出现。
+  - 影响：确认 E-110 的再定界（suspend 不解绑，端点失效），为守护触发策略提供依据。
+
+## C-184 [CONFIRMED（E-114/E-116，2026-12-25）] recovery 内置守护可在每次 platform resume 后自动恢复 ADB
+  - 主张：E-114（guard v4，32ac6aaa…）10 轮 platform 循环全部 rc=0、每轮 5.49-5.56 s，守护恰好 10 次 rebind、无 unbind 自触发循环，host 每轮自动恢复 adb；E-116（guard v5，ced4388f…）3 轮 rc=0、delta_ms=5478/5481/5478、3 次 rebind，host 每轮自动恢复。
+  - 证据：同上 NOTES-109 与 evidence；本地 `qin2pro-local/E-114/logs/`、`qin2pro-local/E-116/logs/`。
+  - 局限：仅 recovery；每次 rebind 有 2-3 s USB 断链；Android 用户态未验证。
+  - 影响：P4 可达性目标达成（recovery-only），E-116 作为候选镜像。

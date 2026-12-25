@@ -432,3 +432,7 @@
   - 预期：E-112 marker 中 BEFORE 与 AFTER_RESUME 的 adbd_pid 相同且非空；AFTER_REBIND 的 pid 仍相同，host adb 在 3–5 s 内恢复。
   - 反证条件：AFTER_RESUME 的 adbd_pid 为空（adbd 已死）；或重绑后 pid 改变（说明是重启而非 re-ENABLE）；或 ffs.ready=0。
   - 依据：E-104 不重绑 ≥60 s offline 但 UDC/state 正常；E-102 手工重绑 1–3 s 恢复；E-110 证明 suspend 不解绑。
+## H-104 [CONFIRMED（E-113..E-116，2026-12-25）] 守护必须默认只在 resume 触发（unbind 触发会自锁）
+  - 主张：守护自身 rebind 会打印 `unbind function 'Function FS Gadget'/0x...`，且指针后缀变化导致字符串比较永远“有变化”，trigger=both 时形成 4 s 周期重绑死循环（E-112/E-113 实测）。默认 trigger=resume、unbind 仅在 COOLDOWN=25 s 外才动作，可消除循环（E-114 十轮无循环）。
+  - 反证条件：若某次真实外部 unbind 未被捕获而 adb 未恢复，则需放宽 cooldown。
+  - 依据：E-113 日志 486.05/490.36/494.66/498.97/503.27/507.58 每 4 s 一次 unbind→rebind；E-114 十轮 10 次 rebind 全部来自 resume。

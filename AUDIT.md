@@ -1,6 +1,7 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
-- 更新：2026-12-25（Round 96）**收口快照**：新增 `research/STATUS-2026-12-25.md`（已交付/未完成/恢复顺序/红线）；goal 因实机自 10:01 起不在 USB 总线而标记 blocked。请审计核对快照中的结论与哈希是否与正文证据一致。
+- 更新：2026-12-25（E-112..E-116 实机）**ADB 可达性闭环**：无守护对照下 adbd pid 不变（299），手工重绑即恢复（H-103 CONFIRMED）；E-111 因 SELinux 无域名未启动，补 `seclabel u:r:recovery:s0` 后启动；guard v2/v3 trigger=both 会被自身 unbind 日志触发成 4 s 循环（H-104），v4 默认 resume+冷却后十轮无循环，v5 修正 toybox awk 时间戳解析（delta_ms≈5478）。请审计：①以 2–3 s 断链换自动恢复是否可接受；②aborted-suspend 分支尚无真实触发证据。详见 `research/NOTES-109.md`。
+- 此前更新：2026-12-25（Round 96）**收口快照**：新增 `research/STATUS-2026-12-25.md`（已交付/未完成/恢复顺序/红线）；goal 因实机自 10:01 起不在 USB 总线而标记 blocked。请审计核对快照中的结论与哈希是否与正文证据一致。
 - 此前更新：2026-12-25（Round 95）**E-112 判别脚本**：`scripts/e112_platform_adb_probe.sh`（1,711 B `dcf64f35…`）记录 resume 前后与重绑后的 adbd pid / ffs.ready / usb.state / UDC 四快照；用于判定 H-101（同一 adbd pid 是否可被 re-ENABLE 复活）。请审计核对：判别表的因果是否闭合、是否需要同时采集 /proc/<adbd>/fd 以证实端点状态。详见 `research/NOTES-108.md`。
 - 此前更新：2026-12-25（Round 94）**E-111 守护 v2 + 镜像重建**：v2 以 `PM: suspend exit` 为主动触发（unbind 文案仅兜底），`scripts/udc_adb_guard.sh` 2,160 B `03c1052d…`；E-111 signed `f8736ed4…`（kernel `0cdfa3fb…`/dtbo `67523e7b…` 不变，verify RC=0）；未刷写。请审计核对：①以 resume 事件无条件重绑的副作用（每轮 2–3 s 断链）是否可接受；②是否应改为“resume 后仅当 adb 不可用时重绑”的探测方案。详见 `research/NOTES-107.md`。
 - 此前更新：2026-12-25（Round 93）**根因表述更正（E-110）**：E-104 对照组（platform 后不重绑）300 行 dmesg 中无 `unbind function 'Function FS Gadget'`，UDC 仍 configured、ffs.adb 在；此前 E-102/E-103 所见 unbind 系 heal 的 `echo '' > UDC` 触发 `configfs_composite_unbind`→`purge_configs_funcs()`。故“ADB 失联由 FFS unbind 引起”不成立，真实机制候选 H-101（adbd 的 FFS 端点失效）；E-109 守护仍可执行重绑，但其触发条件待改为“adbd 不服务且 UDC 已绑定”。请审计核对：①E-104 300 行窗口是否足以否证；②H-101 判别测试设计（ps adbd / ffs.ready / 重绑后 pid 不变）。详见 `research/NOTES-106.md`。

@@ -469,3 +469,4 @@ gzip -n -9 -c "$O/arch/arm64/boot/Image" > "$O/Image.gz"
 > 最近更新：2026-12-25（Round 94）E-111：守护 v2 改按 `PM: suspend exit` 触发（`scripts/udc_adb_guard.sh` 2,160 B `03c1052d…`），并重建 recovery 镜像 unsigned `1b729eb8…`/signed `f8736ed4…`（kernel `0cdfa3fb…`、dtbo 不变，avbtool verify RC=0）；镜像就绪未刷写（设备不在 USB 总线）。详见 `research/NOTES-107.md`。
 > 最近更新：2026-12-25（Round 95）E-112：新增 platform-resume ADB 判别脚本 `scripts/e112_platform_adb_probe.sh`（1,711 B `dcf64f35…`，bash -n OK），四快照记录 adbd pid/ffs.ready/usb.state/UDC 并做一次重绑，用于验证 H-101/H-103；脚本就绪未运行（设备不在 USB 总线）。详见 `research/NOTES-108.md`。
 > 最近更新：2026-12-25（Round 96）收口快照 `research/STATUS-2026-12-25.md`：P0–P3 通过、P4 主体通过、P5 候选 E-097 `56a63bd4…` 通过 G1–G5；剩余 G6、物理按键、Android HAL/声学需设备在场；设备自 10:01 起不在 USB 总线（阻塞）。
+> 最近更新：2026-12-25（续）E-112..E-116：实机确认 resume 后 adbd 同 pid 存活（H-103），并做出可用的 recovery 内置守护——E-114 十轮 platform 全部自动恢复，E-116（v5，`ced4388f…`）为当前候选；详见 `research/NOTES-109.md`。

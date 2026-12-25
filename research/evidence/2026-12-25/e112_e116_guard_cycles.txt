@@ -1,0 +1,32 @@
+# E-112..E-116 - platform resume ADB loss: discriminator + in-image guard (2026-12-25)
+
+## E-112 (no guard; recovery = E-097 56a63bd4...)
+BEFORE           uptime=441.25 adbd_pid=299 init.svc.adbd=running ffs.ready=1 usb.state=adb udc=musb-hdrc.0.auto ffs_dir=ep0,ep1,ep2
+RETURNED         rc=0 UP0=441.50 UP1=447.00  (platform 5.5 s)
+AFTER_RESUME     uptime=449.21 adbd_pid=299 ... state=adb udc bound
+AFTER_REBIND     uptime=452.70 adbd_pid=299 ... adb back on host
+Host: 13:18:46 recovery -> 13:18:48 absent -> 13:18:57 recovery
+=> adbd survives with the SAME pid; only a UDC rebind restored host visibility (H-103 supported).
+
+## Guard iteration and failures
+E-111 f8736ed4 : guard v2 as init service -> init: 'service /sbin/udc_adb_guard.sh does not have a SELinux domain defined', service never started.
+E-112 65daa858 : + seclabel u:r:recovery:s0 -> init.svc.qin2pro_udc_guard=running.
+                 v2 default trigger=both -> own rebind emits "unbind function 'Function FS Gadget'/0x..." with a varying pointer suffix => rebind loop (dmesg 486.05/490.36/494.66/498.97/503.27/507.58, 4 s apart).
+E-113 7da1330a : v3 aborted-suspend filter, still trigger=both -> same unbind loop observed.
+E-114 32ac6aaa : v4 trigger=resume by default, unbind only with COOLDOWN=25 s; 10x platform cycles rc=0 each 5.49-5.56 s; guard did exactly 10 rebinds, 0 unbind loops; host adb returned after every cycle.
+E-115 e14c94ec : v4 + ts() fix attempt; log showed delta=0.000 (toybox awk fields: $1='[', $2='58.351036]'), so the aborted filter never fired.
+E-116 ced4388f : v5 ts() scans NF for /^[0-9]+\.[0-9]+/ and compares "%d" ms; 3x platform cycles rc=0, delta_ms=5478/5481/5478, 3 rebinds, host recovered each time.
+
+## Notes
+- Aborted suspend: with ~224 kB dirty pages the vendor PM prints 'PM: dirty and writeback data is 224 kB, it's too much for sys_sync, try again!' and returns rc=1 in ~0 ms; a plain `sync` before `echo mem` makes platform succeed (5.48 s).
+- toybox awk on this device crashes (rc=139) on 'BEGIN{exit !(a<b)}'; use printf-based comparison instead.
+- Rebind costs a 2-3 s USB drop; adb comes back by itself.
+
+## Images (recovery partition only; boot e0a0a46c... / vbmeta b8e0bf43... never written)
+E-116 ced4388f81d7ca11430d046b666e3f701b661cad50d0d0e0488791e8e9e189cd  <- current on device, guard v5
+E-115 e14c94ecbd4344cb9fc580d8c612d210b074fb9d4dcf32008914ad8179bf6363
+E-114 32ac6aaa0af2b724450fdcadcacccee44a67b9d39c53500df733d989edaf4ffb
+E-113 7da1330a92d25cc4e75c7a84b9e7cb9ad3cc7eaa81bf4b013a66b935db7f194e
+E-112 65daa858c86253951cb8c40b282214e1f5b92404c72bd070dd3de4b198c230ba
+E-111 f8736ed4c874accf2430651820ec05033803649c10f96404caed465f953fa27f (guard not started)
+E-097 56a63bd43627db360bf9c3f8b46eb97972b329178ea2fb74d28e26c94c78cfb3 (fallback, no guard)
