@@ -1,0 +1,23 @@
+E-140 Android-environment P4 baseline survey on stock 4.4.147 (2026-12-25 22:32-22:34 UTC+0800)
+device: Qin2ProSM2001021418, Android 11 GSI, stock kernel 4.4.147 #2
+
+## WLAN (works)
+cmd wifi status: Wifi is enabled; connected to "ASUS" (BSSID 5c:c7:d7:43:5e:36, RSSI -8 dBm, 2462 MHz ch11, link 65 Mbps, supplicant COMPLETED, Net ID 0); successfulTxPackets 30131, retriedTxPackets 37450
+cmd wifi start-scan + list-scan-results: 11+ APs incl ASUS (-11), My BJMU (-49), PKU Visitor/PKU Secure/PKU (-50..-78), Xiaomi_B485 (-68)
+=> WLAN HAL + driver + supplicant functional in Android environment (baseline reference)
+
+## Bluetooth (adapter up)
+dumpsys bluetooth_manager: enabled: true; state: ON; address 10:DF:8B:97:69:61; Name 'hello'; time since enabled 00:24:54; mPanIfName bt-pan; sRemoteDeviceName null (no peer paired/connected)
+=> BT stack + controller up; peer pairing test still needs a peer device
+
+## Suspend / runtime PM
+cat /sys/power/state: 'freeze mem'; /sys/kernel/debug/suspend_stats is a FILE: success 0, fail 0, all failed_* 0, failures empty
+cycle: mWakefulness=Dozing (before) -> input keyevent 26 -> 25 s -> mWakefulness=Dozing -> keyevent 26 -> Awake
+dmesg (root) tail: 'sprdwl_set_power_save: set suspend mode,value : 1'; '[sprd-adf][adf_runtime_suspend] adf suspend start'; '[sprd-adf][panel_suspend] panel suspend OK'; '[sprd-adf][sprd_dphy_suspend] dphy suspend OK'; '[sprd-adf][sprd_dsi_suspend] dsi suspend OK'; '[sprd-adf][sprd_dispc_suspend] dispc suspend OK'; '[sprd-adf][adf_runtime_suspend] adf suspend end'; '[FTS][Info]gesture suspend...'
+/sys/power/wake_lock active: modem_control nvitem_work radio-interface
+=> display/DSI runtime suspend chain (panel -> dphy -> dsi -> dispc) completes and touch gesture suspend runs; system-wide suspend (suspend_stats success) stays 0 because modem/radio wakelocks (and USB/charging) hold the system awake. Real STR needs wakelock-free state (or USB detached + radio quiet), which is a P4 item.
+
+## Conclusions
+1. Stock baseline proves WLAN, BT stack, display runtime PM and touch gesture suspend all functional on this hardware/firmware; our own kernel must reproduce these.
+2. Camera capture and AudioFlinger playback remain blocked by secure (pattern) keyguard; user unlock pending.
+3. No partitions written.

@@ -1137,3 +1137,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - 设备 Android 11 GSI 已设图案凭据（dumpsys lock_settings CredentialType: Pattern），KEYCODE_WAKEUP 后 keyguard 仍在；未猜图案/未清凭据。Camera2 应用与 `device@3.3/legacy/0` HAL 枚举正常，audioserver 与 vendor.audio-hal-2-0 运行、AudioFlinger 输出线程存在但 0 轨；锁屏下 RetroMusic 无法前台播放（media_session state=null）。
 - 证据：research/NOTES-129.md、research/evidence/2026-12-25/e139_android_camera_audio_blocked.txt。
+
+### C-209 [OBSERVED] Android 原厂基线：WLAN/BT/显示 runtime PM 正常，系统 STR 被 wakelock 压住（E-140）
+
+- WLAN 已连接 ASUS（RSSI -8 dBm，ch11，65 Mbps，Tx 30131 包），扫描到 11+ AP；BT `enabled:true state:ON` address 10:DF:8B:97:69:61。- `suspend_stats` 单文件 success=0/fail=0；`dmesg` 见 `sprd-adf` panel/dphy/dsi/dispc 四段 suspend OK 与 `[FTS]gesture suspend`；`/sys/power/wake_lock` 活跃 modem_control/nvitem_work/radio-interface → 系统级 STR 未进入。
+- 证据：research/NOTES-130.md、research/evidence/2026-12-25/e140_android_p4_baseline.txt。
