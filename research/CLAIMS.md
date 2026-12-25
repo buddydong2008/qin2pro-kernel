@@ -1127,3 +1127,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 ### C-206 [OBSERVED] 用户授权补充（m24931）
 
 - 用户 2026-12-25 确认授权：相机真实出帧（向 /data 写 JPEG）、BT 配对（需对端）、电源键语义测试、Android HAL 音频测试；红线不变：boot/vbmeta/super/userdata/preloader 不写。
+
+### C-207 [OBSERVED] 旋律粗糙感归因：音符边界跳变 + 小喇叭谐波（E-138）
+
+- 旧文件（E-137）相邻样本最大跳变 0.0901、>0.05 跳变 16 处（对应音符结束）；改良文件 0.0364、>0.05 为 0。40 余秒无数字削顶。声学 THD 采集约 -55 dBFS，A/B/C 无法区分增益差异。
+- 证据：research/NOTES-128.md、research/evidence/2026-12-25/e138_melody_roughness.txt。

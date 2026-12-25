@@ -1,0 +1,20 @@
+E-138 melody roughness diagnosis + improved rendition (2026-12-25 21:54-22:03 UTC+0800, recovery E-116, kernel 4.4.147 #1)
+user feedback (m24973): melody audible but some notes sound rough, like a poor speaker
+
+## 1. note-boundary click analysis (local WAV, pre-playback)
+E-137 old melody (C4, 120 bpm, peak 0.300): max |x[n+1]-x[n]| = 0.0901; samples with jump > 0.02: 18,244; jumps > 0.05: 16 -> abrupt note ends (no release fade) => click per note
+E-138 new melody (C5, 104 bpm, peak 0.220): max jump = 0.0364; jumps > 0.05: 0
+fix: 15 ms raised-cosine attack + 30 ms raised-cosine release per note, 40 ms gap
+
+## 2. THD loopback measurement (1 kHz tone -> speaker -> builtin mic, 48 kHz capture with polling client)
+case A SPKL=2 DAC=2 amp0.25: rms=0.00165 fund=0.00071 THD=8.0% clip=0.0000%
+case B SPKL=1 DAC=2 amp0.25: rms=0.00157 fund=0.00071 THD=8.7% clip=0.0000%
+case C SPKL=2 DAC=1 amp0.25: rms=0.00169 fund=0.00077 THD=8.7% clip=0.0000%
+case D SPKL=2 DAC=2 amp0.05: rms=0.00067 fund=0.00030 THD=4.1% clip=0.0000%
+notes: all captures ~-55 dBFS RMS; A/B/C acoustic level nearly identical -> this mic capture path cannot resolve mixer-gain differences (mic gain/noise floor dominates); no digital clipping in any case; THD at low level 4.1% => baseline acoustic distortion of tiny mono speaker + mic
+
+## 3. improved rendition playback (22:00:23-22:00:54)
+file: qin2pro-local/E-138/melody_twinkle_c5.wav (5,639,468 B), 29.37 s, 48 kHz stereo S16, peak 0.22, C5-C6, 104 bpm, harmonics 2nd 0.16 / 3rd 0.05
+result: PLAYER_RC=0; frames=1,409,856; write 29.398887 s -> 47,956.1 fps; total 29.555642 s -> overall 47,701.8 fps (99.4% of 48k); pcm_stop/pcm_close=0; result=OK
+mixer: script restore had two bugs (BOOL needs 0/1 not Off/On; post-loop IFS split); volumes restored, switches manually restored to Off, all 11 controls re-read equal to pre-playback values
+pending: user listening judgement on the improved file
