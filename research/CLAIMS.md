@@ -1080,3 +1080,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：`research/NOTES-120.md`；`research/evidence/2026-12-25/e127_audio_acoustic_run.txt`；脚本 `qin2pro-local/E-127/e127_audio_acoustic_v2.sh` sha256 `9052f1a5a4040c1fce3f10688774e383abb28e0deedc54d2200aff6bf01f1bf9`。
 - 反证：若用户未听到声音，则听感项 FAIL，需排查 PA 增益/模拟通道。
 
+### C-198 [CONFIRMED] soak 后冷启动：guard 自启、pm_test=none、suspend 循环继续自愈（E-128）
+
+- 主张：E-126 153 轮 soak 结束后执行 `adb reboot recovery`，约 35 s 后 recovery 可用（uptime 34.98 s、4.4.147、`init.svc.qin2pro_udc_guard=running`、pm_test=[none]）；随后 1 轮 devices+platform rc 均 0，guard 日志 `resume detected delta_ms=5685` → `rebind done`，宿主 adb 自动恢复。
+- 证据：`research/NOTES-121.md`；`research/evidence/2026-12-25/e128_coldboot_after_soak.txt`。
+- 影响：G5（长稳 + 冷启动）两条证据齐备（E-126 + E-128）。
+

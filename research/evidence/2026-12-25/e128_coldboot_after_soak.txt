@@ -1,0 +1,13 @@
+E-128 cold-boot check after E-126 soak (2026-12-25 19:16-19:18 UTC+0800)
+device qin2pro recovery E-116 (ced4388f), boot e0a0a46c / vbmeta b8e0bf43 unchanged
+before reboot: uptime 6302.42 s, pm_test=none, kernel 4.4.147
+action: adb -s qin2pro reboot recovery
+after reboot: uptime=34.98 s, uname 4.4.147, init.svc.qin2pro_udc_guard=running, pm_test=[none]
+guard log line carried over from soak: 'Fri Dec 25 10:54:48 GMT 2026 rebind done: udc_after=musb-hdrc.0.auto' (log file persists across reboot)
+post-boot suspend cycles (/data/local/tmp/e128_cold.log): D1=0 P1=0 (devices + platform rc=0), DONE_ marker written (uptime captured empty due to quoting in inline command)
+guard log after cycles:
+  Fri Dec 25 11:17:46 GMT 2026 resume detected delta_ms=5685
+  Fri Dec 25 11:17:46 GMT 2026 rebind: udc_before=musb-hdrc.0.auto
+  Fri Dec 25 11:17:48 GMT 2026 rebind done: udc_after=musb-hdrc.0.auto
+host adb recovered automatically (uptime 139.58 s, guard running)
+note: the inline 'for i in 1 2' loop was submitted twice by the flaky-adb retry loop, so log shows D1/P1 twice; both rc=0

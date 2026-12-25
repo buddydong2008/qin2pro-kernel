@@ -471,3 +471,7 @@
 - 证据：E-126 SOAK_DONE cycles=153 rc_nonzero=0、guard rebind x153、tz0 27.7–30.4 ℃（C-196）。
 - 反证条件：任一轮 rc 非零、或宿主 adb 未恢复、或温度持续上升。
 
+### H-110 [CONFIRMED] soak 后冷启动仍保持 guard 自愈与 pm_test 复位（E-128）
+
+- 证据：C-198（uptime 34.98 s 可登录、guard running、pm_test=[none]、1 轮 rc=0、rebind done）。
+
