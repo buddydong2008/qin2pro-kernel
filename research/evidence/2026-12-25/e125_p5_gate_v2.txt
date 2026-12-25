@@ -1,0 +1,23 @@
+E-125 P5 readiness re-assessment v2 (Round 110, 2026-12-25)
+baseline commit: 9b07713
+device: qin2pro recovery = E-116 ced4388f81d7ca11430d046b666e3f701b661cad50d0d0e0488791e8e9e189cd
+boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a (not written)
+vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2 (not written)
+
+matrix_current_rows=23
+pure_PASS=14  PASS_with_untested=5  FAIL_only=1  NOT_TESTED_only=3  SHELVED=1  BLOCKED=0
+
+P5 gate vs AGENTS.md section 3:
+  1 final fixed commit/config rebuild + hashes .......... MET (E-097 0cdfa3fb, E-108 signed 56a63bd4)
+  2 no diagnostics + perf/thermal/long-term + multi-round . PARTIAL (E-103 20 runs, E-117 20 runs + cold boot 40.25 s; no >=1 h soak)
+  3 functional matrix PASS/FAIL/NOT_TESTED/BLOCKED ...... PARTIAL (23 rows, 0 BLOCKED, audio acoustic/camera frames/BT stack/modem NOT_TESTED)
+  4 delivery docs (changes/risks/pre-install/rollback/handoff) MET (handoff/*.md)
+  5 no major version upgrade before stable baseline ..... MET (4.4.147 throughout)
+verdict: 3 MET / 2 PARTIAL / 0 NOT_MET -> H-107 CONFIRMED
+
+rows refreshed this round:
+  sensorhub row   += E-121 (stock 36 sensors / 13 android types; acc/prox/light present; mag/gyr/prs absent) + E-122 (recovery mcu_mode=0 -> raw_data EPERM, env limit C-192)
+  GPU/fp/ALS row  -> fingerprint SHELVED (C-190; no input device, refcount 0); GPU PowerVR Rogue GE8322; pvrsrvkm CRC mismatch 134, module_layout 0xbcfc8bf4 (H-087 CONFIRMED)
+  audio HAL row   -> NOT_TESTED, gated by audio window 10:00-12:00 / 19:00-23:00 (m15480)
+
+remaining gaps G5-soak / G6-P4 (audio acoustic, camera frames, BT pairing, modem no SIM, power key semantics)

@@ -1,5 +1,6 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
+- 更新：2026-12-25 Round 110 — E-125 P5 就绪度复评 v2：3 MET / 2 PARTIAL / 0 NOT_MET（C-195 / H-107 CONFIRMED）；TEST-MATRIX 当前表 23 行（purePASS 14 / 含未测 5 / FAIL 1 / 仅未测 3 / SHELVED 1），刷新 sensorhub、GPU/指纹/ALS、音频 HAL 三行。
 -  ​更新：2026-12-25（Round 109）E-124 相机 HAL 只读识别：单后置 13MP 4160×3120、focal 3.75mm 定焦、带闪光灯，候选 OV13853；未出帧。NOTES-117 / e124_camera_hal_probe.txt。
 -  ​更新：2026-12-25（Round 108）E-123 物理按键实机 PASS（音量+/音量−/语音键 DOWN+UP、键码 115/114/213、raw 288B 双路互证；电源键未按）。NOTES-116 / e123_keys_*.txt。
 -  ​更新：2026-12-25（Round 103）E-122 recovery 下 sensor hub MCU=0（boot 模式），raw_data/version EPERM、hwsensor_id 全 0；传感器功能验证并入 P5。NOTES-115 / e122_sensorhub_recovery_mcu.txt。

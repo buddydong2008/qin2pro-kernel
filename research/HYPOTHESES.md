@@ -453,3 +453,10 @@
 - 原假设：sprd-gpio-keys 四个键（power 0x74、voice 0xd5、volup 0x73、voldown 0x72）与 DT 声明一致并可通过 evdev 捕获。
 - E-123 实测：音量+/音量−/语音键 DOWN/UP 与键码 115/114/213 全部对上，raw input_event 288B 解码一致，IRQ 计数匹配 gpio124/gpio76/ap-eic15。
 - 仍未测：电源键实际按下（会休眠/重启）、长按/组合、Android 语义。
+
+### H-107 [CONFIRMED（E-125 判定层）] P5 门槛可从 1 MET/3 PARTIAL/1 NOT_MET 推进到 3 MET/2 PARTIAL
+
+- 条件：逐条对照 AGENTS.md §3 P5 五条，用仓库既有证据（E-097/E-108 构建与签名可复现、E-103/E-117 多轮 suspend、handoff/*.md 交付文档、全程 4.4.147）判定。
+- 结论（E-125）：3 MET / 2 PARTIAL / 0 NOT_MET，成立。
+- 反证条件：任一条被证明仍 NOT_MET（例如交付文档缺项或候选镜像仍含诊断补丁）。
+- 剩余：G5 ≥1 h soak + 多轮冷启动矩阵；G6 音频声学/相机出帧/BT 配对/modem/电源键。

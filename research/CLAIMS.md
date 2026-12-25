@@ -1060,3 +1060,10 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：本机只有一个后置相机，pixelArray 4160×3120（12.98MP）、physicalSize 3.5×2.625 mm、focal 3.75 mm、定焦、带闪光灯、LIMITED/BACK/orientation 90；最可能 sensor 为 OV13853（logcat 亦探测 gc5025n/imx135 模板）。
 - 证据：research/NOTES-117.md；research/evidence/2026-12-25/e124_camera_hal_probe.txt（sha256 e88ce1c9…）；dumpsys media.camera 元数据。
 - 未验：真实出帧、ISP 管线、闪光灯；sensor 型号为高置信推断而非实测。
+
+### C-195 [OBSERVED] P5 集成就绪度复评 v2（E-125，Round 110）
+
+- 主张：截至 Round 110，AGENTS.md §3 P5 五条门槛为 **3 MET / 2 PARTIAL / 0 NOT_MET**（E-096 时为 1 MET / 3 PARTIAL / 1 NOT_MET）。MET：①最终固定 commit+配置重建并记录哈希（E-097 Image `0cdfa3fb…` 逐字节双次一致；E-108 signed `56a63bd4…` 固定 salt 双次一致）；④交付文档齐备（handoff/CHANGES.md、KNOWN-RISKS.md、PRE-INSTALL-CHECKLIST.md、ROLLBACK.md、DIAGNOSTIC-IMAGES.md、HANDOFF.md）；⑤全程 4.4.147 未升级。PARTIAL：②去临时诊断已成立（候选源不含 quiet-saudio/pm-print-err），多轮 suspend/resume 有 E-103 20 轮与 E-117 20 轮 + 冷启动 40.25 s，但缺 ≥1 h 长稳 soak；③功能矩阵 23 行（purePASS 14 / 含未测 5 / FAIL-only 1 / 仅未测 3 / SHELVED 1 / BLOCKED 0），音频声学、相机出帧、BT 协议栈、modem 驻网仍 NOT_TESTED。
+- 证据：`research/NOTES-118.md`（3,810 B sha256 `c664ffbe2b275688a48686f50698cb414e1fb2bf80092d0df4c634617bb79408`）；`research/evidence/2026-12-25/e125_p5_gate_v2.txt`（1,678 B sha256 `60f5c4f6c32b00de772e9625196c3efb8d8619b045867ce651933fe0a02b86f2`）；矩阵计数由 `tests/TEST-MATRIX.md` 当前表程序化统计。
+- 反证 / 下一验证：若出现任一 NOT_MET 项则本主张失效；G5 长稳与 G6 余项未做前不得声称 P5 完成。
+- 影响：P5 仍为「准备中」；剩余工作集中为长稳 soak、音频声学（窗口内）、相机出帧（需授权）、BT 配对（需对端）、modem（无 SIM）、电源键语义。

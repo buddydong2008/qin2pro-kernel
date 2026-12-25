@@ -15,17 +15,17 @@
 | 电池/充电控制 | tianmao 识别、capacity/status、`battery_charging_enabled` 双向（E-048/E-054） | PASS（recovery；Android HAL/真插拔未测） |
 | AW87339 双 PA | main/receiver probe chipid=0x39、board hook（E-049） | PASS（recovery probe；实际出声听感未测） |
 | BLTC RGB LED | sysfs 控制路径（E-050） | PASS（recovery；目视未测） |
-| sensorhub/加速度计/light/prox | PM_SYS CM4 启动、HAL_SEN_DATA、IIO 样本（E-051/E-052/E-053） | PASS（部分；物理语义/Android HAL 未测） |
+| sensorhub/加速度计/light/prox | E-051/E-052/E-053（PM_SYS/CM4/IIO 样本）；E-121 stock Android 36 sensor、13 类（accel/light/prox/step/tilt/gesture）；sensor_hub 自报 acc/prox/light=OK、mag/gyr/prs=absent；E-122 recovery 下 mcu_mode=0（MCU 未下载固件）→raw_data EPERM | PASS（stock 全链路 + 自研内核接口在位）；自研内核下功能未验（需 MCU 固件/Android） |
 | 背光 pwm_bl | brightness/bl_power sysfs 控制路径（E-055） | PASS（控制路径；目视/PWM 实测未测） |
 | vibrator | timed_output sysfs + PMIC 寄存器 + 加速度计响应（E-056） | PASS（recovery；长时/Android HAL 未测） |
 | 音频 48 kHz 内核路径 | 紧轮询 status 4.008295 s 播完 4.000 s WAV（47,900.7 fps，99.79%，E-066）；MMAP+NOIRQ 4.034968 s（47,584.0 fps，99.13%，E-068）；原厂 HAL 走 MMAP+NOIRQ（E-067 静态）；根因=AON DMA 无 interrupts→无 period 唤醒（E-091，C-163/H-093） | PASS（运行）；物理出声/听感未测 |
 | 硬件按键 gpio-keys | input1/event1 `sprd-gpio-keys`；E-123 实机：音量+ KEY_VOLUMEUP(115)、音量− KEY_VOLUMEDOWN(114)、语音键 KEY_SOUND(213) 均 DOWN+UP 成对，raw input_event 288B 解码一致；IRQ: pmic-eic1 Power Key / ap-eic15 Voice Key / ap-gpio124 VolUp / ap-gpio76 VolDown | PASS（音量±/语音键物理层，E-123）；电源键/长按/Android 语义 NOT_TESTED |
-| 音频 Android HAL/声学 | vendor HAL 实际运行、Android 播放/录音、人耳/麦克风/示波器 | NOT_TESTED |
+| 音频 Android HAL/声学 | E-067 原厂 HAL 走 MMAP+NOIRQ 静态；E-121 stock 4 张 ALSA 卡；实际 Android 播放/录音/人耳与麦克风未测 | NOT_TESTED（需声测窗口 10:00-12:00/19:00-23:00） |
 | 相机内核接口 | 无 V4L2 节点；`/dev/sprd_image`/`sprd_sensor`/`sprd_cpp`/`sprd_jpg`/`sprd_vsp`/`ion` 存在；dcam/jpeg/cpp/vsp 与 i2c sensor 驱动绑定（E-071）；E-124 stock HAL：单后置 13MP 4160×3120、focal 3.75mm 定焦、带闪光灯、候选 OV13853 | PASS（接口/驱动 + HAL 元数据）；真实出帧/ISP/闪光灯 NOT_TESTED |
 | modem/SIPC 内核接口 | `sipc@0xd000`/`0x87800000`/`0x88180000`/`0x8841b000 -> sipc`；`spipe_lte0..14`、`spipe_wcn0..15`、`stty_lte0..31`、`sctl_pm`、`slog_lte`、`sdiag_lte`；`seth_lte0..7`（0/1 down）（E-071） | PASS（接口枚举）；驻网/通话/数据 HAL NOT_TESTED |
 | Wi-Fi（自建 sprdwl_ng） | E-056 TWRP 手动 /vendor ro + rebootwcn 复位后 insmod rc=0；WCN finish OK/WIFI:4，wlan0/phy3 注册，ifconfig up/down rc=0，iw 6.9 scan trigger+dump 21 BSS（E-073） | PASS（probe/控制/2.4GHz 扫描）；关联/数据面/Android HAL/wpa_supplicant NOT_TESTED |
 | 蓝牙/FM | E-070 vendor 模块 CRC mismatch；E-078 自建 `sprdbt_tty.ko`/`sprd_fm.ko` 对 E-056 0 missing/0 mismatch；E-079 在 E-056 TWRP 上 insmod rc=0，`/dev/ttyBT0`、`/dev/fm`、rfkill0 bluetooth 注册（C-171/H-084） | PASS（load-only：仅模块加载与接口注册；rfkill 切换、FM open/ioctl、BT 协议栈/音频 NOT_TESTED） |
-| GPU/指纹/ALS | E-085 /vendor 模块盘点（pvrsrvkm/microarray_fp/tcs3430）；E-086 指纹=SPI platform 驱动、ALS=i2c 驱动但 runtime DT disabled，实例化来源未知 | NOT_TESTED（ABI UNKNOWN，H-087/H-088） |
+| GPU/指纹/ALS | E-085/E-106：pvrsrvkm/microarray_fp/tcs3430 vendor 模块 CRC mismatch 134/29/29、module_layout 0xbcfc8bf4；E-121 指纹无输入设备、refcount 0（C-190 搁置）；GPU=PowerVR GE8322（PowerVR Rogue）；ALS 走 sensor hub | 指纹 SHELVED；GPU/ALS ABI UNKNOWN（H-087 CONFIRMED） |
 | Wi-Fi ABI 路线（E-072） | stock #2 config 重建后 Module.symvers 与 E-056 crc_diff 0，vendor 模块 CRC mismatch 仍 24/55、40/70、82/164 | FAIL（负结果，H-079 REFUTED） |
 | suspend/resume 分级 pm_test | E-074：`pm_test devices` + mem 完成设备级 suspend/resume（430.264 ms/5 s/32.643 ms，ADB 重连）；`pm_test platform` 后 ADB offline（USB 枚举在，bulk 超时），需人工重启；根因候选 5×r8p0 i2c-sprd-v2/musb wakeup IRQ/display genpd（E-081/E-087/E-088/E-089/E-090，C-143/H-081/H-089/H-090/H-092） | devices/platform 均 PASS（E-101/E-102：两项均 RETURNED rc=0、uptime 连续无重启）；ADB 失联为 platform(noirq) resume 后 FunctionFS gadget unbind（USB 层），`echo '' > UDC; echo musb-hdrc.0.auto > UDC` 或 VBUS 重插 1–3 s 自愈（E-102，C-174/H-097）；E-074 重判内核 PASS（C-175） |
 | 多轮真实 suspend/resume/温控 | E-103：10×(devices+platform)=20 轮连续，每轮 RC=0、5.49–5.70 s；温区 cpu 33.15/gpu 33.35/board 32.50 ℃；C-174 | PASS（E-103 E-090 20 轮；E-105 最终候选 E-097 5×(devices+platform) 9/10 rc=0 + 2 次冷启动；首轮 rc=1 属早启动 wakeup；温区 31–32.4 ℃） |
