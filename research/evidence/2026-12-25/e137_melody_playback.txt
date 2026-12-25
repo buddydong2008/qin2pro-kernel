@@ -1,0 +1,9 @@
+E-137 Melody playback (2026-12-25 21:45:30-21:45:57 UTC+0800, recovery E-116, kernel 4.4.147 #1)
+purpose: user said beat pattern (E-130) was not clearly perceptible; play a recognizable melody instead
+melody: Twinkle Twinkle Little Star, C major, 120 bpm, 6 phrases, 25.26 s; tone = sine + 2nd/3rd/4th harmonics, exp decay tau 0.42 s, 8 ms attack, peak 0.30 FS; 48 kHz stereo S16
+local artifacts: qin2pro-local/E-137_melody/melody_twinkle.wav sha256 3bf1b89ba1bd963c7ee876548537921718f3f8e74d9d1c2618ff35c8dab1a116 (4,849,964 B); e137_play_melody.sh sha256 9076bb9e5c90ca109556008fda1acf8d912058589f77b079f97efc91eb5f8be5; gen_melody.py sha256 bace93a1c431d7140f28b07471d43e2fac27c87ff13e7ec5255e798abe8b523a
+client: e068_noirq_player (flags=0xb PCM_OUT|PCM_MMAP|PCM_NOIRQ|PCM_MONOTONIC), buffer 4096 frames, period 1024, avail_min/start_threshold 1024
+route: SPKL Playback Volume 2 (0-2 max), HPL/HPR 2, DAC 2, HPL EAR Sel HPL, HPL/HPR/SPKL mixer DAC switches On, Virt HP Jack On, Speaker Function On, Speaker Mute Off
+result: PLAYER_RC=0; wav_bytes=4,849,920; frames=1,212,480; write_seconds=25.303583 write_fps=47,917.3; total_seconds=25.460185 overall_fps=47,622.6 (99.2% of 48 kHz); pcm_stop/pcm_close=0; result=OK
+mixer restore: script's own MIXER_RESTORED=0 (restore loop bug: 'get' output included ' (range 0->N)' suffix and enum '> EAR, HPL' text), then manually restored and re-read to exact pre-playback values: SPKL 0, HPL 7, HPR 7, DAC 2, HPL EAR Sel > EAR, all four switches Off, Virt HP Jack Off, Speaker Function Off, Speaker Mute Off -- verified equal to mixer_before
+pending: user listening confirmation
