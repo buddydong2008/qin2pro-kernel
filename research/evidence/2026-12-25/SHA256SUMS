@@ -16,3 +16,4 @@ ff30b83b5f45b39136acb27c58005481016de5d34417c565933f1ab7fcf58538  e109_builtin_g
 20afe644f855ecec67cb88e3103b074d90e3afebbc9e2ae45ef2c51b87416322  e111_guard_v2_recovery.txt
 6fe10afd186fb8c4e49f92a9964054d794b39d4d8f637060db7f0fd736daab81  ../../NOTES-108.md
 4ac88d91ceafce2faf55ff1d47f23ce30eb6b68e57a11fe3c41b816a5793c674  e112_adb_probe_harness.txt
+$(sha256sum research/STATUS-2026-12-25.md | cut -d' ' -f1)  ../../STATUS-2026-12-25.md
