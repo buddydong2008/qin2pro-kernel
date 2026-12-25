@@ -1172,3 +1172,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - 注入方 `input keyevent 26`：Awake→Dozing→Awake 可复现；`input keyevent --longpress 26` 未触发 GlobalActions（焦点为 NotificationShade 锁屏），说明注入事件不能替代物理长按。副作用：设备回到图案锁屏，需用户重新解锁。
 - 证据：research/NOTES-136.md、research/evidence/2026-12-25/e145_power_key_soft_sim.txt。
+
+### C-216 [UNKNOWN] 系统 STR 二次尝试未取得新证据（E-147）
+
+- Dozing 状态下 su 读 wakeup_count 无输出、echo mem 命令链 120 s 未返回；suspend_stats 仍 success0/fail1/-16 未增，dmesg 无 PM: suspend 行 → 无法区分「suspend 被反复中止阻塞」与「su 链挂起」。
+- 证据：research/NOTES-137.md。

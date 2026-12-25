@@ -105,3 +105,4 @@
 | GPU 渲染器（E-146） | GLES 渲染器与版本 | PASS（PowerVR Rogue GE8322，OpenGL ES 3.2 build 1.10@5187610） |
 | 电源键短按/再按（E-145 框架注入） | input keyevent 26 | PASS（Awake→Dozing→Awake） |
 | 电源键长按电源菜单（E-145） | 物理长按 3s | NOT_TESTED（注入长按无效，待用户物理按键） |
+| 系统 STR 二次取证（E-147） | Dozing 下 echo mem 受控尝试 | INCONCLUSIVE（命令链 120s 未返回；suspend_stats 未变 fail=1/-16；dmesg 无 PM 行） |
