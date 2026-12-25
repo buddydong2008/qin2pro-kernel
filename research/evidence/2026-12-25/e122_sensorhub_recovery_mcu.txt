@@ -1,0 +1,26 @@
+E-122 sensor hub in TWRP recovery (E-056/E-116 kernel): MCU stuck in boot mode
+Date: 2026-12-25 16:39-16:42 UTC+0800; device qin2pro recovery (E-116, kernel 4.4.147 #1 2026-12-23 06:00:00 UTC)
+H=/sys/devices/virtual/sprd_sensorhub/sensor_hub
+
+Observed:
+  cat $H/mcu_mode        -> 0        (SHUB_BOOT / SHUB_OPDOWNLOAD range)
+  cat $H/version         -> cat: Operation not permitted   (version_show returns -1 when mcu_mode<=SHUB_OPDOWNLOAD)
+  cat $H/raw_data0       -> cat: Operation not permitted   (get_raw_data0 returns -1 when mcu_mode<=SHUB_OPDOWNLOAD)
+  cat $H/hwsensor_id     -> acc:0 / mag:0 / gyr:0 / prox:0 / light:0 / prs:0  (all not ready)
+  cat $H/sensor_info     -> '0 acc name:' '0 mag name:' '0 gyro name:' ... (all 0)
+  write '1 1' > enable then read raw_data0 -> still Operation not permitted
+
+Contrast (stock Android, same sysfs path, C-191):
+  hwsensor_id -> acc:1(0x0020) prox:1(0x0058) light:1(0x0058) mag:2 gyr:2 prs:2 ; version=543
+
+Driver source (qin2pro-kernel-tree/drivers/iio/sprd_hub/shub_core.c):
+  :1362-1384 get_raw_data0 -> if (mcu_mode <= SHUB_OPDOWNLOAD) return -1; then shub_sipc_read(SHUB_GET_ACCELERATION_RAWDATA_SUBTYPE)
+  :1096-1117 active_set parses 'HANDLE ENABLED' -> SHUB_SET_ENABLE/DISABLE_SUBTYPE
+  :1119-1147 batch_set parses 'HANDLE flag rate timeout' -> SHUB_SET_BATCH_SUBTYPE
+  attributes: enable(0200), batch(0200), raw_data0..4(0444, via SIPC to MCU), version(0444), hwsensor_id(0444)
+
+Conclusion: kernel sensor-hub driver and sysfs are fully present in our kernel, but in TWRP recovery the
+sensor MCU firmware is NOT loaded (mcu_mode=0), so no raw data is obtainable there. MCU firmware download
+belongs to the Android/vendor boot path. Functional sensor verification therefore requires our kernel to
+boot Android (P5) or a MCU-firmware-download path to be reproduced manually.
+No writes to partitions; only sysfs 'enable'/'batch' write attempt (rejected no-op by mcu_mode guard).

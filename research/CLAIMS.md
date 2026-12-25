@@ -1045,3 +1045,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：research/NOTES-114.md；research/evidence/2026-12-25/e121_android_hw_inventory.txt（sha256 3b98833d…）；dumpsys sensorservice/media.camera/SurfaceFlinger 原始输出；E-056 resolved.config:3467 CONFIG_SPRD_SENSOR_HUB=y。
 - 影响：P4 传感器/相机/音频后续验证方向明确；指纹维持搁置（C-190）。
 - 下一验证：sensor_hub raw_data 实际读数、camera HAL 出帧、BT 配对。
+
+## C-192 [OBSERVED] recovery 下 sensor hub MCU 处于 boot 模式（E-122，2026-12-25）
+- 主张：TWRP recovery 中 `sprd_sensorhub` 的 mcu_mode=0、hwsensor_id 全 0、raw_data/version 读取返回 EPERM；传感器数据只能在 MCU 固件下载后（Android 流程）取得。
+- 证据：research/NOTES-115.md；research/evidence/2026-12-25/e122_sensorhub_recovery_mcu.txt（sha256 9d941078…）；shub_core.c:1362-1384、:1096-1147。
+- 影响：传感器功能验证排入 P5（自研内核启 Android）；当前不视为 P4 缺陷。
