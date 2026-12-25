@@ -1,0 +1,22 @@
+# NOTES-134 — E-144 Android 相机真实出帧（Camera2 拍摄 → JPEG 回拉校验）
+
+- 实验 ID / 日期 / 当前 commit: E-144 / 2026-12-25 23:24–23:29 UTC+0800 / 见本轮 commit
+- 主假设及可证伪条件: H-116 「Android 11 GSI + stock 4.4.147 上 legacy Camera HAL（provider legacy/0）能走通完整拍摄链路，产出真实 13MP JPEG」；可证伪：快门后 /sdcard/DCIM 无新文件，或文件不是合法 JPEG/非 4160×3120、或三帧内容完全一致（说明是占位图）。
+- 对照组及已知状态: E-143 静态 characteristics（pixelArray 4160×3120、RGBA_8888→RGGB、JPEG maxSize 19,468,808 B）；E-124（13MP/闪光灯）。解锁前 E-139 因图案锁无法操作。
+- 唯一因果变量 / 其余组件是否哈希相同: 仅「用户解锁屏幕 + 相机首启引导完成（拒绝位置权限）」不同；系统、内核、HAL 均未改动。
+- 原厂/实验镜像 SHA-256 与大小: 无镜像变更（本实验纯运行时）。stock boot e0a0a46c…、vbmeta b8e0bf43… 不变。
+- 构建环境、命令、退出码: Windows platform-tools adb；命令序列见证据文件，全部 rc=0。
+- 操作与真实设备身份/分区（脱敏）: Qin2ProSM2001021418（Phh-Treble vanilla, Android 11, SDK 30, arm64_bvN），未写任何分区。
+- 预期结果: 点快门后 DCIM/Camera 出现新 JPEG，SOF0 为 4160×3120，三帧哈希互不相同且亮度分布非恒定。
+- 实际观察与完整日志链接: 见 research/evidence/2026-12-25/e144_camera_capture.txt
+  - 首启引导「要记住照片拍摄地点吗？」→ 下一页；位置权限 → 拒绝（permission_deny_button [30,972][546,1079]）。
+  - 预览就绪：resource-id preview_content/shutter_button/bottom_bar 存在（576×1440 屏，shutter_button [0,1179][576,1409]）。
+  - 三次点 shutter（center 288,1294）后：
+    - IMG_20261225_232403.jpg 1,514,915 B sha256 fe5d4544… md5 2c6b1eaa… mean 211.6 std 34.6
+    - IMG_20261225_232719.jpg 1,478,589 B sha256 ffaa8029… mean 209.2 std 35.8
+    - IMG_20261225_232724.jpg 1,479,666 B sha256 ec89f64b… mean 209.6 std 35.6
+  - PIL: 三帧均 3120×4160 RGB，EXIF Model=Phh-Treble vanilla、DateTime 正确递增；三帧哈希互异。
+- 结论: PASS（运行时）。相机链路（HAL → 快门 → JPEG 编码 → 落盘）真实可用；画面为均匀浅灰（镜头朝向明亮墙面/天花板），非黑帧且有传感器噪声（std≈35），符合真实曝光。
+- 替代解释 / 局限: 画面无纹理，无法评估对焦/色彩还原；未验证前摄（本机 dumpsys 仅 1 个 camera id 0）与录像。
+- 回退结果: 不需回退；照片保留在设备 DCIM 与 qin2pro-local/E-144/（不入库）。
+- 下一步: 电源键语义（AUDIT 待用户按）；HAL 音频出声待 10:00–12:00 窗口；录像/前摄按需。

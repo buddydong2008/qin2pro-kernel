@@ -1,0 +1,113 @@
+=== meta
+2026-12-25 23:13:22 +0800
+device
+11
+treble_arm64_bvN
+Linux localhost 4.4.147 #2 SMP PREEMPT Sat Nov 7 11:19:39 CST 2020 armv8l
+=== keyguard (read-only; do NOT guess pattern)
+    CredentialType: Pattern
+mDreamingLockscreen=false
+isKeyguardShowing=false
+  mWakefulness=Awake
+=== wlan
+Wifi is enabled
+Wifi scanning is only available when wifi is enabled
+Wifi is connected to "ASUS"
+WifiInfo: SSID: ASUS, BSSID: 5c:c7:d7:43:5e:36, MAC: 10:df:8b:10:aa:f3, Supplicant state: COMPLETED, Wi-Fi standard: 0, RSSI: -7, Link speed: 65Mbps, Tx Link speed: 65Mbps, Max Supported Tx Link speed: -1Mbps, Rx Link speed: -1Mbps, Max Supported Rx Link speed: -1Mbps, Frequency: 2462MHz, Net ID: 0, Metered hint: false, score: 60
+successfulTxPackets: 27939
+successfulTxPacketsPerSecond: 6.913810518578693
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  5c:c7:d7:43:5e:36       2462         -6              4.778    ASUS                              [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  9c:1c:12:73:3c:c0       2437        -49              4.971    My BJMU                           [ESS]
+  9c:1c:12:73:3c:c1       2437        -50              4.991    PKU Secure                        [WPA2-EAP-CCMP][RSN-EAP-CCMP][ESS]
+  9c:1c:12:73:3c:c2       2437        -50              4.991    PKU                               [ESS]
+  9c:1c:12:73:3c:c3       2437        -50              4.991    PKU Visitor                       [ESS]
+  9c:1c:12:73:29:c0       2412        -69              5.196    My BJMU                           [ESS]
+  9c:1c:12:73:29:c1       2412        -69              5.196    PKU Secure                        [WPA2-EAP-CCMP][RSN-EAP-CCMP][ESS]
+cat: /proc/net/wireless: No such file or directory
+=== bluetooth
+  enabled: true
+  state: ON
+  address: 10:DF:8B:97:69:61
+  time since enabled: 00:34:45.328
+  Name: hello
+  mPanIfName: bt-pan
+=== sensors
+Total 36 h/w sensors, 36 running 0 disabled clients:
+Recent Sensor events:
+Proximity Sensor: last 8 events
+	 1 (ts=37.277000000, wall=22:06:56.019) 5.00, 0.00, 0.00, 
+	 2 (ts=423.419000000, wall=22:13:22.151) 5.00, 0.00, 0.00, 
+	 3 (ts=433.363000000, wall=22:13:32.094) 5.00, 0.00, 0.00, 
+	 4 (ts=499.785000000, wall=22:14:38.519) 5.00, 0.00, 0.00, 
+	 5 (ts=1566.505000000, wall=22:32:25.236) 5.00, 0.00, 0.00, 
+	 6 (ts=1593.255000000, wall=22:32:51.987) 5.00, 0.00, 0.00, 
+	 7 (ts=3749.214000000, wall=23:08:47.948) 0.00, 0.00, 0.00, 
+	 8 (ts=3753.535000000, wall=23:08:52.276) 5.00, 0.00, 0.00, 
+Light Sensor: last 50 events
+	 1 (ts=4001.045000000, wall=23:12:59.786) 0.00, 0.00, 0.00, 
+	 2 (ts=4001.306000000, wall=23:13:00.047) 1.00, 0.00, 0.00, 
+	 3 (ts=4001.506000000, wall=23:13:00.248) 0.00, 0.00, 0.00, 
+	 4 (ts=4002.071000000, wall=23:13:00.812) 2.00, 0.00, 0.00, 
+	 5 (ts=4002.273000000, wall=23:13:01.014) 0.00, 0.00, 0.00, 
+	 6 (ts=4002.535000000, wall=23:13:01.277) 2.00, 0.00, 0.00, 
+	 7 (ts=4002.737000000, wall=23:13:01.479) 0.00, 0.00, 0.00, 
+	 8 (ts=4003.040000000, wall=23:13:01.782) 2.00, 0.00, 0.00, 
+	 9 (ts=4003.262000000, wall=23:13:02.003) 0.00, 0.00, 0.00, 
+=== input devices
+add device 1: /dev/input/event1
+  name:     "sprd-gpio-keys"
+add device 2: /dev/input/event3
+  name:     "sprdphone Headset Keyboard"
+add device 3: /dev/input/event2
+  name:     "sprdphone Headset Jack"
+add device 4: /dev/input/event0
+  name:     "fts_ts"
+/system/bin/sh: ^S:: inaccessible or not found
+grep: Name=: No such file or directory
+=== camera
+Number of camera devices: 1
+== Camera Provider HAL legacy/0 (v2.5, remote) static info: 1 devices: ==
+== Camera HAL device device@3.3/legacy/0 (v3.3) static information: ==
+    Has a flash unit: true
+    Facing: Back
+    Orientation: 90
+== Camera HAL device device@3.3/legacy/0 (v3.3) dumpState: ==
+      android.sensor.info.exposureTimeRange (f0003): int64[2]
+        [100000 100000000 ]
+--
+      android.sensor.info.pixelArraySize (f0006): int32[2]
+        [4160 3120 ]
+      android.sensor.info.activeArraySize (f0000): int32[4]
+        [0 0 4160 3120 ]
+--
+      android.sensor.info.sensitivityRange (f0001): int32[2]
+        [100 1600 ]
+=== vibrator
+Vibrator Service:
+  mCurrentVibration=null
+  mCurrentExternalVibration=null  mVibratorUnderExternalControl=false
+  mIsVibrating=false
+  mVibratorStateListeners Count=0
+  mLowPowerMode=false
+  mHapticFeedbackIntensity=2
+  mNotificationIntensity=2
+  mRingIntensity=2
+  mSupportedEffects=null
+
+  Previous ring vibrations:
+=== audio services
+[init.svc.audioserver]: [running]
+[init.svc.vendor.audio-hal-2-0]: [running]
+Output thread 0x7a1ea53040, name AudioOut_D, tid 3710, type 0 (MIXER):
+            numTracks=0 writeErrors=0 underruns=0 overruns=0
+=== suspend
+freeze mem
+cat: /sys/kernel/debug/suspend_stats: Permission denied
+cat: /sys/power/wake_lock: Permission denied
+=== thermal/battery
+  Max charging voltage: 5000000
+  status: 5
+  level: 100
+  voltage: 4392
+  temperature: 264

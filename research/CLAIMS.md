@@ -1157,3 +1157,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - 相机：1 设备，Provider legacy/0 v2.5 + HAL device@3.3/legacy/0 v3.3，99/99 metadata；pixelArray [4160 3120]、physicalSize [3.5 2.625] mm、RGGB、ISO 100-1600、曝光 100us-100ms、maxFrameDuration 30s、orientation 90、maxDigitalZoom 4.0、afAvailableModes [0 1 2 4 3]、jpeg.maxSize 19,468,808 B。- 振动器：dumpsys vibrator 记录 2026-12-25 22:07:13 通知波形 Waveform{[0,100,150,100],[0,255,0,255]} 真实执行。
 - 证据：research/NOTES-133.md、research/evidence/2026-12-25/e143_camera_static_vibrator.txt。
+
+### C-213 [CONFIRMED] Android 相机真实出帧链路可用（E-144）
+
+- 解锁后经 Camera2 首启引导（拒绝位置权限）连点快门三次，/sdcard/DCIM/Camera 生成 3 张合法 JPEG：3120×4160、1,478,589–1,514,915 B、sha256 fe5d4544…/ffaa8029…/ec89f64b…；PIL mean 209.2–211.6、std 34.6–35.8，EXIF Model=Phh-Treble vanilla，DateTime 23:24:07/23:27:23/23:27:28；三帧哈希互异。
+- 证据：research/NOTES-134.md、research/evidence/2026-12-25/e144_camera_capture.txt。

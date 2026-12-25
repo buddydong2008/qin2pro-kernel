@@ -98,3 +98,5 @@
 | 输入设备与面板几何（E-142） | 触摸/按键设备与坐标范围 | PASS（fts_ts POSITION 576×1440、SLOT 10、i2c 3-0038；gpio-keys KEY_POWER 0x74） |
 | 相机静态特性（E-143） | API2 characteristics 可读 | PASS（静态：13 MP 4160×3120 RGGB、100–1600 ISO、AF 连续、JPEG 19,468,808 B） |
 | 振动器 HAL（E-143） | 真实波形执行 | PASS（22:07:13 通知波形 0/100/150/100 ms 幅度 255） |
+| 相机真实出帧（E-144） | 快门 → JPEG 落盘 → 回拉校验 | PASS（3 帧 4160×3120 JPEG，1.48–1.51 MB，哈希互异，画面均匀浅灰非黑帧 std≈35） |
+| p4-android-baseline.sh su 引号修复（E-144） | 脚本只读采集可跑通 | PASS（sh -n OK；/sys/power、dmesg PM 行、/proc/bus/input/devices 三处 su 命令实测有输出） |

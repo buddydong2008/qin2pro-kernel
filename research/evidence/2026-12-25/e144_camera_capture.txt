@@ -1,0 +1,43 @@
+E-144 Android 相机真实出帧 — 证据（2026-12-25 23:24–23:29 +0800）
+设备: Qin2ProSM2001021418 (Phh-Treble vanilla / Android 11 / SDK 30 / arm64_bvN)
+adb: C:/platform-tools/adb.exe
+
+# 1) 前置: 解锁后 keyguard
+mDreamingLockscreen=false
+isKeyguardShowing=false
+mWakefulness=Awake
+
+# 2) 启动相机 + 首启引导
+$ adb shell am start -n com.android.camera2/com.android.camera.CameraLauncher
+Starting: Intent { cmp=com.android.camera2/com.android.camera.CameraLauncher }
+对话框: "要记住照片拍摄地点吗？" checkbox com.android.camera2:id/check_box / 按钮 confirm_button(下一页) [150,1282][426,1374]
+$ adb shell input tap 288 1328    # 下一页
+
+# 3) 位置权限（拒绝）
+节点 com.android.permissioncontroller:id/permission_deny_button bounds [30,972][546,1079]
+$ adb shell input tap 288 1025
+
+# 4) 预览就绪（uiautomator dump 摘要）
+com.android.camera2:id/preview_content [0,0][576,1409]
+com.android.camera2:id/shutter_button  [0,1179][576,1409]
+com.android.camera2:id/bottom_bar      [0,1179][576,1409]
+com.android.camera2:id/three_dots      [483,1086][529,1132]
+
+# 5) 拍摄三次
+$ adb shell input tap 288 1294   # x3，间隔 ~4s
+
+# 6) 落盘
+$ adb shell ls -l /sdcard/DCIM/Camera
+-rw-rw---- 1 root everybody 1514915 2026-12-25 23:24 IMG_20261225_232403.jpg
+-rw-rw---- 1 root everybody 1478589 2026-12-25 23:27 IMG_20261225_232719.jpg
+-rw-rw---- 1 root everybody 1479666 2026-12-25 23:27 IMG_20261225_232724.jpg
+
+# 7) 回拉 + 校验（host: qin2pro-local/E-144/）
+fe5d454491ebf10633b3737fb9cc05e877dd9bd9a791b49bfe4fac6bdb0ec74c  IMG_20261225_232403.jpg  md5 2c6b1eaa7b3db95588f069881226b0a5
+ffaa802969d209ba...(sha256 前16)                                      IMG_20261225_232719.jpg
+ec89f64ba597d081...(sha256 前16)                                      IMG_20261225_232724.jpg
+header: ff d8 ff e1 (JPEG/JFIF); SOF0 0xc0 WxH 3120 4160
+PIL: (3120,4160) RGB mean=211.6 std=34.6 / 209.2/35.8 / 209.6/35.6
+EXIF: Model=Phh-Treble vanilla; DateTime 2026:12:25 23:24:07 / 23:27:23 / 23:27:28
+
+结论: PASS — 真实 13MP JPEG 出帧，三帧互异，非黑帧。
