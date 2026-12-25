@@ -116,3 +116,11 @@ Qin 2 Pro（s9863a1h10 / SC9863A / Linux 4.4.147）自研内核：P0–P3 已通
 - 交付候选 E-097 的 recovery 镜像可逐字节复现（E-108）：固定 salt `c3e93496…` 下重跑 pack+avbtool 得到同一 `56a63bd4…`（unsigned `17e25b83…`），avbtool verify RC=0。
 - 设备端自愈守护 `scripts/udc_adb_guard.sh` 已入库并修正基线逻辑（启动时先取最后一条 unbind 作基线）；`scripts/e107_guard_cycles.sh` 待设备恢复后执行（E-107 NOT_RUN）。
 - 设备自 2026-12-25 10:01 起不在 USB 总线，需物理拔插一次数据线；恢复后顺序：E-107 守护测试 → E-106 vendor 模块 ABI 与 `/vendor/etc/init` → 单轮 devices 复测 E-105 首轮 rc=1。
+
+## Round 125 状态快照（2026-12-25 23:10 UTC+0800）
+
+- 设备：`Qin2ProSM2001021418`，已从 E-116 recovery `adb reboot` 进入 **Android 11 GSI + stock 内核 4.4.147 #2**（boot/vbmeta 未写）。
+- **阻塞：设备设图案锁**（`dumpsys lock_settings` CredentialType: Pattern）。KEYCODE_WAKEUP 后仍 `isKeyguardShowing=true`；未猜图案、未清凭据。相机真实取帧与 AudioFlinger 播放都需要用户先解锁一次。
+- 已取原厂基线：WLAN（连 ASUS，RSSI -8 dBm，Tx 30131）、BT adapter ON、显示 runtime suspend 四段 OK、36 传感器真实值、输入映射（fts_ts 576×1440 / i2c 3-0038 / KEY_POWER 0x74）、相机 API2 静态特性、振动器真实波形。
+- 已知失败：系统 STR（`echo mem` → EBUSY -16，abort-on-wakeup；WCN smsg/sbuf + USB gadget 为候选阻塞源）。
+- 下一步最小动作（用户）：①解锁一次并保持屏幕常亮 → 相机拍照写 `/sdcard/DCIM` 回拉校验；②短按一次电源键 → getevent + Wakefulness 取证；③HAL 出声仅 19:00–23:00 窗口。

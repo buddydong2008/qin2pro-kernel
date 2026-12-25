@@ -2,6 +2,10 @@
 
 - 日期：2026-12-25 23:02–23:04 UTC+0800；Android 11 GSI + stock 4.4.147 #2。目的：把相机/振动的原厂基线落到证据，供自研内核逐项对照。
 
+## 与 E-124 的关系
+
+- E-124（Round 109）已只读记录：单后置 13 MP `4160×3120`、focal 3.75 mm 定焦、带闪光灯、候选 OV13853。本实验**补充** ISO 范围、曝光范围、AF 模式、JPEG 上限、物理尺寸/CFA，并新增振动器真实波形证据；不重复主张 13 MP 结论。
+
 ## 相机服务
 
 - 1 个摄像头（API1 可见），Device 0 ↔ `0`，无活动客户端；Provider `legacy/0` v2.5（remote），HAL `device@3.3/legacy/0` v3.3，resource cost 100；API1：有闪光灯、后置、Orientation 90；API2 metadata 99/99 项、9,224 B extra。

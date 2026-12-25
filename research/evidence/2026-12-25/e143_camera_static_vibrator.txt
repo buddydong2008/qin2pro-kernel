@@ -1,6 +1,8 @@
 E-143 Android camera static characteristics + vibrator baseline (2026-12-25 23:02-23:04 UTC+0800)
 device: Qin2ProSM2001021418, Android 11 GSI, stock 4.4.147 #2
 
+note: E-124 (Round 109) already recorded 1x 13MP 4160x3120 back camera, focal 3.75 mm fixed, flash, candidate OV13853. This experiment adds ISO/exposure/AF/JPEG/CFA values and vibrator evidence; the 13MP claim is not new.
+
 ## camera service global
 Number of camera devices: 1 (1 normal, 1 public visible to API1); Device 0 <-> '0'; Active Camera Clients: [] ; Allowed user IDs: 0
 events: 12-25 14:06:38 ADD device 0; 14:06:49 USER_SWITCH; 14:08:18 REMOVE; 14:08:19 ADD device 0; device 0 closed, no client instance

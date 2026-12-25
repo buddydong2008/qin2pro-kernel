@@ -1,4 +1,5 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
+- 更新：Round 125（E-139..E-143）设备已进 Android 11 GSI + stock 4.4.147 做原厂基线：WLAN 连 ASUS RSSI -8/65Mbps/Tx30131、BT adapter ON、显示 runtime suspend 全链路 OK（C-209）；**系统 STR 失败**（`echo mem` RC=1、fail=1、errno -16 EBUSY、abort-on-wakeup；wakeup_sources 以 sprd WCN smsg/sbuf `mdbg_wake_lock` 与 USB gadget 为主，C-210）；36 传感器全 running 且 Light 47 条真实值 3–5/Prox 5.00（C-211）；输入映射 fts_ts 576×1440、SLOT 10、i2c 3-0038、gpio-keys KEY_POWER 0x74（C-211）；相机 API2 99 项（13MP 4160×3120 RGGB、ISO 100–1600、曝光 100us–100ms、AF 连续、JPEG 19,468,808 B）与振动器 22:07:13 真实波形（C-212，13MP 部分属 E-124 已有，本实验为补充）。**剩余阻塞：设备设图案锁（CredentialType: Pattern），相机真实取帧与 AudioFlinger 播放无法在前台进行，需用户解锁一次；未猜图案/未清凭据（C-208）**。TEST-MATRIX 增 8 行。请审计：①STR 归因（abort-on-wakeup + wakelock 清单，未做 wakeup 计数前后差分）是否足够；②把相机/音频全部推迟到用户解锁是否放过更便宜的自证路径；③E-143 与 E-124 的边界是否清晰。
 - 更新：Round 119 E-137 P5 最终验收清点
 
 - 更新：Round 117 E-135 P5 就绪度 v3（4 MET / 1 PARTIAL / 0 NOT_MET）+ HANDOFF 刷新（C-202/H-113）。
