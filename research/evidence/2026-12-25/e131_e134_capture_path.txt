@@ -1,0 +1,16 @@
+E-131/E-132/E-133/E-134 capture path (2026-12-25 20:18-20:46 UTC+0800, recovery E-116 kernel 4.4.147 #1)
+
+E-131: extra VBC ADC DG switch + EQ switch -> still -EIO, 0 frames
+E-132: stock builtin-mic route from /vendor/etc/tiny_hw.xml (ADC LRCLK Select=invert, ADC1 LRCLK Select=invert, ADCL Mixer MainMICADCL Switch=1, Mic Function=1) -> still -EIO after ~2.1 s, 0 frames
+E-133: same stock route + concurrent 0.1s loop reading /proc/asound/card0/pcm0c/sub0/status -> TINYCAP_RC=0, Captured 147456 frames, cap.wav 589,868 B, 3.12 s => 47,262 fps (~98.5% of 48k)
+      wav stats: frames 147456 rate 48000 ch 2 peak 5809 rms 113.6 (-49.2 dBFS) nonzero 147447/294912 (room noise, not digital silence)
+E-134: acoustic loopback: play e057_tone.wav (1 kHz 4 s) via e068_noirq_player at low volume while capturing 3 s with polling
+      TINYCAP_RC=0 PLAYER_RC=0, captured 147456 frames, MIXER_RESTORED=1
+      FFT (middle 2 s, Hanning): top peaks 996.0/996.5 Hz (mag 46.8/41.6), 1008/1007.5 Hz; band energy 900-1100 Hz = 6751 vs 300-900=95, 1100-4000=361, 20-300=0.2, 4k-20k=274
+      => captured signal is the loudspeaker 1 kHz tone picked up by the internal mic (acoustic, not electrical loopback)
+
+root cause of E-129 failure: same as playback -- AON DMA has no IRQ (C-132), so snd_pcm_period_elapsed never fires and a blocking read waits with no wakeup; wait_for_avail times out after ~2 s and returns -EIO (kernel/sound/core/pcm_lib.c:1978).
+workaround: a client that refreshes hw_ptr (or MMAP+NOIRQ polling client) captures at full 48 kHz.
+
+files: qin2pro-local/E-131/e131_capture_test_v2.sh, E-132/e132_capture_stockroute.sh, E-133/e133_capture_polled.sh (+cap.wav), E-134/e134_loopback_capture.sh (+cap.wav, fft.py)
+stock route source: /vendor/etc/tiny_hw.xml:88-101 device name="builtin-mic"

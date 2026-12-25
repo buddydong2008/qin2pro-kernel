@@ -1098,3 +1098,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：`research/NOTES-120.md`、`research/NOTES-123.md`、`research/evidence/2026-12-25/e127_audio_acoustic_run.txt`、`e130_pattern_playback.txt`。
 - 影响：TEST-MATRIX 音频行升级为 PASS（TWRP 扬声器出声，听感确认）；Android HAL 播放/录音仍 NOT_TESTED。
 
+### C-201 [CONFIRMED] ADC 录音通路正常；E-129 的 -EIO 属无 period 唤醒的阻塞读超时（Round 116）
+
+- 主张：E-132 用原厂 builtin-mic 路由仍 -EIO；E-133 同路由 + 并发读 `pcm0c/sub0/status` 后 rc=0、147,456 帧/3.12 s（47,262 fps）；E-134 播放 1 kHz 时采集 FFT 主峰 996 Hz（900–1100 Hz 能量 6751，其他 ≤361）→ 麦克风声学采集真实可用。
+- 证据：`research/NOTES-124.md`、`research/evidence/2026-12-25/e131_e134_capture_path.txt`、`qin2pro-local/E-133/cap.wav`、`E-134/cap.wav`、`E-134/fft.py`。
+- 机制：与 C-132 同源，AON DMA 无 interrupts → 无 `snd_pcm_period_elapsed` → `wait_for_avail` 超时返回 -EIO（`kernel/sound/core/pcm_lib.c:1978`）。
+
