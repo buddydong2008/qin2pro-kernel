@@ -1167,3 +1167,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - baseband FM_BASE_18B_W19.10.2_P25.03|sc9863A_modem|12-09-2019，reference-ril 1.0，vendor.ril-daemon running，dsds；SIM ABSENT → OUT_OF_SERVICE（无卡预期）。电池 level100 4392mV 34.1°C；热区 cpu 56.9/gpu 55.9/board 49.1°C（chg 读 EINVAL），thermal-cpufreq cdev cur0 max4/5，policy power_allocator；GPU PowerVR GE8322 GLES 3.2 1.10@5187610。
 - 证据：research/NOTES-135.md、research/evidence/2026-12-25/e146_modem_thermal_gpu.txt。
+
+### C-215 [OBSERVED] 电源键短按语义框架层成立，长按待物理验证（E-145 进行中）
+
+- 注入方 `input keyevent 26`：Awake→Dozing→Awake 可复现；`input keyevent --longpress 26` 未触发 GlobalActions（焦点为 NotificationShade 锁屏），说明注入事件不能替代物理长按。副作用：设备回到图案锁屏，需用户重新解锁。
+- 证据：research/NOTES-136.md、research/evidence/2026-12-25/e145_power_key_soft_sim.txt。

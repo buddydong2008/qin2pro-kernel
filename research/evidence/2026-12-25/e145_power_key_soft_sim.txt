@@ -1,0 +1,12 @@
+E-145 电源键框架注入预演 — 原始输出
+设备 Qin2ProSM2001021418 (Android 11)
+时间 2026-12-25 23:51–23:57 +0800
+
+t0 23:51:09 mWakefulness=Awake
+t1 shortpress mWakefulness=Dozing
+t2 press-again mWakefulness=Awake
+t3 longpress focus=mCurrentFocus=Window{8c12071
+mCurrentFocus=Window{8c12071
+t4 after-back mWakefulness=Awake
+
+补充: 注入长按后 mCurrentFocus=Window{638287b u0 NotificationShade}，isKeyguardShowing=true；截屏 qin2pro-local/E-145/e145_k2.png 显示图案锁屏。
