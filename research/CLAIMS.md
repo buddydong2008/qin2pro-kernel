@@ -1142,3 +1142,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - WLAN 已连接 ASUS（RSSI -8 dBm，ch11，65 Mbps，Tx 30131 包），扫描到 11+ AP；BT `enabled:true state:ON` address 10:DF:8B:97:69:61。- `suspend_stats` 单文件 success=0/fail=0；`dmesg` 见 `sprd-adf` panel/dphy/dsi/dispc 四段 suspend OK 与 `[FTS]gesture suspend`；`/sys/power/wake_lock` 活跃 modem_control/nvitem_work/radio-interface → 系统级 STR 未进入。
 - 证据：research/NOTES-130.md、research/evidence/2026-12-25/e140_android_p4_baseline.txt。
+
+### C-210 [OBSERVED] Android 环境系统 STR 因 wakeup 事件 EBUSY 中止（E-141）
+
+- system_suspend HAL 运行（android.system.suspend@1.0-service pid709）；Doze force-idle（含飞行模式）下 suspend_stats success 恒 0；`echo mem > /sys/power/state` RC=1、fail=1、last_failed_errno=-16(EBUSY)、last_failed_dev/step 空（abort-on-wakeup）。活跃 wakeup_sources 以 sprd WCN/modem smsg/sbuf AT 通道（mdbg_wake_lock，at+loopcheck ~1s）为主，另有 eventpoll/alarmtimer 与 USB gadget。显示/DSI runtime suspend 不受影响。
+- 证据：research/NOTES-131.md、research/evidence/2026-12-25/e141_android_str_ebusy.txt。

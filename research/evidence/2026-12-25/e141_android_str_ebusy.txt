@@ -1,0 +1,32 @@
+E-141 System suspend (STR) attempt from Android 11 GSI on stock 4.4.147 (2026-12-25 22:36-22:41 UTC+0800)
+device: Qin2ProSM2001021418
+
+## environment
+init.svc.system_suspend=running; process android.system.suspend@1.0-service (pid 709, system uid); kthread [suspend_sys_syn] pid 40; /sys/power/state = 'freeze mem'
+/sys/kernel/debug/suspend_stats is a single FILE (not dir): success/fail counters + failures{last_failed_dev,last_failed_errno,last_failed_step}
+
+## attempt 1 - Doze force-idle, radio on
+dumpsys deviceidle force-idle -> 'Now forced in to deep idle mode'; mState=IDLE mLightState=OVERRIDE
+after 40 s: suspend_stats success 0 / fail 0 ; no 'PM: suspend entry' in dmesg
+active wake locks: modem_control nvitem_work radio-interface
+
+## attempt 2 - airplane mode (radio off) + Doze force-idle
+cmd connectivity airplane-mode enable ; /sys/power/wake_lock empty after 8 s
+force-idle 45 s -> mState=IDLE ; suspend_stats success 0 / fail 0 -> Android never wrote /sys/power/state
+
+## attempt 3 - direct kernel STR
+su -c 'echo mem > /sys/power/state' -> RC=1
+after: suspend_stats success 0 / fail 1, failed_suspend 0, failed_suspend_late 0, failed_suspend_noirq 0, failed_resume* 0
+failures: last_failed_dev empty, last_failed_errno -16 (EBUSY), last_failed_step empty
+dmesg tail shows continuous WCN/modem traffic: 'WCN: mdbg_proc->write_buf:at+loopcheck', 'WCN: sbuf chn[ATCMD] write cnt=13', 'WCN: cp2 comm rx count :145', 'WCN: CP run well with rx_cnt change' every ~1 s; healthd 'battery l=99 v=4393 t=25.8 h=2 st=2 c=158000 chg=u'
+wakeup_sources head (name active_count event_count wakeup_count ...): smsg-3-8 (1433/12630), sbuf-5-6-1-rx (21/900), sbuf-3-11-0-rx (352/703), smsg-5-6 (562/566), mdbg_wake_lock (366/366), smsg-3-11 (355/356), eventpoll (322/322), alarmtimer (268/268)
+=> STR aborted with EBUSY: a wakeup event fires during suspend entry; the dominant candidates are the SPRD WCN/modem smsg/sbuf AT-channel wakeup sources (at+loopcheck heartbeat ~1 s) and USB-gadget activity. Display/DSI runtime suspend is unaffected and still works.
+
+## restore
+dumpsys deviceidle unforce -> Light state ACTIVE, deep state ACTIVE; cmd connectivity airplane-mode disable ; wifi enabled again (cmd wifi status: Wifi is enabled)
+
+## conclusions
+1. system_suspend HAL is present and running; Android Doze never issues a kernel STR in this configuration (success stays 0).
+2. The only kernel-side STR attempt aborts immediately with -EBUSY; last_failed_dev/step empty = abort-on-wakeup, not a driver .suspend() error.
+3. Blocking STR is the WCN/modem AT-channel heartbeat (smsg/sbuf, mdbg_wake_lock) plus USB gadget; a real suspend-resume test needs these quiesced (e.g. detach USB, stop mdbg/AT channel, or test under our own kernel with a clean suspend path).
+4. No partition written; device left unlocked-pending in Android with WiFi re-enabled.
