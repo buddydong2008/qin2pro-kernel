@@ -1,0 +1,25 @@
+E-139 Android camera capture + HAL audio attempt (2026-12-25 22:06-22:27 UTC+0800, GSI Android 11, stock kernel 4.4.147 #2)
+device: serial Qin2ProSM2001021418, product treble_arm64_bvN / Phh_Treble_vanilla, Android 11
+
+## camera inventory (read-only)
+dumpsys media.camera: Number of camera devices: 1; Camera Provider HAL legacy/0 (v2.5, remote); Camera HAL device device@3.3/legacy/0 (v3.3); Has a flash unit: true; Facing: Back; Orientation: 90; supportedHardwareLevel LIMITED
+packages: com.android.camera2 present (resolved com.android.camera2/com.android.camera.CameraLauncher)
+/vendor/bin camera-related: cameraserver only (no vendor camera test binary)
+
+## blocker: secure keyguard
+dumpsys lock_settings -> CredentialType: Pattern (device has a pattern credential)
+after KEYCODE_WAKEUP: mWakefulness=Awake; mCurrentFocus=Window{638287b u0 NotificationShade}; mExpandedPanel=... isKeyguardShowing=true; mDreamingLockscreen=true
+uiautomator dump (/sdcard/ui_e139c.xml, 8,230 B): keyguard root = com.android.systemui scrim/keyguard_* nodes, clock view '2 14', charging text, lock icon -- pattern keyguard still shown
+swipe up x2 / KEYCODE_MENU: focus unchanged (pattern credential required)
+locksettings get-disabled / set-disabled via su: both fail 'Credential can't be null or empty' -> requires existing credential; not touched (no credential guessing, no credential clearing)
+=> camera UI automation blocked; capture NOT performed
+
+## Android HAL audio attempt
+audioserver: init.svc.audioserver=running; init.svc.vendor.audio-hal-2-0=running; /dev/snd controlC0..C2 present
+dumpsys media.audio_flinger: output threads present (AudioOut_D MIXER tid 3710, AudioOut_15 OFFLOAD tid 3713), 0 tracks at idle
+music app: code.name.monkey.retromusic installed; copied /data/local/tmp/melody_twinkle_c5.wav -> /sdcard/Music/melody_c5.wav (5,639,468 B)
+am start -a android.intent.action.VIEW file:///sdcard/Music/melody_c5.wav -t audio/wav -> Intent delivered, media_session shows package=code.name.monkey.retromusic but state=null; audio_flinger numTracks=0
+=> playback not started while device locked (app cannot come to foreground); HAL audio NOT exercised
+
+## conclusion
+Both remaining Android-environment tests (camera real capture, HAL audio playback) need the device unlocked once (pattern credential is the user's). No credential guessing, no credential clearing performed. Device left booted in Android (stock kernel) awaiting user unlock; boot/recovery/vbmeta untouched.

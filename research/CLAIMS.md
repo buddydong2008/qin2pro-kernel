@@ -1132,3 +1132,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - 旧文件（E-137）相邻样本最大跳变 0.0901、>0.05 跳变 16 处（对应音符结束）；改良文件 0.0364、>0.05 为 0。40 余秒无数字削顶。声学 THD 采集约 -55 dBFS，A/B/C 无法区分增益差异。
 - 证据：research/NOTES-128.md、research/evidence/2026-12-25/e138_melody_roughness.txt。
+
+### C-208 [OBSERVED] Android 相机取帧与 HAL 音频被图案锁阻挡（E-139）
+
+- 设备 Android 11 GSI 已设图案凭据（dumpsys lock_settings CredentialType: Pattern），KEYCODE_WAKEUP 后 keyguard 仍在；未猜图案/未清凭据。Camera2 应用与 `device@3.3/legacy/0` HAL 枚举正常，audioserver 与 vendor.audio-hal-2-0 运行、AudioFlinger 输出线程存在但 0 轨；锁屏下 RetroMusic 无法前台播放（media_session state=null）。
+- 证据：research/NOTES-129.md、research/evidence/2026-12-25/e139_android_camera_audio_blocked.txt。
