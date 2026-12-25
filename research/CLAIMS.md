@@ -1055,3 +1055,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：音量+/音量−/语音键按下时经 `sprd-gpio-keys`(/dev/input/event1) 上报 KEY_VOLUMEUP(115)/KEY_VOLUMEDOWN(114)/KEY_SOUND(213)，DOWN+UP 成对，配 SYN_REPORT。
 - 证据：research/NOTES-116.md；research/evidence/2026-12-25/e123_keys_getevent.txt（sha 89cb1360…）、e123_keys_raw_hex.txt（88776833…，288B=12 条 input_event 解码一致）、e123_keys_interrupts.txt（46dba599…：pmic-eic1 Power Key / irq-ap-eic15 Voice Key / irq-ap-gpio124 Volume Up / gpio76 Volume Down）。
 - 影响：H-076 由 HYPOTHESIS 升 CONFIRMED（物理层）；Android 语义层（音量调节/语音助手）仍 NOT_TESTED。
+
+## C-194 [OBSERVED] 相机为单后置 13MP 定焦（E-124，2026-12-25）
+- 主张：本机只有一个后置相机，pixelArray 4160×3120（12.98MP）、physicalSize 3.5×2.625 mm、focal 3.75 mm、定焦、带闪光灯、LIMITED/BACK/orientation 90；最可能 sensor 为 OV13853（logcat 亦探测 gc5025n/imx135 模板）。
+- 证据：research/NOTES-117.md；research/evidence/2026-12-25/e124_camera_hal_probe.txt（sha256 e88ce1c9…）；dumpsys media.camera 元数据。
+- 未验：真实出帧、ISP 管线、闪光灯；sensor 型号为高置信推断而非实测。

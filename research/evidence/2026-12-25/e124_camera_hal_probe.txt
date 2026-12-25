@@ -1,0 +1,38 @@
+E-124 camera HAL read-only probe on stock Android 11 GSI (authorized m24255)
+Date: 2026-12-25 17:27-17:31 UTC+0800; serial Qin2ProSM2001021418; kernel stock 4.4.147 #2 Nov 7 2020
+
+== dumpsys media.camera ==
+Number of camera devices: 1 (normal 1, API1-visible 1), Device 0 maps to "0"
+Camera HAL device device@3.3/legacy/0 (v3.3), resource cost 100
+API1: Has a flash unit: true; Facing: Back; Orientation: 90
+API2 highlights:
+  android.info.supportedHardwareLevel = LIMITED
+  android.lens.info.availableFocalLengths = 3.75 mm
+  android.lens.info.availableApertures = 1.8,2.0,2.2,2.6,2.8,3.0
+  android.lens.info.minimumFocusDistance = 2.0 (fixed focus / no AF)
+  android.sensor.info.physicalSize = 3.500 x 2.625 mm
+  android.sensor.info.pixelArraySize = 4160 x 3120  (12.98 MP)
+  android.sensor.info.activeArraySize = [0,0,4160,3120]
+  android.sensor.info.colorFilterArrangement = RGGB
+  android.sensor.info.whiteLevel = 4000
+  android.sensor.info.sensitivityRange = 100..1600 (maxAnalog 800)
+  android.sensor.info.exposureTimeRange = 100000..100000000 ns
+  android.control.aeAvailableModes = [0 1 2 3]
+  android.flash.info.available = TRUE, chargeDuration = 0
+
+== kernel/HAL device nodes (Android) ==
+/dev/sprd_cpp (CPP), /dev/sprd_jpg (JPEG), /dev/sprd_flash (flash), /dev/sprd_image,
+/dev/sprd_otp, /dev/sprd_otp_ap_efuse, /dev/sprd_vsp (VSP), /dev/sprd-adf-dev*
+camera HAL services: init.svc.cameraserver=running, init.svc.vendor.camera-provider-2-4=running
+
+== sensor identification attempt (logcat, at boot) ==
+sns_cfg: 694, sensor_check_name: gc5025n name match succesful
+sns_cfg: 694, sensor_check_name: ov13853 name match succesful
+sns_cfg: 694, sensor_check_name: imx135 name match succesful
+gc5025n driver logs (gc5025n_drv_write_gain / write_shutter / init_fps_info mode1 30fps)
+Cross-check: pixelArraySize 4160x3120 == OV13853 native 13MP array; GC5025 is 5MP, IMX135 is 4208x3120.
+=> Most consistent single sensor: OmniVision OV13853 (13 MP, 4160x3120, RGGB, fixed focus).
+   (driver probes all three templates; exact part not 100% provable read-only without a capture.)
+
+NOT DONE: actual frame capture (would need camera app / writes to storage), ISP pipeline verification,
+flash firing. This probe is enumeration + metadata only.
