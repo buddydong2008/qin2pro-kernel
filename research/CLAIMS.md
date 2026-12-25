@@ -1118,3 +1118,12 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - 清点：handoff 7 文档齐、NOTES 126 篇、SHA256SUMS 24日72项+25日61项全OK、矩阵23行、main=2cecafa clean；四镜像本地哈希复测与记录一致（E-097 56a63bd4…、E-116 ced4388f…、E-056 bd31e489…、E-059 00fe6cbf…）。
 - 证据：`research/STATUS-2026-12-25-FINAL.md`、`research/evidence/2026-12-25/e137_p5_final_acceptance.txt`。
+
+### C-205 [OBSERVED] 旋律播放（小星星）链路通过（E-137，21:45）
+
+- 主张：48 kHz 立体声 25.26 s 旋律经 e068_noirq_player（MMAP+NOIRQ）播放，PLAYER_RC=0，write 47,917.3 fps、overall 47,622.6 fps（99.2%），无 underrun 错误；听感待用户确认。
+- 证据：research/NOTES-127.md、research/evidence/2026-12-25/e137_melody_playback.txt；WAV sha256 3bf1b89b…。
+
+### C-206 [OBSERVED] 用户授权补充（m24931）
+
+- 用户 2026-12-25 确认授权：相机真实出帧（向 /data 写 JPEG）、BT 配对（需对端）、电源键语义测试、Android HAL 音频测试；红线不变：boot/vbmeta/super/userdata/preloader 不写。
