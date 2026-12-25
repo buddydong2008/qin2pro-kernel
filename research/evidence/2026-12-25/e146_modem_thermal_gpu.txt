@@ -1,0 +1,104 @@
+E-146 android modem/thermal/battery/gpu 只读基线 — 原始输出
+设备 Qin2ProSM2001021418 (Android 11 / arm64_bvN / 4.4.147 #2)
+时间 2026-12-25 23:42–23:47 +0800
+
+=== props(radio/sim/gpu)
+[gsm.current.phone-type]: [1,1]
+[gsm.network.type]: [LTE,Unknown]
+[gsm.operator.alpha]: [China Mobile,]
+[gsm.operator.iso-country]: [cn,]
+[gsm.operator.isroaming]: [false,false]
+[gsm.operator.numeric]: [46000,]
+[gsm.sim.state]: [ABSENT,ABSENT]
+[gsm.version.baseband]: [FM_BASE_18B_W19.10.2_P25.03|sc9863A_modem|12-09-2019 18:10:02]
+[gsm.version.ril-impl]: [android reference-ril 1.0]
+[init.svc.gpu]: [running]
+[init.svc.vendor.ril-daemon]: [running]
+[keyguard.no_require_sim]: [true]
+[persist.radio.airplane_mode_on]: [0]
+[persist.radio.multisim.config]: [dsds]
+[ro.opengles.version]: [196610]
+=== telephony.registry
+last known state:
+  Phone Id=0
+    mCallState=0
+    mRingingCallState=0
+    mForegroundCallState=0
+    mBackgroundCallState=0
+    mPreciseCallState=Ringing call state: -1, Foreground call state: -1, Background call state: -1, Disconnect cause: -1, Precise disconnect cause: -1
+    mCallDisconnectCause=-1
+    mCallIncomingNumber=
+    mServiceState={mVoiceRegState=1(OUT_OF_SERVICE), mDataRegState=1(OUT_OF_SERVICE), mChannelNumber=0, duplexMode()=0, mCellBandwidths=[], mOperatorAlphaLong=null, mOperatorAlphaShort=null, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=0(Unknown), getRilDataRadioTechnology=0(Unknown), mCssIndicator=unsupported, mNetworkId=0, mSystemId=0, mCdmaRoamingIndicator=0, mCdmaDefaultRoamingIndicator=0, mIsEmergencyOnly=false, isUsingCarrierAggregation=false, mLteEarfcnRsrpBoost=0, mNetworkRegistrationInfos=[], mNrFrequencyRange=0, mOperatorAlphaLongRaw=null, mOperatorAlphaShortRaw=null, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false}
+    mVoiceActivationState= 0
+    mDataActivationState= 0
+    mUserMobileDataState= false
+    mSignalStrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 level=0,mLte=CellSignalStrengthLte: rssi=2147483647 rsrp=-78 rsrq=2147483647 rssnr=2147483647 cqi=2147483647 ta=2147483647 level=4 parametersUseForLevel=0,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 level = 0 parametersUseForLevel = 0 },primary=CellSignalStrengthLte}
+    mMessageWaiting=false
+    mCallForwarding=false
+    mDataActivity=0
+    mDataConnectionState=0
+    mCellIdentity=null
+    mCellInfo=null
+    mImsCallDisconnectCause=null
+    mSrvccState=-1
+    mCallPreciseDisconnectCause=-1
+    mCallQuality=CallQuality: {downlinkCallQualityLevel=0 uplinkCallQualityLevel=0 callDuration=0 numRtpPacketsTransmitted=0 numRtpPacketsReceived=0 numRtpPacketsTransmittedLost=0 numRtpPacketsNotReceived=0 averageRelativeJitter=0 maxRelativeJitter=0 averageRoundTripTime=0 codecType=0 rtpInactivityDetected=false txSilenceDetected=false rxSilenceDetected=false}
+    mCallAttributes=mPreciseCallState=Ringing call state: -1, Foreground call state: -1, Background call state: -1, Disconnect cause: -1, Precise disconnect cause: -1 mNetworkType=0 mCallQuality=CallQuality: {downlinkCallQualityLevel=0 uplinkCallQualityLevel=0 callDuration=0 numRtpPacketsTransmitted=0 numRtpPacketsReceived=0 numRtpPacketsTransmittedLost=0 numRtpPacketsNotReceived=0 averageRelativeJitter=0 maxRelativeJitter=0 averageRoundTripTime=0 codecType=0 rtpInactivityDetected=false txSilenceDetected=false rxSilenceDetected=false}
+    mCallNetworkType=0
+    mPreciseDataConnectionStates={2048=Data Connection state: 0, Network type: 0, APN types: xcap, APN: xcap, Link properties: null, Fail cause: NONE, Apn Setting: null, 1024=Data Connection state: 0, Network type: 0, APN types: mcx, APN: mcx, Link properties: null, Fail cause: NONE, Apn Setting: null, 32=Data Connection state: 0, Network type: 0, APN types: fota, APN: fota, Link properties: null, Fail cause: NONE, Apn Setting: null, 512=Data Connection state: 0, Network type: 0, APN types: emergency, APN: emergency, Link properties: {LinkAddresses: [ ] DnsAddresses: [ ] Domains: null MTU: 0 Routes: [ ]}, Fail cause: NONE, Apn Setting: null, 16=Data Connection state: 0, Network type: 0, APN types: hipri, APN: hipri, Link properties: null, Fail cause: NONE, Apn Setting: null, 64=Data Connection state: 0, Network type: 0, APN types: ims, APN: ims, Link properties: null, Fail cause: NONE, Apn Setting: null, 128=Data Connection state: 0, Network type: 0, APN types: cbs, APN: cbs, Link properties: null, Fail cause: NONE, Apn Setting: null, 256=Data Connection state: 0, Network type: 0, APN types: ia, APN: ia, Link properties: null, Fail cause: NONE, Apn Setting: null, 17=Data Connection state: 0, Network type: 0, APN types: hipri,default, APN: default, Link properties: null, Fail cause: NONE, Apn Setting: null, 2=Data Connection state: 0, Network type: 0, APN types: mms, APN: mms, Link properties: null, Fail cause: NONE, Apn Setting: null, 4=Data Connection state: 0, Network type: 0, APN types: supl, APN: supl, Link properties: null, Fail cause: NONE, Apn Setting: null, 8=Data Connection state: 0, Network type: 0, APN types: dun, APN: dun, Link properties: null, Fail cause: NONE, Apn Setting: null}
+    mOutgoingCallEmergencyNumber=null
+    mOutgoingSmsEmergencyNumber=null
+    mBarringInfo=BarringInfo {mCellIdentity=null, mBarringServiceInfos={}}
+Failed to write while dumping service telephony.registry: Broken pipe
+=== battery
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Max charging current: 550000
+  Max charging voltage: 5000000
+  Charge counter: 2130000
+  status: 5
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4392
+  temperature: 341
+  technology: Li-ion
+=== thermal
+cat: /sys/class/thermal/thermal_zone0/type: Permission denied
+cat: /sys/class/thermal/thermal_zone0/temp: Permission denied
+/sys/class/thermal/thermal_zone0
+cat: /sys/class/thermal/thermal_zone1/type: Permission denied
+cat: /sys/class/thermal/thermal_zone1/temp: Permission denied
+/sys/class/thermal/thermal_zone1
+cat: /sys/class/thermal/thermal_zone2/type: Permission denied
+cat: /sys/class/thermal/thermal_zone2/temp: Permission denied
+/sys/class/thermal/thermal_zone2
+cat: /sys/class/thermal/thermal_zone3/type: Permission denied
+cat: /sys/class/thermal/thermal_zone3/temp: Permission denied
+/sys/class/thermal/thermal_zone3
+=== cpufreq
+/sys/devices/system/cpu/cpu0 max=1200000 cur=1200000 gov=
+/sys/devices/system/cpu/cpu1 max=1200000 cur=1200000 gov=
+/sys/devices/system/cpu/cpu2 max=1200000 cur=1200000 gov=
+/sys/devices/system/cpu/cpu3 max=1200000 cur=1200000 gov=
+/sys/devices/system/cpu/cpu4 max=1600000 cur=1600000 gov=
+/sys/devices/system/cpu/cpu5 max=1600000 cur=1600000 gov=
+/sys/devices/system/cpu/cpu6 max=1600000 cur=1600000 gov=
+/sys/devices/system/cpu/cpu7 max=1600000 cur=1600000 gov=
+=== gpu
+GPU missed frame count: 899
+GLES: Imagination Technologies, PowerVR Rogue GE8322, OpenGL ES 3.2 build 1.10@5187610
+GL_EXT_debug_marker GL_ANDROID_extension_pack_es31a GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_discard_framebuffer GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_EGL_image_array GL_EXT_external_buffer GL_EXT_float_blend GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multisampled_render_to_texture GL_EXT_multisampled_render_to_texture2 GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_pvrtc_sRGB GL_EXT_read_format_bgra GL_EXT_robustness GL_EXT_separate_shader_objects GL_EXT_shader_framebuffer_fetch GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_io_blocks GL_EXT_shader_non_constant_global_initializers GL_EXT_shader_pixel_local_storage GL_EXT_shader_pixel_local_storage2 GL_EXT_shader_texture_lod GL_EXT_shadow_samplers GL_EXT_sparse_texture GL_EXT_sRGB_write_control GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_cube_map_array GL_EXT_texture_format_BGRA8888 GL_EXT_texture_rg GL_EXT_texture_sRGB_decode GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_YUV_target GL_IMG_bindless_texture GL_IMG_framebuffer_downsample GL_IMG_multisampled_render_to_texture GL_IMG_program_binary GL_IMG_read_format GL_IMG_shader_binary GL_IMG_texture_compression_pvrtc GL_IMG_texture_compression_pvrtc2 GL_IMG_texture_format_BGRA8888 GL_IMG_texture_npot GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_debug GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth24 GL_OES_depth_texture GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 ... (line truncated to 2000 chars)
+  gpu_to_cpu_unsupported    : 0
+Output:GPU - RGBA8888 |   N |   576 |   1440 |
+=== thermal(su)
+zone0: cpu-thmzone  56862  
+zone1: gpu-thmzone  55921  
+zone2: chg-thmzone  cat: /sys/class/thermal/thermal_zone2/temp: Invalid argument  
+zone3: board-thmzone  49100  
+=== cooling su
+cdev0: thermal-cpufreq-0  0  4  
+cdev1: thermal-cpufreq-1  0  5  

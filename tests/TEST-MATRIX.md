@@ -100,3 +100,6 @@
 | 振动器 HAL（E-143） | 真实波形执行 | PASS（22:07:13 通知波形 0/100/150/100 ms 幅度 255） |
 | 相机真实出帧（E-144） | 快门 → JPEG 落盘 → 回拉校验 | PASS（3 帧 4160×3120 JPEG，1.48–1.51 MB，哈希互异，画面均匀浅灰非黑帧 std≈35） |
 | p4-android-baseline.sh su 引号修复（E-144） | 脚本只读采集可跑通 | PASS（sh -n OK；/sys/power、dmesg PM 行、/proc/bus/input/devices 三处 su 命令实测有输出） |
+| modem/RIL 基线（E-146） | baseband/RIL/SIM 状态可读 | PASS（baseband FM_BASE_18B_W19.10.2_P25.03、ril-daemon running、dsds；SIM ABSENT→OUT_OF_SERVICE） |
+| 电池与热区（E-146） | 电池计/thermal zone/cooling 可读 | PASS（4392mV 34.1°C；cpu 56.9/gpu 55.9/board 49.1°C；thermal-cpufreq max4/5） |
+| GPU 渲染器（E-146） | GLES 渲染器与版本 | PASS（PowerVR Rogue GE8322，OpenGL ES 3.2 build 1.10@5187610） |
