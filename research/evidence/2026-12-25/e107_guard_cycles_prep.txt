@@ -1,0 +1,44 @@
+# E-107 prep — device-side UDC/ADB guard for post-suspend FunctionFS unbind (static + script review)
+Date: 2026-12-25 (Round 90)  Repo commit base: 64ab120
+
+## 1. Scripts under test
+- scripts/udc_adb_guard.sh  1,359 B @ sha256 706fb1270c5af5c330a9bbc766e9eacfb2b90d992d63cd720c2c412fda39ae15 (baseline-init fix this round)
+- scripts/e107_guard_cycles.sh 1640 B @ sha256 94267e9b0ac0367a36eb095586fc78ec5b7da40ff7c0a3c7457a59173df4f043 (bash -n OK)
+
+### udc_adb_guard.sh logic (final)
+- UDC=/config/usb_gadget/g1/UDC, UDC_NAME default musb-hdrc.0.auto, INTERVAL 2 s
+- baseline step (added Round 90): LAST=$(dmesg | grep "unbind function 'Function FS Gadget'" | tail -n 1) so a pre-existing entry does not cause a needless rebind at start
+- loop: cur=last dmesg unbind line; if cur != LAST -> LAST=cur; rebind() = echo '' > UDC; sleep 1; echo $UDC_NAME > UDC; sleep 1
+- logs to /data/local/tmp/udc_adb_guard.log
+
+### e107_guard_cycles.sh flow
+- starts guard with nohup, then CYCLES(default 3) x (devices, platform) each: write mode to /sys/power/pm_test, echo mem > /sys/power/state, log RC and uptime before/after, sleep 3, log UDC/pm_test
+- finally pm_test=none, kill guard, dump dmesg tail 200 + guard.log to /data/local/tmp/e107_run, write DONE marker
+- must be launched detached (nohup) on the device; host polls `adb devices -l`
+
+## 2. Static: where the unbind message comes from
+- Message text: drivers/usb/gadget/configfs.c:1267-1269 dev_err(..., "unbind function '%s'/%p\n", f->name, f) inside purge_configs_funcs()
+- purge_configs_funcs() callers: configfs.c:1420 (err_purge_funcs in configfs_composite_bind failure path) and configfs.c:1492 (configfs_composite_unbind)
+- configfs_composite_unbind is .unbind of the configfs gadget driver; it runs when the gadget driver is unregistered from the UDC (writing '' to /config/usb_gadget/g1/UDC, or gadget driver deregistration)
+- E-103 dmesg_usb excerpt (timestamps in s):
+  2399.521297 android_work: USB_STATE=CONFIGURED
+  2404.250666 sprd_musb_enable:MUSB_POWER_SOFTCONN (pid 1242)
+  2404.409610 musb-hdrc dma interrupt clear channel; 2404.409697 USB_STATE=DISCONNECTED
+  2404.497258 USB_STATE=CONNECTED; 2404.566724 configfs-gadget high-speed config #1: b; 2404.566820 CONFIGURED
+  2410.008031 sprd_musb_enable:MUSB_POWER_SOFTCONN (pid 1242)
+  2410.080721 configfs-gadget gadget: unbind function 'Function FS Gadget'/ffffffc0790b9a38 (pid 1242)
+  2411.133446 sprd_musb_enable:MUSB_POWER_SOFTCONN; 2411.383817 CONNECTED; 2411.588479 config #1: b; 2411.588630 CONFIGURED
+- Reading: each cycle's heal (write '' then UDC name) shows as unbind + CONNECTED/CONFIGURED pair; pid 1242 is the heal helper, so the 2410.008 enable followed 72 ms later by unbind is consistent with the heal sequence itself, not an independent resume-time deregistration. Resume-time deregistration remains NOT proven; no kernel path was found that unregisters the gadget driver during system resume (musb_sprd.c exposes only runtime PM ops).
+
+## 3. musb_sprd PM surface (qin2pro-kernel-tree/drivers/usb/musb/musb_sprd.c)
+- .runtime_suspend 1288-1292: clk_disable_unprepare(glue->clk); if (!musb->shutdowning) usb_phy_shutdown(); dev_info "enter into suspend mode"
+- .runtime_resume 1295-1313: clk_prepare_enable; if (!shutdowning) usb_phy_init; HOST -> usb_phy_vbus_on + sprd_musb_enable; enable_irq; "enter into resume mode"
+- .runtime_idle 1315-1319; musb_sprd_pm_ops 1321-1325 contains only runtime_* callbacks
+- musb_sprd_vbus_handler 725-751: gpio_get_value(gpio_device) -> MUSB_DEV_MODE + schedule_work (this is the path a physical replug exercises)
+
+## 4. Test plan (NOT_RUN: device absent from USB bus since 10:01)
+1) push scripts to /data/local/tmp (udc_adb_guard.sh, e107_guard_cycles.sh)
+2) launch e107 detached; host polls `adb devices -l` every 2 s for 120 s
+3) PASS: every cycle returns 'qin2pro recovery' within ~5 s after resume and guard.log shows rebind entries; marker has no missing cycle
+4) FAIL: any interval > 10 s offline or guard.log empty
+5) afterwards: pm_test=none, verify /config/usb_gadget/g1/UDC bound, recovery/boot/vbmeta hashes unchanged

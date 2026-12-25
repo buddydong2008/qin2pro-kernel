@@ -969,3 +969,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/evidence/2026-12-25/e104_105_noheal_control_candidate_cycles.txt`；`research/NOTES-102.md`；本地 `qin2pro-local/E-104/logs/*`（`dcf7928d…`/`e8680e2a…`）、`qin2pro-local/E-105/logs/*`（`74d77dd8…`/`8c12c0de…`/`f3d2b1d7…`/`a6413d91…`）。
   - 反证/局限：E-105 首轮 rc=1 属早启动状态（需稳定后复测）；recovery 环境；未测 Android 用户态。
   - 影响范围：G5 的“多轮 suspend/resume + 冷启动”在交付候选上成立；E-097 可作为最终交付候选。
+## C-177 [OBSERVED（2026-12-25 Round 90 静态 + 脚本复核）] suspend 后 FFS unbind 的守护式自愈已实现并修正起始基线，尚未上机
+  - 主张：`scripts/udc_adb_guard.sh`（1,359 B sha256 `706fb127…`）启动时先把当前最后一条 `unbind function 'Function FS Gadget'` 作为基线（避免历史条目触发无谓重绑），之后每 2 s 检测新条目即 `echo '' > /config/usb_gadget/g1/UDC; sleep 1; echo musb-hdrc.0.auto > UDC`；`scripts/e107_guard_cycles.sh`（1,640 B sha256 `94267e9b…`）以 nohup 分离方式跑 N×(devices,platform) 并采集 RC/uptime/UDC/dmesg 供 host 判读。
+  - 证据：`research/evidence/2026-12-25/e107_guard_cycles_prep.txt`、`research/NOTES-103.md`；脚本 bash -n 通过。
+  - 静态补充：`configfs-gadget gadget: unbind function '%s'/%p` 为 dev_err（`drivers/usb/gadget/configfs.c:1267-1269` `purge_configs_funcs()`），仅由 `configfs.c:1420`（bind 失败）与 `configfs.c:1492`（`configfs_composite_unbind`）调用；`drivers/usb/musb/musb_sprd.c:1321-1325` 只有 runtime PM 回调，未发现 resume 内主动注销 gadget 的内核路径。
+  - 反证/局限：守护依赖 dmesg 文本匹配；设备自 10:01 起不在 USB 总线，E-107 未运行（NOT_RUN），恢复延迟与可靠性未实测。
+  - 影响范围：若上机通过，可把 E-103/E-105 的“手工 heal”升级为可交付的自动恢复手段，支撑 P4 USB/可达性。

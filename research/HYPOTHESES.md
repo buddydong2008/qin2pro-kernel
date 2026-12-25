@@ -409,3 +409,7 @@
 ## H-097 [CONFIRMED（E-102/E-103 实机，2026-12-25）] platform(noirq) resume 后 FunctionFS gadget 被 unbind 且不自恢复；UDC 重绑或 VBUS 重插可恢复
   - 预期：platform 轮 dmesg 出现 `unbind function 'Function FS Gadget'` + `USB_STATE=DISCONNECTED`，host adb 掉线，但内核 uptime 连续；写 UDC 空串再写回 `musb-hdrc.0.auto` 后 1–3 s 恢复 CONNECTED/CONFIGURED。已全部观察到（E-102 两次 heal 均在数秒内恢复；E-103 20 轮均 heal 成功保持 adb 可用）。
   - 反证条件：若某次 platform 后不 heal 也能自动恢复，或 devices 轮也出现 unbind 且不恢复，则不成立（当前 devices 轮可自恢复 CONNECTED/CONFIGURED）。
+## H-098 [HYPOTHESIS（E-107 准备，2026-12-25）] 设备端 udc_adb_guard.sh 单独即可让 ADB 在 devices+platform 循环中每轮自动恢复
+  - 预期：每个 platform resume 后 dmesg 出现新的 `unbind function 'Function FS Gadget'`，守护 2 s 内 rebind，host 在 3–5 s 内重新看到 `qin2pro recovery`；guard.log 有对应 rebind 记录。
+  - 反证条件：任一轮 resume 后 host `adb devices` 持续 offline >10 s，或 guard.log 无 rebind 记录（漏检/调度问题），或守护自身导致反复断开。
+  - 依据：E-102（手工 rebind 1–3 s 恢复）、E-103（20 轮手工 heal 全 RC=0）、E-104（不重绑则 offline ≥60 s 且 reconnect 无效）。

@@ -19,6 +19,9 @@ rebind(){
   log "rebind done: udc_after=$(cat $UDC 2>/dev/null)"
 }
 log "guard start udc_name=$UDC_NAME interval=$INTERVAL"
+# Baseline the newest existing unbind line so a pre-existing entry does not trigger a needless rebind
+LAST=$(dmesg 2>/dev/null | grep "unbind function 'Function FS Gadget'" | tail -n 1)
+log "baseline: ${LAST:-none}"
 while true; do
   cur=$(dmesg 2>/dev/null | grep "unbind function 'Function FS Gadget'" | tail -n 1)
   if [ -n "$cur" ] && [ "$cur" != "$LAST" ]; then
