@@ -1,0 +1,17 @@
+E-104 / E-105 — 不重绑即不恢复（对照）；最终候选 E-097 上 5×(devices+platform) 与 2 次冷启动全通过（2026-12-25 09:30–09:57 UTC+0800）
+设备：先在 E-090 诊断 recovery 上做 E-104（uptime 28,137 s，长稳），再刷最终候选 E-097（recovery `56a63bd43627db360bf9c3f8b46eb97972b329178ea2fb74d28e26c94c78cfb3`，41,943,040 B；boot `e0a0a46c…`、vbmeta `b8e0bf43…` 未变），版本串 `Linux version 4.4.147 (builder@qin2pro-build) ... #1 SMP PREEMPT 2026-12-23 06:00:00 UTC`。
+
+## E-104 对照：platform 后**不**重绑 UDC → ADB 持续 offline（≥60 s）
+marker：START uptime=28137.14 → `RETURNED rc=0 uptime=28142.74` → SNAP t0/t10/t30 均为 `udc=musb-hdrc.0.auto state=configured ffs=ffs.adb, cfg=b.1,` → DONE 28173.26。
+host 侧 `adb devices`：脚本启动后 6 次 10 s 采样全部 `qin2pro offline`（合计 ≥60 s）；`adb reconnect offline` 与 `kill-server/start-server` 均无法恢复；随后**物理拔插一次**数据线（VBUS 边沿）立即恢复 `qin2pro recovery`。pyusb 在 offline 期间仍能 `GET_DESCRIPTOR` 18 B（`12 01 00 02 … d1 18 e7 4e …` = 18d1:4ee7），证明 USB 枚举在、仅 ADB 功能握手不通。
+→ 与 E-102 正反对照：**同样 platform 后，重绑 UDC 1–3 s 恢复（E-102），不重绑则 60 s+ 不自愈（E-104）**；`/sys` 的 `state=configured`/`ffs.adb` 存在不足以反映 host 侧 ADB 可用性。
+
+## E-105：最终候选 E-097 上 5×(devices+platform)=10 次挂起恢复
+脚本 `e105_candidate_cycles.sh 5`（每轮后 UDC heal）。marker：CYCLE=1 devices **RC=1**（UP0=106.62→106.65，刚开机 106 s，suspend 被 wakeup 提前中止）；其余 9 次 **RC=0**，每次 UP0→UP1 约 5.70 s（5 s pm_test 等待 + resume）；END uptime=178.72、pm_test=[none]、udc=musb-hdrc.0.auto。
+`pm_lines`：每轮 `suspend debug: Waiting for 5 second(s)` → `PM: suspend exit 2026-12-25 01:54:xx UTC`，且 platform 轮后均出现 `configfs-gadget gadget: unbind function 'Function FS Gadget'`（再次印证 ADB 掉线根因）。
+温区：cpu-thmzone 32238、gpu-thmzone 32443、board-thmzone 31000（≈32.2/32.4/31.0 ℃），无过温。host `adb devices` 每轮 heal 后均在 ≤8 s 内回到 `recovery`。
+
+## 冷启动 ×2（E-097）
+COLD1：`qin2pro recovery`，uptime 10.42 s，version `4.4.147 ... 2026-12-23 06:00:00 UTC`，recovery sha `56a63bd4…`。COLD2：uptime 9.98 s，同样 version/sha。→ 候选镜像可重复冷启动，分区哈希稳定，boot/vbmeta 未变。
+
+本地证据：`qin2pro-local/E-104/logs/{e104_marker.txt dcf7928d…, dmesg_tail.txt e8680e2a…}`；`qin2pro-local/E-105/logs/{e105_marker.txt 74d77dd8…, pm_lines.txt 8c12c0de…, thermal.txt f3d2b1d7…, dmesg_tail.txt a6413d91…}`；脚本 `qin2pro-local/E-105/e105_candidate_cycles.sh` sha `3c0f0d1b…`。

@@ -964,3 +964,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 主张：E-074 当时以「`adb offline` 且 raw bulk 超时」判 platform FAIL（C-143、H-081）。E-102/E-103 证明同源内核 platform 完整返回（rc=0、uptime 连续），且 E-074 观察到 `GET_DESCRIPTOR 0x80/6` 成功（USB 控制面在线）与 gadget unbind/未重枚举一致。故 E-074 platform 在**内核层面 PASS**，失败仅在 USB/ADB 传输层且可用 UDC 重绑恢复。
   - 证据：本条 + `research/evidence/2026-12-25/e102_103_udc_selfheal_cycles.txt`；E-074 原始 `qin2pro-local/E-074/logs/`。
   - 影响范围：G5 suspend/resume 由“FAIL”改“PASS（E-090）”；E-074 不再作为内核挂死证据。
+## C-176 [CONFIRMED（E-104/E-105 实机，2026-12-25 Round 88）] platform 后不重绑 UDC 则 ADB 不自愈；最终候选 E-097 多轮 suspend + 冷启动通过
+  - 主张：E-090 上 `pm_test platform` 返回 rc=0（uptime 28137→28142）但随后 6×10 s `adb devices` 全为 `qin2pro offline`，`/sys/class/udc/.../state=configured`、`ffs.adb` 存在；`reconnect`/`kill-server` 无效；物理拔插一次即恢复（USB 枚举期间可见 18d1:4ee7）。与 E-102（heal 后 1–3 s 恢复）构成正反对照。最终候选 E-097（recovery `56a63bd4…`，boot/vbmeta 未变、version 2026-12-23 06:00:00 UTC）上 5×(devices+platform)：CYCLE1 devices rc=1（早启动 wakeup 中止），其余 9 次 rc=0、每次 5.70 s、温区 31.0–32.4 ℃；每轮 platform 后 dmesg 均见 `unbind function 'Function FS Gadget'`；两次冷启动 uptime 10.42/9.98 s、recovery sha 稳定。
+  - 证据：`research/evidence/2026-12-25/e104_105_noheal_control_candidate_cycles.txt`；`research/NOTES-102.md`；本地 `qin2pro-local/E-104/logs/*`（`dcf7928d…`/`e8680e2a…`）、`qin2pro-local/E-105/logs/*`（`74d77dd8…`/`8c12c0de…`/`f3d2b1d7…`/`a6413d91…`）。
+  - 反证/局限：E-105 首轮 rc=1 属早启动状态（需稳定后复测）；recovery 环境；未测 Android 用户态。
+  - 影响范围：G5 的“多轮 suspend/resume + 冷启动”在交付候选上成立；E-097 可作为最终交付候选。
