@@ -1,5 +1,12 @@
 # HANDOFF.md — 项目交接
 
+## 现状快照（2026-12-25 Round 95）
+- 仓库 main = ca448a9（E-111 守护 v2 + 镜像）；E-112 判别脚本在 scripts/e112_platform_adb_probe.sh。
+- 候选镜像：E-097 signed 56a63bd4…（生产源 bit-for-bit 可复现，E-108 证明打包签名可复现）；E-111 signed f8736ed4…（内含 v2 守护，未刷写）。
+- 回退：E-056 bd31e489… / E-109 3b152d15…；boot e0a0a46c…、vbmeta b8e0bf43… 永不写。
+- 阻塞：设备自 2026-12-25 10:01 起不在 USB 总线（adb/fastboot/pyusb 全空），需拔插数据线或长按电源 10 s。
+- 设备回来后顺序：单轮 devices 复测 → E-112 判别 → 刷 E-111 验证自动恢复 → E-106 模块 ABI 核对 → 物理按键/音频窗测试。
+
 ## 2026-12-25 更正与进展（Round 83–88；**覆盖下方 2026-12-24 版中的 suspend 结论**）
 
 ### 一句话现状

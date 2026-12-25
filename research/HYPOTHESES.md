@@ -428,3 +428,7 @@
   - 预期：刷 E-111（`f8736ed4…`）后，每轮 platform resume 触发一次 rebind，host 观察到 2–3 s 重枚举后 adb 自动恢复；守护日志有 resume detected / rebind done。
   - 反证条件：任一轮 resume 后 10 s 内 adb 未恢复；或守护日志无 rebind 记录；或守护本身导致持续断开。
   - 依据：E-102 手工重绑 1–3 s 恢复；E-104 不重绑 ≥60 s offline；E-110 表明 suspend 本身不解绑，故以 resume 事件为触发更贴合因果。
+## H-103 [HYPOTHESIS（E-112，2026-12-25）] resume 后 adbd 进程不变、仅端点需 re-ENABLE
+  - 预期：E-112 marker 中 BEFORE 与 AFTER_RESUME 的 adbd_pid 相同且非空；AFTER_REBIND 的 pid 仍相同，host adb 在 3–5 s 内恢复。
+  - 反证条件：AFTER_RESUME 的 adbd_pid 为空（adbd 已死）；或重绑后 pid 改变（说明是重启而非 re-ENABLE）；或 ffs.ready=0。
+  - 依据：E-104 不重绑 ≥60 s offline 但 UDC/state 正常；E-102 手工重绑 1–3 s 恢复；E-110 证明 suspend 不解绑。

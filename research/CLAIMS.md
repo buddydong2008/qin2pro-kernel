@@ -995,3 +995,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/NOTES-107.md`、`research/evidence/2026-12-25/e111_guard_v2_recovery.txt`；本地 `qin2pro-local/E-111/`。
   - 反证/局限：未上机（设备不在 USB 总线）；每轮 resume 无条件重绑会带来 2–3 s 短断链；recovery 下 oneshot/SELinux 未实测。
   - 影响范围：若 H-102 成立，P4 可达性可做到“每次 resume 后自动恢复 ADB”，不再依赖人工操作。
+## C-182 [OBSERVED（E-112，2026-12-25）] 就绪 platform-resume ADB 判别脚本（未运行）
+  - 主张：`scripts/e112_platform_adb_probe.sh`（1,711 B sha256 `dcf64f35…`）在设备端分离执行，记录 BEFORE / AFTER_RESUME / AFTER_REBIND / RESTORED 四个快照（adbd pid、init.svc.adbd、sys.usb.ffs.ready、usb.state、g1/UDC、/dev/usb-ffs/adb、dmesg 过滤），并在 resume 后手工重绑一次 UDC；用于验证 H-101（同一 adbd pid 被 re-ENABLE 复活）。
+  - 证据：`research/NOTES-108.md`、`research/evidence/2026-12-25/e112_adb_probe_harness.txt`。
+  - 反证/局限：未运行（设备不在 USB 总线）；dmesg 环可能覆盖早期 adbd 行。
+  - 影响范围：给 E-111 守护的触发策略提供判据——若 H-101 成立，则 resume 后探测式重绑（仅当 adb 不可用）比无条件重绑更优。
