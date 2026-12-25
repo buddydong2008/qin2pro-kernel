@@ -1,0 +1,26 @@
+E-142 Android-environment sensor real data + input device map on stock 4.4.147 (2026-12-25 22:52-22:57 UTC+0800)
+device: Qin2ProSM2001021418, Android 11 GSI, stock kernel 4.4.147 #2
+
+## sensorservice (real data)
+dumpsys sensorservice: Total 36 h/w sensors, 36 running, 0 disabled clients; all vendor 'Sprd Group Ltd.' ver 1
+active: Wake Gesture (handle 0x49, connections=1, sampling 1.00 ms), Pick Gesture (handle 0x4b, connections=1, sampling 1.00 ms)
+Sensor list includes: Accelerometer(1) 5-100Hz FIFO100 non-wakeup; Light(5) on-change; Step Detector(18); Step Counter(19); Tilt(22); Device Orientation(27); Stationary(29); Motion Detect(30); Accel WAKE_UP(0x33) FIFO200; Light WAKE_UP(0x37); Proximity(8) WAKE_UP on-change; Significant Motion(17); Step Detector/Counter WAKE_UP
+
+Recent Sensor events (real values):
+  Proximity Sensor: 6 events, all value 5.00 (22:06:56, 22:13:22, 22:13:32, 22:14:38, 22:32:25, 22:32:51)
+  Light Sensor: 47 events, values alternating 3.00/4.00/5.00 lux-raw, e.g. 22:06:49.442=4.00, 22:06:49.645=5.00, 22:06:49.849=3.00 ... 22:32:52.047=3.00
+=> sensor HAL -> kernel sensorhub path delivers real light/proximity changes on this firmware (baseline for our kernel)
+
+## input device map (getevent -p + /proc/bus/input/devices via su)
+/dev/input/event0  fts_ts (touchscreen, INPUT_PROP_DIRECT); sysfs /devices/platform/soc/soc:ap-apb/70800000.i2c/i2c-3/3-0038/input/input0
+  ABS_MT_SLOT 0x2f max 9 (10 slots); ABS_MT_TOUCH_MAJOR 0x30 max 255; ABS_MT_POSITION_X 0x35 max 576; ABS_MT_POSITION_Y 0x36 max 1440; ABS_MT_TRACKING_ID 0x39; ABS_MT_PRESSURE 0x3a max 255
+  KEY set includes 0x74 (KEY_POWER) plus 0x11/0x12/0x16/0x18/0x1f/0x26/0x2c/0x2e/0x2f/0x32/0x67/0x69/0x6a/0x6c/0x8f/0x14a
+/dev/input/event1  sprd-gpio-keys; sysfs /devices/platform/gpio-keys/input/input1; KEY 0x72 0x73 0x74 0xd5 (VOLUMEDOWN/VOLUMEUP/POWER + 0xd5)
+/dev/input/event2  sprdphone Headset Jack (SW 0x02 0x04 = SW_HEADPHONE_INSERT/SW_MIC_INSERT)
+/dev/input/event3  sprdphone Headset Keyboard (KEY 0x72 0x73 0xe2 0x103 0x104)
+=> touchscreen panel geometry 576x1440 matches the DSI panel; touch I2C address 3-0038 matches the BoardConfig gesture node 70800000.i2c/i2c-3/3-0038; power key wired both on GPIO keys and reported by fts_ts
+
+## conclusions
+1. Sensor subsystem (36 sensors, light/proximity real values) and full input map are functional on stock firmware; these are the references our own kernel must reproduce.
+2. Panel/touch geometry 576x1440 @ i2c 3-0038 confirmed from a second independent source (input subsystem) - consistent with the RM67191 576x1440 DSI record.
+3. No partition written; camera capture / AudioFlinger playback still blocked by the pattern keyguard.

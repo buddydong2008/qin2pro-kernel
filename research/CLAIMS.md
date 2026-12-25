@@ -1147,3 +1147,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - system_suspend HAL 运行（android.system.suspend@1.0-service pid709）；Doze force-idle（含飞行模式）下 suspend_stats success 恒 0；`echo mem > /sys/power/state` RC=1、fail=1、last_failed_errno=-16(EBUSY)、last_failed_dev/step 空（abort-on-wakeup）。活跃 wakeup_sources 以 sprd WCN/modem smsg/sbuf AT 通道（mdbg_wake_lock，at+loopcheck ~1s）为主，另有 eventpoll/alarmtimer 与 USB gadget。显示/DSI runtime suspend 不受影响。
 - 证据：research/NOTES-131.md、research/evidence/2026-12-25/e141_android_str_ebusy.txt。
+
+### C-211 [OBSERVED] Android 原厂基线：36 传感器真实出数、输入设备映射与面板几何确认（E-142）
+
+- `dumpsys sensorservice` 36 个硬件传感器全 running（Sprd Group Ltd.），Light 传感器 47 条真实值 3.00/4.00/5.00，Proximity 6 条 5.00；活跃 Wake/Pick Gesture 1 ms。- 输入：event0 `fts_ts` POSITION_X max 576 / Y max 1440、SLOT max 9、sysfs `70800000.i2c/i2c-3/3-0038`；event1 `sprd-gpio-keys` KEY 0x72/0x73/0x74(KEY_POWER)/0xd5；event2 Headset Jack SW；event3 Headset Keyboard。
+- 证据：research/NOTES-132.md、research/evidence/2026-12-25/e142_android_sensors_input.txt。
