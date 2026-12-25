@@ -19,3 +19,7 @@
 - 替代解释/局限: SIM 缺失，未验证注网/通话/数据；chg-thmzone 温度读失败需进一步确认（可能无 temp 节点或需不同路径）；governor 待 su 复核。
 - 回退: 无需回退。
 - 下一步: 电源键语义（E-145 待用户按键）、HAL 音频（10:00–12:00 窗口）、SIM 插入后注网验证需用户提供 SIM。
+
+## 追加复核（23:49）
+- `scaling_governor`（su）= schedutil（cpu0/cpu4 均）；之前 shell 读到空是权限/no-such 节点问题。
+- `thermal_zone2` 目录仅含 power_allocator 参数（k_po/k_pu/k_i/k_d/slope/integral_cutoff/passive/policy/power/mode/offset/available_policies），无 `temp`/`type`-温度对——即 chg-thmzone 为虚拟 IPA zone，`temp` 读取 EINVAL 属预期，不是缺陷。
