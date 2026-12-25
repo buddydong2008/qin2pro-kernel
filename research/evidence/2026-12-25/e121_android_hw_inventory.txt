@@ -1,0 +1,71 @@
+E-121 Qin 2 Pro hardware inventory from stock Android 11 (read-only, authorized m24255)
+Date: 2026-12-25 ~07:50-08:03 UTC (Android local 15:50-16:03 UTC+0800)
+Environment: stock kernel 4.4.147 #2 SMP PREEMPT Sat Nov 7 11:19:39 CST 2020 (mmcblk0 boot, sha e0a0a46c...),
+Android 11 GSI (Phh_Treble_vanilla, RD2A.211001.002), adb serial Qin2ProSM2001021418.
+Commands were read-only (getprop / ls / dumpsys / cat /proc). No writes, no module load/unload.
+
+[SENSORS] dumpsys sensorservice
+Total 36 h/w sensors, 36 running. Distinct android.sensor types (13):
+  accelerometer, light, proximity, step_detector, step_counter, tilt_detector,
+  device_orientation, stationary_detect, motion_detect, significant_motion,
+  glance_gesture, pick_up_gesture, wake_gesture
+Vendor string: 'Sprd Group Ltd.'; accel continuous minRate 5.00Hz maxRate 100.00Hz.
+=> Phone HAS accelerometer + light + proximity (through SPRD sensor hub), contradicting 'no sensors'.
+
+[SENSOR KERNEL INTERFACE] (Android + E-056 recovery both)
+  /dev/sprd_sensor (misc), /sys/class/sprd_sensorhub
+  /sys/devices/virtual/sprd_sensorhub/sensor_hub/{batch,enable,flush,raw_data0..4,sensor_info,hwsensor_id,mcu_mode,op_download,version,...}
+  i2c drivers present: sensor_main, sensor_main2, sensor_main3, sensor_sub, sensor_sub2, sensor_sub3
+  Clients: 0-0020 sensor-main, 1-0020 sensor-sub, 1-002a sensor-sub2, 1-006c sensor-main2
+  E-056 resolved.config:3467 CONFIG_SPRD_SENSOR_HUB=y  => sensor hub already built into our kernel
+
+[CAMERA] dumpsys media.camera
+  Number of camera devices: 1 (normal 1, API1-visible 1), Device 0 maps to "0"
+  No /sys/class/video4linux, no /dev/video* => no V4L2 nodes; capture goes through SPRD ISP + camera HAL
+  props: init.svc.cameraserver=running, init.svc.vendor.camera-provider-2-4=running,
+         ro.vendor.camera.dualcamera_cali_enable=1, camera.disable_zsl_mode=1
+  /dev/sprd_flash exists
+
+[MODEM / RIL]
+  gsm.sim.state=ABSENT,ABSENT; gsm.network.type=Unknown,Unknown; gsm.operator.alpha=, (no SIM inserted)
+  gsm.version.ril-impl=android reference-ril 1.0; init.svc.vendor.ril-daemon=running
+  No /dev/radio*; modem channels via /dev/ttyGS0..ttyGS7
+  net ifaces: seth_lte0..seth_lte7 present (SIPC LTE data path), tun0/tun1
+
+[Wi-Fi / BT]
+  wlan0 present (sprdwl_ng 159744 loaded); dummy0/lo/tun/sit/ip6* standard
+  init.svc.vendor.bluetooth-1-0=running (sprdbt_tty 24576 refcount 2)
+
+[AUDIO] /proc/asound/cards (stock)
+  0 sprdphone, 1 alli2s, 2 saudiovoip, 3 saudiolte
+
+[GPU] dumpsys SurfaceFlinger
+  GLES: Imagination Technologies, PowerVR Rogue GE8322, OpenGL ES 3.2 build 1.10@5187610
+  /dev/dri/{card0,controlD64,renderD128}, /dev/pvr_sync; pvrsrvkm 1454080 refcount 41
+
+[POWER/THERMAL]
+  init.svc.vendor.thermal-hal-1-0=running, init.svc.vendor.thermald=running
+  E-056 recovery: sprd_backlight max=255; battery capacity 94% Charging 4.202V; iio:device0 sprd_adc; iio:device1 SPRDSensor in_illuminance_raw=0
+
+[FINGERPRINT] shelved (user m24222): DT microarray,afs121 status=disabled; no fingerprint input device;
+  microarray_fp refcount 0; fps_hal is a generic vendor service. Kept as reference-design leftover (C-190).
+
+[INPUT] /proc/bus/input/devices: fts_ts (event0), sprd-gpio-keys (event1),
+  sprdphone Headset Jack (event2), sprdphone Headset Keyboard (event3)
+
+[SENSOR HUB SELF-REPORT] /sys/devices/virtual/sprd_sensorhub/sensor_hub/* (stock Android, su, read-only)
+  hwsensor_id content:
+    acc:1(0x0020, don't know)
+    mag:2
+    gyr:2
+    prox:1(0x0058, don't know)
+    light:1(0x0058, don't know)
+    prs:2
+    #read id status:0 not ready, 1 OK, 2 fail.
+  version: 543
+  sensor_info: '1 acc name:don't know' / '0 mag name:' / '0 gyro name:'
+  raw_data0 / raw_data1: 0 0 0 0 (idle, no HAL client streaming at sample time)
+  => accel (status 1 OK), light (1), proximity (1) physically present; mag/gyro/pressure status 2 (absent/fail).
+  => Qin 2 Pro has NO magnetometer/gyroscope/pressure sensor; motion features come from accel only + virtual sensors.
+
+NOTE: accel present but model string unknown ('don't know'); i2c addr reported 0x0020, light/prox 0x0058.

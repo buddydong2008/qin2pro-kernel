@@ -1039,3 +1039,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 传感器：iio:device1 SPRDSensor 含 in_illuminance_raw；iio:device0 sprd_adc 提供电压/电流；i2c 拓扑与 stock 一致。
   - 背光 max_brightness=255；电池 capacity 94%、Charging、4.202 V。
   - 证据：research/evidence/2026-12-25/e120_sensor_backlight_battery.txt。
+
+## C-191 [OBSERVED] 原厂 Android 只读硬件清单（E-121，2026-12-25）
+- 主张：Qin 2 Pro 实际硬件包含加速度计/光感/接近（经 SPRD sensor hub）、1 个相机（SPRD ISP+HAL，无 V4L2 节点）、Wi-Fi(wlan0)、BT、modem(无 SIM)、4 个 ALSA 卡、PowerVR GE8322。
+- 证据：research/NOTES-114.md；research/evidence/2026-12-25/e121_android_hw_inventory.txt（sha256 3b98833d…）；dumpsys sensorservice/media.camera/SurfaceFlinger 原始输出；E-056 resolved.config:3467 CONFIG_SPRD_SENSOR_HUB=y。
+- 影响：P4 传感器/相机/音频后续验证方向明确；指纹维持搁置（C-190）。
+- 下一验证：sensor_hub raw_data 实际读数、camera HAL 出帧、BT 配对。
