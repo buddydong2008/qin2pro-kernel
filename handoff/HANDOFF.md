@@ -1,6 +1,14 @@
 # HANDOFF.md — 项目交接
 
-## Round 120 收尾快照（2026-12-25）— 最新
+## Round 127 快照（2026-12-25 23:59）— 最新
+
+- 设备 `Qin2ProSM2001021418`（Android 11 GSI + stock 4.4.147 #2）在线；**当前处于图案锁屏**（E-145 注入短按息屏后回锁），需用户解锁。
+- 已完成：E-144 相机真实出帧 PASS（3 帧 4160×3120 JPEG，C-213）；E-146 modem/电池/热区/GPU 只读基线 PASS（C-214）；E-145 电源键框架短按 PASS、物理长按待测（C-215）。
+- 录制 job（30 分钟）：event1 getevent → `qin2pro-local/E-145/getevent_event1.log`；logcat PowerManager/WindowManager → `logcat_power.log`；mWakefulness 2s 轮询 → `wake.log`。
+- 脚本：`scripts/p4-android-baseline.sh` su 引号已修。
+- 待用户：①解锁图案 → 物理电源键短按/再按/长按各一次并告知；②HAL 音频出声待 10:00–12:00 窗口；③SIM 注网需插卡。
+
+## Round 120 收尾快照（2026-12-25）
 
 - 仓库 main = `9a666d4`（round 119 E-137 之后）；P5 最终验收清点见 `research/STATUS-2026-12-25-FINAL.md`。
 - 设备在线：`adb -s qin2pro` recovery，运行 E-116 `ced4388f…`，guard running，`pm_test=none`，UDC `configured`（21:20 实测）。
