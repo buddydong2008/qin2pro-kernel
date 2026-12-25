@@ -1,0 +1,22 @@
+E-120 — 指纹硬件复核（用户 m24222 提示无指纹）+ 传感器/背光/电池基线（recovery 只读）
+日期：2026-12-25 15:42–15:45 UTC+0800（goal round 100）
+
+1) 指纹硬件复核：与“本机无指纹硬件”一致
+  · DT：fingerprint@0 { compatible="microarray,afs121"; fpint-gpios=<0x14 0x82 0x00>; status="disabled" }
+  · tcs3430（同为参考设计器件）也 status=disabled 且 driver 无 client 绑定
+  · /proc/bus/input/devices（recovery 与 stock Android 相同 4 个）：fts_ts、sprd-gpio-keys、sprdphone Headset Jack、sprdphone Headset Keyboard —— 无任何指纹输入设备
+  · stock lsmod 中 microarray_fp refcount 0（加载但无人使用）；fps_hal 是 vendor 通用服务（无硬件也会 running）
+  · 结论：**本机极可能没有指纹模组**；E-119 的 spidev 节点只是参考设计 DT 的产物。指纹任务降级/搁置（C-188 事实仍成立，但对本机无用）。
+
+2) 传感器（我们的内核，recovery 运行中）
+  /sys/bus/iio/devices/iio:device1 name=SPRDSensor，含 in_illuminance_raw（ALS 通道）；读取两次均为 0（未受光/未上电，待点亮验证）
+  /sys/bus/iio/devices/iio:device0 name=sprd_adc，大量 in_voltage*_input/raw 与 in_current50/74（ADC/FGU 电流电压）
+  i2c 设备（与 stock 完全一致）：0-0020 sensor-main、1-0020 sensor-sub、1-002a sensor-sub2、1-006c sensor-main2、3-0038 fts、4-006a fan54015_chg、5-0058/59 aw87339_pa*、7-0060 fan53555、7-0061 cpufreqhw-regulator
+  E-056 resolved.config：CONFIG_IIO=y/BUFFER/KFIFO/TRIGGER；仓库另有未合入的 sensors 补丁 0013 mir3da-accelerometer、0014 stk3x3x-als-ps、0015/0016 修正（不在 E-056 的 11 补丁内）
+
+3) 背光
+  /sys/class/backlight/sprd_backlight：max_brightness=255、brightness=0（recovery 关屏）
+
+4) 电池/充电
+  /sys/class/power_supply：ac、battery、usb、audio-ldo、sprdfgu
+  battery: capacity=94%、status=Charging、voltage_now=4202000 µV → 充电通路与 FGU 正常

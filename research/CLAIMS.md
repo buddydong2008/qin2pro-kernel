@@ -1033,3 +1033,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 ## C-189 [CONFIRMED（E-119，2026-12-25）] microarray_fp.ko 属 Microarray AFS121，与本机 Silead 指纹无关
   - 构建路径 vendor/sprd/modules/devdrv/input/fingerprint/microarray（madev_tee.c/x86-settings.c）；of alias microarray,afs121；二进制无 silead 字符串；HAL 用 libfprint-x64/x32.so 引用 silead，仅 libfactorylib.so 同时引用 microarray。
+
+## C-190 [OBSERVED（E-120，2026-12-25）] 本机疑似无指纹模组；传感器/背光/电池在自研内核 recovery 下已就位
+  - 指纹：fingerprint@0 status=disabled、仅 4 个 input 设备无指纹、microarray_fp refcount 0 → 与用户“无指纹硬件”一致；C-188 降级为“参考设计遗留节点”。
+  - 传感器：iio:device1 SPRDSensor 含 in_illuminance_raw；iio:device0 sprd_adc 提供电压/电流；i2c 拓扑与 stock 一致。
+  - 背光 max_brightness=255；电池 capacity 94%、Charging、4.202 V。
+  - 证据：research/evidence/2026-12-25/e120_sensor_backlight_battery.txt。
