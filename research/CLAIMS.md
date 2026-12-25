@@ -1110,3 +1110,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：`research/NOTES-125.md`、`research/evidence/2026-12-25/e135_p5_gate_v3.txt`、`research/NOTES-118.md`（v2）。
 - 影响：唯一缺口 G6 需外部条件（相机出帧写 JPEG 授权、BT 对端、SIM、用户听感）。
 
+### C-203 [OBSERVED] 44.1 kHz 录音走 adc_src 重配分支并通过（E-136，Round 118）
+
+- 主张：同 E-132 原厂路由 + 并发 status 轮询，`tinycap -r 44100` rc=0、135,168 帧/3.10 s=43,603 fps（98.9%）；dmesg `do_vbc_adc_src adc_src_rate[48000] vbc_ad_src_idx[0]` → 44100 走重配分支（DT codec-replace-adc-rate=0xbb80）。
+- 证据：`research/NOTES-126.md`、`research/evidence/2026-12-25/e136_capture_44100.txt`、`qin2pro-local/E-136/e136_capture_44100.sh`。
+

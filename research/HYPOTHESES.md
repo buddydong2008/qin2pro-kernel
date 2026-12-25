@@ -489,3 +489,7 @@
 - 支持：E-126 153 轮 devices+platform 全 rc=0、guard 153 次重绑、tz0 27.7–30.4 ℃；E-128 冷启动 35 s 回 ADB 并再通过一轮 platform；E-117 20 轮+冷启动。
 - 反证条件（未出现）：任一轮 rc 非零、guard 失效或温度异常升高。
 
+### H-114 [CONFIRMED] 44.1 kHz 采集的 adc_src 重配分支在 E-116 上可用（E-136）
+
+- 支持：rc=0、43,603 fps、dmesg 两条 adc_src_rate[48000] 行。反证条件（未出现）：44100 采集失败或静音。
+

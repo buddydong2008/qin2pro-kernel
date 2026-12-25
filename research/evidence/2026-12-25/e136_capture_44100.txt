@@ -1,0 +1,6 @@
+E-136 44.1 kHz capture via polling (2026-12-25 21:01:19-21:01:22 UTC+0800, recovery E-116, kernel 4.4.147 #1)
+script qin2pro-local/E-136/e136_capture_44100.sh; same stock builtin-mic route as E-132 + concurrent status polling; tinycap -r 44100 -b 16 -c 2 -p 1024 -n 4 -t 3
+TINYCAP_RC=0 T0=6330.71 T1=6333.81; Captured 135168 frames; cap.wav 540716 B; MIXER_RESTORED=1
+135168 frames / 3.10 s = 43,603 fps (98.9% of 44100)
+dmesg: do_vbc_adc_src adc_src_rate[48000] vbc_ad_src_idx[0] (twice) -- 44100 capture triggers the adc src reconfigure branch to codec_replace_adc_rate=48000 (DT sprduc-audio-card,codec-replace-adc-rate=<0xbb80>)
+note: at 48k the same function takes the close branch (adc_src disabled) as seen in E-131..E-134
