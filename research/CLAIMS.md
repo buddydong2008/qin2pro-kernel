@@ -1152,3 +1152,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - `dumpsys sensorservice` 36 个硬件传感器全 running（Sprd Group Ltd.），Light 传感器 47 条真实值 3.00/4.00/5.00，Proximity 6 条 5.00；活跃 Wake/Pick Gesture 1 ms。- 输入：event0 `fts_ts` POSITION_X max 576 / Y max 1440、SLOT max 9、sysfs `70800000.i2c/i2c-3/3-0038`；event1 `sprd-gpio-keys` KEY 0x72/0x73/0x74(KEY_POWER)/0xd5；event2 Headset Jack SW；event3 Headset Keyboard。
 - 证据：research/NOTES-132.md、research/evidence/2026-12-25/e142_android_sensors_input.txt。
+
+### C-212 [OBSERVED] Android 原厂基线：相机静态特性与振动器真实波形（E-143）
+
+- 相机：1 设备，Provider legacy/0 v2.5 + HAL device@3.3/legacy/0 v3.3，99/99 metadata；pixelArray [4160 3120]、physicalSize [3.5 2.625] mm、RGGB、ISO 100-1600、曝光 100us-100ms、maxFrameDuration 30s、orientation 90、maxDigitalZoom 4.0、afAvailableModes [0 1 2 4 3]、jpeg.maxSize 19,468,808 B。- 振动器：dumpsys vibrator 记录 2026-12-25 22:07:13 通知波形 Waveform{[0,100,150,100],[0,255,0,255]} 真实执行。
+- 证据：research/NOTES-133.md、research/evidence/2026-12-25/e143_camera_static_vibrator.txt。

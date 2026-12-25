@@ -1,0 +1,36 @@
+E-143 Android camera static characteristics + vibrator baseline (2026-12-25 23:02-23:04 UTC+0800)
+device: Qin2ProSM2001021418, Android 11 GSI, stock 4.4.147 #2
+
+## camera service global
+Number of camera devices: 1 (1 normal, 1 public visible to API1); Device 0 <-> '0'; Active Camera Clients: [] ; Allowed user IDs: 0
+events: 12-25 14:06:38 ADD device 0; 14:06:49 USER_SWITCH; 14:08:18 REMOVE; 14:08:19 ADD device 0; device 0 closed, no client instance
+Provider: Camera Provider HAL legacy/0 (v2.5, remote); HAL device device@3.3/legacy/0 (v3.3); resource cost 100; conflicting devices None
+API1 info: Has a flash unit true; Facing Back; Orientation 90
+API2 characteristics: metadata array 99/99 entries, 9224 bytes extra data, version 1
+
+## camera sensor/lens values (API2, verbatim)
+android.sensor.info.pixelArraySize = [4160 3120]  (12.98 MP)
+android.sensor.info.activeArraySize = [0 0 4160 3120]
+android.sensor.info.physicalSize = [3.50000000 2.62500000] mm
+android.sensor.info.colorFilterArrangement = RGGB
+android.sensor.info.sensitivityRange = [100 1600]
+android.sensor.info.exposureTimeRange = [100000 100000000] ns (100 us .. 100 ms)
+android.sensor.info.maxFrameDuration = [30000000000] ns (30 s)
+android.sensor.orientation = 90
+android.lens.info.hyperfocalDistance = [2.00000000]
+android.lens.info.shadingMapSize = [1 1]
+android.scaler.availableMaxDigitalZoom = [4.00000000]
+android.control.afAvailableModes = [0 1 2 4 3] (OFF/AUTO/MACRO/CONTINUOUS_VIDEO/CONTINUOUS_PICTURE)
+android.control.aeAvailableTargetFpsRanges = int32[20] first values [5 5 5 10 ...]
+android.jpeg.maxSize = [19468808] bytes
+=> one 13 MP RGGB back sensor, 100-1600 ISO, 100us-100ms exposure, 4x digital zoom, AF continuous supported, HAL3 v3.3 legacy provider
+
+## vibrator (real past event)
+dumpsys vibrator: mIsVibrating=false; mHapticFeedbackIntensity=2; mNotificationIntensity=2; mRingIntensity=2
+Previous notification vibrations: startTime 2026-12-25 22:07:13, effect Waveform{mTimings=[0,100,150,100], mAmplitudes=[0,255,0,255], mRepeat=-1}, usage=NOTIFICATION, opPkg=android, reason 'Notification (com.kkrainbow.easytier 10173) (Delayed)'
+=> vibrator HAL accepted and drove a real 100/150 ms waveform at 22:07:13 (baseline evidence)
+
+## conclusions
+1. Camera HAL/ISP characteristic set recorded for later comparison with our own kernel (sensor is 13 MP RGGB, 4160x3120, orientation 90, flash present).
+2. Vibrator HAL functional (real waveform executed through notification path).
+3. Real JPEG capture still blocked by pattern keyguard; no partition written.
