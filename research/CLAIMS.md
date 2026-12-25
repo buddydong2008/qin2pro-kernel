@@ -1067,3 +1067,16 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：`research/NOTES-118.md`（3,810 B sha256 `c664ffbe2b275688a48686f50698cb414e1fb2bf80092d0df4c634617bb79408`）；`research/evidence/2026-12-25/e125_p5_gate_v2.txt`（1,678 B sha256 `60f5c4f6c32b00de772e9625196c3efb8d8619b045867ce651933fe0a02b86f2`）；矩阵计数由 `tests/TEST-MATRIX.md` 当前表程序化统计。
 - 反证 / 下一验证：若出现任一 NOT_MET 项则本主张失效；G5 长稳与 G6 余项未做前不得声称 P5 完成。
 - 影响：P5 仍为「准备中」；剩余工作集中为长稳 soak、音频声学（窗口内）、相机出帧（需授权）、BT 配对（需对端）、modem（无 SIM）、电源键语义。
+
+### C-196 [CONFIRMED] 1 小时 suspend/resume soak：153 轮全 PASS，guard 153 次自愈，温度 27.7–30.4 ℃（E-126）
+
+- 主张：E-116 recovery 镜像在 17:54:47–18:54:52 的 3605 s 内完成 153 轮 devices+platform 挂起恢复，rc_devices=rc_platform=0 全部 153 轮，内置 guard 153 次 `rebind done: udc_after=musb-hdrc.0.auto`，tz0 27,678→30,414（27.7→30.4 ℃）无持续上升；结束时 pm_test=[none]，三分区哈希不变。
+- 证据：`research/NOTES-119.md`；`research/evidence/2026-12-25/e126_soak_final.txt`；原始日志 `/data/local/tmp/e126_soak.log` 308 行 sha256 `a9d8498f8a84cbf9f66799f2d8c6f41420279d671327c4406213a0ed6f39062e`；分析器 `scripts/e126_soak_analyze.py`。
+- 影响：补齐 P5 门槛②的「多轮 + 长稳」缺口（G5）；P5 仍余 G6（声学确认、相机出帧、BT 配对、modem、电源键）。
+
+### C-197 [OBSERVED] TWRP 下正确 mixer 路由后扬声器链路走到 aw87339 spk_on，4.19 s 播完 4.000 s 48 kHz WAV（E-127）
+
+- 主张：E-127 v2（19:09:25–19:09:30，窗口内）在 E-116 recovery 上用 11 项正确 mixer 控制 + MMAP+NOIRQ 客户端播 1 kHz WAV：write_fps 47,572.7、overall 45,794.2（95.4% of 48 kHz）、rc=0；dmesg `aw87339 id=0 spk_on=1`/`aw87339_l spk on`；mixer_before 与 mixer_after 均 9,783 B 逐字节相同（MIXER_RESTORED=1）。物理听感待用户确认。
+- 证据：`research/NOTES-120.md`；`research/evidence/2026-12-25/e127_audio_acoustic_run.txt`；脚本 `qin2pro-local/E-127/e127_audio_acoustic_v2.sh` sha256 `9052f1a5a4040c1fce3f10688774e383abb28e0deedc54d2200aff6bf01f1bf9`。
+- 反证：若用户未听到声音，则听感项 FAIL，需排查 PA 增益/模拟通道。
+

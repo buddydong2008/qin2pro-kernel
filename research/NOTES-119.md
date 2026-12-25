@@ -44,3 +44,16 @@ cycles=34  rc_nonzero=0  tz0_max=30414 (30.4 C)  tz0_min=27678 (27.7 C)
 
 宿主侧观感与用户观察一致：每轮 USB 拔出/插入（guard 重绑）与 recovery 屏闪（suspend/resume 重绘），属设计行为；adb 每轮离线 4–8 s 后自动恢复。
 
+## 终态（18:54:52，SOAK_DONE）
+
+```
+SOAK_DONE Fri Dec 25 10:54:52 GMT 2026 cycles=153 uptime=5052.36
+analyzer: lines=308 cycles_end=153 rc_nonzero=0
+tz0_min=27678 (27.7 C)  tz0_max=30414 (30.4 C)
+rc_devices=0 x153  rc_platform=0 x153  guard rebind done x153
+```
+
+- 153 轮全部 rc=0；153 次 guard rebind 全部成功；温度 27.7→30.4 ℃ 无持续上升；窗口 3605 s，平均 23.5 s/轮。
+- 结束时 pm_test=[none]；分区哈希复核 recovery `ced4388f…`、boot `e0a0a46c…`、vbmeta `b8e0bf43…` 未变。
+- 分析脚本：`scripts/e126_soak_analyze.py`（新增）。结论：**PASS**（G5 长稳项补齐：1 小时 / 153 轮 / 0 失败）。
+

@@ -460,3 +460,14 @@
 - 结论（E-125）：3 MET / 2 PARTIAL / 0 NOT_MET，成立。
 - 反证条件：任一条被证明仍 NOT_MET（例如交付文档缺项或候选镜像仍含诊断补丁）。
 - 剩余：G5 ≥1 h soak + 多轮冷启动矩阵；G6 音频声学/相机出帧/BT 配对/modem/电源键。
+
+### H-108 [HYPOTHESIS] 正确 mixer 路由 + MMAP+NOIRQ 客户端在 TWRP 下可让扬声器发出可听 1 kHz 声
+
+- 条件：E-127 v2 运行（19:09:25–19:09:30）；软件侧已 PASS（aw87339 spk_on=1、4.19 s 播完、mixer 复原）。
+- 判据：用户确认听到 1 kHz 蜂鸣 → CONFIRMED；否则 REFUTED 并转查 PA 增益/模拟通道。
+
+### H-109 [CONFIRMED] 自研内核 E-116 recovery 可在 1 小时 153 轮 suspend/resume 中稳定自愈（G5）
+
+- 证据：E-126 SOAK_DONE cycles=153 rc_nonzero=0、guard rebind x153、tz0 27.7–30.4 ℃（C-196）。
+- 反证条件：任一轮 rc 非零、或宿主 adb 未恢复、或温度持续上升。
+

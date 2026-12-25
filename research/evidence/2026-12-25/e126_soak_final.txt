@@ -1,0 +1,8 @@
+E-126 soak final (2026-12-25 18:54:52 UTC+0800, device qin2pro recovery E-116 ced4388f...)
+log: /data/local/tmp/e126_soak.log  308 lines  sha256 a9d8498f8a84cbf9f66799f2d8c6f41420279d671327c4406213a0ed6f39062e
+analyzer: scripts/e126_soak_analyze.py -> lines=308 cycles_end=153 rc_nonzero=0
+tz0_min=27678 (27.7 C)  tz0_max=30414 (30.4 C)
+rc_devices=0 x153  rc_platform=0 x153  guard rebind done x153
+SOAK_DONE Fri Dec 25 10:54:52 GMT 2026 cycles=153 uptime=5052.36
+window: 17:54:47 -> 18:54:52 local (3605 s), mean cycle wall 23.5 s
+image unchanged (E-116), boot e0a0a46c / vbmeta b8e0bf43 untouched, pm_test=[none] at end

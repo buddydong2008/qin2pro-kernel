@@ -1,0 +1,27 @@
+E-127 audio acoustic run v2 (2026-12-25 19:09:25-19:09:30 UTC+0800, inside window 19:00-23:00)
+device: qin2pro recovery E-116, kernel 4.4.147 #1, recovery ced4388f / boot e0a0a46c / vbmeta b8e0bf43 unchanged
+script: qin2pro-local/E-127/e127_audio_acoustic_v2.sh sha256 9052f1a5a4040c1fce3f10688774e383abb28e0deedc54d2200aff6bf01f1bf9
+client: /data/local/tmp/e068_noirq_player (MMAP+NOIRQ flags=0xb), WAV 1 kHz 48 kHz stereo S16 4.000 s
+
+result.txt:
+START Fri Dec 25 11:09:25 GMT 2026 uptime=5924.90 uname=4.4.147
+PLAYER_RC=0 T0=5924.99 T1=5929.21
+E068_PLAYER flags=0xb fmt=PCM/2ch/48000/16 period=1024 count=4 avail_min=1024 start_threshold=1024 wav_bytes=768000 frames=192000
+E068_PLAYER opened buffer_frames=4096 open_seconds=0.005523
+E068_PLAYER write_done frames=192000 write_seconds=4.035926 write_fps=47572.7
+E068_PLAYER drain_sleep_ms=150 post_avail=576 post_buffer=4096 htstamp_ret=0 htstamp_sec=5929.040921258 total_seconds=4.192671 overall_fps=45794.2
+E068_PLAYER pcm_stop_ret=0 pcm_close_ret=0 result=OK
+MIXER_RESTORED=1
+DONE Fri Dec 25 11:09:30 GMT 2026
+
+mixer during (excerpt):
+  SPKL Playback Volume = 1 (low), DAC Playback Volume = 1, Speaker Function = On, Speaker Mute = Off, SPKL Mixer DACLSPKL Switch = On
+  mixer_set.txt 0 bytes (no tinymix usage/errors), mixer_restore.txt 0 bytes
+  mixer_before.txt (9783 B) vs mixer_after.txt (9783 B) identical -> MIXER_RESTORED=1
+
+dmesg audio (excerpt):
+  [ 5925.062294] [ASoC:BOARD] aw87339 id=0 spk_on=1
+  [ 5925.067776] [ASoC:BOARD] aw87339_l spk on
+  (VBC trigger Playback cmd:1 -> cmd:0, DAC01 fifo enable/disable, vbc_eq Enable/Disable in dmesg_audio.txt)
+
+physical audibility: PENDING USER CONFIRMATION (asked whether a 1 kHz beep was heard during 19:09:25-19:09:30)

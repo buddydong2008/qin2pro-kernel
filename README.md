@@ -3,7 +3,8 @@
 > 工程规范：[AGENTS.md](AGENTS.md)（v1.0，原件 sha256 `f5568fa2c9a406f66f4b407435996813f6888279e45ac8528d0c9b9fb0a2e5f2`，218 行，未改动）。
 > 本文件 = 项目现状 / 目标 / 入口 / 下一步；每次实质进展同步更新。
 > 仓库：https://github.com/buddydong2008/qin2pro-kernel （main）。研究/文档在 main；内核实验改动走独立工作分支。
-> 最近更新：2026-12-25 Round 110 **E-125 P5 就绪度复评 v2（3 MET / 2 PARTIAL / 0 NOT_MET）**；矩阵 23 行（purePASS 14 / 含未测 5 / FAIL 1 / 仅未测 3 / SHELVED 1 / BLOCKED 0）；剩余 G5 长稳 soak 与 G6 音频声学/相机出帧/BT 配对/modem/电源键。详见 research/NOTES-118.md
+> 最近更新：2026-12-25 Round 112 **E-126 soak 153 轮 0 失败（P5 G5 补齐）+ E-127 扬声器链路软件 PASS（aw87339 spk_on，听感待用户确认）**；详见 research/NOTES-119.md / NOTES-120.md
+> 此前更新：2026-12-25 Round 110 **E-125 P5 就绪度复评 v2（3 MET / 2 PARTIAL / 0 NOT_MET）**；矩阵 23 行（purePASS 14 / 含未测 5 / FAIL 1 / 仅未测 3 / SHELVED 1 / BLOCKED 0）；剩余 G5 长稳 soak 与 G6 音频声学/相机出帧/BT 配对/modem/电源键。详见 research/NOTES-118.md
 > 此前更新：2026-12-25（Round 109）**E-124 相机识别**：单后置 13MP（pixelArray 4160×3120、physical 3.5×2.625 mm、focal 3.75 mm、定焦、带闪光灯、LIMITED/BACK），最可能 sensor = OV13853（logcat 亦探测 gc5025n/imx135 模板）；设备节点 sprd_cpp/sprd_jpg/sprd_vsp/sprd_flash 齐全；未做出帧。证据 `research/NOTES-117.md`。
 > 此前更新：2026-12-25（Round 108）**E-123 物理按键实机 PASS**：音量+ KEY_VOLUMEUP(115)、音量− KEY_VOLUMEDOWN(114)、语音键 KEY_SOUND(213) 各 DOWN+UP 成对（222.7/226.4/206.0 ms），getevent 与 raw input_event(288 B=12 条) 双路互证；IRQ 计数 pmic-eic1 Power Key / ap-eic15 Voice Key / ap-gpio124 VolUp / ap-gpio76 VolDown 与 DT 完全吻合。证据 `research/NOTES-116.md`、`research/evidence/2026-12-25/e123_keys_*.txt`。
 > 此前更新：2026-12-25（Round 103）E-122：recovery 下 sensor hub MCU 停在 boot 模式（mcu_mode=0，raw_data/version EPERM，hwsensor_id 全 0），传感器取数须等自研内核启 Android（P5）；内核驱动与 sysfs 完整。证据 `research/NOTES-115.md`。
