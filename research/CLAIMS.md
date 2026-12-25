@@ -1092,3 +1092,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：`research/NOTES-122.md`；`research/evidence/2026-12-25/e129_tinycap_capture_attempt.txt`。
 - 解释：捕获路由/ADC 供电未全开或 TWRP 环境限制；不影响已 PASS 的播放链路（C-197）。
 
+### C-200 [CONFIRMED] E-127 扬声器出声听感确认；E-130 3 短+1 长节拍播放正常（Round 115）
+
+- 主张：用户对 E-127（19:09:25–19:09:30）答复「听到了，但不确定是不是 4 秒」→ 听感确认（H-108 CONFIRMED）。E-130（19:50:07–19:50:11）播放 3×0.25 s 短音 + 1.5 s 长音（3.25 s，156,000 帧）rc=0、write_fps 47,459.4、total 3.44 s，mixer 复原。
+- 证据：`research/NOTES-120.md`、`research/NOTES-123.md`、`research/evidence/2026-12-25/e127_audio_acoustic_run.txt`、`e130_pattern_playback.txt`。
+- 影响：TEST-MATRIX 音频行升级为 PASS（TWRP 扬声器出声，听感确认）；Android HAL 播放/录音仍 NOT_TESTED。
+

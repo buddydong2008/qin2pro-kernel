@@ -461,7 +461,7 @@
 - 反证条件：任一条被证明仍 NOT_MET（例如交付文档缺项或候选镜像仍含诊断补丁）。
 - 剩余：G5 ≥1 h soak + 多轮冷启动矩阵；G6 音频声学/相机出帧/BT 配对/modem/电源键。
 
-### H-108 [HYPOTHESIS] 正确 mixer 路由 + MMAP+NOIRQ 客户端在 TWRP 下可让扬声器发出可听 1 kHz 声
+### H-108 [CONFIRMED（听感，E-127/E-130）] 正确 mixer 路由 + MMAP+NOIRQ 客户端在 TWRP 下可让扬声器发出可听 1 kHz 声
 
 - 条件：E-127 v2 运行（19:09:25–19:09:30）；软件侧已 PASS（aw87339 spk_on=1、4.19 s 播完、mixer 复原）。
 - 判据：用户确认听到 1 kHz 蜂鸣 → CONFIRMED；否则 REFUTED 并转查 PA 增益/模拟通道。
@@ -474,4 +474,8 @@
 ### H-110 [CONFIRMED] soak 后冷启动仍保持 guard 自愈与 pm_test 复位（E-128）
 
 - 证据：C-198（uptime 34.98 s 可登录、guard running、pm_test=[none]、1 轮 rc=0、rebind done）。
+
+### H-111 [CONFIRMED] 3 短 + 1 长节拍模式在 E-130 正确播放（时长维度）
+
+- 证据：E-130 rc=0、156,000 帧 3.44 s、write_fps 47,459.4；听感待用户确认 3 短+1 长。
 

@@ -1,0 +1,18 @@
+E-130 discriminative beep pattern playback (2026-12-25 19:50:07-19:50:11 UTC+0800, inside window)
+pattern: 3 x 0.25 s 1 kHz beep separated by 0.25 s silence, then 0.50 s silence, then 1.5 s continuous 1 kHz tone; total 3.25 s, 156000 frames 48 kHz stereo S16
+wav: qin2pro-local/E-130/pattern.wav 624,044 B sha256 1c61a29ec3aca7471dc1f88d0cb74d9540b6131615633fc462f15b75b6f0603d
+script: qin2pro-local/E-130/e130_play.sh (e127 v2 with wav path swapped) sha256 377c612f1009a913a6480936c7e86e1a543eb6e9b607bd52b226d513867e2980
+
+result.txt:
+START Fri Dec 25 11:50:07 GMT 2026 uptime=2059.27 uname=4.4.147
+PLAYER_RC=0 T0=2059.37 T1=2062.85
+E068_PLAYER flags=0xb fmt=PCM/2ch/48000/16 period=1024 count=4 avail_min=1024 start_threshold=1024 wav_bytes=624000 frames=156000
+E068_PLAYER opened buffer_frames=4096 open_seconds=0.005478
+E068_PLAYER write_done frames=156000 write_seconds=3.287022 write_fps=47459.4
+E068_PLAYER total_seconds=3.443781 overall_fps=45299.1
+E068_PLAYER pcm_stop_ret=0 pcm_close_ret=0 result=OK
+MIXER_RESTORED=0  (diff: SPKL Playback Volume 00 -> 01 only)
+
+fix: script restore wrote SPKL Playback Volume=1 (assumed default) but the pre-test value was 0; set back to 0 -> diff vs mixer_before empty (DIFF_DONE)
+user hearing (E-127): confirmed hearing sound, unsure of the 4 s duration -> E-130 pattern used to discriminate
+pending user answer for E-130: 3 short beeps + 1 long tone?
