@@ -1026,3 +1026,10 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 指纹：/dev/silead_fp_dev（major 153 `sileadfp`，由 microarray_fp.ko 提供）；GPU：/dev/dri/{card0,renderD128,controlD64}+/dev/pvr_sync(misc19)+pvrsrvkm(refcount 41)；光感：tcs3430 驱动在 stock 上无 client 绑定，实际由 sensor hub(0-0020 等)提供。
   - 证据：research/NOTES-112.md；research/evidence/2026-12-25/e118_android_hal_baseline.txt。
   - 影响：P4 优先级调整为 指纹 > 传感器/光感 > GPU（GPU 4.4 无源，软件渲染过渡）。
+
+## C-188 [CONFIRMED（E-119，2026-12-25）] 指纹用户态接口是 spi1.0 上的 spidev 节点 /dev/silead_fp_dev
+  - 证据：/sys/dev/char/153:0 -> .../70b00000.spi/spi_master/spi1/spi1.0/spidev/silead_fp_dev；uevent MAJOR=153 DEVNAME=silead_fp_dev；/sys/bus/spi/drivers 仅 pmic/spidev；research/evidence/2026-12-25/e119_fingerprint_path.txt。
+  - 影响：指纹不依赖 vendor 内核驱动符号，自研内核只需 SPIDEV + DT 匹配。
+
+## C-189 [CONFIRMED（E-119，2026-12-25）] microarray_fp.ko 属 Microarray AFS121，与本机 Silead 指纹无关
+  - 构建路径 vendor/sprd/modules/devdrv/input/fingerprint/microarray（madev_tee.c/x86-settings.c）；of alias microarray,afs121；二进制无 silead 字符串；HAL 用 libfprint-x64/x32.so 引用 silead，仅 libfactorylib.so 同时引用 microarray。

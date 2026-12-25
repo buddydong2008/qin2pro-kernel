@@ -1,0 +1,42 @@
+E-119 — 指纹路径定性：stock 走 spidev（不是 microarray_fp.ko 的私有接口）
+日期：2026-12-25 15:09–15:32 UTC+0800（goal round 99），只读；期间两次进出 Android（stock #2）与 E-116 recovery，分区未写
+
+1) microarray_fp.ko 本体（qin2pro-local/E-106/modules，472,000 B）
+  构建路径字符串：/build/proj/qin2/vendor/sprd/modules/devdrv/input/fingerprint/microarray/{madev_tee.c,x86-settings.c}
+  导出/内部符号：mas_init/mas_exit/mas_plat_probe/mas_ioctl/mas_compat_ioctl/mas_mmap/mas_interrupt/mas_work/
+    mas_finger_set_spi/mas_finger_set_power/mas_finger_set_eint/mas_set_enable_gpio/mas_get_platform/mas_enable_spi_clock…（共 256 个符号 25+个 mas_*）
+  of alias：of:N*T*Cmicroarray,afs121*；字符串无 'silead'（全文件 grep b'silead' = 0 命中）。
+  => 该模块是 Microarray AFS121（另一颗指纹）驱动，与 QT 这台机实际使用的 Silead 指纹无关；且 E-106 已证其 ABI 失配。
+
+2) 设备上 /dev/silead_fp_dev 的归属（Android 运行态实测）
+  /proc/devices: `153 sileadfp`
+  /sys/dev/char/153:0 -> ../../devices/platform/soc/soc:ap-apb/70b00000.spi/spi_master/spi1/spi1.0/spidev/silead_fp_dev
+  uevent: MAJOR=153 MINOR=0 DEVNAME=silead_fp_dev
+  /sys/bus/spi/devices: spi1.0、spi5.0；/sys/bus/spi/drivers: 仅 pmic、spidev
+  /sys/class/spidev 下存在 silead_fp_dev
+  => 指纹用户态接口 = **spidev 通用 SPI 节点**（major 153 动态分配），由 spi1.0 上的 spidev 提供，不是 microarray 的私有 ioctl。
+
+3) DT（运行时 dev_runtime.dts）
+  spi@70b00000: compatible "sprd,spi-r4p0"、status okay、interrupts <0 8 4>、dma rx/tx 0x0d/0x0e；
+  子节点 spi-ir { compatible = "Silead,silead_fp"; reg = <0>; spi-max-frequency = <0x124f800> (18 MHz); en_gpio = <0x14 0x07 0x01>; }（无 status → 默认启用）
+
+4) 内核差异（决定性）
+  stock #2 Image：grep -a 命中 'Silead,silead_fp' = 1、'silead_fp_dev' = 1、'rohm,dh2228fv' = 1
+  我们的 E-097 build/Image：'Silead,silead_fp' = 0、'silead_fp_dev' = 0、'rohm,dh2228fv' = 0（'spidev' 4 处）
+  E-056 resolved.config:1737 CONFIG_SPI=y、1754 CONFIG_SPI_SPRD=y、**1764 行 '# CONFIG_SPI_SPIDEV is not set'**
+  本项目树 drivers/spi/spidev.c:695-699 spidev_dt_ids 只有 rohm,dh2228fv / lineartechnology,ltc2488（原版）
+  => stock 内核自带一个被改过的 spidev（多了 Silead compatible、自定义节点名 silead_fp_dev）；我们的内核既没编译 spidev 也没这个匹配。
+
+5) HAL 侧引用
+  grep -rls -i silead /vendor/{bin,lib,lib64}：/vendor/lib64/hw/fingerprint.default.so、/vendor/lib64/hw/consumerir.default.so、
+    /vendor/lib64/libfprint-x64.so、/vendor/lib/libfprint-x32.so、/vendor/lib64/libfactorylib.so（factorylib 同时引用 microarray）
+  => 指纹 HAL 通过 libfprint-x*.so 直接操作 spidev 节点（read/write/ioctl SPI_IOC_*），不依赖任何 vendor 内核驱动符号。
+
+6) 结论与最小实现路径（C-188/C-189）
+  指纹在自研内核上可用的条件只有三条：①CONFIG_SPI_SPIDEV=y；②spidev 匹配 "Silead,silead_fp" 并把节点命名为 silead_fp_dev；
+  ③spi@70b00000 控制器（SPI_SPRD）与 en_gpio（gpio 7）正常。**无需移植 microarray 驱动**。
+  待办：给 spidev 打 3 处小补丁（of_match 增加 Silead compatible；device_create 名称取 DT 节点名；bufsiz 提到 ≥32 KB 以容纳指纹帧），
+  编译后核对 Image 内出现 'Silead,silead_fp'/'silead_fp_dev' 字符串；功能验证需自研内核进 Android（另需授权与 boot 方案）。
+
+7) 复位校验：adb reboot recovery → qin2pro recovery；init.svc.qin2pro_udc_guard=running；pm_test=[none]；
+  recovery=ced4388f…、boot=e0a0a46c…、vbmeta=b8e0bf43…（均未变）。

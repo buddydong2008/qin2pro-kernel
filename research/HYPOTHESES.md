@@ -445,3 +445,6 @@
 
 ## H-105 [CONFIRMED（E-118，2026-12-25）] 用户功能的内核需求可由 Android 运行态节点/模块枚举确定
   - 实测 /proc/devices、/dev、/proc/misc、lsmod、driver 绑定目录即可得出指纹/GPU/光感三条硬需求；反证条件未被触发。
+
+## H-106 [CONFIRMED（E-119，2026-12-25）] 指纹在内核侧只需 SPIDEV+DT，无需 vendor 驱动
+  - 反证条件（节点由私有驱动提供）未成立；stock Image 含 Silead,silead_fp/silead_fp_dev 字符串，E-097 Image 均无。
