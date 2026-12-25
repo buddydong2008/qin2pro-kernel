@@ -1,0 +1,28 @@
+# E-110 — re-scope of the post-suspend ADB loss (E-104 control has NO FunctionFS unbind)
+Date: 2026-12-25 (Round 93)  Base commit: a235eed
+
+## Observation that forces the correction
+- E-102/E-103 attributed ADB loss to `configfs-gadget gadget: unbind function 'Function FS Gadget'`. Those runs always wrote UDC empty then re-bound as a heal.
+- E-104 is the control: `pm_test platform` on E-090, NO heal. Its marker shows
+    START uptime=28137.14
+    SNAP t=before udc=musb-hdrc.0.auto state=configured ffs=ffs.adb, cfg=b.1,
+    RETURNED rc=0 uptime=28142.74
+    SNAP t=t0 / t=t10 / t=t30 udc=musb-hdrc.0.auto state=configured ffs=ffs.adb, cfg=b.1,
+    DONE uptime=28173.26
+  i.e. UDC stayed bound, state configured, ffs.adb present for 30 s.
+- E-104 dmesg tail (300 lines, qin2pro-local/E-104/logs/dmesg_tail.txt) contains NO `unbind function 'Function FS Gadget'` line across the whole platform cycle; it only shows unrelated TWRP logd exec failures.
+
+## Corrected statement
+- System suspend/resume does NOT unregister the FunctionFS gadget. The unbind message observed in E-102/E-103 is produced by the heal itself (`echo '' > /config/usb_gadget/g1/UDC` -> configfs_composite_unbind -> purge_configs_funcs dev_err).
+- What actually breaks ADB after a platform resume is still UNKNOWN, but it is NOT a UDC/gadget-configfs unbind: host sees the device (pyusb GET_DESCRIPTOR returns 18 B, idVendor 18d1 / idProduct 4ee7) while adbd does not serve (adb offline; reconnect/kill-server do not help). Both a UDC disable+enable cycle and a VBUS replug restore service within 1-3 s.
+- Working hypothesis H-101: after suspend/resume the FunctionFS endpoints held by adbd go stale (no fresh FUNCTIONFS_ENABLE reaches adbd), so adbd stops serving even though configfs still reports configured; a disable->enable of the gadget (or replug) re-delivers ENABLE and adbd resumes.
+
+## Discriminating test to run when the device is back (E-110)
+1) clean boot to E-097 recovery; `pm_test platform`; resume; do NOT heal.
+2) on the device: `ps | grep adbd`, `cat /proc/net/unix | grep -i adb`, `getprop init.svc.adbd`, `getprop sys.usb.ffs.ready`, `ls -l /dev/usb-ffs/adb/`, `dmesg | grep -i -E 'adbd|ffs|functionfs'`.
+3) expectations: if adbd is alive + ffs.ready=1 but adb offline -> stale endpoints (supports H-101); if adbd gone -> adbd death; if ffs.ready=0 -> userspace readiness regression.
+4) then `echo '' > UDC; echo musb-hdrc.0.auto > UDC` and re-check; if ADB returns while adbd pid is unchanged, H-101 is confirmed (the same daemon recovered by re-ENABLE).
+
+## Consequences
+- C-174 stays CONFIRMED only for: platform resume does not hang the kernel, and a UDC rebind or replug restores ADB in 1-3 s. Its wording 'caused by FunctionFS unbind' must be narrowed (see C-180).
+- E-109 built-in guard remains valid as an actuator (rebind works), but its trigger must not pretend to detect the cause: it watches for the unbind text which only appears when a rebind is performed. A more faithful trigger is 'adbd not serving while UDC is bound', which needs the E-110 evidence to implement safely.

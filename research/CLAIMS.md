@@ -985,3 +985,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/NOTES-105.md`、`research/evidence/2026-12-25/e109_builtin_guard_recovery.txt`；本地 `qin2pro-local/E-109/`。
   - 反证/局限：E-109 未刷写（设备不在 USB 总线）；init oneshot + 永不返回循环、recovery SELinux 是否允许执行 /sbin 脚本均未实测。
   - 影响范围：若上机通过，平台 suspend-resume 后的 ADB 恢复可完全自动化，无需人工写 UDC 或拔插；与 H-100 绑定。
+## C-180 [OBSERVED（E-110 复核，2026-12-25）] “suspend 后 ADB 失联=FunctionFS unbind”被否证：对照组全程无 unbind 文案
+  - 主张：E-104（platform 后不重绑）marker 显示 UDC 仍 `musb-hdrc.0.auto`、state=configured、ffs.adb 在，t0/t10/t30 持续 30 s；其 300 行 dmesg tail 中不存在 `unbind function 'Function FS Gadget'`。E-102/E-103 中的 unbind 文案系 heal 自身 `echo '' > UDC` 触发 `configfs_composite_unbind` → `purge_configs_funcs()` 打出。故 C-174 中“ADB 失联由 FFS unbind 引起”的因果表述收窄为：platform resume 不挂死内核，且 UDC 重绑/VBUS 重插可在 1–3 s 恢复 ADB；真实断链机制仍 UNKNOWN（H-101 候选：adbd 的 FFS 端点失效）。
+  - 证据：`research/NOTES-106.md`、`research/evidence/2026-12-25/e110_adb_loss_rescope.txt`；`qin2pro-local/E-104/logs/e104_marker.txt`、`qin2pro-local/E-104/logs/dmesg_tail.txt`。
+  - 局限：300 行 tail 窗口可能漏掉更早条目；E-104 未采 adbd 进程/属性状态。
+  - 影响范围：E-109 内置守护仍可作为执行器（重绑确有效），但其触发条件需按 E-110 结果改写为“adbd 不服务且 UDC 已绑定”，不能以 unbind 文案作为根因证据。
