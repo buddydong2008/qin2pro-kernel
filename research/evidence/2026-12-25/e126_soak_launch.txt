@@ -1,0 +1,15 @@
+E-126 soak launch (Round 110, 2026-12-25)
+device: qin2pro recovery, image=E-116 ced4388f81d7ca11430d046b666e3f701b661cad50d0d0e0488791e8e9e189cd
+kernel: 4.4.147
+script host copy: qin2pro-local/E-126/e126_soak.sh 1070 B sha256 6d5073d13eaf0ff94900895307f36c5ebde1ef3a7d42f9b871b330bf1a1a4d97
+duration: 3600 s wall clock, cycle = devices + platform + sleep 8
+
+first cycles:
+SOAK_START Fri Dec 25 09:54:47 GMT 2026 uptime=1447.06
+CYCLE 1 BEGIN uptime=1448.19 tz0=27678 pm_test=[none]
+CYCLE 1 END rc_devices=0 rc_platform=0 uptime=1462.43 tz0=27678 guard=rebind done: udc_after=musb-hdrc.0.auto
+CYCLE 2 BEGIN uptime=1471.74 tz0=27678
+CYCLE 2 END rc_devices=0 rc_platform=0 uptime=1485.97 tz0=27678 guard=rebind done: udc_after=musb-hdrc.0.auto
+
+expected cycles ~150; verdict pending SOAK_DONE line
+no partition written; boot e0a0a46c / vbmeta b8e0bf43 untouched
