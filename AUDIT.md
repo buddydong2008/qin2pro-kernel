@@ -1,5 +1,6 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
+-  ​更新：2026-12-25（Round 103）E-122 recovery 下 sensor hub MCU=0（boot 模式），raw_data/version EPERM、hwsensor_id 全 0；传感器功能验证并入 P5。NOTES-115 / e122_sensorhub_recovery_mcu.txt。
 -  ​更新：2026-12-25（Round 101）E-121 原厂 Android 只读硬件清单（13 类传感器含 accel/light/prox；1 相机；Wi-Fi/BT；4 ALSA 卡；PowerVR GE8322；无 mag/gyr/prs；指纹搁置）。NOTES-114 / e121_android_hw_inventory.txt。
 -  ​此前更新：2026-12-25（Round 100 E-120）按用户提示复核指纹：fingerprint@0 status=disabled、input 设备仅 fts/gpio-keys/headset×2、microarray_fp refcount 0 → 本机无指纹硬件，E-119 的 spidev 仅为参考设计遗留；同时记录 ALS(iio SPRDSensor in_illuminance_raw)、背光 255、电池 94%/Charging/4.202V 均已可用。请审计：以“壳体/用户陈述+DT disabled+无 input 设备”判定无指纹是否足够，或需拆机/规格书佐证。
 -  ​此前更新：2026-12-25（Round 99 E-119）指纹路径定性：/dev/silead_fp_dev 由 spi1.0 的 **spidev** 提供（major 153，uevent DEVNAME=silead_fp_dev），microarray_fp.ko 是 AFS121 另一颗指纹且 ABI 失配；stock Image 含 Silead,silead_fp/silead_fp_dev 字符串、E-097 均无、E-056 config 关闭 CONFIG_SPI_SPIDEV。请审计：①“指纹无需 vendor 驱动”的结论是否成立（缺少自研内核上的实机验证）；②spidev bufsiz 需 ≥32 KB 的推断是否必要。
