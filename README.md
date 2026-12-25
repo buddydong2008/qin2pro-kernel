@@ -78,7 +78,7 @@
 | P2 可重复构建 | **构建/静态通过（收尾中）** | GCC 4.9 确定性构建、Qin DTS/DTBO 语义 0 diff、FTS V2_2/AW87339/STK/MIR3DA/SPIDEV/触摸音频配置与 signed recovery 打包已验证（E-007..E-056）；E-095 以 `LDFLAGS_BUILD_ID=` 实现逐字节可复现 Image（`17b6ad94…`）；审计收尾项保留。 |
 | P3 最小启动 | **PASS（recovery-only）** | E-046/E-047/E-056 自研 4.4.147 内核在 recovery 分区启动、ADB 在线，触摸/电池/AW87339 等基础回归；boot 分区未写。完整 Android 启动仍为后续。 |
 | P4 子系统恢复 | **进行中** | 触摸 FTS V2_2、电池/充电控制、AW87339 双 PA probe、BLTC RGB 控制、sensorhub CM4+加速度计 IIO、light/prox 数据、背光、vibrator、音频 48 kHz 内核路径（MMAP+NOIRQ 99.13%）已 PASS；suspend/resume `pm_test devices` PASS、`platform` 后 ADB offline 待定位（E-074/H-081）；Wi-Fi 自建 sprdwl_ng probe/扫描 PASS（E-073）；BT/FM 自建模块 ABI 对齐待运行（E-078/E-079）；相机/modem 接口枚举 PASS（E-071）；GPU/指纹/ALS 模块盘点（E-085）。未测：物理出声听感、Android 全功能 HAL、物理按键、BT/FM 运行时、相机取帧/modem 驻网、多轮真实 suspend/resume。 |
-| P5 集成交付 | **准备中（G1–G4 已离线补齐；待 G5/G6）** | E-097 最终候选 Image `0cdfa3fb…` + signed recovery `56a63bd4…`（bit-for-bit 可复现，C-169 / H-095 CONFIRMED）；G1 最终候选重建、G2 诊断镜像清单（`handoff/DIAGNOSTIC-IMAGES.md`）、G3 TEST-MATRIX 刷新、G4 交付四件（`handoff/CHANGES.md`、`KNOWN-RISKS.md`、`PRE-INSTALL-CHECKLIST.md`、`ROLLBACK.md`）已离线完成；E-096 评估 1 MET / 3 PARTIAL / 1 NOT_MET，G5 稳定性/多轮 suspend 与 G6 P4 剩余项待设备与后续。 |
+| P5 集成交付 | **准备中（G1–G5 已补齐；待 G6）** | E-097 最终候选 Image `0cdfa3fb…` + signed recovery `56a63bd4…`（bit-for-bit 可复现，C-169 / H-095 CONFIRMED）；G1 最终候选重建、G2 诊断镜像清单（`handoff/DIAGNOSTIC-IMAGES.md`）、G3 TEST-MATRIX 刷新、G4 交付四件（`handoff/CHANGES.md`、`KNOWN-RISKS.md`、`PRE-INSTALL-CHECKLIST.md`、`ROLLBACK.md`）；G5 多轮 suspend/冷启动（E-103 E-090 20 轮、E-105 交付候选 E-097 5×(devices+platform) 9/10 rc=0 + 2 次冷启动；ADB 掉线为 FFS unbind，UDC 重绑 1–3 s 自愈，C-174/C-176）已离线完成；E-096 评估 1 MET / 3 PARTIAL / 1 NOT_MET，G5 稳定性/多轮 suspend 与 G6 P4 剩余项待设备与后续。 |
 
 > 下方“历史阶段记录（截至 E-056）”保留为当时详情；当前状态以本表与顶部更新为准。
 

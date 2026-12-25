@@ -1,5 +1,25 @@
 # HANDOFF.md — 项目交接
 
+## 2026-12-25 更正与进展（Round 83–88；**覆盖下方 2026-12-24 版中的 suspend 结论**）
+
+### 一句话现状
+P0–P3 通过；P4 主体通过（Wi-Fi sprdwl_ng 自建并扫描、BT/FM 自建模块加载注册、音频根因定位并 MMAP+NOIRQ 48 kHz 通过、相机/modem 接口枚举）；**P5 交付候选 E-097 已实机验证**（recovery `56a63bd4…`：5×(devices+platform) 9/10 rc=0、2 次冷启动、温区 31–32.4 ℃），G1–G5 完成，剩 G6（P4 剩余项与 Android 用户态 HAL/声学）。
+
+### 关键更正（务必按此）
+- **suspend 没有内核挂死**：E-074/E-101 的 `adb offline` 是 `pm_test platform` resume 后 `configfs-gadget gadget: unbind function 'Function FS Gadget'`（USB 层）导致，内核 `PM: suspend exit` 正常、uptime 连续（C-174/C-175）。H-089/H-090/H-096 REFUTED。
+- **恢复设备不再需要长按电源**：①物理拔插一次 USB（VBUS 边沿）即可；②**软件自愈**：设备端执行 `echo '' > /config/usb_gadget/g1/UDC; echo musb-hdrc.0.auto > /config/usb_gadget/g1/UDC`，1–3 s 内 host `adb` 恢复（E-102/E-103）。
+- **suspend 测试必须在设备端 nohup 分离进程里跑**；用交互式 `adb shell` 会在 suspend 时断链、heal 不执行，设备退出 USB 总线（pyusb `dev=False`），只能拔插恢复。
+- 若 `/sys/class/udc/*/state=configured` 且 `ffs.adb` 存在，**不代表** host 侧 ADB 可用（E-104）。
+
+### 当前设备与资产
+- 设备现在运行 **E-097 交付候选** recovery（`56a63bd4…`），boot 原厂 `e0a0a46c…`、vbmeta `b8e0bf43…` 未变。回退仍用 E-056 `bd31e489…`。
+- 诊断/对照镜像：E-059 `00fe6cbf…`、E-080 `f5501f04…`、E-089 `dcebd705…`、E-090 `5980ee2c…`、E-097 `56a63bd4…`（清单 `handoff/DIAGNOSTIC-IMAGES.md`）。
+- 相关文档：`research/NOTES-097.md`（可复现+候选签名）、`NOTES-099.md`（BT/FM 运行时）、`NOTES-100.md`、`NOTES-101.md`（ADB 真因+自愈）、`NOTES-102.md`（对照+候选多轮+冷启动）。
+
+### suspend 测试脚本（设备端 nohup）
+- `qin2pro-local/E-103/e103_suspend_cycles.sh <N>`：N×(devices+platform)，每轮后 UDC heal；marker `/data/local/tmp/e103_marker.txt`。
+- `qin2pro-local/E-105/e105_candidate_cycles.sh <N>`：同上，供交付候选使用；marker `/data/local/tmp/e105_marker.txt`。
+
 ## 2026-12-24 交接刷新（Round 81；给下一个陌生 Agent）
 
 ### 一句话现状
