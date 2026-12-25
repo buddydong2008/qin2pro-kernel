@@ -1,0 +1,35 @@
+E-118 — 原厂 Android 9（stock #2 内核）HAL/模块基线：自研内核必须提供什么
+日期：2026-12-25 14:59–15:02 UTC+0800（goal round 98），只读，未修改任何分区
+路径：recovery(E-116) → adb reboot → Android 11 GSI（serial Qin2ProSM2001021418, 内核 #2 2020-11-07）→ 采集 → adb reboot recovery 回 E-116
+
+1) 内核与模块（stock #2：Linux version 4.4.147 (dqbldsvr2@jenkins-4) #2 SMP PREEMPT Sat Nov 7 11:19:39 CST 2020 armv8l）
+  lsmod：sprdwl_ng 159744(0) sprd_fm 57344(0) sprdbt_tty 24576(2) sprd_vibrator 16384(0)
+         tcs3430 24576(0) microarray_fp 20480(0) leds_sprd_bltc_rgb 20480(0) pvrsrvkm 1454080(41)
+  /proc/modules 中 tcs3430/microarray_fp/pvrsrvkm/sprdwl_ng/sprd_fm/sprdbt_tty 均带 (O)=out-of-tree。
+  => vendor init 八件模块全部成功加载；pvrsrvkm refcount 41（GPU 用户态重度依赖）。
+
+2) HAL 服务（getprop init.svc.*）
+  vendor.fps_hal=running、fps_hal.oplus.compat=running、fps_hal.oppo.compat=running
+  gpu=running、vendor.gralloc-2-0=running、vendor.sensors-hal-1-0=running
+
+3) 设备节点
+  /dev/silead_fp_dev  crw-rw-rw- 153,0  → /proc/devices: `153 sileadfp`（指纹字符设备）
+  /dev/dri/{card0(226,0), controlD64(226,64), renderD128(226,128)} + /dev/pvr_sync（/proc/misc 19 pvr_sync）
+  ls /dev/tcs3430* /dev/microarray* /dev/pvrsrvkm* → 均不存在（无同名节点）
+
+4) 总线绑定
+  /sys/bus/i2c/devices：0-0020 sensor-main、1-0020 sensor-sub、1-002a sensor-sub2、1-006c sensor-main2、3-0038 fts(触摸)、
+    4-006a fan54015_chg、5-0058/59 aw87339_pa*、7-0060 fan53555、7-0061 cpufreqhw-regulator
+  /sys/bus/i2c/drivers/tcs3430/ 只有 bind/unbind/uevent/module，**无任何 client 绑定** → tcs3430 驱动在 stock 上是空转（ALS 走 sensor hub）。
+  /sys/bus/spi/devices: spi1.0、spi5.0；/sys/bus/spi/drivers: 仅 pmic、spidev → microarray_fp 不是 spi_driver 绑定，而是自注册字符设备 sileadfp。
+  /sys/class/input: event0..3、input0..3（与 E-069 的 gpio-keys/fts/headset 一致）。
+
+5) 对本项目的直接含义（自研内核要补什么）
+  · 指纹：用户态要 /dev/silead_fp_dev(major 153) ——由 microarray_fp.ko 提供；必须在 E-056 config 上自建该模块（源码需另寻：MTK 树有 microarray_fp C 源，需核对 API）。
+  · GPU：用户态要 /dev/dri/card0+renderD128+controlD64 与 /dev/pvr_sync，并由 pvrsrvkm 提供服务（refcount 41）；4.4 上无 rogue 源 → 优先级最低，可用软件渲染过渡。
+  · ALS：tcs3430 在 stock 上未绑定任何 i2c client，光感由 sensor hub（sensor-main/sub）经 vendor sensors HAL 提供 → tcs3430 不是光感必需项，降低优先级。
+  · 触摸 fts(3-0038)、充电 fan54015(4-006a)、PA aw87339(5-0058/59)、regulator fan53555(7-0060) 与 E-056 已启用驱动一致。
+
+6) 复位校验
+  adb reboot recovery → 15:02:33 qin2pro recovery；uname 4.4.147；init.svc.qin2pro_udc_guard=running；pm_test=[none]；
+  recovery=ced4388f…、boot=e0a0a46c…、vbmeta=b8e0bf43…（均未变）。

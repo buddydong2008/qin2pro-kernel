@@ -442,3 +442,6 @@
 
 ## H-088 [CONFIRMED（E-106，2026-12-25）] 指纹/ALS 由 vendor init 脚本 insmod，不靠 DT status
   - init.microarray.rc:2、init.tcs3430.rc:2 明写 insmod；DT 中 fingerprint@0/tcs3430@39 仍 disabled。
+
+## H-105 [CONFIRMED（E-118，2026-12-25）] 用户功能的内核需求可由 Android 运行态节点/模块枚举确定
+  - 实测 /proc/devices、/dev、/proc/misc、lsmod、driver 绑定目录即可得出指纹/GPU/光感三条硬需求；反证条件未被触发。

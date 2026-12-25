@@ -1021,3 +1021,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 主张：10×(devices+platform) 共 20 轮全部 RC=0（5.49–5.63 s），守护每轮一次 resume 重绑、无自触发循环；reboot recovery 后 init.svc.qin2pro_udc_guard=running，随后 platform 仍恢复。
   - 证据：research/NOTES-111.md；research/evidence/2026-12-25/e117_stability_coldboot.txt。
   - 局限：仅 recovery；每轮 2–4 s USB 断链。
+
+## C-187 [OBSERVED（E-118，2026-12-25）] 原厂 Android 运行态的内核侧硬需求清单
+  - 指纹：/dev/silead_fp_dev（major 153 `sileadfp`，由 microarray_fp.ko 提供）；GPU：/dev/dri/{card0,renderD128,controlD64}+/dev/pvr_sync(misc19)+pvrsrvkm(refcount 41)；光感：tcs3430 驱动在 stock 上无 client 绑定，实际由 sensor hub(0-0020 等)提供。
+  - 证据：research/NOTES-112.md；research/evidence/2026-12-25/e118_android_hal_baseline.txt。
+  - 影响：P4 优先级调整为 指纹 > 传感器/光感 > GPU（GPU 4.4 无源，软件渲染过渡）。
