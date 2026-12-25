@@ -1,0 +1,158 @@
+E-149 tinycap 直录归因 — tinymix 初始 dump（139 项）
+设备 Qin2ProSM2001021418 (Android 11)
+时间 2026-12-26 00:38–00:43 +0800
+
+## 初始 tinymix dump
+Mixer name: 'sprdphone'
+Number of controls: 135
+ctl	type	num	name                                     value
+
+0	ENUM	1	VBC Switch                               AP
+1	ENUM	1	VBC INT Switch                           AP
+2	ENUM	1	VBC DMA Switch                           AP_AON
+3	BOOL	1	VBC DA EQ Switch                         On
+4	BOOL	1	VBC AD01 EQ Switch                       Off
+5	BOOL	1	VBC AD02 EQ Switch                       Off
+6	ENUM	1	VBC EQ FW Name                           vbc_eq
+7	ENUM	1	VBC EQ Update                            loaded
+8	INT	2	VBC DAC01 MIXERDG                        0 0
+9	INT	2	VBC DAC23 MIXERDG                        0 0
+10	INT	1	VBC MIXERDG_DA01 STEP                    4096
+11	INT	1	VBC MIXERDG_DA23 STEP                    1
+12	INT	1	VBC DACL DG Set                          28
+13	INT	1	VBC DACR DG Set                          28
+14	INT	1	VBC ADCL DG Set                          24
+15	INT	1	VBC ADCR DG Set                          24
+16	INT	1	VBC ADC23L DG Set                        24
+17	INT	1	VBC ADC23R DG Set                        24
+18	INT	1	VBC STL DG Set                           24
+19	INT	1	VBC STR DG Set                           24
+20	BOOL	1	VBC DACL DG Switch                       On
+21	BOOL	1	VBC DACR DG Switch                       On
+22	BOOL	1	VBC ADCL DG Switch                       Off
+23	BOOL	1	VBC ADCR DG Switch                       Off
+24	BOOL	1	VBC ADC23L DG Switch                     Off
+25	BOOL	1	VBC ADC23R DG Switch                     Off
+26	BOOL	1	VBC STL HPF Switch                       Off
+27	BOOL	1	VBC STR HPF Switch                       Off
+28	INT	1	VBC STL HPF Set                          3
+29	INT	1	VBC STR HPF Set                          3
+30	BOOL	1	VBC AD0 DG Mux                           Off
+31	BOOL	1	VBC AD1 DG Mux                           Off
+32	BOOL	1	VBC AD2 DG Mux                           Off
+33	BOOL	1	VBC AD3 DG Mux                           Off
+34	ENUM	1	VBC DA IIS Mux                           AUDIIS0
+35	INT	1	VBC DA EQ Profile Select                 3
+36	INT	1	VBC AD01 EQ Profile Select               -1
+37	INT	1	VBC AD23 EQ Profile Select               -1
+38	INT	1	VBC_DA_SRC                               0
+39	BOOL	1	VBC_FM_MUTE_DIRECT                       Off
+40	BOOL	1	VBC_FM_UNMUTE_SMOOTH                     Off
+41	INT	1	VBC FM_MUTE_SMOOTHDG STEP                1
+42	BOOL	1	VBC_IIS_WIDTH_SEL                        Off
+43	BOOL	1	VBC_DA_IIS_LRMOD_SEL                     Off
+44	BOOL	1	VBC_AD01_IIS_LRMOD_SEL                   Off
+45	BOOL	1	VBC_AD23_IIS_LRMOD_SEL                   Off
+46	ENUM	1	SYS_IIS0                                 vbc_iis1
+47	ENUM	1	SYS_IIS1                                 vbc_iis1
+48	ENUM	1	SYS_IIS2                                 vbc_iis1
+49	ENUM	1	SYS_IIS3                                 vbc_iis1
+50	ENUM	1	SYS_IIS4                                 vbc_iis1
+51	BOOL	1	IIS_BT_FM_LOOP                           Off
+52	BOOL	1	vbc_access_en                            Off
+53	ENUM	1	VBC DAC0 Mixer Mux Sel                   by eq
+54	ENUM	1	VBC DAC1 Mixer Mux Sel                   by eq
+55	ENUM	1	VBC ST0 Mixer Mux Sel                    by eq
+56	ENUM	1	VBC ST1 Mixer Mux Sel                    by eq
+57	ENUM	1	VBC DAC0 Mixer Out Sel                   by eq
+58	ENUM	1	VBC DAC1 Mixer Out Sel                   by eq
+59	ENUM	1	VBC ST0 Mixer Out Sel                    by eq
+60	ENUM	1	VBC ST1 Mixer Out Sel                    by eq
+61	INT	1	SPKL Playback Volume                     2
+62	INT	1	HPL Playback Volume                      6
+63	INT	1	HPR Playback Volume                      6
+64	INT	1	EAR Playback Volume                      6
+65	INT	1	ADCL Capture Volume                      5
+66	INT	1	ADCR Capture Volume                      5
+67	INT	1	DAC Playback Volume                      2
+68	INT	1	Inter PA Config                          794
+69	BOOL	1	DACL Switch                              On
+70	BOOL	1	DACR Switch                              On
+71	BOOL	1	MIC Bias Switch                          Off
+72	BOOL	1	HEADMIC Bias Switch                      Off
+73	BOOL	1	DACLSPKL Enable                          On
+74	BOOL	1	DACRSPKL Enable                          On
+75	ENUM	1	Aud Codec Info                           (null)
+76	ENUM	1	DAC LRCLK Select                         normal
+77	ENUM	1	ADC LRCLK Select                         normal
+78	ENUM	1	ADC1 LRCLK Select                        normal
+79	ENUM	1	DAS Input Mux                            L+R
+80	INT	1	PCM_TOTAL_NORMAL                         0
+81	INT	1	PCM_TOTAL_DEEPBUF                        0
+82	BOOL	1	Speaker Function                         On
+83	BOOL	1	Speaker1 Function                        On
+84	BOOL	1	Earpiece Function                        Off
+85	BOOL	1	HeadPhone Function                       Off
+86	BOOL	1	Line Function                            Off
+87	BOOL	1	Mic Function                             Off
+88	BOOL	1	Aux Mic Function                         Off
+89	BOOL	1	HP Mic Function                          Off
+90	BOOL	1	DMic Function                            Off
+91	BOOL	1	DMic1 Function                           Off
+92	BOOL	1	Digital FM Function                      Off
+93	BOOL	1	Speaker Mute                             Off
+94	BOOL	1	Speaker2 Mute                            Off
+95	BOOL	1	HeadPhone Mute                           Off
+96	BOOL	1	Earpiece Mute                            Off
+97	ENUM	1	SmartAmp Boost                           Bypass
+98	ENUM	1	ST0 CHAN MUX                             AD01
+99	ENUM	1	ST1 CHAN MUX                             AD01
+100	ENUM	1	ST0 INMUX                                AD0(2)ST0
+101	ENUM	1	ST1 INMUX                                AD1(3)ST1
+102	ENUM	1	AD0 INMUX                                IIS0AD0
+103	ENUM	1	AD1 INMUX                                IIS1AD1
+104	ENUM	1	AD2 INMUX                                IIS2AD2
+105	ENUM	1	AD3 INMUX                                IIS3AD3
+106	ENUM	1	AD IISMUX                                DIGFM
+107	ENUM	1	AD23 IISMUX                              AUDIIS1
+108	ENUM	1	DA0 ADDFM MUX                            BYPASS(ST)
+109	ENUM	1	DA1 ADDFM MUX                            BYPASS(ST)
+110	ENUM	1	DA0 ADDST MUX                            BYPASS(ST)
+111	ENUM	1	DA1 ADDST MUX                            BYPASS(ST)
+112	BOOL	1	Aud Loop in VBC Switch                   Off
+113	BOOL	1	Aud1 Loop in VBC Switch                  Off
+114	ENUM	1	HPL EAR Sel                              HPL
+115	BOOL	1	HPL Mixer DACLHPL Switch                 On
+116	BOOL	1	HPR Mixer DACRHPR Switch                 On
+117	BOOL	1	SPKL Mixer DACLSPKL Switch               Off
+118	BOOL	1	SPKL Mixer ADCLSPKL Switch               Off
+119	BOOL	1	SPKL Mixer ADCRSPKL Switch               Off
+120	BOOL	1	SPKR Mixer ADCLSPKR Switch               Off
+121	BOOL	1	SPKR Mixer ADCRSPKR Switch               Off
+122	BOOL	1	EAR Mixer DACLEAR Switch                 Off
+123	BOOL	1	ADCL Mixer MainMICADCL Switch            Off
+124	BOOL	1	ADCL Mixer AuxMICADCL Switch             Off
+125	BOOL	1	ADCL Mixer HPMICADCL Switch              Off
+126	BOOL	1	ADCR Mixer MainMICADCR Switch            Off
+127	BOOL	1	ADCR Mixer AuxMICADCR Switch             Off
+128	BOOL	1	ADCR Mixer HPMICADCR Switch              Off
+129	BOOL	1	ADC-DAC Adie Loop switch                 Off
+130	BOOL	1	ADC1-DAC Adie Loop switch                Off
+131	BOOL	1	ADC-DAC Digital Loop switch              Off
+132	BOOL	1	ADC1-DAC Digital Loop switch             Off
+133	BOOL	1	Virt Output Switch                       On
+134	BOOL	1	Virt HP Jack Switch                      On
+
+## 复现命令（关键）
+开: tinymix 'Mic Function' 1; 'MIC Bias Switch' 1; 'ADCL Mixer MainMICADCL Switch' 1; 'ADCR Mixer MainMICADCR Switch' 1; 'VBC ADCL DG Switch' 1; 'VBC ADCR DG Switch' 1
+录: tinycap /sdcard/e149_d0.wav -D 0 -d 0 -c 2 -r 48000 -b 16 -T 1  -> Captured 0 frames (44 B)
+     -d 1/-d 3/-d 0 8k 1ch/-d 0 16k 1ch 均 0 帧；-d 2 cannot set hw params: No such device
+关: 同上 6 项置 0，tinymix dump 与初始 diff 为空
+
+## dmesg 关键行
+[ 9316.373674] [ASoC: VBC ] VBC Power REF: 0
+[ 9316.373683] [ASoC: PCM ] VBC Close Captrue
+[ 9316.374187] [ASoC:SC2721] ADC Off
+[ 9316.480374] init: Untracked pid 11868 received signal 11
+
+结论: tinycap 在 Android 环境 SIGSEGV（0 帧），直录路径 FAIL；mixer 开关可写且已复原。

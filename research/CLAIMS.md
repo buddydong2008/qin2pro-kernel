@@ -1182,3 +1182,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - 服务 audio/media.audio_flinger/media.audio_policy 已注册，SoundFX 库（dynproc/ldnhncr/downmix/visualizer/reverb）已加载；ALSA 4 卡（card0 sprdphone 6 PCM、card1 alli2s BT SCO、card2 saudiovoip、card3 saudiolte）；system/bin 有 tinycap/tinymix/tinyplay/tinypcminfo；AudioFlinger 存在 AudioIn_16 输入线程（48k/2ch/PCM16，Frames read 0，无录音客户端）。tinycap 直录 -d 0/1/3 得 0 帧、-d 2 报 No such device（dmesg: sprd_pcm_trigger → no trigger）→ 路由未配置，直录 INCONCLUSIVE。
 - 证据：research/NOTES-138.md、research/evidence/2026-12-26/e148_audio_hal.txt。
+
+### C-218 [OBSERVED] Android 下 tinycap 直录 0 帧根因为 SIGSEGV（E-149）
+
+- tinymix 全量 139 项可读写；打开 Mic Function/MIC Bias/ADCL·ADCR Mixer MainMIC/VBC ADCL·ADCR DG Switch 6 项后 tinycap -D 0 -d 0/1/3 各采样率仍 Captured 0 frames，dmesg `[ASoC:SC2721] ADC Off` + `init: Untracked pid 11868 received signal 11` → tinycap 崩溃；-d 2 No such device。6 项复原后 tinymix dump 与初始 diff 为空。
+- 证据：research/NOTES-139.md、research/evidence/2026-12-26/e149_tinycap_sigsegv.txt。

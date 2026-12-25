@@ -108,3 +108,5 @@
 | 系统 STR 二次取证（E-147） | Dozing 下 echo mem 受控尝试 | INCONCLUSIVE（命令链 120s 未返回；suspend_stats 未变 fail=1/-16；dmesg 无 PM 行） |
 | 音频 HAL/ALSA 静态基线（E-148） | 服务/声卡/PCM/工具可读 | PASS（4 卡 4 PCM 组、tiny* 工具齐、AudioIn_16 线程 48k/2ch） |
 | tinycap 直录（E-148） | tinycap -D 0 -d 0..3 | INCONCLUSIVE（0 帧 / d2 No such device；路由未配置 no trigger） |
+| tinymix 路由读写（E-149） | 6 个 capture 开关 On→Off 复原 | PASS（139 项 dump，复原后 diff 为空） |
+| tinycap 直录（E-149） | 开路由后 tinycap 0 帧 | FAIL（dmesg signal 11，tinycap SIGSEGV；ADC Off） |
