@@ -1050,3 +1050,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 主张：TWRP recovery 中 `sprd_sensorhub` 的 mcu_mode=0、hwsensor_id 全 0、raw_data/version 读取返回 EPERM；传感器数据只能在 MCU 固件下载后（Android 流程）取得。
 - 证据：research/NOTES-115.md；research/evidence/2026-12-25/e122_sensorhub_recovery_mcu.txt（sha256 9d941078…）；shub_core.c:1362-1384、:1096-1147。
 - 影响：传感器功能验证排入 P5（自研内核启 Android）；当前不视为 P4 缺陷。
+
+## C-193 [CONFIRMED] 物理按键 evdev 映射（E-123，2026-12-25 实机）
+- 主张：音量+/音量−/语音键按下时经 `sprd-gpio-keys`(/dev/input/event1) 上报 KEY_VOLUMEUP(115)/KEY_VOLUMEDOWN(114)/KEY_SOUND(213)，DOWN+UP 成对，配 SYN_REPORT。
+- 证据：research/NOTES-116.md；research/evidence/2026-12-25/e123_keys_getevent.txt（sha 89cb1360…）、e123_keys_raw_hex.txt（88776833…，288B=12 条 input_event 解码一致）、e123_keys_interrupts.txt（46dba599…：pmic-eic1 Power Key / irq-ap-eic15 Voice Key / irq-ap-gpio124 Volume Up / gpio76 Volume Down）。
+- 影响：H-076 由 HYPOTHESIS 升 CONFIRMED（物理层）；Android 语义层（音量调节/语音助手）仍 NOT_TESTED。

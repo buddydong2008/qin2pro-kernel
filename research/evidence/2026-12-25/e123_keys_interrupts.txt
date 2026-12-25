@@ -1,0 +1,4 @@
+ 72:         14          0          0          0          0          0          0          0  irq-pmic-eic   1 Level     Power Key
+ 73:         10          0          0          0          0          0          0          0  irq-ap-eic  15 Level     Voice Key
+ 74:         17          0          0          0          0          0          0          0  irq-ap-gpio 124 Edge      Volume Up Key
+ 75:         15          0          0          0          0          0          0          0  irq-ap-gpio  76 Edge      Volume Down Key

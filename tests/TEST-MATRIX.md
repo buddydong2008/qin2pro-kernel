@@ -19,7 +19,7 @@
 | 背光 pwm_bl | brightness/bl_power sysfs 控制路径（E-055） | PASS（控制路径；目视/PWM 实测未测） |
 | vibrator | timed_output sysfs + PMIC 寄存器 + 加速度计响应（E-056） | PASS（recovery；长时/Android HAL 未测） |
 | 音频 48 kHz 内核路径 | 紧轮询 status 4.008295 s 播完 4.000 s WAV（47,900.7 fps，99.79%，E-066）；MMAP+NOIRQ 4.034968 s（47,584.0 fps，99.13%，E-068）；原厂 HAL 走 MMAP+NOIRQ（E-067 静态）；根因=AON DMA 无 interrupts→无 period 唤醒（E-091，C-163/H-093） | PASS（运行）；物理出声/听感未测 |
-| 硬件按键 gpio-keys | input1/event1 `sprd-gpio-keys`，getevent -pl 列出 KEY_VOLUMEDOWN/UP/POWER/SOUND，DTS 四键均 gpio-key,wakeup（E-069） | PASS（驱动/枚举）；物理按键事件/长按/唤醒 NOT_TESTED |
+| 硬件按键 gpio-keys | input1/event1 `sprd-gpio-keys`；E-123 实机：音量+ KEY_VOLUMEUP(115)、音量− KEY_VOLUMEDOWN(114)、语音键 KEY_SOUND(213) 均 DOWN+UP 成对，raw input_event 288B 解码一致；IRQ: pmic-eic1 Power Key / ap-eic15 Voice Key / ap-gpio124 VolUp / ap-gpio76 VolDown | PASS（音量±/语音键物理层，E-123）；电源键/长按/Android 语义 NOT_TESTED |
 | 音频 Android HAL/声学 | vendor HAL 实际运行、Android 播放/录音、人耳/麦克风/示波器 | NOT_TESTED |
 | 相机内核接口 | 无 V4L2 节点（CONFIG_MEDIA_SUPPORT off）；`/dev/sprd_image`/`sprd_sensor`/`sprd_cpp`/`sprd_jpg`/`sprd_vsp`/`ion` 存在；dcam/jpeg/cpp/vsp 与 4 个 i2c sensor 驱动绑定（E-071） | PASS（接口/驱动绑定）；实际取帧/HAL NOT_TESTED |
 | modem/SIPC 内核接口 | `sipc@0xd000`/`0x87800000`/`0x88180000`/`0x8841b000 -> sipc`；`spipe_lte0..14`、`spipe_wcn0..15`、`stty_lte0..31`、`sctl_pm`、`slog_lte`、`sdiag_lte`；`seth_lte0..7`（0/1 down）（E-071） | PASS（接口枚举）；驻网/通话/数据 HAL NOT_TESTED |

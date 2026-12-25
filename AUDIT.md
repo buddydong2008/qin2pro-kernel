@@ -1,5 +1,6 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
+-  ​更新：2026-12-25（Round 108）E-123 物理按键实机 PASS（音量+/音量−/语音键 DOWN+UP、键码 115/114/213、raw 288B 双路互证；电源键未按）。NOTES-116 / e123_keys_*.txt。
 -  ​更新：2026-12-25（Round 103）E-122 recovery 下 sensor hub MCU=0（boot 模式），raw_data/version EPERM、hwsensor_id 全 0；传感器功能验证并入 P5。NOTES-115 / e122_sensorhub_recovery_mcu.txt。
 -  ​更新：2026-12-25（Round 101）E-121 原厂 Android 只读硬件清单（13 类传感器含 accel/light/prox；1 相机；Wi-Fi/BT；4 ALSA 卡；PowerVR GE8322；无 mag/gyr/prs；指纹搁置）。NOTES-114 / e121_android_hw_inventory.txt。
 -  ​此前更新：2026-12-25（Round 100 E-120）按用户提示复核指纹：fingerprint@0 status=disabled、input 设备仅 fts/gpio-keys/headset×2、microarray_fp refcount 0 → 本机无指纹硬件，E-119 的 spidev 仅为参考设计遗留；同时记录 ALS(iio SPRDSensor in_illuminance_raw)、背光 255、电池 94%/Charging/4.202V 均已可用。请审计：以“壳体/用户陈述+DT disabled+无 input 设备”判定无指纹是否足够，或需拆机/规格书佐证。

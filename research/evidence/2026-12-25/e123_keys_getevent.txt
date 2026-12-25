@@ -1,0 +1,12 @@
+[    3529.327098] EV_KEY       KEY_VOLUMEUP         DOWN                
+[    3529.327098] EV_SYN       SYN_REPORT           00000000            
+[    3529.549798] EV_KEY       KEY_VOLUMEUP         UP                  
+[    3529.549798] EV_SYN       SYN_REPORT           00000000            
+[    3530.983999] EV_KEY       KEY_VOLUMEDOWN       DOWN                
+[    3530.983999] EV_SYN       SYN_REPORT           00000000            
+[    3531.210423] EV_KEY       KEY_VOLUMEDOWN       UP                  
+[    3531.210423] EV_SYN       SYN_REPORT           00000000            
+[    3532.563131] EV_KEY       KEY_SOUND            DOWN                
+[    3532.563131] EV_SYN       SYN_REPORT           00000000            
+[    3532.769180] EV_KEY       KEY_SOUND            UP                  
+[    3532.769180] EV_SYN       SYN_REPORT           00000000            

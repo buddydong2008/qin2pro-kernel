@@ -448,3 +448,8 @@
 
 ## H-106 [CONFIRMED（E-119，2026-12-25）] 指纹在内核侧只需 SPIDEV+DT，无需 vendor 驱动
   - 反证条件（节点由私有驱动提供）未成立；stock Image 含 Silead,silead_fp/silead_fp_dev 字符串，E-097 Image 均无。
+
+## H-076 [CONFIRMED（E-123 实机，2026-12-25）] 物理按键映射假设
+- 原假设：sprd-gpio-keys 四个键（power 0x74、voice 0xd5、volup 0x73、voldown 0x72）与 DT 声明一致并可通过 evdev 捕获。
+- E-123 实测：音量+/音量−/语音键 DOWN/UP 与键码 115/114/213 全部对上，raw input_event 288B 解码一致，IRQ 计数匹配 gpio124/gpio76/ap-eic15。
+- 仍未测：电源键实际按下（会休眠/重启）、长按/组合、Android 语义。
