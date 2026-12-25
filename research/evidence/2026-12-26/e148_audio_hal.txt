@@ -1,0 +1,143 @@
+E-148 Android 音频 HAL/ALSA 只读基线 — 原始输出
+设备 Qin2ProSM2001021418 (Android 11)
+时间 2026-12-26 00:31–00:35 +0800
+
+=== audio_flinger
+Libraries NOT loaded:
+Libraries loaded:
+ Library dynamics_processing
+  path: /vendor/lib/soundfx/libdynproc.so
+  Dynamics Processing / The Android Open Source Project
+    UUID: e0e6539b-1781-7261-676f-6d7573696340
+    TYPE: 7261676f-6d75-7369-6364-28e2fd3ac39e
+    apiVersion: 00020000
+    flags: 00000050
+ Library loudness_enhancer
+  path: /vendor/lib/soundfx/libldnhncr.so
+  Loudness Enhancer / The Android Open Source Project
+    UUID: fa415329-2034-4bea-b5dc-5b381c8d1e2c
+    TYPE: fe3199be-aed0-413f-87bb-11260eb63cf1
+    apiVersion: 00020000
+    flags: 00000008
+ Library downmix
+  path: /vendor/lib/soundfx/libdownmix.so
+  Multichannel Downmix To Stereo / The Android Open Source Project
+    UUID: 93f04452-e4fe-41cc-91f9-e475b6d1d69f
+    TYPE: 381e49cc-a858-4aa2-87f6-e8388e7601b2
+    apiVersion: 00020000
+    flags: 00000008
+ Library visualizer
+  path: /vendor/lib/soundfx/libvisualizer.so
+  Visualizer / The Android Open Source Project
+    UUID: d069d9e0-8329-11df-9168-0002a5d5c51b
+    TYPE: e46b26a0-dddd-11db-8afd-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000008
+ Library reverb
+  path: /vendor/lib/soundfx/libreverbwrapper.so
+  Insert Preset Reverb / NXP Software Ltd.
+    UUID: 172cdf00-a3bc-11df-a72f-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Preset Reverb / NXP Software Ltd.
+    UUID: f29a1400-a3bb-11df-8ddc-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000001
+  Insert Environmental Reverb / NXP Software Ltd.
+    UUID: c7a511a0-a3bb-11df-860e-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Environmental Reverb / NXP Software Ltd.
+    UUID: 4a387fc0-8ab3-11df-8bad-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000001
+ Library bundle
+  path: /vendor/lib/soundfx/libbundlewrapper.so
+  Volume / NXP Software Ltd.
+    UUID: 119341a0-8469-11df-81f9-0002a5d5c51b
+    TYPE: 09e8ede0-ddde-11db-b4f6-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000050
+  Equalizer / NXP Software Ltd.
+Failed to write while dumping service media.audio_flinger: Broken pipe
+=== audio_policy
+Can't find service: media.audio_policy
+=== bins
+audioserver
+tinycap
+tinymix
+tinypcminfo
+tinyplay
+=== soundcard
+ 0 [sprdphone      ]: sprdphone - sprdphone
+                      sprdphone
+ 1 [alli2s         ]: all-i2s - all-i2s
+                      all-i2s
+ 2 [saudiovoip     ]: saudiovoip - saudiovoip
+                      saudiovoip
+ 3 [saudiolte      ]: saudiolte - saudiolte
+                      saudiolte
+00-00: vbc-r1p0v3-sprd-codec-normal sprd-codec-normal-0 :  : playback 1 : capture 1
+00-01: vaudio-sprd-codec-voice sprd-codec-voice-1 :  : playback 1 : capture 1
+00-02: vbc-r1p0v3-ad23-sprd-codec-ad1 sprd-codec-ad1-2 :  : capture 1
+00-03: vaudio-ad23-sprd-codec-ad1-voice sprd-codec-ad1-voice-3 :  : capture 1
+00-04: vbc-dfm-sprd-codec-fm sprd-codec-fm-4 :  : playback 1
+00-05: vbc-deep-buf-sprd-codec-offload-playback sprd-codec-offload-pla :  : playback 1
+01-00: i2s_bt_sco0-snd-soc-dummy-dai snd-soc-dummy-dai-0 :  : playback 1 : capture 1
+02-00: SAUDIO PCM : SAUDIO PCM : playback 1 : capture 1
+02-01: SAUDIO PCM : SAUDIO PCM : playback 1
+03-00: SAUDIO PCM : SAUDIO PCM : playback 1 : capture 1
+03-01: SAUDIO PCM : SAUDIO PCM : playback 1
+=== tinycap run
+Unable to open PCM device (cannot set hw params: No such device)
+Captured 0 frames
+=== flinger tail
+-   Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+-   Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=0 jitterMs(unavail) localSR(nan, nan) correctedJitterMs(unavail)
+-   Timestamp corrected: no
+-   AudioStreamIn: 0x75906bace0 flags 0 (AUDIO_INPUT_FLAG_NONE)
+-   Frames read: 0
+-   No active record clients
+-   Hal stream dump:
+-       Signal power history: (none)
+-   Fast capture thread: no
+-   Fast track available: no
+-   FastCapture not initialized
+-   0 Tracks
+-   0 Effect Chains
+-   Local log:
+
+Historical Thread Log 12-26 00:31:42.305 - 
+- Input thread 0x7801fe3040, name AudioIn_16, tid 10574, type 3 (RECORD):
+-   I/O handle: 22
+-   Standby: no
+-   Sample rate: 48000 Hz
+-   HAL frame count: 1024
+-   HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   HAL buffer size: 4096 bytes
+-   Channel count: 2
+-   Channel mask: 0x0000000c (left, right)
+-   Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+-   Processing frame size: 4 bytes
+-   Pending config events: none
+-   Output devices:  (Empty device types)
+-   Input device: 0 (AUDIO_DEVICE_NONE)
+-   Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+-   Timestamp stats: n=0 disc=0 cold=0 nRdy=0 err=0 jitterMs(unavail) localSR(nan, nan) correctedJitterMs(unavail)
+-   Timestamp corrected: no
+-   AudioStreamIn: 0x75906bc420 flags 0 (AUDIO_INPUT_FLAG_NONE)
+-   Frames read: 0
+-   No active record clients
+-   Hal stream dump:
+-       Signal power history: (none)
+-   Fast capture thread: no
+-   Fast track available: no
+-   FastCapture not initialized
+-   0 Tracks
+-   0 Effect Chains
+-   Local log:
+
