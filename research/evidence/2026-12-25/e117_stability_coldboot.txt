@@ -1,0 +1,43 @@
+E-117 — E-116 内置守护：20 次 suspend 循环 + 冷启动稳定性（recovery-only）
+日期：2026-12-25 14:47–14:53 UTC+0800（goal round 97）
+设备：qin2pro recovery，recovery=E-116 ced4388f81d7ca11430d046b666e3f701b661cad50d0d0e0488791e8e9e189cd
+  boot e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a（未写）
+  vbmeta b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2（未写）
+脚本：/data/local/tmp/e117_cycles.sh（每轮 sync; sleep 1 后 devices/platform 各一次），marker /data/local/tmp/e117_marker.txt
+
+1) 20 次运行（10 × devices + 10 × platform）
+  START ut=1607.11 pm_test=[none] udc=musb-hdrc.0.auto guard=running
+  RUN=1  devices  RC=0 1608.24→1613.74 (5.50 s)
+  RUN=1  platform RC=0 1618.04→1623.54 (5.50 s)
+  RUN=2  devices  RC=0 1627.84→1633.47 (5.63 s)
+  RUN=2  platform RC=0 1637.76→1643.26 (5.50 s)
+  RUN=3  devices  RC=0 1647.56→1653.05 / platform 1657.35→1662.85 (5.49/5.50 s)
+  RUN=4  devices  RC=0 1667.15→1672.64 / platform 1676.93→1682.47 (5.49/5.54 s)
+  RUN=5  devices  RC=0 1686.77→1692.26 / platform 1696.55→1702.05 (5.49/5.50 s)
+  RUN=6  devices  RC=0 1706.35→1711.84 / platform 1716.14→1721.64 (5.49/5.50 s)
+  RUN=7  devices  RC=0 1725.93→1731.42 / platform 1735.72→1741.22 (5.49/5.50 s)
+  RUN=8  devices  RC=0 1745.51→1751.01 / platform 1755.31→1760.81 (5.50/5.50 s)
+  RUN=9  devices  RC=0 1764.97→1770.47 / platform ...
+  RUN=10 devices  RC=0 1784.56→1790.06 / platform 1794.36→1799.86 (5.50/5.50 s)
+  DONE ut=1803.18 pm_test=[none] udc=musb-hdrc.0.auto
+  => 20/20 RC=0，单次 5.49–5.63 s；pm_test 每轮被内核复位为 none（无残留）。
+
+2) 守护日志（/data/local/tmp/udc_adb_guard.log，共 69 行）——每轮正好一次 resume 触发
+  resume detected delta_ms=5480 → rebind: udc_before=musb-hdrc.0.auto → rebind done: udc_after=musb-hdrc.0.auto
+  最后四条：06:50:14 rebind done / 06:50:16 resume delta_ms=5490 / 06:50:16 rebind / 06:50:18 done
+  无 4 s 自触发循环（对照 E-112/E-113 的反例）。
+
+3) host 侧 ADB 可见性（每 4 s 采样，24 次状态变化）
+  14:47:59 absent → 14:48:07 offline → 14:48:11 absent → 14:48:20 recovery → ... → 14:50:17 recovery
+  每次运行后 qin2pro recovery 都会重新出现（采样 9 次 recovery / 26 次 absent 或 offline，归属断链窗口）。
+  断链→恢复的窗口约 2–4 s，与 rebind 的 2 次 sleep 1 一致。
+
+4) 冷启动验证
+  adb -s qin2pro reboot recovery → 14:52:48 recovery（uptime 40.25 s 时已可登录）
+  getprop init.svc.qin2pro_udc_guard = running（开机即自动启动，无需人工 insmod/脚本）
+  pm_test=[none]，recovery sha 仍 ced4388f…，boot/vbmeta 哈希未变
+  冷启动后再做一次 platform：06:53:14 resume detected delta_ms=5496 → rebind → rebind done 06:53:16，host 14:53:19 恢复 recovery
+
+5) 判读
+  PASS：E-116 镜像满足「每次 suspend-resume 后 ADB 自动可达」；代价为每轮 2–4 s USB 断链；
+  仅 recovery 验证，Android 用户态（adbd 由 init/magisk 管理）未测。

@@ -436,3 +436,9 @@
   - 主张：守护自身 rebind 会打印 `unbind function 'Function FS Gadget'/0x...`，且指针后缀变化导致字符串比较永远“有变化”，trigger=both 时形成 4 s 周期重绑死循环（E-112/E-113 实测）。默认 trigger=resume、unbind 仅在 COOLDOWN=25 s 外才动作，可消除循环（E-114 十轮无循环）。
   - 反证条件：若某次真实外部 unbind 未被捕获而 adb 未恢复，则需放宽 cooldown。
   - 依据：E-113 日志 486.05/490.36/494.66/498.97/503.27/507.58 每 4 s 一次 unbind→rebind；E-114 十轮 10 次 rebind 全部来自 resume。
+
+## H-087 [CONFIRMED（E-106，2026-12-25）] pvrsrvkm/microarray_fp/tcs3430 在 E-056 有 modversions CRC 失配
+  - 实测 29/29/134 条 mismatch、missing 0；module_layout 0xbcfc8bf4。
+
+## H-088 [CONFIRMED（E-106，2026-12-25）] 指纹/ALS 由 vendor init 脚本 insmod，不靠 DT status
+  - init.microarray.rc:2、init.tcs3430.rc:2 明写 insmod；DT 中 fingerprint@0/tcs3430@39 仍 disabled。

@@ -1011,3 +1011,13 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：同上 NOTES-109 与 evidence；本地 `qin2pro-local/E-114/logs/`、`qin2pro-local/E-116/logs/`。
   - 局限：仅 recovery；每次 rebind 有 2-3 s USB 断链；Android 用户态未验证。
   - 影响：P4 可达性目标达成（recovery-only），E-116 作为候选镜像。
+
+## C-185 [CONFIRMED（E-106，2026-12-25）] stock pvrsrvkm/microarray_fp/tcs3430 无法在 E-056/E-097 内核加载（modversions CRC 失配）
+  - 主张：三模块 __versions 与内核 symvers 比对 total/missing/mismatch = 59/0/29、44/0/29、258/0/134；自身 module_layout=0xbcfc8bf4 ≠ 内核 0xe76c9f7d。
+  - 证据：research/NOTES-110.md；research/evidence/2026-12-25/e106_gpu_fp_als_abi.txt；本地 qin2pro-local/E-106/。
+  - 影响：GPU/指纹/ALS 若要进自研内核，必须自建（config 对齐）或移植源码；stock .ko 不能直接复用。
+
+## C-186 [CONFIRMED（E-117，2026-12-25）] E-116 守护在 20 次 suspend 循环与冷启动下保持 ADB 自动可达
+  - 主张：10×(devices+platform) 共 20 轮全部 RC=0（5.49–5.63 s），守护每轮一次 resume 重绑、无自触发循环；reboot recovery 后 init.svc.qin2pro_udc_guard=running，随后 platform 仍恢复。
+  - 证据：research/NOTES-111.md；research/evidence/2026-12-25/e117_stability_coldboot.txt。
+  - 局限：仅 recovery；每轮 2–4 s USB 断链。

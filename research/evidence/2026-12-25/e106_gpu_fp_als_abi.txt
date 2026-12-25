@@ -1,0 +1,39 @@
+E-106 — GPU / 指纹 / ALS vendor 模块 ABI 核对与实例化来源（只读）
+日期：2026-12-25（goal round 97）
+设备：qin2pro recovery（E-116 ced4388f…，4.4.147 #1 SMP PREEMPT 2026-12-23 06:00:00 UTC）
+
+1) vendor 分区挂载（只读）
+  mkdir -p /vendor; mount -t ext4 -o ro /dev/block/by-name/vendor /vendor
+  => /dev/block/mmcblk0p32 on /vendor type ext4 (ro,seclabel,relatime,block_validity,delalloc,barrier,user_xattr)
+  /vendor/lib/modules: leds-sprd-bltc-rgb.ko microarray_fp.ko pvrsrvkm.ko sprd_fm.ko sprd_vibrator.ko sprdbt_tty.ko sprdwl_ng.ko tcs3430.ko
+
+2) 拉取三模块（本地 qin2pro-local/E-106/modules/）
+  774ad401e05188d7bc4a555dbb819b45cc4a3f0bcc2d04e884720326eb1978c8  microarray_fp.ko  472000 B
+  1dfc44a0e9c1c07a0b83b43c6d1e2c0296d457977bc6975d916b4a5cb344051e  tcs3430.ko       327992 B
+  64e44e1b021ced1b7cad416ab43ab746d0c62acc2e115c4f7839a51bd7b07851  pvrsrvkm.ko    27806168 B
+  （三者首 16 字节均 7f 45 4c 46 02 01 01 00 = ELF64 LE，不是压缩/签名壳）
+
+3) __versions CRC 对比（qin2pro-local/work/check_ko_crc.py，内核侧 8272 entries，module_layout 0xe76c9f7d，取自 E-070 归档 symvers 流 / E-072 Module.symvers 449079 B）
+  microarray_fp.ko  total 59  missing 0  mismatch 29
+  tcs3430.ko        total 44  missing 0  mismatch 29
+  pvrsrvkm.ko       total 258 missing 0  mismatch 134
+  三模块自身 module_layout 均为 0xbcfc8bf4（≠ 内核 0xe76c9f7d）→ 构建时 config/ABI 与 E-056/E-097 不同代。
+  典型 mismatch 举例（microarray_fp）：module_layout、cdev_alloc、cdev_del、kmalloc_caches、mutex_lock、mutex_unlock、
+    __platform_driver_register、input_register_device、input_allocate_device、input_event、gpio_to_desc、gpiod_to_irq、
+    of_find_compatible_node、of_get_named_gpio_flags、device_create、__class_create、remap_pfn_range、wakeup_source_*。
+  含 tcs3430：i2c_register_driver/i2c_del_driver/devm_request_threaded_irq/irq_get_irq_data/gpiod_to_irq 等。
+  全部导入符号“名字”都在内核 symvers 里（missing 0），失败点纯为 CRC 版本不匹配（CONFIG_MODVERSIONS=y, resolved.config:261）。
+  结论：三个 stock 模块都不能 insmod 到 E-056/E-097 内核；与 sprdwl_ng/sprdbt_tty/sprd_fm 的 E-070/E-072/E-078 结论同型。
+
+4) 实例化来源（/vendor/etc/init，直接证据）
+  /vendor/etc/init/init.microarray.rc:2   insmod /vendor/lib/modules/microarray_fp.ko
+  /vendor/etc/init/init.tcs3430.rc:2      insmod /vendor/lib/modules/tcs3430.ko
+  /vendor/etc/init/charge.rc:2 / init.leddrv.rc:2  insmod leds-sprd-bltc-rgb.ko
+  /vendor/etc/init/init.vibdrv.rc:2       insmod sprd_vibrator.ko
+  /vendor/etc/init/wcn.rc:11,17           insmod sprdbt_tty.ko / sprd_fm.ko
+  /vendor/etc/init/android.hardware.biometrics.fingerprint@2.1-service.rc: service vendor.fps_hal（class late_start）
+  => 指纹/ALS 均不依赖 DT status=okay 探测，由 Android vendor init 显式 insmod；与 E-086 中 DD/DTB 里
+     fingerprint@0 与 tcs3430@39 的 status=disabled 一致（H-088 CONFIRMED）。
+
+5) 复查命令
+  python qin2pro-local/work/check_ko_crc.py <ko...>   （脚本内部固定读取 E-070 归档的 E-056 symvers 流）
