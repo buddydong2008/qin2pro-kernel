@@ -413,3 +413,6 @@
   - 预期：每个 platform resume 后 dmesg 出现新的 `unbind function 'Function FS Gadget'`，守护 2 s 内 rebind，host 在 3–5 s 内重新看到 `qin2pro recovery`；guard.log 有对应 rebind 记录。
   - 反证条件：任一轮 resume 后 host `adb devices` 持续 offline >10 s，或 guard.log 无 rebind 记录（漏检/调度问题），或守护自身导致反复断开。
   - 依据：E-102（手工 rebind 1–3 s 恢复）、E-103（20 轮手工 heal 全 RC=0）、E-104（不重绑则 offline ≥60 s 且 reconnect 无效）。
+## H-099 [CONFIRMED（E-108，2026-12-25）] pack+avbtool 固定 salt 下可重复产出同一 recovery 镜像
+  - 预期：两次运行的 unsigned/signed sha256 完全相同，且等于已刷入候选 `56a63bd4…`；实测如此（CMP_R1R2=0）。
+  - 反证条件：任一 sha256 不同即不成立。

@@ -1,0 +1,31 @@
+# E-108 — candidate recovery packaging + AVB signing reproducibility (fixed salt)
+Date: 2026-12-25 (Round 91)  Base commit: e1e79d1
+Environment: Windows host, python 3 (pack_bootimg_qin_full.py), avbtool via E-097/e097_run_avb.py wrapper
+Inputs: kernel Image qin2pro-local/E-097/build/Image sha256 0cdfa3fb110e5514835f75f9124e70955becc0449fc52620072179ca403e8da1 (17,306,720 B)
+        template qin2pro-local/E-056/recovery/recovery-qin2pro-e056-signed.img sha256 bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f
+        (ramdisk aa93ef94… and recovery_dtbo 67523e7b… carried over by the packer)
+Fixed salt (same as the signed/flashed candidate, from E-097/logs/sign.log): c3e934962135a2d857559478cd9ac13c24f0bba5ec42203216a29e490afbc0d9
+Procedure per run: pack -> new_end=31,225,856 -> head -c 31225856 -> avbtool add_hash_footer --partition_size 41943040 --partition_name recovery --algorithm SHA256_RSA4096 --key keys/sign.pem --rollback_index 0 --flags 0 --salt <fixed> --internal_release_string 'avbtool 1.1.0'
+Run 1 (r1) and Run 2 (r2) executed back-to-back from the same inputs.
+
+## Results
+17e25b830f32ab09288c97a3853d5b66029de27c7318d08e7d34058ffc3bfc8c  e108-r1-unsigned.img
+17e25b830f32ab09288c97a3853d5b66029de27c7318d08e7d34058ffc3bfc8c  e108-r2-unsigned.img
+56a63bd43627db360bf9c3f8b46eb97972b329178ea2fb74d28e26c94c78cfb3  e108-r1-payload.img   (signed)
+56a63bd43627db360bf9c3f8b46eb97972b329178ea2fb74d28e26c94c78cfb3  e108-r2-payload.img   (signed)
+CMP_R1R2=0 (r1 payload == r2 payload)
+
+## Comparison with the flashed candidate E-097
+- E-097 unsigned  : 17e25b830f32ab09288c97a3853d5b66029de27c7318d08e7d34058ffc3bfc8c  (identical to r1/r2 unsigned)
+- E-097 signed   : 56a63bd43627db360bf9c3f8b46eb97972b329178ea2fb74d28e26c94c78cfb3  (identical to r1/r2 signed payload; this is the image flashed in E-105)
+- avbtool verify_image on the regenerated 31,225,856 B payload: "recovery: Successfully verified sha256 hash ... for image of 31225856 bytes", VERIFY_RC=0
+
+## Conclusions
+- Packaging is deterministic: identical unsigned image bytes on every run.
+- AVB signing (RSA4096, SHA256_RSA4096, fixed salt) is deterministic: identical 41,943,040 B output on every run.
+- Therefore the whole recovery image pipeline is reproducible; anyone can regenerate the exact flashed candidate from Image + template + fixed salt + keys/sign.pem.
+- Caveat: E-097's first signing used a randomly generated salt that was then recorded in E-097/logs/sign.log; reproducibility requires carrying that salt forward (or re-issuing a new salt and re-flashing).
+- Not covered: cross-host determinism (tool versions), and whether a different salt produces an equally bootable image (it should; footer only).
+
+## Local artifacts (private, not committed)
+qin2pro-local/E-108/recovery/e108-r{1,2}-{unsigned,payload}.img, recovery.img; qin2pro-local/E-108/logs/{pack-r1,pack-r2,sign-r1,sign-r2}.log

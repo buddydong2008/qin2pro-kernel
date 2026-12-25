@@ -975,3 +975,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 静态补充：`configfs-gadget gadget: unbind function '%s'/%p` 为 dev_err（`drivers/usb/gadget/configfs.c:1267-1269` `purge_configs_funcs()`），仅由 `configfs.c:1420`（bind 失败）与 `configfs.c:1492`（`configfs_composite_unbind`）调用；`drivers/usb/musb/musb_sprd.c:1321-1325` 只有 runtime PM 回调，未发现 resume 内主动注销 gadget 的内核路径。
   - 反证/局限：守护依赖 dmesg 文本匹配；设备自 10:01 起不在 USB 总线，E-107 未运行（NOT_RUN），恢复延迟与可靠性未实测。
   - 影响范围：若上机通过，可把 E-103/E-105 的“手工 heal”升级为可交付的自动恢复手段，支撑 P4 USB/可达性。
+## C-178 [CONFIRMED（E-108，2026-12-25）] 候选 recovery 的打包与 AVB 签名在固定 salt 下逐字节可复现
+  - 主张：以 E-097 的 Image `0cdfa3fb…`、模板 `bd31e489…`（ramdisk `aa93ef94…`、dtbo `67523e7b…`）、salt `c3e93496…`、密钥 `keys/sign.pem` 连续执行两次 pack+avbtool，unsigned 两次均 `17e25b83…`，signed 两次均 `56a63bd4…`（41,943,040 B），与 E-105 实际刷入的镜像完全一致；avbtool verify_image RC=0。
+  - 证据：`research/NOTES-104.md`、`research/evidence/2026-12-25/e108_pack_sign_repro.txt`；本地 `qin2pro-local/E-108/`。
+  - 反证/局限：复现要求沿用首次签名的随机 salt（记录于 E-097/logs/sign.log）；未验证跨主机/跨工具版本一致性。
+  - 影响范围：与 C-167/H-094（内核 Image 逐字节可复现）合并，构成 P5“最终固定 commit+配置重建”的完整可复现链：源码→Image→recovery 镜像→签名。
