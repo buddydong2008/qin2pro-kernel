@@ -1,0 +1,15 @@
+E-129 tinycap build + capture attempt (2026-12-25 19:39-19:46 UTC+0800, device qin2pro recovery E-116, kernel 4.4.147 #1)
+build: VM los-b1 aarch64-linux-gnu-gcc 11.4.0 -O2 -static -Iinclude utils/tinycap.c src/pcm.c src/pcm_hw.c src/mixer.c src/mixer_hw.c src/limits.c src/snd_card_plugin.c -lpthread -ldl
+binary: qin2pro-local/E-129/bin/tinycap_static 752,312 B sha256 330aab48579293817654539cecce2e8f46e49a18bd8a37a4b559c2b79158a898
+
+run 1 (-T 3): tinycap: invalid option -- 'T' (this tinyalsa version uses -t for capture seconds)
+run 2 (-t 3) script sha256 96a5084ee8738fa2a5d776e1d84c5fdf3ba70d3f9bbcb213fa5dd22d2b78bf5d (before sed to -t); mixer route set: MIC Bias Switch=1, Mic Function=1, ADCL/ADCR Mixer MainMICADCx Switch=1, ADCL/ADCR Capture Volume=4
+result:
+  START Fri Dec 25 11:45:53 GMT 2026 uptime=1804.77 uname=4.4.147
+  TINYCAP_RC=1 T0=1804.85 T1=1806.98
+  Error capturing samples - 5 (Input/output error)
+  Capturing sample: 2 ch, 48000 hz, 16 bit
+  Captured 0 frames
+  cap.wav 44 B (header only)
+  MIXER_RESTORED=1
+conclusion: capture path not yet routed/available in TWRP recovery with these 6 mixer controls (EIO after ~2.1 s); playback path (E-127) unaffected; mixer restored byte-identical

@@ -1086,3 +1086,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：`research/NOTES-121.md`；`research/evidence/2026-12-25/e128_coldboot_after_soak.txt`。
 - 影响：G5（长稳 + 冷启动）两条证据齐备（E-126 + E-128）。
 
+### C-199 [OBSERVED] tinycap 可在设备运行；TWRP recovery 下按 6 项 mixer 控制录音 2.1 s 后 EIO（0 帧）（E-129）
+
+- 主张：静态 tinycap（752,312 B sha256 `330aab48…`）在 E-116 recovery 运行；设置 MIC Bias/Mic Function/MainMIC ADC 开关/Capture Volume 4 后，`tinycap -D 0 -d 0 -c 2 -r 48000 -b 16 -t 3` 返回 rc=1、`Error capturing samples - 5`、0 帧；mixer 复原逐字节一致。
+- 证据：`research/NOTES-122.md`；`research/evidence/2026-12-25/e129_tinycap_capture_attempt.txt`。
+- 解释：捕获路由/ADC 供电未全开或 TWRP 环境限制；不影响已 PASS 的播放链路（C-197）。
+
