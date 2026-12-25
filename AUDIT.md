@@ -1,6 +1,7 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
 
-- 更新：Round 116 E-131..E-134 录音通路与声学回环确认（C-201/H-112）。
+- 更新：Round 117 E-135 P5 就绪度 v3（4 MET / 1 PARTIAL / 0 NOT_MET）+ HANDOFF 刷新（C-202/H-113）。
+- 此前更新：Round 116 E-131..E-134 录音通路与声学回环确认（C-201/H-112）。
 - 此前更新：2026-12-25 Round 113 — E-128 soak 后冷启动 PASS：35 s 可登录、guard running、pm_test=[none]、1 轮 devices+platform rc=0、rebind done（C-198 / H-110 CONFIRMED）。
 - 更新：2026-12-25 Round 112 — E-126 一小时 soak 153 轮 rc 全 0、guard 153 次自愈、温度 27.7–30.4 ℃（C-196 / H-109 CONFIRMED，G5 补齐）；E-127 扬声器出声链路软件 PASS（mixer 11 项正确路由 → aw87339 spk_on → 4.19 s 播完 4.000 s 48 kHz WAV → mixer 逐字节复原；C-197，物理听感待用户确认）。
 - 此前更新：2026-12-25 Round 110 — E-125 P5 就绪度复评 v2：3 MET / 2 PARTIAL / 0 NOT_MET（C-195 / H-107 CONFIRMED）；TEST-MATRIX 当前表 23 行（purePASS 14 / 含未测 5 / FAIL 1 / 仅未测 3 / SHELVED 1），刷新 sensorhub、GPU/指纹/ALS、音频 HAL 三行。

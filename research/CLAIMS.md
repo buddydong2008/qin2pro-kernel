@@ -1104,3 +1104,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 证据：`research/NOTES-124.md`、`research/evidence/2026-12-25/e131_e134_capture_path.txt`、`qin2pro-local/E-133/cap.wav`、`E-134/cap.wav`、`E-134/fft.py`。
 - 机制：与 C-132 同源，AON DMA 无 interrupts → 无 `snd_pcm_period_elapsed` → `wait_for_avail` 超时返回 -EIO（`kernel/sound/core/pcm_lib.c:1978`）。
 
+### C-202 [OBSERVED] P5 就绪度复评 v3 = 4 MET / 1 PARTIAL / 0 NOT_MET（Round 117，E-135）
+
+- 主张：按 AGENTS.md §3 P5 五条复评：①重建/哈希 MET（E-097/E-108；E-116 内核不变）；②去诊断+长稳/温度/冷启动 MET（recovery 范围：E-126 153 轮 0 失败、tz0 27.7–30.4 ℃、E-128 冷启动）；③功能矩阵 PARTIAL（23 行：pure PASS 14 / PASS+NOT_TESTED 6 / SHELVED 1 / FAIL 1 / P5 1）；④交付文档 MET；⑤不升版本 MET。
+- 证据：`research/NOTES-125.md`、`research/evidence/2026-12-25/e135_p5_gate_v3.txt`、`research/NOTES-118.md`（v2）。
+- 影响：唯一缺口 G6 需外部条件（相机出帧写 JPEG 授权、BT 对端、SIM、用户听感）。
+

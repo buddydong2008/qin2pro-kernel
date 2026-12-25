@@ -1,0 +1,22 @@
+E-135 P5 delivery readiness gate v3 (2026-12-25 Round 117)
+repo main 90f6215 (before this commit); device recovery E-116 ced4388f… (boot e0a0a46c…, vbmeta b8e0bf43… unchanged)
+
+AGENTS.md section 3 P5 checklist -> verdict
+1. final fixed commit + config clean rebuild, hashes recorded: MET
+   E-097 source @02656cbf + 11 patches + defconfig 2c37de91…, Image 0cdfa3fb110e5514835f75f9124e70955becc0449fc52620072179ca403e8da1 (2x bit-identical, E-097)
+   E-108 fixed salt packaging/signing 2x identical: signed 56a63bd43627db360bf9c3f8b46eb97972b329178ea2fb74d28e26c94c78cfb3
+   E-116 in-image guard recovery ced4388f… keeps kernel 0cdfa3fb…, ramdisk repacked with guard v5 (E-116)
+2. temporary diagnostics removed; perf/temp/anomaly logs, suspend/resume, long stability: MET (recovery scope)
+   E-097/E-116 contain no quiet-saudio / pm-print-err diagnostic patches
+   E-126 soak 153 cycles in 3605 s: rc_devices=0 x153, rc_platform=0 x153, guard rebind 153, tz0 27.7-30.4 C, 23.5 s/cycle
+   E-128 cold boot: 35 s to ADB, guard running, pm_test=none, platform rc=0
+   limitation: recovery-only; Android long-run not tested
+3. functional matrix with PASS/FAIL/NOT_TESTED/BLOCKED: PARTIAL
+   tests/TEST-MATRIX.md current table 23 data rows: pure PASS 14, PASS+NOT_TESTED 6, SHELVED 1 (fingerprint/GPU/ALS), FAIL 1 (E-072 stock-module ABI route, superseded by E-073 sprdwl_ng PASS), other 1 (P5 row)
+   still NOT_TESTED: camera real frames/ISP/flash, BT pairing/audio, modem (no SIM), power key semantics, Android HAL AudioTrack/AudioRecord, 44.1 kHz capture
+4. change list, known risks, pre-install check, rollback, research handoff: MET
+   handoff/{CHANGES,KNOWN-RISKS,PRE-INSTALL-CHECKLIST,ROLLBACK,DIAGNOSTIC-IMAGES,HANDOFF}.md; HANDOFF refreshed at Round 117
+5. no major version upgrade before baseline stable: MET (4.4.147 throughout)
+
+summary: 4 MET / 1 PARTIAL / 0 NOT_MET (E-125 v2 was 3 MET / 2 PARTIAL; E-096 was 1 MET / 3 PARTIAL / 1 NOT_MET)
+remaining G6 (P4 leftovers): camera real capture (needs user OK to write a JPEG), BT pairing (needs peer device), modem (no SIM), power key semantics, Android HAL audio, period-wakeup kernel fix / polling client

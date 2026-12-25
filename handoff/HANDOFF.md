@@ -1,5 +1,30 @@
 # HANDOFF.md — 项目交接
 
+## 现状快照（2026-12-25 Round 117）— **最新，覆盖下方全部旧快照**
+
+- 仓库 main = `90f6215`；设备在线（`adb -s qin2pro`，recovery），运行 **E-116** signed recovery `ced4388f81d7ca11430d046b666e3f701b661cad50d0d0e0488791e8e9e189cd`（E-097 内核 `0cdfa3fb…` + TWRP ramdisk + 内置 UDC/ADB 守护 v5，`init.svc.qin2pro_udc_guard=running`）。
+- 永不写的分区未动：boot `e0a0a46cca7b5aab38b065f78e408ff9fd52cc643e49b2a3ff908e7dc7ee284a`、vbmeta `b8e0bf43a1dc5f10947d152088cd98b6c84e2427442c4256abb826d4d1e429a2`。
+- 候选/回退镜像：候选 E-097 `56a63bd4…`（生产源 bit-for-bit 可复现，E-108 打包签名可复现）；当前带守护 E-116 `ced4388f…`；回退 E-056 `bd31e489…`；对照 E-059 stock #2 `00fe6cbf…`。
+- 设备恢复：优先软件自愈 `echo '' > /config/usb_gadget/g1/UDC; echo musb-hdrc.0.auto > /config/usb_gadget/g1/UDC`（E-102）；物理拔插数据线一次亦可；不再需要长按电源。
+
+### 已实机验证（2026-12-25 新增）
+- **suspend/resume**：E-126 1 小时 soak = 153 轮（devices+platform）全 rc=0、guard 153 次自动重绑、tz0 27.7–30.4 ℃、均 23.5 s/轮（C-196/H-109）；E-128 冷启动 35 s 回 ADB 后再做 platform rc=0（C-198/H-110）；E-117 20 轮+冷启动（C-186）。
+- **ADB 掉线根因**：suspend 本身不解绑（E-110 对照无 unbind 文案）；是 adbd 的 FFS 端点失效、重绑即恢复（E-112 adbd pid 不变，C-183）；守护 v5 按 `PM: suspend exit` 触发（C-184/H-104）。
+- **音频**：播放 E-127（用户听感确认）+ E-130 3 短+1 长节拍（rc=0）；录音 E-133/E-134 并发 hw_ptr 轮询后 47,262 fps、FFT 主峰 996 Hz 声学回环（C-201/H-112）。阻塞式 tinyplay/tinycap 的慢速/-EIO 均为 AON DMA 无 interrupts、无 period 唤醒（C-132/C-163）。
+- **按键**：E-123 音量+/−/语音键 getevent+raw hex+中断三路互证 PASS（C-193）；电源键语义未测。
+- **硬件盘点**：E-121（Android 只读：accel/光感/接近、相机 1 路 4160×3120、RIL 无 SIM、GPU PowerVR GE8322）、E-122（recovery 下 sensor MCU 停 boot 模式，取数需 Android）、E-124 相机 HAL 元数据、E-106 三模块 modversions CRC mismatch（C-185/H-087）。指纹搁置（C-190）。
+- **文档**：handoff/{CHANGES,KNOWN-RISKS,PRE-INSTALL-CHECKLIST,ROLLBACK,DIAGNOSTIC-IMAGES}.md 已齐；P5 就绪度见 `research/NOTES-118.md`（E-125 v2）与 `research/NOTES-125.md`（E-135 v3）。
+
+### 未决 / 下一步
+- 用户听感：E-130「三短一长」是否听到（H-111 听感维度）。
+- 产品化：内核补 period 唤醒（AON DMA IRQ/VBC 中断）或交付轮询客户端；44.1 kHz 采集未测。
+- Android HAL：AudioRecord / AudioTrack 未测；相机真实出帧需授权写 JPEG；BT 配对需对端；modem 无 SIM；电源键语义。
+- 音频声测仅在电脑本地 10:00–12:00 / 19:00–23:00（m15480）；窗口外只做只读/离线。
+- 录/放测试脚本参考：`qin2pro-local/E-127/e127_audio_acoustic_v2.sh`（放）、`qin2pro-local/E-134/e134_loopback_capture.sh`（录+回环）、`E-133/e133_capture_polled.sh`（纯录）。
+
+---
+
+
 ## 现状快照（2026-12-25 Round 95）
 - 仓库 main = ca448a9（E-111 守护 v2 + 镜像）；E-112 判别脚本在 scripts/e112_platform_adb_probe.sh。
 - 候选镜像：E-097 signed 56a63bd4…（生产源 bit-for-bit 可复现，E-108 证明打包签名可复现）；E-111 signed f8736ed4…（内含 v2 守护，未刷写）。
