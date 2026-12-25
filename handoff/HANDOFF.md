@@ -69,3 +69,8 @@ Qin 2 Pro（s9863a1h10 / SC9863A / Linux 4.4.147）自研内核：P0–P3 已通
 
 ## 用户最小动作
 - adb 可用后告知（或直接运行脚本）；原厂镜像任何可用来源（官网/网盘/已有本地文件）。恢复链未确认前不进行任何刷写。
+
+## 2026-12-25 Round 89-91 增补
+- 交付候选 E-097 的 recovery 镜像可逐字节复现（E-108）：固定 salt `c3e93496…` 下重跑 pack+avbtool 得到同一 `56a63bd4…`（unsigned `17e25b83…`），avbtool verify RC=0。
+- 设备端自愈守护 `scripts/udc_adb_guard.sh` 已入库并修正基线逻辑（启动时先取最后一条 unbind 作基线）；`scripts/e107_guard_cycles.sh` 待设备恢复后执行（E-107 NOT_RUN）。
+- 设备自 2026-12-25 10:01 起不在 USB 总线，需物理拔插一次数据线；恢复后顺序：E-107 守护测试 → E-106 vendor 模块 ABI 与 `/vendor/etc/init` → 单轮 devices 复测 E-105 首轮 rc=1。

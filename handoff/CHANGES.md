@@ -44,3 +44,8 @@
 - `quiet-saudio.patch`（sha256 `f74b293d…`）：把 saudio/sblock 的 pr_err 降为 pr_debug（E-089）。
 - `pm-print-err.patch`（sha256 `a7b103f4…`）：把 PM calling/returned/dpm_show_time/suspend debug/marker 打到 KERN_ERR（E-090）。
 - 上述两补丁只用于设备挂死时的 pstore 取证；最终候选不含它们。详见 `handoff/DIAGNOSTIC-IMAGES.md`。
+
+## 2026-12-25 补充（Round 90-91）
+- 新增 `scripts/udc_adb_guard.sh`（设备端守护：检测到 `unbind function 'Function FS Gadget'` 后自动重绑 UDC，恢复 ADB；本轮修正为启动时先取基线，避免历史条目触发无谓重绑）。
+- 新增 `scripts/e107_guard_cycles.sh`（nohup 分离跑 N×(devices,platform) 并采集 RC/uptime/UDC/dmesg，用于验证守护；E-107 尚未上机）。
+- 打包/签名可复现（E-108）：固定 salt `c3e93496…` 下两次 pack+avbtool 得 unsigned `17e25b83…`、signed `56a63bd4…`（= E-105 实刷镜像），avbtool verify RC=0。复现命令见 `research/NOTES-104.md` 与 `research/evidence/2026-12-25/e108_pack_sign_repro.txt`。
