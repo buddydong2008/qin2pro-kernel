@@ -416,3 +416,7 @@
 ## H-099 [CONFIRMED（E-108，2026-12-25）] pack+avbtool 固定 salt 下可重复产出同一 recovery 镜像
   - 预期：两次运行的 unsigned/signed sha256 完全相同，且等于已刷入候选 `56a63bd4…`；实测如此（CMP_R1R2=0）。
   - 反证条件：任一 sha256 不同即不成立。
+## H-100 [HYPOTHESIS（E-109 准备，2026-12-25）] recovery ramdisk 内置守护可在 devices+platform 循环中自动恢复 ADB
+  - 预期：刷入 E-109（`3b152d15…`）后 boot 时守护静默、`ps` 可见 udc_adb_guard；每轮 platform resume 后 2 s 内检测 unbind 并重绑，host 3–5 s 内重见 `qin2pro recovery`，guard.log 有 rebind 记录。
+  - 反证条件：任一轮 resume 后 ADB 持续 offline >10 s；或 ps 无守护；或 guard.log 无 rebind；或守护导致反复断开。
+  - 依据：E-102 手工重绑 1–3 s 恢复、E-103 20 轮手工 heal 全成功、E-104 不重绑则 ≥60 s offline。

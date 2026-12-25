@@ -980,3 +980,8 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
   - 证据：`research/NOTES-104.md`、`research/evidence/2026-12-25/e108_pack_sign_repro.txt`；本地 `qin2pro-local/E-108/`。
   - 反证/局限：复现要求沿用首次签名的随机 salt（记录于 E-097/logs/sign.log）；未验证跨主机/跨工具版本一致性。
   - 影响范围：与 C-167/H-094（内核 Image 逐字节可复现）合并，构成 P5“最终固定 commit+配置重建”的完整可复现链：源码→Image→recovery 镜像→签名。
+## C-179 [OBSERVED（E-109，2026-12-25）] 内置 UDC/ADB 守护的 recovery 镜像已构建签名，未上机
+  - 主张：在 E-097 候选的 ramdisk 中替换 `init.recovery.usb.rc`（末尾追加 `service qin2pro_udc_guard /sbin/udc_adb_guard.sh`，class default、oneshot）并新增 `sbin/udc_adb_guard.sh`（1,353 B，0755，shebang `#!/sbin/sh`），重打包后内核 Image `0cdfa3fb…` 与 dtbo `67523e7b…` 不变；产出 unsigned `508988a3…`、signed `3b152d15…`（41,943,040 B，payload 31,225,856 B），avbtool verify RC=0。
+  - 证据：`research/NOTES-105.md`、`research/evidence/2026-12-25/e109_builtin_guard_recovery.txt`；本地 `qin2pro-local/E-109/`。
+  - 反证/局限：E-109 未刷写（设备不在 USB 总线）；init oneshot + 永不返回循环、recovery SELinux 是否允许执行 /sbin 脚本均未实测。
+  - 影响范围：若上机通过，平台 suspend-resume 后的 ADB 恢复可完全自动化，无需人工写 UDC 或拔插；与 H-100 绑定。

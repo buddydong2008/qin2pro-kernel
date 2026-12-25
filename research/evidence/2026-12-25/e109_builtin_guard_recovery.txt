@@ -1,0 +1,40 @@
+# E-109 — recovery image with built-in UDC/ADB guard service (prepared, not flashed)
+Date: 2026-12-25 (Round 92)  Base commit: 62bc3f8
+Goal: remove the manual UDC write / cable-replug step after suspend by starting scripts/udc_adb_guard.sh from the recovery ramdisk init.
+
+## Inputs
+- template: qin2pro-local/E-097/recovery/recovery-qin2pro-e097-signed.img (sha256 56a63bd4…, 41,943,040 B; E-105 validated candidate)
+- kernel: qin2pro-local/E-097/build/Image (sha256 0cdfa3fb…, 17,306,720 B) — unchanged
+- ramdisk: rebuilt from the template ramdisk with two edits below
+- edit 1: replace init.recovery.usb.rc (original 2,672 B) with a version appending this stanza (rest byte-identical):
+    # E-109: keep ADB reachable across suspend/resume (FunctionFS unbind self-heal)
+    service qin2pro_udc_guard /sbin/udc_adb_guard.sh
+        class default
+        user root
+        group root shell
+        oneshot
+- edit 2: add sbin/udc_adb_guard.sh (1,353 B, mode 0755), same logic as scripts/udc_adb_guard.sh, shebang changed to #!/sbin/sh (recovery has /sbin/sh, no /system/bin/sh)
+- tool: scripts/repack_recovery_ramdisk_qin.py --template <E-097 signed> --out-gz ramdisk-e109.gz --replace init.recovery.usb.rc=… --add sbin/udc_adb_guard.sh=…:0755 -> REPACK_RC=0, entries 467 (was 466), cpio 39,363,596 B, gz 13,909,129 B
+
+## Outputs
+- unsigned: recovery-qin2pro-e109-unsigned.img sha256 508988a30dc02297589fe7d6969e09c50855bd4c351f82224f2c58069cacde5b (41,943,040 B)
+- payload/signed: recovery-qin2pro-e109-signed.img sha256 3b152d152ba4a206cb84b15bdb5b1b7ded8524a37ff828fe792c6102586d765f (41,943,040 B)
+- ramdisk gz sha256 ab547824789168d8ddfad34f1801e95fe67825384d845dbd71ca3a55a699243c (13,909,129 B)
+- pack log: new_ramdisk_size 13,909,129; new_ramdisk_off 17,309,696; new_dtbo_off 31,219,712; new_end 31,225,856 (+886 B fits the page-aligned ramdisk area, kernel/dtbo offsets unchanged)
+- avbtool verify_image on the regenerated image: footer and SHA256_RSA4096 vbmeta struct verified; sha256 of 31,225,856-byte recovery verified; VERIFY_RC=0
+- salt: recorded in qin2pro-local/E-109/logs/sign.log
+
+## Why it should work without kernel changes
+- E-102: manual echo '' > /config/usb_gadget/g1/UDC then echo musb-hdrc.0.auto restores ADB within 1-3 s after a platform resume; the service automates exactly that pair when a new unbind function line appears in dmesg.
+- init.rc runs class_start default at on boot, after on init created /config/usb_gadget/g1; the guard baselines the newest existing unbind line, so it stays idle at boot.
+
+## Risks / limits
+- oneshot with a never-returning loop: if the guard dies, init will not restart it (deliberate, avoids restart storms). Future revision can drop oneshot and rely on init restarts.
+- guard polls dmesg every 2 s; CPU cost not measured.
+- NOT FLASHED (device absent from USB bus since 10:01). Recovery-only write; boot/vbmeta untouched.
+
+## Planned validation once device returns
+1) adb reboot bootloader; fastboot flash recovery recovery-qin2pro-e109-signed.img (41,943,040 B, 3b152d15…); reboot to recovery
+2) verify /sbin/udc_adb_guard.sh exists, ps shows udc_adb_guard, /data/local/tmp/udc_adb_guard.log grows
+3) run devices+platform cycles detached from /data/local/tmp; host polls adb every 2 s; PASS if every cycle returns within ~5 s with no manual action
+4) afterwards pm_test=none; verify recovery/boot/vbmeta hashes; keep E-097 as fallback

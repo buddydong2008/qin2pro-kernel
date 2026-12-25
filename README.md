@@ -464,3 +464,4 @@ gzip -n -9 -c "$O/arch/arm64/boot/Image" > "$O/Image.gz"
 > 最近更新：2026-12-25（Round 90）E-107 准备：新增设备端 UDC/ADB 守护 `scripts/udc_adb_guard.sh`（修正起始基线，1,359 B）与守护轮次脚本 `scripts/e107_guard_cycles.sh`（1,640 B），静态定位 FFS unbind 仅来自 configfs gadget 注销路径（`configfs.c:1492`），固化 H-098 判据；设备自 10:01 起不在 USB 总线（adb/fastboot 空、pyusb dev=False），E-107 未上机。详见 `research/NOTES-103.md`。
 > 此前更新（2026-12-25 Round 90）：E-107 准备（UDC/ADB 守护脚本 + configfs unbind 静态定位），设备不在 USB 总线未上机。
 > 最近更新：2026-12-25（Round 91）E-108：候选 recovery 打包+签名在固定 salt 下**逐字节可复现**（两次 unsigned `17e25b83…`、signed `56a63bd4…`，与 E-105 实刷镜像一致，avbtool verify RC=0），与 E-095 内核 Image 可复现合并成完整可复现链。详见 `research/NOTES-104.md`。
+> 最近更新：2026-12-25（Round 92）E-109：把 UDC/ADB 守护内置进 recovery ramdisk（`init.recovery.usb.rc` 增 `service qin2pro_udc_guard`、`sbin/udc_adb_guard.sh` 0755），内核 Image `0cdfa3fb…` 与 dtbo 不变，产出 unsigned `508988a3…`/signed `3b152d15…`（41,943,040 B，avbtool verify RC=0）；镜像已就绪、未刷写（设备不在 USB 总线）。详见 `research/NOTES-105.md`。
