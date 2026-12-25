@@ -1,0 +1,10 @@
+E-137 P5 final acceptance snapshot (2026-12-25 21:08 UTC+0800, round 119)
+repo: C:/Users/drq-b/dsh/qin2pro-kernel main=2cecafa (remote main 2cecafac), git status clean
+handoff docs: 7 files (CHANGES.md DIAGNOSTIC-IMAGES.md HANDOFF.md KNOWN-RISKS.md P3-REQUEST.md PRE-INSTALL-CHECKLIST.md ROLLBACK.md)
+research NOTES: 126 files; CLAIMS.md HYPOTHESES.md tests/TEST-MATRIX.md README.md AUDIT.md present
+SHA256SUMS check: research/evidence/2026-12-24 72 OK; research/evidence/2026-12-25 61 OK; 0 FAILED
+TEST-MATRIX current table: 23 data rows
+image hashes (local, re-measured this round): E-097 signed 56a63bd43627db360bf9c3f8b46eb97972b329178ea2fb74d28e26c94c78cfb3 (41,943,040 B); E-116 signed ced4388f81d7ca11430d046b666e3f701b661cad50d0d0e0488791e8e9e189cd; E-056 signed bd31e489b3341414989464c9985c6280ba0c36f8cb4e62ee32456cb642b5f65f; E-059 signed 00fe6cbfa7faf68f9dcd4d3634d3afc2e6a551cd1942de2c7e8ddd31dffe025f
+unsigned: E-097 17e25b83…; E-116 fab13f8a…; E-056 c59890be…; E-059 7d856d07…
+device: qin2pro recovery E-116 online, guard running, pm_test=none; boot e0a0a46c… and vbmeta b8e0bf43… never written
+P5 gate v3 (E-135, Round 117): 4 MET / 1 PARTIAL / 0 NOT_MET; remaining PARTIAL: test matrix has NOT_TESTED rows (Android HAL audio, camera capture, BT pairing, modem, power key semantics, Android HAL/sensor)
