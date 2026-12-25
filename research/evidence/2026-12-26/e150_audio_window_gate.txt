@@ -1,0 +1,30 @@
+E-150 audio-window-gate.sh 自测（2026-12-26 00:47 UTC+0800）
+
+$ sh -n scripts/audio-window-gate.sh
+SYNTAX_OK
+
+OUT_OF_WINDOW 0959
+  rc=1
+IN_WINDOW 1000
+  rc=0
+IN_WINDOW 1130
+  rc=0
+IN_WINDOW 1159
+  rc=0
+OUT_OF_WINDOW 1200
+  rc=1
+OUT_OF_WINDOW 1859
+  rc=1
+IN_WINDOW 1900
+  rc=0
+IN_WINDOW 2259
+  rc=0
+OUT_OF_WINDOW 2300
+  rc=1
+OUT_OF_WINDOW 2330
+  rc=1
+OUT_OF_WINDOW 0000
+  rc=1
+
+OUT_OF_WINDOW 0049
+now_rc=1
