@@ -1,4 +1,9 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
+## Round 136（2026-12-26 16:48）E-155 框架音频链路 / E-156 sendevent 解锁
+
+- E-155 PASS（数字链路）：Retro Music → AudioFlinger(AudioOut_D) → sprd_pcm → VBC → SC2721 DAC → aw87339_l/r 全链启停；Frames written 1,428,480（29.76 s @48k stereo）、PCM RUNNING 且 DMA 推进；与 E-151 tinyplay 卡死形成对照。人耳可闻待用户确认。
+- E-156 PASS：sendevent MT-B（slot0/tracking_id/touch_major/pressure/BTN_TOUCH + 逐点 X/Y + SYN + TRACKING_ID 0xFFFFFFFF 收笔）一次解锁；据此纠正 E-153 的"注入失效"归因（是 input motionevent 语义问题，非图案错误）。已固化为 scripts/draw-pattern.sh，可无人值守解锁。
+- 审计问题：①E-155 若用户确认可闻，是否还需外部声压计/录音回采才算 P4 声学门槛？②draw-pattern.sh 依赖坐标，锁屏布局变化如何自动重校准（建议 uiautomator 点位探测）？
 ## Round 135（2026-12-26 16:27）E-154 电源键物理语义
 
 - E-154 PASS：短按 204 ms→Dozing 并重新上锁；再短按 175 ms→Awake 回锁屏；长按 1123 ms→GlobalActions 展开（logcat 16:22:06）。E-145 的注入长按无效到此解释清楚，物理层无缺陷。

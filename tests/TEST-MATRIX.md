@@ -110,3 +110,5 @@
 | tinycap 直录（E-148） | tinycap -D 0 -d 0..3 | INCONCLUSIVE（0 帧 / d2 No such device；路由未配置 no trigger） |
 | tinymix 路由读写（E-149） | 6 个 capture 开关 On→Off 复原 | PASS（139 项 dump，复原后 diff 为空） |
 | tinycap 直录（E-149） | 开路由后 tinycap 0 帧 | FAIL（dmesg signal 11，tinycap SIGSEGV；ADC Off） |
+| Android 框架音频播放（E-155） | Retro Music 随机播放 melody_c5.wav | PASS（数字链路：Frames written 1,428,480 / 29.76 s，PCM DMA 推进，aw87339 L/R 起停；声学待用户确认） |
+| 图案锁自动解锁（E-156） | su sendevent MT-B 单笔注入 3-2-6-9-5-1-4-8-7 | PASS（一次解锁，keyguard=false） |

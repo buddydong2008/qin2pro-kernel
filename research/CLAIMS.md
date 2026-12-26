@@ -1200,3 +1200,16 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - event1/sprd-gpio-keys 三组 KEY_POWER：204 ms、175 ms、1123 ms；与 state.log `Awake→Dozing（16:21:57）→Awake（16:21:58）`、logcat 16:22:06 GlobalActionsItem 展开一一对应。
 - 结论：短按=灭屏并重新上锁；再短按=亮屏回锁屏；长按 1.1 s=GlobalActions 电源菜单。E-145 的"注入长按无效"仅说明合成输入局限，物理语义正常。
 - 证据：research/NOTES-144.md、research/evidence/2026-12-26/e154_power_key_ev1.log、e154_power_key_state.log、e154_power_key_globalactions.txt。
+
+### C-221 [CONFIRMED] sendevent MT-B 单笔注入可解锁图案锁（E-156）
+
+- `su -c sh draw.sh`（slot0/TRACKING_ID 101/TOUCH_MAJOR/PRESSURE/BTN_TOUCH + 逐点 X/Y+SYN + TRACKING_ID 4294967295 收笔）一次通过，keyguard=false。对比 `input motionevent` 同序列 Gatekeeper error:1（E-153）。
+- 推论：E-153 图案序列正确；`input motionevent` 失败源于注入语义，不用于图案锁验证。
+- 证据：research/NOTES-146.md、scripts/draw-pattern.sh。
+
+### C-222 [OBSERVED] Android 框架音频播放链路完整可播（E-155）
+
+- MediaPlayer→AudioFlinger(AudioOut_D tid10562)→sprd_pcm→VBC→SC2721 DAC→aw87339_l/r（gpio16/15）全链路启停；Frames written 1,428,480（29.76 s @48k stereo）；PCM RUNNING 且 DMA 推进（delay 1840/avail 80），无 xrun。
+- 对比 C-216 区间：tinyplay 直写 ALSA 卡死（avail 恒 1920、dma_used_total_cnt 0）→ 必须走框架。
+- 人耳可闻性 PENDING（等用户确认）。
+- 证据：research/NOTES-145.md、research/evidence/2026-12-26/e155_dmesg_play2.txt。

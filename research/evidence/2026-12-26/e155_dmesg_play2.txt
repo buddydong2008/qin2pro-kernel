@@ -1,0 +1,757 @@
+[67100.994665] type=1400 audit(1798274679.711:863461): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=13404 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+[67100.994930] type=1400 audit(1798274679.711:863462): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=13404 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+[67100.995080] type=1400 audit(1798274679.711:863463): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=13404 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+[67100.995219] type=1400 audit(1798274679.711:863464): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=13404 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+[67101.063326] type=1400 audit(1798274679.779:863465): avc: denied { read } for comm="memtrack@1.0-se" name="driver_stats" dev="debugfs" ino=14584 scontext=u:r:hal_memtrack_default:s0 tcontext=u:object_r:debugfs:s0 tclass=file permissive=0
+[67101.064437] audit: audit_lost=777841 audit_rate_limit=5 audit_backlog_limit=64
+[67101.064453] audit: rate limit exceeded
+[67101.117598] ion_system_heap_allocate, size:  253952, time:87us, pool:57344, bud:196608, ord 8:0, 4:3, 0:0
+[67101.119719] ion_system_heap_allocate, size:  253952, time:12us, pool:253952, bud:0, ord 8:0, 4:0, 0:0
+[67101.120498] ion_system_heap_allocate, size:  253952, time:78us, pool:57344, bud:196608, ord 8:0, 4:3, 0:0
+[67101.124520] ion_system_heap_allocate, size:  253952, time:97us, pool:57344, bud:196608, ord 8:0, 4:3, 0:0
+[67101.510553] init: Untracked pid 23461 exited with status 0
+[67101.713224] [ASoC: VBC ] vbc_startup vbc_idx(0) stream(0) daiId(0) VBC(DAC01)
+[67101.713492] [ASoC: VBC ] VBC Power On
+[67101.713573] [ASoC: VBC ] VBC Power REF: 1
+[67101.713600] [ASoC: VBC ] vbc_component_startup line[1998] active vbc_eq_idx[0]
+[67101.713621] [ASoC: VBC ] vbc_eq_try_apply ffffff80087c387c
+[67101.713638] [ASoC: VBC ] line[2623],VBC DAC_EQ EQ Apply
+[67101.713660] [ASoC: VBC ] vbc_eq_reg_apply 2462 vbc_eq_idx 0
+[67101.713681] [ASoC: VBC ] vbc_da_eq_fade_out cur_val=0x0, step 0xf,
+[67101.713698] [ASoC: VBC ] vbc_da_eq_fade_out out
+[67101.713719] [ASoC: VBC ] eq6 not dynamic eq val=0xb7f
+[67101.713735] [ASoC: VBC ] vbc_eq_reg_apply set eq
+[67101.713896] [ASoC: VBC ] clear alc module vbc_da_eq_reg_set
+[67101.713905] [ASoC: VBC ] clear eq6 module vbc_da_eq_reg_set
+[67101.714665] [ASoC: VBC ] vbc_da_eq_fade_in cur_val=0x0, to_val=0x8f5, data=0xffffffc062aee840, effect_paras=0xffffffc062aee840, step=0x17
+[67101.719820] [ASoC: VBC ] vbc_da_eq_fade_in out
+[67101.719831] [ASoC: VBC ] vbc_eq_reg_apply returned
+[67101.719847] [ASoC: PCM ] VBC Open Playback
+[67101.719857] [ASoC: PCM ] cpu dai = 0  period_bytes_min=0x140,period_bytes_max =0x10000, buffer_bytes_max=0x10000, dma_buffer.dev.type=2, periods_min=1,periods_max=24, burst_len=0x140
+[67101.719869] [ASoC: PCM ] sprd_pcm_open ret=0
+[67101.719965] [ASoC:SC2721] Playback rate is [44100]
+[67101.719989] [ASoC: VBC ] vbc_hw_params VBC(DAC01)
+[67101.719998] [ASoC: VBC ] vbc[0].rate=44100
+[67101.720004] [ASoC: PCM ] sprd_pcm_hw_params use 1 stage dma
+[67101.720010] [ASoC: PCM ] (pcm) sprd_pcm_hw_params1, cpudai_id=0
+[67101.720017] [ASoC: PCM ] chan=2 totsize=0x1e00 period=0x780
+[67101.720123] [ASoC: PCM ] Chan0 DMA device ID=7
+[67101.720161] [ASoC: PCM ] Chan1 DMA device ID=8
+[67101.720168] [ASoC: PCM ] sprd_pcm_hw_params1 dma_buffer->dev.type 2
+[67101.720273] [ASoC: PCM ] sprd_pcm_alloc_dma_cfg chan[0] dma_config ptr=ffffffc0433c8418, size=0x2a0 dma_pdata=ffffffc0172c3b18, size_pdata =0x10
+[67101.720283] [ASoC: PCM ] sprd_pcm_alloc_dma_cfg chan[1] dma_config ptr=ffffffc0433c9418, size=0x2a0 dma_pdata=ffffffc0172c3218, size_pdata =0x10
+[67101.720289] [ASoC: PCM ] linklist_node_size = 0x2a0
+[67101.720296] [ASoC: PCM ] dma_buff_phys[0] 0xfa150000
+[67101.720301] [ASoC: PCM ] dma_buff_phys[1] 0xfa150002
+[67101.720308] [ASoC: PCM ] sprd_pcm_hw_params1 chanel[0], is_plabak=1
+[67101.720317] [ASoC: PCM ] datawidth=1, fragmens_len=0xa0, block_len =0x3c0, trans_len=0x3c0 req_mode=0, irq_mode=0
+[67101.720326] [ASoC: PCM ] src_step = 0x4, dst_step = 0x0, source_offset=0x780, dst_offset=0x0, step_num =0x1e0, fact=0x2, iram_count=0x0 node_bytes=0x3c0
+[67101.720338] [ASoC: PCM ] src_addr 0xfa150000, cfg->des_addr 0x40021000, link_cfg_v 0xffffff800a04e000, link_cfg_p 0xb9cc7000, src_step 4, des_step 0, dev_id 0x7, is_end 0, node_idx 0, node_count 4, linklist_ptr 0x0, wrap_ptr 0x0, wrap_to 0x0
+[67101.720348] [ASoC: PCM ] src_addr 0xfa150780, cfg->des_addr 0x40021000, link_cfg_v 0xffffff800a04e000, link_cfg_p 0xb9cc7000, src_step 4, des_step 0, dev_id 0x7, is_end 0, node_idx 1, node_count 4, linklist_ptr 0x0, wrap_ptr 0x0, wrap_to 0x0
+[67101.720358] [ASoC: PCM ] src_addr 0xfa150f00, cfg->des_addr 0x40021000, link_cfg_v 0xffffff800a04e000, link_cfg_p 0xb9cc7000, src_step 4, des_step 0, dev_id 0x7, is_end 0, node_idx 2, node_count 4, linklist_ptr 0x0, wrap_ptr 0x0, wrap_to 0x0
+[67101.720368] [ASoC: PCM ] src_addr 0xfa151680, cfg->des_addr 0x40021000, link_cfg_v 0xffffff800a04e000, link_cfg_p 0xb9cc7000, src_step 4, des_step 0, dev_id 0x7, is_end 2, node_idx 3, node_count 4, linklist_ptr 0x0, wrap_ptr 0x0, wrap_to 0x0
+[67101.720392] [ASoC: PCM ] sprd_pcm_hw_params1 chanel[1], is_plabak=1
+[67101.720399] [ASoC: PCM ] datawidth=1, fragmens_len=0xa0, block_len =0x3c0, trans_len=0x3c0 req_mode=0, irq_mode=0
+[67101.720407] [ASoC: PCM ] src_step = 0x4, dst_step = 0x0, source_offset=0x780, dst_offset=0x0, step_num =0x1e0, fact=0x2, iram_count=0x0 node_bytes=0x3c0
+[67101.720419] [ASoC: PCM ] src_addr 0xfa150002, cfg->des_addr 0x40021004, link_cfg_v 0xffffff800a050000, link_cfg_p 0xf8ff6000, src_step 4, des_step 0, dev_id 0x8, is_end 0, node_idx 0, node_count 4, linklist_ptr 0x0, wrap_ptr 0x0, wrap_to 0x0
+[67101.720428] [ASoC: PCM ] src_addr 0xfa150782, cfg->des_addr 0x40021004, link_cfg_v 0xffffff800a050000, link_cfg_p 0xf8ff6000, src_step 4, des_step 0, dev_id 0x8, is_end 0, node_idx 1, node_count 4, linklist_ptr 0x0, wrap_ptr 0x0, wrap_to 0x0
+[67101.720438] [ASoC: PCM ] src_addr 0xfa150f02, cfg->des_addr 0x40021004, link_cfg_v 0xffffff800a050000, link_cfg_p 0xf8ff6000, src_step 4, des_step 0, dev_id 0x8, is_end 0, node_idx 2, node_count 4, linklist_ptr 0x0, wrap_ptr 0x0, wrap_to 0x0
+[67101.720448] [ASoC: PCM ] src_addr 0xfa151682, cfg->des_addr 0x40021004, link_cfg_v 0xffffff800a050000, link_cfg_p 0xf8ff6000, src_step 4, des_step 0, dev_id 0x8, is_end 2, node_idx 3, node_count 4, linklist_ptr 0x0, wrap_ptr 0x0, wrap_to 0x0
+[67101.720459] [ASoC: PCM ] sprd_pcm_hw_params1 return 0
+[67101.720521] [ASoC: PCM ] sprd_pcm_mmap line[2892] dma_addr=0xfa150000 dma_area= ffffff800c701000, runtime->dma_bytes = 0x1e00, vm_start 0xf46f4000, vm_end 0xf46f6000, end-start =0x2000
+[67101.720531] [ASoC: PCM ] sprd_pcm_mmap line[2898] ret =0
+[67101.720987] [ASoC: VBC ] vbc_put_access, cnt=0, enable=1
+[67101.721061] [ASoC:SC2721] Config inter PA 0x31a
+[67101.721424] [ASoC:BOARD] Ext Spk Switch On
+[67101.721495] [ASoC:BOARD] Ext Spk1 Switch On
+[67101.721560] [ASoC:BOARD] Mic Jack Switch Off
+[67101.721724] [ASoC:BOARD] Aux Mic Jack Switch Off
+[67101.724756] [ASoC:SC2721] DAC On
+[67101.724921] [ASoC:SC2721] switch_event Switch DACR(on) Event is PRE_PMU
+[67101.726214] [ASoC:SC2721] switch_event Switch DACL(on) Event is PRE_PMU
+[67101.764145] [ASoC:BOARD] hook_spk_aw87xx id: 0, gpio: 15, mode: 5, on: 1
+[67101.764165] [ASoC:BOARD] aw87339 id=0 spk_on=1
+[67101.764171] aw87339_hw_on enter
+[67101.778576] [ASoC:BOARD] aw87339_r spk on
+[67101.832749] [ASoC:BOARD] hook_spk_aw87xx id: 1, gpio: 16, mode: 5, on: 1
+[67101.832768] [ASoC:BOARD] aw87339 id=1 spk_on=1
+[67101.832788] aw87339_hw_on enter
+[67101.850260] [ASoC:BOARD] aw87339_l spk on 
+[67101.904942] [ASoC: PCM ] sprd_pcm_trigger, VBC cpu_dai->id = 0 Trigger Playback cmd:1
+[67101.904972] [ASoC: PCM ] dma_chanall_lslp_bypass REF: 1
+[67101.904996] [ASoC: PCM ] S
+[67101.905017] [ASoC: VBC ] vbc_eq_try_apply ffffff80087c387c
+[67101.905026] [ASoC: VBC ] line[2623],VBC DAC_EQ EQ Apply
+[67101.905036] [ASoC: VBC ] vbc_eq_reg_apply 2462 vbc_eq_idx 0
+[67101.905047] [ASoC: VBC ] vbc_da_eq_fade_out cur_val=0x8f5, step 0x17,
+[67101.905125] [ASoC:BOARD] HP Mic Jack Switch Off
+[67101.905352] [ASoC:BOARD] Dig FM Jack Switch Off
+[67101.905439] [ASoC: VBC ] Set MUX[da0 addst mux] to 0
+[67101.905523] [ASoC: VBC ] Set MUX[da1 addfm mux] to 0
+[67101.905610] [ASoC: VBC ] Set MUX[da0 addfm mux] to 0
+[67101.905689] [ASoC: VBC ] Set MUX[da1 addfm mux] to 0
+[67101.905764] [ASoC:BOARD] HeadPhone Jack Switch Off
+[67101.905928] [ASoC:BOARD] Ext Ear Switch Off
+[67101.906276] [ASoC:SC2721] Set PGA[HPL] to 6
+[67101.906330] [ASoC:SC2721] Set PGA[DAC] to 2
+[67101.906366] [ASoC: VBC ] VBC DAC_DG 1 DG Switch On
+[67101.906391] [ASoC: VBC ] VBC DAC_DG 1 DG set 0x1c
+[67101.906458] [ASoC:SC2721] Set PGA[HPR] to 6
+[67101.906498] [ASoC: VBC ] VBC DAC_DG 2 DG Switch On
+[67101.906521] [ASoC: VBC ] VBC DAC_DG 2 DG set 0x1c
+[67101.906601] [ASoC: VBC ] vbc_put_access, cnt=1, enable=0
+[67101.910099] [ASoC: VBC ] vbc_da_eq_fade_out out
+[67101.910110] [ASoC: VBC ] eq6 not dynamic eq val=0xb7f
+[67101.910118] [ASoC: VBC ] vbc_eq_reg_apply set eq
+[67101.910289] [ASoC: VBC ] clear alc module vbc_da_eq_reg_set
+[67101.910298] [ASoC: VBC ] clear eq6 module vbc_da_eq_reg_set
+[67101.910526] [ASoC: VBC ] vbc_da_eq_fade_in cur_val=0x0, to_val=0x8f5, data=0xffffffc062aee840, effect_paras=0xffffffc062aee840, step=0x17
+[67101.915628] [ASoC: VBC ] vbc_da_eq_fade_in out
+[67101.915636] [ASoC: VBC ] vbc_eq_reg_apply returned
+[67101.915649] [ASoC: VBC ] reg 0x1000, bit0x400
+[67101.915662] [ASoC: VBC ] reg 0x1000, bit0x800
+[67101.915671] [ASoC: VBC ] VBC eq Enable
+[67101.915680] [ASoC: VBC ] VBC eq EN REF: 1
+[67101.915709] [ASoC: VBC ] DAC01 fifo 8 REF: 1
+[67102.183337] adc channel 14, value1196
+[67102.212486] ion_carveout_heap_allocate: heap id: 4, paddr: 0x9c690000, size: 65536
+[67102.212927] ion_carveout_heap_free: heap id: 4, paddr: 0x9c660000, size: 0x10000
+[67102.213076] ion_carveout_heap_allocate: heap id: 4, paddr: 0x9c660000, size: 65536
+[67102.213261] ion_carveout_heap_allocate: heap id: 4, paddr: 0x9c6a0000, size: 65536
+[67102.214025] ion_carveout_heap_allocate: heap id: 4, paddr: 0x9c6b0000, size: 65536
+[67102.215582] ion_carveout_heap_free: heap id: 4, paddr: 0x9c640000, size: 0x10000
+[67102.215627] ion_carveout_heap_free: heap id: 4, paddr: 0x9c680000, size: 0x10000
+[67102.215661] ion_carveout_heap_free: heap id: 4, paddr: 0x9c650000, size: 0x10000
+[67102.215701] ion_carveout_heap_free: heap id: 4, paddr: 0x9c620000, size: 0x10000
+[67102.272706] #####Enter Deepsleep  Condition Check!######
+[67102.272734] #####20E0_0000:Enter AP_AHB  Condition Check!#####
+[67102.272752] BIT_AP_AHB_DMA_EB not 0
+[67102.272761] BIT_AP_AHB_OTG_EB not 0
+[67102.272770] BIT_AP_AHB_CE_EB not 0
+[67102.272779] BIT_AP_AHB_SDIO0_EB not 0
+[67102.272786] BIT_AP_AHB_SDIO1_EB not 0
+[67102.272796] BIT_AP_AHB_SDIO2_EB not 0
+[67102.272818] BIT_AP_AHB_NANDC_EB not 0
+[67102.272826] BIT_AP_AHB_EMMC_EB not 0
+[67102.272833] #####7130_0000:Enter AP_APB  Condition Check!#####
+[67102.272844] BIT_AP_APB_SIM0_EB not 0
+[67102.272852] BIT_AP_APB_SIM0_32K_EB not 0
+[67102.272860] BIT_AP_APB_IIS0_EB not 0
+[67102.272867] BIT_AP_APB_IIS1_EB not 0
+[67102.272875] BIT_AP_APB_IIS2_EB not 0
+[67102.272883] BIT_AP_APB_SPI0_EB not 0
+[67102.272891] BIT_AP_APB_SPI1_EB not 0
+[67102.272899] BIT_AP_APB_SPI2_EB not 0
+[67102.272906] BIT_AP_APB_SPI3_EB not 0
+[67102.272914] BIT_AP_APB_I2C0_EB not 0
+[67102.272922] BIT_AP_APB_I2C1_EB not 0
+[67102.272930] BIT_AP_APB_I2C2_EB not 0
+[67102.272937] BIT_AP_APB_I2C3_EB not 0
+[67102.272944] BIT_AP_APB_I2C4_EB not 0
+[67102.272952] BIT_AP_APB_I2C5_EB not 0
+[67102.272960] BIT_AP_APB_I2C6_EB not 0
+[67102.272967] BIT_AP_APB_UART0_EB not 0
+[67102.272975] BIT_AP_APB_UART1_EB not 0
+[67102.272982] BIT_AP_APB_UART2_EB not 0
+[67102.272990] BIT_AP_APB_UART3_EB not 0
+[67102.272997] BIT_AP_APB_UART4_EB not 0
+[67102.273004] #####402E_0000:402E_00B0:Enter AON_APB  Condition Check!#####
+[67102.273013] ##--REG_AP_AHB_AHB_EB: 0x00000010
+[67102.273021] ##--REG_AP_AHB_AP_SYS_FORCE_SLEEP_CFG: 0x00000000
+[67102.273029] ##--REG_AP_AHB_AP_SYS_AUTO_SLEEP_CFG: 0x00000000
+[67102.273038] ##--REG_AP_APB_APB_EB: 0x00105000
+[67102.273048] ##--REG_AON_APB_APB_EB0: 0x745fdef0
+[67102.273057] ##--REG_AON_APB_APB_EB1: 0x14e20f83
+[67102.273065] ##--REG_AON_APB_PWR_CTRL: 0x07f03c06
+[67102.273073] ##--REG_AON_APB_APB_EB2: 0x15bfe870
+[67102.273085] ##--REG_PMU_APB_PWR_STATUS0_DBG: 0x38000000
+[67102.273094] ##--REG_PMU_APB_PWR_STATUS1_DBG: 0x0e739ce7
+[67102.273102] ##--REG_PMU_APB_PWR_STATUS2_DBG: 0x0e001ce7
+[67102.273111] ##--REG_PMU_APB_PWR_STATUS3_DBG: 0x00038000
+[67102.273119] ##--REG_PMU_APB_PWR_STATUS4_DBG: 0x00700000
+[67102.273129] ##--REG_PMU_APB_SLEEP_CTRL: 0x40000e1e
+[67102.273137] ##--REG_PMU_APB_DDR_SLEEP_CTRL: 0x50800007
+[67102.273146] ##--REG_PMU_APB_SLEEP_STATUS: 0x00000006
+[67102.273156] ##--REG_PMU_APB_WTLCP_TGDSP_DSLP_ENA: 0x00000001
+[67102.273164] ##--REG_PMU_APB_WTLCP_LDSP_DSLP_ENA: 0x00000001
+[67102.273172] ##--REG_PMU_APB_AP_DSLP_ENA: 0x00000000
+[67102.273181] ##--REG_PMU_APB_PUBCP_DSLP_ENA: 0x00000001
+[67102.273189] ##--REG_PMU_APB_WTLCP_DSLP_ENA: 0x00000001
+[67102.273198] ##--REG_PMU_APB_WCN_SYS_DSLP_ENA: 0x00000003
+[67102.273207] ##--REG_PMU_APB_WIFI_WRAP_DSLP_ENA: 0x00000000
+[67102.273215] ##--REG_PMU_APB_GNSS_WRAP_DSLP_ENA: 0x00000000
+[67102.273223] ##--light sleep counter.--##
+[67102.273231] ##--REG_PMU_APB_SLEEP_CNT0: 0xe91c0000
+[67102.273238] ##--deep sleep counter.--##
+[67102.273247] ##--REG_PMU_APB_SLEEP_CNT3: 0x00f90000
+[67102.273254] ##--doze sleep counter.--##
+[67102.273262] ##--REG_PMU_APB_SLEEP_CNT6: 0x00000000
+[67102.273269] #####PWR_STATUS POWER DOMAIN#####
+[67102.273276] #####402B00BC:PWR_STATUS0 POWER DOMAIN#####
+[67102.273285] ##--REG_PMU_APB_PWR_STATUS0_DBG: 0x38000000
+[67102.273293] ##--status of power domain 'PD_CPU_TOP_STATE' :0x0
+[67102.273301] ##--status of power domain 'PD_CA55_LIT_MP2_STATE' :0x0
+[67102.273309] ##--status of power domain 'PD_CA55_BIG_MP2_STATE' :0x0
+[67102.273316] ##--status of power domain 'PD_AP_SYS_STATE' :0x0
+[67102.273324] ##--status of power domain 'PD_GPU_TOP_STATE' :0x0
+[67102.273331] ##--status of power domain 'PD_MM_TOP_STATE' :0x7
+[67102.273338] #####402B00C0:PWR_STATUS1 POWER DOMAIN#####
+[67102.273348] ##--REG_PMU_APB_PWR_STATUS1_DBG: 0x0e739ce7
+[67102.273355] ##--status of power domain 'PD_WTLCP_HU3GE_B_STATE' :0x00000007
+[67102.273363] ##--status of power domain 'PD_WTLCP_HU3GE_A_STATE' :0x00000007
+[67102.273371] ##--status of power domain 'PD_WTLCP_TGDSP_STATE' :0x00000007
+[67102.273379] ##--status of power domain 'PD_WTLCP_LDSP_STATE' :0x00000007
+[67102.273387] ##--status of power domain 'PD_WTLCP_LTE_P2_STATE' :0x00000007
+[67102.273395] ##--status of power domain 'PD_WTLCP_LTE_P1_STATE' :0x00000007
+[67102.273402] #####402B00C4:PWR_STATUS2 POWER DOMAIN#####
+[67102.273411] ##--REG_PMU_APB_PWR_STATUS2_DBG: 0x0e001ce7
+[67102.273418] ##--status of power domain 'PD_WTLCP_SYS_STATE' :0x7
+[67102.273426] ##--status of power domain 'PD_PUBCP_SYS_STATE' :0x7
+[67102.273434] ##--status of power domain 'PD_WTLCP_LTE_P3_STATE' :0x7
+[67102.273441] ##--status of power domain 'PD_DISP_STATE' :0x0
+[67102.273449] ##--status of power domain 'PD_PUB_SYS_STATE' :0x0
+[67102.273456] ##--status of power domain 'PD_WTLCP_TD_STATE' :0x7
+[67102.273463] #####402B048C:PWR_STATUS3 POWER DOMAIN#####
+[67102.273472] ##--REG_PMU_APB_PWR_STATUS3_DBG: 0x00038000
+[67102.273480] ##--status of power domain 'PD_CPU_LIT_C0_STATE' :0x0
+[67102.273488] ##--status of power domain 'PD_CPU_LIT_C1_STATE' :0x0
+[67102.273496] ##--status of power domain 'PD_CPU_BIG_C0_STATE' :0x0
+[67102.273504] ##--status of power domain 'PD_CPU_BIG_C1_STATE' :0x7
+[67102.273511] #####402B0490:PWR_STATUS4 POWER DOMAIN#####
+[67102.273521] ##--REG_PMU_APB_PWR_STATUS4_DBG: 0x00700000
+[67102.273529] ##--status of power domain 'PD_DBG_SYS_STATE' :0x0
+[67102.273537] ##--status of power domain 'PD_CPU_MP8_STATE' :0x0
+[67102.273546] ##--status of power domain 'PD_WCN_SYS_STATE' :0x0
+[67102.273554] ##--status of power domain 'PD_WIFI_WRAP_STATE' :0x0
+[67102.273563] ##--status of power domain 'PD_GNSS_WRAP_STATE' :0x7
+[67102.273570] #####402B0128:PWR_STATUS5 POWER DOMAIN#####
+[67102.273580] ##--REG_PMU_APB_PWR_STATUS5_DBG: 0x0e7000e7
+[67102.273588] ##--status of power domain 'PD_MM_VSP_STATE' :0x7
+[67102.273596] ##--status of power domain 'PD_GPU_CORE_STATE' :0x7
+[67102.273603] ##--status of power domain 'PD_CPU_LIT_C2_STATE' :0x0
+[67102.273611] ##--status of power domain 'PD_CPU_LIT_C3_STATE' :0x0
+[67102.273619] ##--status of power domain 'PD_CPU_BIG_C2_STATE' :0x7
+[67102.273626] ##--status of power domain 'PD_CPU_BIG_C3_STATE' :0x7
+[67102.273634] PM: has wakeup events in progressing
+[67102.273662] active wakeup source: charger_wake_lock
+[67102.273710] active wakeup source: musb-sprd
+[67102.273724] active wakeup source: pm_message_wakelock
+[67102.627064] adc channel 1, value1698
+[67102.627085] sensor id:10,vol:0x202, temp:36600
+[67102.628136] adc channel 1, value1697
+[67102.628155] sensor id:10,vol:0x202, temp:36600
+[67102.991256] ieee80211 phy1: [67102990]mode 1 send[WIFI_CMD_LLSTAT]
+[67102.992474] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67102.992540] ieee80211 phy1: beacon_rx=303733, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10871,
+[67102.994213] ieee80211 phy1: [67102993]mode 1 send[WIFI_CMD_GET_STATION]
+[67102.995172] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67102.995219] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -24 txrate 650
+[67103.271869] WCN: mdbg_proc->write_buf:at+loopcheck\x0d
+[67103.271931] WCN: sbuf chn[ATCMD] write cnt=13
+[67103.271942] WCN: at+loopcheck\x0d, owner=0
+[67103.272822] WCN: mdbg_loopcheck_read:loopcheck_ack
+[67103.372109] WCN: cp2 comm rx count :353604
+[67103.372128] WCN: rx_count:0x56544 rx_count_last:0x56520
+[67103.372137] WCN: CP run well with rx_cnt change
+[67104.628912] adc channel 1, value1683
+[67104.628939] sensor id:10,vol:0x1fe, temp:37000
+[67104.631520] adc channel 1, value1683
+[67104.631545] sensor id:10,vol:0x1fe, temp:37000
+[67104.859429] type=1400 audit(1798274683.575:863467): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206490]" dev="sockfs" ino=1206490 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67104.859460] audit: audit_lost=777842 audit_rate_limit=5 audit_backlog_limit=64
+[67104.859471] audit: rate limit exceeded
+[67104.859774] type=1400 audit(1798274683.575:863468): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206491]" dev="sockfs" ino=1206491 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67104.859929] type=1400 audit(1798274683.575:863469): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206492]" dev="sockfs" ino=1206492 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67104.860058] type=1400 audit(1798274683.575:863470): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206493]" dev="sockfs" ino=1206493 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67104.860185] type=1400 audit(1798274683.575:863471): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206494]" dev="sockfs" ino=1206494 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67106.002945] ieee80211 phy1: [67106002]mode 1 send[WIFI_CMD_LLSTAT]
+[67106.003232] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67106.003289] ieee80211 phy1: beacon_rx=303749, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10871,
+[67106.004199] ieee80211 phy1: [67106003]mode 1 send[WIFI_CMD_GET_STATION]
+[67106.004430] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67106.004478] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -24 txrate 650
+[67106.630326] adc channel 1, value1678
+[67106.630354] sensor id:10,vol:0x1fc, temp:37100
+[67106.633003] adc channel 1, value1676
+[67106.633028] sensor id:10,vol:0x1fc, temp:37100
+[67106.803310] type=1400 audit(1798274685.519:863492): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206547]" dev="sockfs" ino=1206547 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67106.803577] audit: audit_lost=777862 audit_rate_limit=5 audit_backlog_limit=64
+[67106.803584] type=1400 audit(1798274685.519:863493): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206548]" dev="sockfs" ino=1206548 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67106.803604] audit: rate limit exceeded
+[67106.803742] type=1400 audit(1798274685.519:863494): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206549]" dev="sockfs" ino=1206549 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67106.803902] type=1400 audit(1798274685.519:863495): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206550]" dev="sockfs" ino=1206550 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67106.804047] type=1400 audit(1798274685.519:863496): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206551]" dev="sockfs" ino=1206551 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67108.376950] WCN: mdbg_proc->write_buf:at+loopcheck\x0d
+[67108.377021] WCN: sbuf chn[ATCMD] write cnt=13
+[67108.377036] WCN: at+loopcheck\x0d, owner=0
+[67108.377953] WCN: mdbg_loopcheck_read:loopcheck_ack
+[67108.477160] WCN: cp2 comm rx count :353640
+[67108.477175] WCN: rx_count:0x56568 rx_count_last:0x56544
+[67108.477183] WCN: CP run well with rx_cnt change
+[67108.631441] adc channel 1, value1670
+[67108.631462] sensor id:10,vol:0x1fa, temp:37300
+[67108.634072] adc channel 1, value1678
+[67108.634092] sensor id:10,vol:0x1fc, temp:37100
+[67109.009698] ieee80211 phy1: [67109009]mode 1 send[WIFI_CMD_LLSTAT]
+[67109.009969] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67109.010018] ieee80211 phy1: beacon_rx=303768, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10871,
+[67109.010846] ieee80211 phy1: [67109010]mode 1 send[WIFI_CMD_GET_STATION]
+[67109.011086] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67109.011161] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -24 txrate 520
+[67109.281661] adc channel 0, value942
+[67109.281679] sprdchg: sprdchg_read_ntc_vol:290
+[67109.282453] adc channel 0, value909
+[67109.282473] sprdchg: sprdchg_read_ntc_vol:280
+[67109.282483] sprdchg:temp: 285, raw:294
+[67109.282510] sprdchg: sprdchg_temp_vol_comp bat_cur:74
+[67109.282519] sprdchg: sprdchg_read_temp comp voltage:285
+[67109.282528] sprdchg: temp_buff[0]:294
+[67109.282536] sprdchg: temp_buff[1]:296
+[67109.282544] sprdchg: temp_buff[2]:294
+[67109.282552] sprdchg: temp_buff[3]:294
+[67109.282560] sprdchg: temp_buff[4]:294
+[67109.282568] sprdchg: sprdchg_read_temp temp result:294
+[67109.283351] adc channel 14, value1211
+[67109.284242] adc channel 5, value3573
+[67110.108108] audit: audit_lost=777907 audit_rate_limit=5 audit_backlog_limit=64
+[67110.108136] audit: rate limit exceeded
+[67110.108189] type=1400 audit(1798274688.823:863543): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1204934]" dev="sockfs" ino=1204934 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67110.110345] type=1400 audit(1798274688.823:863542): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206575]" dev="sockfs" ino=1206575 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67110.110773] type=1400 audit(1798274688.823:863544): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206576]" dev="sockfs" ino=1206576 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67110.111152] type=1400 audit(1798274688.823:863545): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1204935]" dev="sockfs" ino=1204935 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67110.111427] type=1400 audit(1798274688.823:863546): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206577]" dev="sockfs" ino=1206577 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67110.632798] adc channel 1, value1669
+[67110.632825] sensor id:10,vol:0x1fa, temp:37300
+[67110.635194] adc channel 1, value1670
+[67110.635216] sensor id:10,vol:0x1fa, temp:37300
+[67110.799012] wlan sprd-wlan wlan0: sprdwl_cfg80211_scan n_channels 1
+[67110.799054] ieee80211 phy1: trying to get scanning_sem
+[67110.799065] ieee80211 phy1: get scanning_sem success
+[67110.799105] ieee80211 phy1: [67110798]mode 1 send[WIFI_CMD_SCAN]
+[67110.806123] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_SCAN]
+[67110.892775] ieee80211 phy1: [0]mode 1 recv[WIFI_EVENT_SCAN_DONE]len: 13
+[67110.892801] ieee80211 phy1: sprdwl_scan_done, scan_done success
+[67110.892837] wlan sprd-wlan wlan0: sprdwl_event_scan_done got 2 BSSes
+[67110.899972] ieee80211 phy1: [67110899]mode 1 send[WIFI_CMD_LLSTAT]
+[67110.900288] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67110.900350] ieee80211 phy1: beacon_rx=303779, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67112.017811] ieee80211 phy1: [67112017]mode 1 send[WIFI_CMD_LLSTAT]
+[67112.018856] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67112.018912] ieee80211 phy1: beacon_rx=303785, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67112.019800] ieee80211 phy1: [67112019]mode 1 send[WIFI_CMD_GET_STATION]
+[67112.020993] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67112.021067] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -23 txrate 520
+[67112.185298] power_supply audio-ldo: sprd_codec_power_changed audio-ldo
+[67112.188899] power_supply audio-ldo: sprd_codec_power_changed audio-ldo
+[67112.190146] healthd: battery l=100 v=4389 t=29.4 h=2 st=5 c=73 fc=2130000 chg=u
+[67112.190745] type=1400 audit(1798274690.907:863614): avc: denied { read } for comm="healthd" name="type" dev="sysfs" ino=25484 scontext=u:r:healthd:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[67112.191197] healthd: battery l=100 v=4389 t=29.4 h=2 st=5 c=73000 fc=2130000 chg=u
+[67112.192120] type=1400 audit(1798274690.907:863615): avc: denied { read } for comm="healthd" name="type" dev="sysfs" ino=13830 scontext=u:r:healthd:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[67112.193757] type=1400 audit(1798274690.911:863616): avc: denied { read } for comm="healthd" name="type" dev="sysfs" ino=25484 scontext=u:r:healthd:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[67112.193978] healthd: battery l=100 v=4389 t=29.4 h=2 st=5 c=73000 fc=2130000 chg=u
+[67112.194118] type=1400 audit(1798274690.911:863617): avc: denied { read } for comm="healthd" name="type" dev="sysfs" ino=13830 scontext=u:r:healthd:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[67112.194863] adc channel 14, value1235
+[67112.195029] healthd: battery l=100 v=4389 t=29.4 h=2 st=5 c=73 fc=2130000 chg=u
+[67112.634153] adc channel 1, value1676
+[67112.634173] sensor id:10,vol:0x1fc, temp:37100
+[67112.636306] adc channel 1, value1676
+[67112.636328] sensor id:10,vol:0x1fc, temp:37100
+[67113.483551] WCN: mdbg_proc->write_buf:at+loopcheck\x0d
+[67113.483643] WCN: sbuf chn[ATCMD] write cnt=13
+[67113.483658] WCN: at+loopcheck\x0d, owner=0
+[67113.483881] WCN: mdbg_loopcheck_read:loopcheck_ack
+[67113.583875] WCN: cp2 comm rx count :353681
+[67113.583900] WCN: rx_count:0x56591 rx_count_last:0x56568
+[67113.583908] WCN: CP run well with rx_cnt change
+[67113.771097] type=1400 audit(1798274692.487:863618): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206601]" dev="sockfs" ino=1206601 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67113.771370] type=1400 audit(1798274692.487:863619): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206602]" dev="sockfs" ino=1206602 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67113.771445] audit: audit_lost=777974 audit_rate_limit=5 audit_backlog_limit=64
+[67113.771458] audit: rate limit exceeded
+[67113.771546] type=1400 audit(1798274692.487:863620): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206603]" dev="sockfs" ino=1206603 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67113.771729] type=1400 audit(1798274692.487:863621): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206604]" dev="sockfs" ino=1206604 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67113.771883] type=1400 audit(1798274692.487:863622): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206605]" dev="sockfs" ino=1206605 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67113.772038] type=1400 audit(1798274692.487:863623): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206606]" dev="sockfs" ino=1206606 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67114.635478] adc channel 1, value1675
+[67114.635504] sensor id:10,vol:0x1fb, temp:37200
+[67114.637566] adc channel 1, value1669
+[67114.637594] sensor id:10,vol:0x1fa, temp:37300
+[67115.028053] ieee80211 phy1: [67115027]mode 1 send[WIFI_CMD_LLSTAT]
+[67115.028379] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67115.028435] ieee80211 phy1: beacon_rx=303798, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67115.029576] ieee80211 phy1: [67115028]mode 1 send[WIFI_CMD_GET_STATION]
+[67115.029829] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67115.029885] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -25 txrate 520
+[67115.781926] audit: audit_lost=778040 audit_rate_limit=5 audit_backlog_limit=64
+[67115.781942] audit: rate limit exceeded
+[67115.784410] type=1400 audit(1798274694.499:863690): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1204992]" dev="sockfs" ino=1204992 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67115.784754] type=1400 audit(1798274694.499:863691): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1204993]" dev="sockfs" ino=1204993 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67115.784921] type=1400 audit(1798274694.499:863692): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1204994]" dev="sockfs" ino=1204994 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67115.785053] type=1400 audit(1798274694.499:863693): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1204995]" dev="sockfs" ino=1204995 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67115.785178] type=1400 audit(1798274694.499:863694): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1204996]" dev="sockfs" ino=1204996 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67116.636615] adc channel 1, value1680
+[67116.636643] sensor id:10,vol:0x1fd, temp:37100
+[67116.638683] adc channel 1, value1669
+[67116.638698] sensor id:10,vol:0x1fa, temp:37300
+[67117.896948] type=1400 audit(1798274696.611:863741): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1205011]" dev="sockfs" ino=1205011 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67117.897226] audit: audit_lost=778086 audit_rate_limit=5 audit_backlog_limit=64
+[67117.897238] audit: rate limit exceeded
+[67117.897585] type=1400 audit(1798274696.615:863742): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1205012]" dev="sockfs" ino=1205012 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67117.897755] type=1400 audit(1798274696.615:863743): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1205013]" dev="sockfs" ino=1205013 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67117.897894] type=1400 audit(1798274696.615:863744): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1205014]" dev="sockfs" ino=1205014 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67117.898035] type=1400 audit(1798274696.615:863745): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1205015]" dev="sockfs" ino=1205015 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67118.038731] ieee80211 phy1: [67118038]mode 1 send[WIFI_CMD_LLSTAT]
+[67118.039035] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67118.039093] ieee80211 phy1: beacon_rx=303823, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67118.040257] ieee80211 phy1: [67118039]mode 1 send[WIFI_CMD_GET_STATION]
+[67118.040503] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67118.040555] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -24 txrate 650
+[67118.588915] WCN: mdbg_proc->write_buf:at+loopcheck\x0d
+[67118.589049] WCN: sbuf chn[ATCMD] write cnt=13
+[67118.589064] WCN: at+loopcheck\x0d, owner=0
+[67118.589248] WCN: mdbg_loopcheck_read:loopcheck_ack
+[67118.637907] adc channel 1, value1669
+[67118.637928] sensor id:10,vol:0x1fa, temp:37300
+[67118.639881] adc channel 1, value1677
+[67118.639902] sensor id:10,vol:0x1fc, temp:37100
+[67118.689214] WCN: cp2 comm rx count :353739
+[67118.689233] WCN: rx_count:0x565cb rx_count_last:0x56591
+[67118.689242] WCN: CP run well with rx_cnt change
+[67119.201932] type=1400 audit(1798274697.919:863765): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1202726]" dev="sockfs" ino=1202726 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67119.202156] type=1400 audit(1798274697.919:863766): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1202727]" dev="sockfs" ino=1202727 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67119.202308] audit: audit_lost=778105 audit_rate_limit=5 audit_backlog_limit=64
+[67119.202320] audit: rate limit exceeded
+[67119.203148] type=1400 audit(1798274697.919:863767): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1202728]" dev="sockfs" ino=1202728 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67119.203355] type=1400 audit(1798274697.919:863768): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1202729]" dev="sockfs" ino=1202729 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67119.203507] type=1400 audit(1798274697.919:863769): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1202730]" dev="sockfs" ino=1202730 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67120.639199] adc channel 1, value1683
+[67120.639227] sensor id:10,vol:0x1fe, temp:37000
+[67120.641133] adc channel 1, value1682
+[67120.641156] sensor id:10,vol:0x1fe, temp:37000
+[67121.050210] ieee80211 phy1: [67121049]mode 1 send[WIFI_CMD_LLSTAT]
+[67121.051290] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67121.051376] ieee80211 phy1: beacon_rx=303841, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67121.052374] ieee80211 phy1: [67121051]mode 1 send[WIFI_CMD_GET_STATION]
+[67121.053333] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67121.053466] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -25 txrate 650
+[67122.182025] adc channel 0, value930
+[67122.182045] sprdchg: sprdchg_read_ntc_vol:286
+[67122.182858] adc channel 0, value899
+[67122.182865] sprdchg: sprdchg_read_ntc_vol:277
+[67122.182874] sprdchg:temp: 281, raw:298
+[67122.182897] sprdchg: sprdchg_temp_vol_comp bat_cur:-278
+[67122.182904] sprdchg: sprdchg_read_temp comp voltage:282
+[67122.182911] sprdchg: temp_buff[0]:294
+[67122.182917] sprdchg: temp_buff[1]:296
+[67122.182923] sprdchg: temp_buff[2]:294
+[67122.182929] sprdchg: temp_buff[3]:294
+[67122.182934] sprdchg: temp_buff[4]:297
+[67122.182941] sprdchg: sprdchg_read_temp temp result:294
+[67122.182988] power_supply audio-ldo: sprd_codec_power_changed audio-ldo
+[67122.185941] healthd: battery l=100 v=4223 t=29.4 h=2 st=5 c=-278 fc=2130000 chg=u
+[67122.186164] type=1400 audit(1798274700.903:863813): avc: denied { read } for comm="healthd" name="type" dev="sysfs" ino=25484 scontext=u:r:healthd:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[67122.186392] type=1400 audit(1798274700.903:863814): avc: denied { read } for comm="healthd" name="type" dev="sysfs" ino=13830 scontext=u:r:healthd:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[67122.186944] healthd: battery l=100 v=4223 t=29.4 h=2 st=5 c=-278000 fc=2130000 chg=u
+[67122.198138] adc channel 14, value1237
+[67122.640795] adc channel 1, value1679
+[67122.640821] sensor id:10,vol:0x1fd, temp:37100
+[67122.642245] adc channel 1, value1671
+[67122.642266] sensor id:10,vol:0x1fa, temp:37300
+[67123.693557] WCN: mdbg_proc->write_buf:at+loopcheck\x0d
+[67123.693632] WCN: sbuf chn[ATCMD] write cnt=13
+[67123.693647] WCN: at+loopcheck\x0d, owner=0
+[67123.693881] WCN: mdbg_loopcheck_read:loopcheck_ack
+[67123.793807] WCN: cp2 comm rx count :353774
+[67123.793831] WCN: rx_count:0x565ee rx_count_last:0x565cb
+[67123.793840] WCN: CP run well with rx_cnt change
+[67124.062151] ieee80211 phy1: [67124061]mode 1 send[WIFI_CMD_LLSTAT]
+[67124.063173] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67124.063240] ieee80211 phy1: beacon_rx=303860, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67124.064232] ieee80211 phy1: [67124063]mode 1 send[WIFI_CMD_GET_STATION]
+[67124.065186] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67124.065229] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -24 txrate 650
+[67124.321646] adc channel 0, value939
+[67124.321668] sprdchg: sprdchg_read_ntc_vol:289
+[67124.322465] adc channel 0, value907
+[67124.322472] sprdchg: sprdchg_read_ntc_vol:279
+[67124.322480] sprdchg:temp: 284, raw:295
+[67124.322501] sprdchg: sprdchg_temp_vol_comp bat_cur:91
+[67124.322507] sprdchg: sprdchg_read_temp comp voltage:284
+[67124.322514] sprdchg: temp_buff[0]:295
+[67124.322521] sprdchg: temp_buff[1]:296
+[67124.322527] sprdchg: temp_buff[2]:294
+[67124.322533] sprdchg: temp_buff[3]:294
+[67124.322539] sprdchg: temp_buff[4]:297
+[67124.322549] sprdchg: sprdchg_read_temp temp result:295
+[67124.323299] adc channel 14, value1207
+[67124.323493] power_supply audio-ldo: sprd_codec_power_changed audio-ldo
+[67124.325596] adc channel 5, value3572
+[67124.325881] healthd: battery l=100 v=4389 t=29.5 h=2 st=5 c=91 fc=2130000 chg=u
+[67124.326555] type=1400 audit(1798274703.043:863815): avc: denied { read } for comm="healthd" name="type" dev="sysfs" ino=25484 scontext=u:r:healthd:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[67124.326721] type=1400 audit(1798274703.043:863816): avc: denied { read } for comm="healthd" name="type" dev="sysfs" ino=13830 scontext=u:r:healthd:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[67124.327236] healthd: battery l=100 v=4389 t=29.5 h=2 st=5 c=91000 fc=2130000 chg=u
+[67124.642036] adc channel 1, value1671
+[67124.642063] sensor id:10,vol:0x1fa, temp:37300
+[67124.643292] adc channel 1, value1672
+[67124.643307] sensor id:10,vol:0x1fb, temp:37200
+[67126.089503] type=1400 audit(1798274704.807:863817): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206657]" dev="sockfs" ino=1206657 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67126.089687] type=1400 audit(1798274704.807:863818): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206658]" dev="sockfs" ino=1206658 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67126.089796] audit: audit_lost=778148 audit_rate_limit=5 audit_backlog_limit=64
+[67126.089808] audit: rate limit exceeded
+[67126.089840] type=1400 audit(1798274704.807:863819): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206659]" dev="sockfs" ino=1206659 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67126.090431] type=1400 audit(1798274704.807:863820): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206660]" dev="sockfs" ino=1206660 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67126.090598] type=1400 audit(1798274704.807:863821): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206661]" dev="sockfs" ino=1206661 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67126.090734] type=1400 audit(1798274704.807:863822): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206662]" dev="sockfs" ino=1206662 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67126.643314] adc channel 1, value1663
+[67126.643341] sensor id:10,vol:0x1f8, temp:37500
+[67126.644358] adc channel 1, value1660
+[67126.644375] sensor id:10,vol:0x1f7, temp:37600
+[67127.071058] ieee80211 phy1: [67127070]mode 1 send[WIFI_CMD_LLSTAT]
+[67127.072081] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67127.072129] ieee80211 phy1: beacon_rx=303875, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67127.073024] ieee80211 phy1: [67127072]mode 1 send[WIFI_CMD_GET_STATION]
+[67127.073961] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67127.074010] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -25 txrate 650
+[67128.535612] type=1400 audit(1798274707.251:863865): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206709]" dev="sockfs" ino=1206709 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67128.535803] type=1400 audit(1798274707.251:863866): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206710]" dev="sockfs" ino=1206710 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67128.535885] audit: audit_lost=778190 audit_rate_limit=5 audit_backlog_limit=64
+[67128.535897] audit: rate limit exceeded
+[67128.535958] type=1400 audit(1798274707.251:863867): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206711]" dev="sockfs" ino=1206711 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67128.536101] type=1400 audit(1798274707.251:863868): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206712]" dev="sockfs" ino=1206712 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67128.536244] type=1400 audit(1798274707.251:863869): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206713]" dev="sockfs" ino=1206713 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67128.644743] adc channel 1, value1663
+[67128.644763] sensor id:10,vol:0x1f8, temp:37500
+[67128.645531] adc channel 1, value1663
+[67128.645550] sensor id:10,vol:0x1f8, temp:37500
+[67128.797365] WCN: mdbg_proc->write_buf:at+loopcheck\x0d
+[67128.797449] WCN: sbuf chn[ATCMD] write cnt=13
+[67128.797462] WCN: at+loopcheck\x0d, owner=0
+[67128.797643] WCN: mdbg_loopcheck_read:loopcheck_ack
+[67128.897631] WCN: cp2 comm rx count :353803
+[67128.897653] WCN: rx_count:0x5660b rx_count_last:0x565ee
+[67128.897662] WCN: CP run well with rx_cnt change
+[67130.081029] ieee80211 phy1: [67130080]mode 1 send[WIFI_CMD_LLSTAT]
+[67130.081297] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67130.081354] ieee80211 phy1: beacon_rx=303886, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67130.082141] ieee80211 phy1: [67130081]mode 1 send[WIFI_CMD_GET_STATION]
+[67130.082415] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67130.082483] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -25 txrate 650
+[67130.645991] adc channel 1, value1661
+[67130.646014] sensor id:10,vol:0x1f7, temp:37600
+[67130.646787] adc channel 1, value1659
+[67130.646809] sensor id:10,vol:0x1f7, temp:37600
+[67131.496367] ion_carveout_heap_allocate: heap id: 4, paddr: 0x9c620000, size: 65536
+[67131.538511] type=1400 audit(1798274710.255:863890): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206737]" dev="sockfs" ino=1206737 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67131.538571] audit: audit_lost=778209 audit_rate_limit=5 audit_backlog_limit=64
+[67131.538583] audit: rate limit exceeded
+[67131.538790] type=1400 audit(1798274710.255:863889): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1198675]" dev="sockfs" ino=1198675 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67131.538985] type=1400 audit(1798274710.255:863891): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1198676]" dev="sockfs" ino=1198676 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67131.539151] type=1400 audit(1798274710.255:863892): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206738]" dev="sockfs" ino=1206738 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67131.539325] type=1400 audit(1798274710.255:863893): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1198677]" dev="sockfs" ino=1198677 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67132.183150] adc channel 14, value1210
+[67132.376741] #####Enter Deepsleep  Condition Check!######
+[67132.376767] #####20E0_0000:Enter AP_AHB  Condition Check!#####
+[67132.376784] BIT_AP_AHB_DMA_EB not 0
+[67132.376791] BIT_AP_AHB_OTG_EB not 0
+[67132.376797] BIT_AP_AHB_CE_EB not 0
+[67132.376804] BIT_AP_AHB_SDIO0_EB not 0
+[67132.376810] BIT_AP_AHB_SDIO1_EB not 0
+[67132.376816] BIT_AP_AHB_SDIO2_EB not 0
+[67132.376822] BIT_AP_AHB_NANDC_EB not 0
+[67132.376828] BIT_AP_AHB_EMMC_EB not 0
+[67132.376833] #####7130_0000:Enter AP_APB  Condition Check!#####
+[67132.376842] BIT_AP_APB_SIM0_EB not 0
+[67132.376849] BIT_AP_APB_SIM0_32K_EB not 0
+[67132.376855] BIT_AP_APB_IIS0_EB not 0
+[67132.376862] BIT_AP_APB_IIS1_EB not 0
+[67132.376867] BIT_AP_APB_IIS2_EB not 0
+[67132.376874] BIT_AP_APB_SPI0_EB not 0
+[67132.376880] BIT_AP_APB_SPI1_EB not 0
+[67132.376886] BIT_AP_APB_SPI2_EB not 0
+[67132.376892] BIT_AP_APB_SPI3_EB not 0
+[67132.376898] BIT_AP_APB_I2C0_EB not 0
+[67132.376904] BIT_AP_APB_I2C1_EB not 0
+[67132.376909] BIT_AP_APB_I2C2_EB not 0
+[67132.376915] BIT_AP_APB_I2C3_EB not 0
+[67132.376921] BIT_AP_APB_I2C4_EB not 0
+[67132.376927] BIT_AP_APB_I2C5_EB not 0
+[67132.376933] BIT_AP_APB_I2C6_EB not 0
+[67132.376939] BIT_AP_APB_UART0_EB not 0
+[67132.376944] BIT_AP_APB_UART1_EB not 0
+[67132.376950] BIT_AP_APB_UART2_EB not 0
+[67132.376956] BIT_AP_APB_UART3_EB not 0
+[67132.376962] BIT_AP_APB_UART4_EB not 0
+[67132.376967] #####402E_0000:402E_00B0:Enter AON_APB  Condition Check!#####
+[67132.376974] ##--REG_AP_AHB_AHB_EB: 0x00000010
+[67132.376981] ##--REG_AP_AHB_AP_SYS_FORCE_SLEEP_CFG: 0x00000000
+[67132.376987] ##--REG_AP_AHB_AP_SYS_AUTO_SLEEP_CFG: 0x00000000
+[67132.376994] ##--REG_AP_APB_APB_EB: 0x00005000
+[67132.377001] ##--REG_AON_APB_APB_EB0: 0x745fdef0
+[67132.377008] ##--REG_AON_APB_APB_EB1: 0x14e20f83
+[67132.377014] ##--REG_AON_APB_PWR_CTRL: 0x07f03c06
+[67132.377021] ##--REG_AON_APB_APB_EB2: 0x15bfe870
+[67132.377028] ##--REG_PMU_APB_PWR_STATUS0_DBG: 0x38000000
+[67132.377035] ##--REG_PMU_APB_PWR_STATUS1_DBG: 0x0e739ce7
+[67132.377042] ##--REG_PMU_APB_PWR_STATUS2_DBG: 0x0e001ce7
+[67132.377048] ##--REG_PMU_APB_PWR_STATUS3_DBG: 0x00039c00
+[67132.377055] ##--REG_PMU_APB_PWR_STATUS4_DBG: 0x00700000
+[67132.377062] ##--REG_PMU_APB_SLEEP_CTRL: 0x40000e1e
+[67132.377068] ##--REG_PMU_APB_DDR_SLEEP_CTRL: 0x50800007
+[67132.377075] ##--REG_PMU_APB_SLEEP_STATUS: 0x00000006
+[67132.377081] ##--REG_PMU_APB_WTLCP_TGDSP_DSLP_ENA: 0x00000001
+[67132.377088] ##--REG_PMU_APB_WTLCP_LDSP_DSLP_ENA: 0x00000001
+[67132.377095] ##--REG_PMU_APB_AP_DSLP_ENA: 0x00000000
+[67132.377101] ##--REG_PMU_APB_PUBCP_DSLP_ENA: 0x00000001
+[67132.377109] ##--REG_PMU_APB_WTLCP_DSLP_ENA: 0x00000001
+[67132.377115] ##--REG_PMU_APB_WCN_SYS_DSLP_ENA: 0x00000003
+[67132.377122] ##--REG_PMU_APB_WIFI_WRAP_DSLP_ENA: 0x00000000
+[67132.377128] ##--REG_PMU_APB_GNSS_WRAP_DSLP_ENA: 0x00000000
+[67132.377134] ##--light sleep counter.--##
+[67132.377140] ##--REG_PMU_APB_SLEEP_CNT0: 0xe9930000
+[67132.377146] ##--deep sleep counter.--##
+[67132.377152] ##--REG_PMU_APB_SLEEP_CNT3: 0x00700000
+[67132.377158] ##--doze sleep counter.--##
+[67132.377164] ##--REG_PMU_APB_SLEEP_CNT6: 0x00000000
+[67132.377169] #####PWR_STATUS POWER DOMAIN#####
+[67132.377175] #####402B00BC:PWR_STATUS0 POWER DOMAIN#####
+[67132.377182] ##--REG_PMU_APB_PWR_STATUS0_DBG: 0x38000000
+[67132.377188] ##--status of power domain 'PD_CPU_TOP_STATE' :0x0
+[67132.377194] ##--status of power domain 'PD_CA55_LIT_MP2_STATE' :0x0
+[67132.377200] ##--status of power domain 'PD_CA55_BIG_MP2_STATE' :0x0
+[67132.377206] ##--status of power domain 'PD_AP_SYS_STATE' :0x0
+[67132.377212] ##--status of power domain 'PD_GPU_TOP_STATE' :0x0
+[67132.377218] ##--status of power domain 'PD_MM_TOP_STATE' :0x7
+[67132.377223] #####402B00C0:PWR_STATUS1 POWER DOMAIN#####
+[67132.377231] ##--REG_PMU_APB_PWR_STATUS1_DBG: 0x0e739ce7
+[67132.377237] ##--status of power domain 'PD_WTLCP_HU3GE_B_STATE' :0x00000007
+[67132.377243] ##--status of power domain 'PD_WTLCP_HU3GE_A_STATE' :0x00000007
+[67132.377249] ##--status of power domain 'PD_WTLCP_TGDSP_STATE' :0x00000007
+[67132.377255] ##--status of power domain 'PD_WTLCP_LDSP_STATE' :0x00000007
+[67132.377261] ##--status of power domain 'PD_WTLCP_LTE_P2_STATE' :0x00000007
+[67132.377267] ##--status of power domain 'PD_WTLCP_LTE_P1_STATE' :0x00000007
+[67132.377273] #####402B00C4:PWR_STATUS2 POWER DOMAIN#####
+[67132.377280] ##--REG_PMU_APB_PWR_STATUS2_DBG: 0x0e001ce7
+[67132.377286] ##--status of power domain 'PD_WTLCP_SYS_STATE' :0x7
+[67132.377292] ##--status of power domain 'PD_PUBCP_SYS_STATE' :0x7
+[67132.377297] ##--status of power domain 'PD_WTLCP_LTE_P3_STATE' :0x7
+[67132.377303] ##--status of power domain 'PD_DISP_STATE' :0x0
+[67132.377309] ##--status of power domain 'PD_PUB_SYS_STATE' :0x0
+[67132.377315] ##--status of power domain 'PD_WTLCP_TD_STATE' :0x7
+[67132.377320] #####402B048C:PWR_STATUS3 POWER DOMAIN#####
+[67132.377328] ##--REG_PMU_APB_PWR_STATUS3_DBG: 0x00039c00
+[67132.377334] ##--status of power domain 'PD_CPU_LIT_C0_STATE' :0x0
+[67132.377340] ##--status of power domain 'PD_CPU_LIT_C1_STATE' :0x0
+[67132.377346] ##--status of power domain 'PD_CPU_BIG_C0_STATE' :0x7
+[67132.377352] ##--status of power domain 'PD_CPU_BIG_C1_STATE' :0x7
+[67132.377357] #####402B0490:PWR_STATUS4 POWER DOMAIN#####
+[67132.377364] ##--REG_PMU_APB_PWR_STATUS4_DBG: 0x00700000
+[67132.377370] ##--status of power domain 'PD_DBG_SYS_STATE' :0x0
+[67132.377376] ##--status of power domain 'PD_CPU_MP8_STATE' :0x0
+[67132.377382] ##--status of power domain 'PD_WCN_SYS_STATE' :0x0
+[67132.377388] ##--status of power domain 'PD_WIFI_WRAP_STATE' :0x0
+[67132.377393] ##--status of power domain 'PD_GNSS_WRAP_STATE' :0x7
+[67132.377399] #####402B0128:PWR_STATUS5 POWER DOMAIN#####
+[67132.377406] ##--REG_PMU_APB_PWR_STATUS5_DBG: 0x0e7000e7
+[67132.377411] ##--status of power domain 'PD_MM_VSP_STATE' :0x7
+[67132.377417] ##--status of power domain 'PD_GPU_CORE_STATE' :0x7
+[67132.377423] ##--status of power domain 'PD_CPU_LIT_C2_STATE' :0x0
+[67132.377429] ##--status of power domain 'PD_CPU_LIT_C3_STATE' :0x0
+[67132.377435] ##--status of power domain 'PD_CPU_BIG_C2_STATE' :0x7
+[67132.377441] ##--status of power domain 'PD_CPU_BIG_C3_STATE' :0x7
+[67132.377447] PM: has wakeup events in progressing
+[67132.377456] active wakeup source: sprdwl_keep_wakelock
+[67132.377468] active wakeup source: charger_wake_lock
+[67132.377492] active wakeup source: sbuf-5-6-0-rx
+[67132.377505] active wakeup source: musb-sprd
+[67132.377515] active wakeup source: pm_message_wakelock
+[67132.648049] adc channel 1, value1660
+[67132.648068] sensor id:10,vol:0x1f7, temp:37600
+[67132.648875] adc channel 1, value1659
+[67132.648898] sensor id:10,vol:0x1f7, temp:37600
+[67133.090213] ieee80211 phy1: [67133089]mode 1 send[WIFI_CMD_LLSTAT]
+[67133.090786] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67133.090832] ieee80211 phy1: beacon_rx=303896, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67133.091655] ieee80211 phy1: [67133091]mode 1 send[WIFI_CMD_GET_STATION]
+[67133.091910] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67133.091962] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -26 txrate 650
+[67133.900903] WCN: mdbg_proc->write_buf:at+loopcheck\x0d
+[67133.900954] WCN: sbuf chn[ATCMD] write cnt=13
+[67133.900966] WCN: at+loopcheck\x0d, owner=0
+[67133.901879] WCN: mdbg_loopcheck_read:loopcheck_ack
+[67134.001131] WCN: cp2 comm rx count :353833
+[67134.001153] WCN: rx_count:0x56629 rx_count_last:0x5660b
+[67134.001161] WCN: CP run well with rx_cnt change
+[67134.090990] type=1400 audit(1798274712.807:863961): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206766]" dev="sockfs" ino=1206766 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67134.091177] audit: audit_lost=778276 audit_rate_limit=5 audit_backlog_limit=64
+[67134.091188] type=1400 audit(1798274712.807:863962): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206767]" dev="sockfs" ino=1206767 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67134.091196] audit: rate limit exceeded
+[67134.091290] type=1400 audit(1798274712.807:863963): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206768]" dev="sockfs" ino=1206768 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67134.091396] type=1400 audit(1798274712.807:863964): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206769]" dev="sockfs" ino=1206769 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67134.091502] type=1400 audit(1798274712.807:863965): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206770]" dev="sockfs" ino=1206770 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67134.324270] [ASoC: PCM ] sprd_pcm_trigger, VBC cpu_dai->id = 0 Trigger Playback cmd:0
+[67134.324311] [ASoC: PCM ] dma_chanall_lslp_bypass REF: 0
+[67134.324319] [ASoC: PCM ] E
+[67134.331014] [ASoC: VBC ] vbc_da01_fifo_enable_raw wait fifo empty 2 channel, cnt_1=616, cnt_2=0
+[67134.331024] [ASoC: VBC ] DAC01 fifo 8 REF: 0
+[67134.331034] [ASoC: VBC ] VBC eq Disable
+[67134.331041] [ASoC: VBC ] VBC eq EN REF: 0
+[67134.331141] [ASoC: PCM ] sprd_pcm_hw_free
+[67134.331174] [ASoC: PCM ] sprd_pcm_free_dma_cfg stage[1]
+[67134.331186] [ASoC: PCM ] sprd_pcm_hw_free chan_id 0, channels 7
+[67134.331237] [ASoC: PCM ] sprd_pcm_hw_free chan_id 1, channels 8
+[67134.331303] [ASoC: VBC ] vbc_hw_free VBC(DAC01)
+[67134.331312] [ASoC: VBC ] vbc_shutdown VBC(DAC01)
+[67134.331322] [ASoC: VBC ] VBC Power Off
+[67134.331328] [ASoC: VBC ] VBC Power REF: 0
+[67134.331335] [ASoC: PCM ] VBC Close Playback
+[67134.331344] [ASoC: PCM ] return sprd_pcm_close line[1227]
+[67134.381032] [ASoC:BOARD] hook_spk_aw87xx id: 0, gpio: 15, mode: 5, on: 0
+[67134.381228] aw87339_hw_off enter
+[67134.388700] [ASoC:BOARD] aw87339_r spk off
+[67134.388732] [ASoC:BOARD] hook_spk_aw87xx id: 1, gpio: 16, mode: 5, on: 0
+[67134.388908] aw87339_hw_off enter
+[67134.396857] [ASoC:BOARD] aw87339_l spk off
+[67134.397515] [ASoC:SC2721] switch_event Switch DACR(on) Event is PRE_PMD
+[67134.398787] [ASoC:SC2721] switch_event Switch DACL(on) Event is PRE_PMD
+[67134.400179] [ASoC:SC2721] DAC Off
+[67134.649268] adc channel 1, value1654
+[67134.649296] sensor id:10,vol:0x1f5, temp:37700
+[67134.650526] adc channel 1, value1649
+[67134.650549] sensor id:10,vol:0x1f4, temp:37800
+[67135.198085] type=1400 audit(1798274713.915:863978): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206785]" dev="sockfs" ino=1206785 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67135.198327] type=1400 audit(1798274713.915:863979): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206786]" dev="sockfs" ino=1206786 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67135.198365] audit: audit_lost=778288 audit_rate_limit=5 audit_backlog_limit=64
+[67135.198377] audit: rate limit exceeded
+[67135.198476] type=1400 audit(1798274713.915:863980): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206787]" dev="sockfs" ino=1206787 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67135.198619] type=1400 audit(1798274713.915:863981): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206788]" dev="sockfs" ino=1206788 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67135.198765] type=1400 audit(1798274713.915:863982): avc: denied { ioctl } for comm="tokio-rt-worker" path="socket:[1206789]" dev="sockfs" ino=1206789 ioctlcmd=8933 scontext=u:r:magisk:s0 tcontext=u:r:magisk:s0 tclass=unix_dgram_socket permissive=1
+[67136.101312] ieee80211 phy1: [67136100]mode 1 send[WIFI_CMD_LLSTAT]
+[67136.101667] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67136.101728] ieee80211 phy1: beacon_rx=303917, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67136.103385] ieee80211 phy1: [67136102]mode 1 send[WIFI_CMD_GET_STATION]
+[67136.103772] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67136.103844] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -24 txrate 650
+[67136.650687] adc channel 1, value1668
+[67136.650716] sensor id:10,vol:0x1f9, temp:37400
+[67136.651713] adc channel 1, value1665
+[67136.651732] sensor id:10,vol:0x1f8, temp:37500
+[67138.651992] adc channel 1, value1670
+[67138.652017] sensor id:10,vol:0x1fa, temp:37300
+[67138.652796] adc channel 1, value1673
+[67138.652807] sensor id:10,vol:0x1fb, temp:37200
+[67139.005047] WCN: mdbg_proc->write_buf:at+loopcheck\x0d
+[67139.005123] WCN: sbuf chn[ATCMD] write cnt=13
+[67139.005137] WCN: at+loopcheck\x0d, owner=0
+[67139.005346] WCN: mdbg_loopcheck_read:loopcheck_ack
+[67139.105337] WCN: cp2 comm rx count :353879
+[67139.105356] WCN: rx_count:0x56657 rx_count_last:0x56629
+[67139.105362] WCN: CP run well with rx_cnt change
+[67139.112331] ieee80211 phy1: [67139111]mode 1 send[WIFI_CMD_LLSTAT]
+[67139.112886] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_LLSTAT]
+[67139.112947] ieee80211 phy1: beacon_rx=303937, rssi_mgmt=240, on_time=100, tx_time=10, rx_time=15, on_time_scan=10957,
+[67139.114071] ieee80211 phy1: [67139113]mode 1 send[WIFI_CMD_GET_STATION]
+[67139.114355] ieee80211 phy1: mode 1 recv rsp[WIFI_CMD_GET_STATION]
+[67139.114505] wlan sprd-wlan wlan0: sprdwl_cfg80211_get_station signal -25 txrate 650
+[67139.115023] type=1400 audit(1798274717.831:864067): avc: denied { read } for comm="su" name="bin" dev="mmcblk0p32" ino=26 scontext=u:r:magisk_client:s0 tcontext=u:object_r:vendor_file:s0 tclass=dir permissive=0
+[67139.135475] type=1400 audit(1798274717.851:864068): avc: denied { associate } for comm="magiskd" name="UNIX" dev="sockfs" ino=1205083 scontext=u:object_r:magisk_file:s0 tcontext=u:object_r:sockfs:s0 tclass=filesystem permissive=0
+[67139.135757] type=1400 audit(1798274717.851:864069): avc: denied { associate } for comm="magiskd" name="UNIX" dev="sockfs" ino=1205083 scontext=u:object_r:magisk_file:s0 tcontext=u:object_r:sockfs:s0 tclass=filesystem permissive=0
+[67139.135892] type=1400 audit(1798274717.851:864070): avc: denied { associate } for comm="magiskd" name="UNIX" dev="sockfs" ino=1205085 scontext=u:object_r:magisk_file:s0 tcontext=u:object_r:sockfs:s0 tclass=filesystem permissive=0

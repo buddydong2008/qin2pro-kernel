@@ -1,0 +1,297 @@
+Libraries NOT loaded:
+Libraries loaded:
+ Library dynamics_processing
+  path: /vendor/lib/soundfx/libdynproc.so
+  Dynamics Processing / The Android Open Source Project
+    UUID: e0e6539b-1781-7261-676f-6d7573696340
+    TYPE: 7261676f-6d75-7369-6364-28e2fd3ac39e
+    apiVersion: 00020000
+    flags: 00000050
+ Library loudness_enhancer
+  path: /vendor/lib/soundfx/libldnhncr.so
+  Loudness Enhancer / The Android Open Source Project
+    UUID: fa415329-2034-4bea-b5dc-5b381c8d1e2c
+    TYPE: fe3199be-aed0-413f-87bb-11260eb63cf1
+    apiVersion: 00020000
+    flags: 00000008
+ Library downmix
+  path: /vendor/lib/soundfx/libdownmix.so
+  Multichannel Downmix To Stereo / The Android Open Source Project
+    UUID: 93f04452-e4fe-41cc-91f9-e475b6d1d69f
+    TYPE: 381e49cc-a858-4aa2-87f6-e8388e7601b2
+    apiVersion: 00020000
+    flags: 00000008
+ Library visualizer
+  path: /vendor/lib/soundfx/libvisualizer.so
+  Visualizer / The Android Open Source Project
+    UUID: d069d9e0-8329-11df-9168-0002a5d5c51b
+    TYPE: e46b26a0-dddd-11db-8afd-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000008
+ Library reverb
+  path: /vendor/lib/soundfx/libreverbwrapper.so
+  Insert Preset Reverb / NXP Software Ltd.
+    UUID: 172cdf00-a3bc-11df-a72f-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Preset Reverb / NXP Software Ltd.
+    UUID: f29a1400-a3bb-11df-8ddc-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000001
+  Insert Environmental Reverb / NXP Software Ltd.
+    UUID: c7a511a0-a3bb-11df-860e-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Environmental Reverb / NXP Software Ltd.
+    UUID: 4a387fc0-8ab3-11df-8bad-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000001
+ Library bundle
+  path: /vendor/lib/soundfx/libbundlewrapper.so
+  Volume / NXP Software Ltd.
+    UUID: 119341a0-8469-11df-81f9-0002a5d5c51b
+    TYPE: 09e8ede0-ddde-11db-b4f6-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000050
+  Equalizer / NXP Software Ltd.
+    UUID: ce772f20-847d-11df-bb17-0002a5d5c51b
+    TYPE: 0bed4300-ddd6-11db-8f34-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000048
+  Virtualizer / NXP Software Ltd.
+    UUID: 1d4033c0-8557-11df-9f2d-0002a5d5c51b
+    TYPE: 37cc2c00-dddd-11db-8577-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000250
+  Dynamic Bass Boost / NXP Software Ltd.
+    UUID: 8631f300-72e2-11df-b57e-0002a5d5c51b
+    TYPE: 0634f220-ddd4-11db-a0fc-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000248
+XML effect configuration loaded successfully.
+Clients:
+  pid: 1229
+Notification Clients:
+   pid    uid  name
+   813   1013  media
+   983   1000  android.uid.system
+  1229  10153  code.name.monkey.retromusic
+ 10518   1041  audioserver
+Global session refs:
+  session  cnt     pid    uid  name
+        9    2    1229  10153  code.name.monkey.retromusic
+Hardware status: 0
+Standby Time mSec: 3000
+
+Output thread 0x7802f3f040, name AudioOut_D, tid 10562, type 0 (MIXER):
+  I/O handle: 13
+  Standby: yes
+  Sample rate: 44100 Hz
+  HAL frame count: 480
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 1920 bytes
+  Channel count: 2
+  Channel mask: 0x00000003 (front-left, front-right)
+  Processing format: 0x5 (AUDIO_FORMAT_PCM_FLOAT)
+  Processing frame size: 8 bytes
+  Pending config events: none
+  Output devices: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0 (AUDIO_DEVICE_NONE)
+  Audio source: 0 (AUDIO_SOURCE_DEFAULT)
+  Timestamp stats: n=1620 disc=0 cold=0 nRdy=1 err=5 rate=0.999994 jitterMs(ave=0.000446541 std=0.496447 min=-1.02652 max=1.21025) localSR(44100, 5.44043e-08) correctedJitterMs(ave=-7.4752e-05 std=0.0165661 min=-0.550332 max=0.265402)
+  Timestamp corrected: no
+  Last write occurred (msecs): 144394
+  Process time ms stats: ave=0.529702 std=0.182366 min=0.317653 max=2.47688
+  Hal write jitter ms stats: ave=0.000509653 std=0.426134 min=-1.45898 max=167.146
+  Threadloop write latency stats: ave=97.8516 std=4.47191 min=88.6725 max=134.253
+  Master volume: 1.000000
+  Master mute: off
+  Normal frame count: 960
+  Total writes: 1488
+  Delayed writes: 0
+  Blocked in write: no
+  Suspend count: 0
+  Sink buffer : 0x76f06b4640
+  Mixer buffer: 0x76f06b2440
+  Effect buffer: 0x76f06b0220
+  Fast track availMask=0xfe
+  Standby delay ns=3000000000
+  AudioStreamOut: 0x75c06b3910 flags 0x2 (AUDIO_OUTPUT_FLAG_PRIMARY)
+  Frames written: 1428480
+  Suspended frames: 0
+  PipeSink frames written: 1428480
+  Hal stream dump:
+
+output dump ---->
+flags:2  audio_app_type:0 standby
+<----output dump
+      Signal power history:
+       12-26 16:38:16.436:    -57.1  -57.9  -58.7  -59.5  -60.3  -61.1  -61.9  -62.6  -63.4  -64.3
+       12-26 16:38:16.938:    -72.3  -59.5  -56.9  -57.7  -58.5  -59.2  -60.0  -60.8  -61.6  -62.4
+       12-26 16:38:17.438:    -63.2  -64.0  -67.6  -64.7  -56.6  -57.4  -58.2  -59.0  -59.7  -60.5
+       12-26 16:38:17.928:    -61.3  -62.1  -62.9  -63.7  -65.2  -84.8  -57.4  -57.1  -57.9  -58.7
+       12-26 16:38:18.429:    -59.5  -60.3  -61.1  -61.9  -62.6  -63.5  -64.2  -72.1  -59.6  -56.8
+       12-26 16:38:18.930:    -57.6  -58.4  -59.2  -60.0  -60.8  -61.6  -62.4  -63.2  -64.0  -67.4
+       12-26 16:38:19.430:    -65.2  -56.6  -57.4  -58.2  -59.0  -59.7  -60.5  -61.4  -62.1  -62.9
+       12-26 16:38:19.931:    -63.7  -65.1  -83.5  -57.5  -57.1  -57.9  -58.7  -59.5  -60.3  -61.1
+       12-26 16:38:20.431:    -61.9  -62.6  -63.4  -64.2  -65.0  -65.8  -66.6  -67.4  -68.2  -68.9
+       12-26 16:38:20.932:    -69.7  -70.5  -71.3  -72.1  -72.9  -74.9  -86.0  -56.9  -57.2  -58.0
+       12-26 16:38:21.432:    -58.8  -59.6  -60.4  -61.2  -61.9  -62.7  -63.5  -64.4  -74.1  -58.8
+       12-26 16:38:21.934:    -56.9  -57.7  -58.5  -59.3  -60.1  -60.9  -61.7  -62.5  -63.3  -64.1
+       12-26 16:38:22.435:    -68.5  -62.6  -56.7  -57.4  -58.2  -59.0  -59.8  -60.6  -61.4  -62.2
+       12-26 16:38:22.935:    -63.0  -63.8  -65.8  -88.5  -57.0  -57.2  -58.0  -58.8  -59.6  -60.4
+       12-26 16:38:23.435:    -61.2  -61.9  -62.7  -63.5  -64.3  -73.8  -58.9  -56.9  -57.7  -58.5
+       12-26 16:38:23.936:    -59.3  -60.1  -60.9  -61.7  -62.4  -63.3  -64.0  -68.3  -62.8  -56.7
+       12-26 16:38:24.437:    -57.5  -58.3  -59.0  -59.8  -60.6  -61.4  -62.2  -63.0  -63.8  -65.7
+       12-26 16:38:24.938:    -91.3  -57.0  -57.2  -58.0  -58.7  -59.6  -60.4  -61.1  -61.9  -62.7
+       12-26 16:38:25.438:    -63.5  -64.3  -65.1  -65.9  -66.6  -67.4  -68.2  -69.0  -69.8  -70.6
+       12-26 16:38:25.928:    -71.4  -72.2  -73.0  -75.6  -72.3  -56.7  -57.3  -58.1  -58.9  -59.7
+       12-26 16:38:26.429:    -60.4  -61.2  -62.0  -62.8  -63.6  -64.6  -76.4  -58.1  -57.0  -57.8
+       12-26 16:38:26.930:    -58.6  -59.4  -60.2  -61.0  -61.7  -62.5  -63.4  -64.1  -69.7  -61.1
+       12-26 16:38:27.431:    -56.7  -57.5  -58.3  -59.1  -59.9  -60.7  -61.5  -62.3  -63.0  -63.9
+       12-26 16:38:27.931:    -66.4  -74.0  -56.7  -57.3  -58.1  -58.8  -59.6  -60.4  -61.2  -62.0
+       12-26 16:38:28.431:    -62.8  -63.6  -64.6  -76.2  -58.3  -57.0  -57.8  -58.6  -59.4  -60.2
+       12-26 16:38:28.933:    -60.9  -61.8  -62.5  -63.3  -64.1  -69.5  -61.3  -56.7  -57.5  -58.3
+       12-26 16:38:29.433:    -59.1  -59.9  -60.7  -61.5  -62.3  -63.0  -63.8  -66.3  -75.5  -56.7
+       12-26 16:38:29.934:    -57.3  -58.0  -58.8  -59.6  -60.4  -61.2  -62.0  -62.8  -63.6  -64.4
+       12-26 16:38:30.434:    -65.2  -65.9  -66.7  -67.5  -68.3  -69.1  -69.9  -70.7  -71.5  -72.3
+       12-26 16:38:30.935:    -73.1  -76.3  -66.3  -56.6  -57.4  -58.2  -58.9  -59.7  -60.5  -61.3
+       12-26 16:38:31.436:    -62.1  -62.9  -63.7  -65.0  -79.5  -57.6  -57.1  -57.9  -58.7  -59.5
+       12-26 16:38:31.937:    -60.2  -61.0  -61.8  -62.6  -63.4  -64.2  -71.3  -60.0  -56.8  -57.6
+       12-26 16:38:32.437:    -58.4  -59.2  -60.0  -60.8  -61.6  -62.4  -63.1  -63.9  -67.1  -67.1
+       12-26 16:38:32.938:    -56.6  -57.4  -58.1  -58.9  -59.7  -60.5  -61.3  -62.1  -62.9  -63.6
+       12-26 16:38:33.438:    -65.0  -79.1  -57.7  -57.1  -57.9  -58.6  -59.4  -60.3  -61.0  -61.8
+       12-26 16:38:33.928:    -62.6  -63.4  -64.2  -71.0  -60.2  -56.8  -57.6  -58.4  -59.2  -60.0
+       12-26 16:38:34.429:    -60.8  -61.5  -62.3  -63.2  -63.9  -67.0  -68.1  -56.6  -57.3  -58.1
+       12-26 16:38:34.929:    -58.9  -59.7  -60.5  -61.3  -62.1  -62.9  -63.6  -64.4  -65.2  -66.0
+       12-26 16:38:35.431:    -66.8  -67.6  -68.4  -69.1  -70.0  -70.8  -71.5  -72.3  -73.1  -77.2 ] sum(1.6)
+
+    -53.1 -|
+    -56.6 -|    ***         ***          **          ***         ***          ***         ***                     ***         ***          **          ***         ***          **          ***
+    -60.1 -|       ****        *****    *  *****        ****        *****    *   ****        ****                    ****        ****     *  *****        ****        ****     *  *****        ****
+    -63.5 -|           ****         ***         ***         ****         ***         ***         *****                   ****        ****         ***         ****        ****         ***         *****
+    -67.0 -|                                       *                                    *             ****       *                                   **                                   **            ****
+    -70.5 -|*                          *                                    *                             ****                           *                                    *                             ****
+    -73.9 -| ***                                    *                                    *                    **                                                                                                **
+    -77.4 -|               *                                    *                                               *                                                 *                                               *
+    -80.9 -|                                                                                                                 *
+    -84.4 -|
+    -87.8 -|
+    -91.3 -|
+    -94.8 -|
+    -98.2 -|
+           |________________________________________________________________________________________________________________________________________________________________________________________________________
+
+
+  Thread throttle time (msecs): 0
+  AudioMixer tracks: 55 
+  Master mono: off
+  Master balance: 0.000000 (0.000000)
+  FastMixer thread 0x7802d4e040 tid=10561  FastMixer command=COLD_IDLE writeSequence=5962 framesWritten=1430880
+            numTracks=1 writeErrors=0 underruns=0 overruns=0
+            sampleRate=44100 frameCount=480 measuredWarmup=245 ms, warmupCycles=8
+            mixPeriod=10.88 ms latency=43.54 ms
+  FastMixer Timestamp stats: n=2973 disc=0 cold=0 nRdy=0 err=0 rate=1.00001 jitterMs(ave=4.87772e-06 std=0.495625 min=-1.33293 max=1.20238) localSR(44099.9, 8.60031e-08) correctedJitterMs(ave=-2.96893e-05 std=0.0134333 min=-0.482508 max=0.543855)
+  Simple moving statistics over last 32.4 seconds:
+    wall clock time in ms per mix cycle:
+      mean=10.88 min=9.46 max=12.53 stddev=0.51
+    raw CPU load in us per mix cycle:
+      mean=294 min=0 max=786 stddev=60
+  Distribution of mix cycle times in ms for the tails (> ~3 stddev outliers):
+    left tail: mean=9.46 min=9.46 max=9.47 stddev=0.01
+    right tail: mean=12.40 min=12.28 max=12.53 stddev=0.18
+  Fast tracks: sMaxFastTracks=8 activeMask=0x1
+  Index Active Full Partial Empty  Recent Ready    Written
+      0    yes  925       0     0    full  1920    1426560
+      1     no    0       0     0    full     0          0
+      2     no    0       0     0    full     0          0
+      3     no    0       0     0    full     0          0
+      4     no    0       0     0    full     0          0
+      5     no    0       0     0    full     0          0
+      6     no    0       0     0    full     0          0
+      7     no    0       0     0    full     0          0
+  Stream volumes in dB: 0:nan, 1:nan, 2:nan, 3:-40, 4:nan, 5:nan, 6:-inf, 7:nan, 8:nan, 9:0, 10:nan, 11:nan, 12:0, 13:0, 14:0
+  Normal mixer raw underrun counters: partial=0 empty=0
+  1 Tracks of which 0 are active
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed   Latency
+             55     no   1229       9      11 F  0x400 00000001 00000003  48000  3   1  0   -40     0     0     0  00158340  24012       0 f         0        0   95.17 k
+  0 Effect Chains
+  Local log:
+   12-26 00:31:42.278 CFG_EVENT_CREATE_AUDIO_PATCH: old device  (Empty device types) new device 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+   12-26 16:38:06.318 AT::add       (0x76806b0d20)          55     no   1229       9      11 A  0x000 00000001 00000003  48000  3   1  0  -inf     0     0     0  00000000  24012       0 f         0        0       new
+   12-26 16:38:36.021 AT::remove    (0x76806b0d20)          55     no   1229       9      11 S  0x600 00000001 00000003  48000  3   1  0   -40     0     0     0  00158340  24012       0 f         0        0   95.17 k
+   12-26 16:38:38.916 threadLoop_standby: framesWritten:1428480  suspendedFrames:0  monoPipeWritten:1428480  monoPipeLeft:1440
+   12-26 16:38:38.916 threadLoop_standby: BOOTTIME offset 0
+ExtendedTimestamp[0]  position: 0  time: -1
+ExtendedTimestamp[1]  position: 1428480  time: 66740183470532
+ExtendedTimestamp[2]  position: 1424640  time: 66740192238994
+ExtendedTimestamp[3]  position: 1427520  time: 66740161833301
+ExtendedTimestamp[4]  position: 1424160  time: 66740180678724
+
+adev_dump ===>
+devices:out_devices:0x2 in_devices:0x0 prev_out_devices:0x2 prev_in_devices:0x0 routeDev:0x0 device_force_set:0x0
+voice infor:cur_vbpipe_fd:0x0 voip_playback_start:0x0 cp_type:0x0 call_start:0 call_connected:0 call_prestop:0 realCall:0 mode:0 voip_state:0x0 voip_start:0x0
+volume:mic_mute:0 master_mute:0 cache_mute:0 fm_mute:0 force_fm_mute:0
+voice_volume:0x0
+fm:fm_volume:-1 fm_open:0 fm_record:0 fm_type:0 i2sfm_flag:0x0
+other status:vbc_2arm:1 deepbuffer_enable:0 bluetooth_nrec:0 bluetooth_type:8000 low_power:0 hfp_start:0 is_offload_running:0 audio_outputs_state:0x0 aud_proc_init:0
+other status:dump_flag:0xf2ae9842 SmartAmp:isEnable:0 isDump:0 isBoostDevice:0 boostVoltage:5000
+
+output dump ---->
+flags:2  audio_app_type:0 standby
+<----output dump
+microphones_count:5 
+adev_dump <===
+
+Reroute submix audio module:
+ route[0] rate in=0 out=0, addr=[]
+ route[1] rate in=0 out=0, addr=[]
+ route[2] rate in=0 out=0, addr=[]
+ route[3] rate in=0 out=0, addr=[]
+ route[4] rate in=0 out=0, addr=[]
+ route[5] rate in=0 out=0, addr=[]
+ route[6] rate in=0 out=0, addr=[]
+ route[7] rate in=0 out=0, addr=[]
+ route[8] rate in=0 out=0, addr=[]
+ route[9] rate in=48000 out=48000, addr=[]
+
+USB audio module:
+  No output streams.
+
+  No input streams.
+
+Patches:
+  Patch 12: No software bridge (thread 0x0 => thread 0x0) thread 0x7802f3f040 num sinks (1) first device type 00000002
+
+Device Effects:
+
+Rejected setParameters:
+
+App setParameters:
+
+System setParameters:
+    12-26 00:31:42.234 UID  1000, 1 KVP received: restarting=true
+    12-26 00:31:42.718 UID  1000, 1 KVP received: BT_SCO=off
+    12-26 00:31:42.777 UID  1000, 1 KVP received: restarting=false
+    12-26 11:18:56.671 UID  1000, 1 KVP received: screen_state=on
+    12-26 11:19:06.736 UID  1000, 1 KVP received: screen_state=off
+    12-26 11:22:17.326 UID  1000, 1 KVP received: screen_state=on
+    12-26 11:22:27.402 UID  1000, 1 KVP received: screen_state=off
+    12-26 11:31:02.500 UID  1000, 1 KVP received: screen_state=on
+    12-26 11:31:12.543 UID  1000, 1 KVP received: screen_state=off
+    12-26 11:35:57.388 UID  1000, 1 KVP received: screen_state=on
+    12-26 14:24:34.825 UID  1000, 1 KVP received: cameraFacing=back
+    12-26 14:24:37.310 UID  1000, 1 KVP received: screen_state=off
+    12-26 14:24:37.971 UID  1000, 1 KVP received: screen_state=on
+    12-26 14:25:00.634 UID  1000, 1 KVP received: cameraFacing=back
+    12-26 14:25:02.621 UID  1000, 1 KVP received: screen_state=off
+    12-26 16:10:54.834 UID  1000, 1 KVP received: screen_state=on
+    12-26 16:10:55.737 UID  1000, 1 KVP received: screen_state=off
+    12-26 16:10:55.963 UID  1000, 1 KVP received: screen_state=on
+    12-26 16:11:02.968 UID  1000, 1 KVP received: cameraFacing=back
+    12-26 16:21:57.156 UID  1000, 1 KVP received: screen_state=off
+    12-26 16:21:57.833 UID  1000, 1 KVP received: screen_state=on

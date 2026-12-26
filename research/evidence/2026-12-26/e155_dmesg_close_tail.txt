@@ -1,0 +1,26 @@
+[66740.205542] [ASoC: PCM ] sprd_pcm_trigger, VBC cpu_dai->id = 0 Trigger Playback cmd:0
+[66740.205573] [ASoC: PCM ] dma_chanall_lslp_bypass REF: 0
+[66740.205581] [ASoC: PCM ] E
+[66740.211899] [ASoC: VBC ] vbc_da01_fifo_enable_raw wait fifo empty 2 channel, cnt_1=582, cnt_2=0
+[66740.211911] [ASoC: VBC ] DAC01 fifo 8 REF: 0
+[66740.211920] [ASoC: VBC ] VBC eq Disable
+[66740.211928] [ASoC: VBC ] VBC eq EN REF: 0
+[66740.212075] [ASoC: PCM ] sprd_pcm_hw_free
+[66740.212135] [ASoC: PCM ] sprd_pcm_free_dma_cfg stage[1]
+[66740.212149] [ASoC: PCM ] sprd_pcm_hw_free chan_id 0, channels 7
+[66740.212210] [ASoC: PCM ] sprd_pcm_hw_free chan_id 1, channels 8
+[66740.212291] [ASoC: VBC ] vbc_hw_free VBC(DAC01)
+[66740.212302] [ASoC: VBC ] vbc_shutdown VBC(DAC01)
+[66740.212313] [ASoC: VBC ] VBC Power Off
+[66740.212321] [ASoC: VBC ] VBC Power REF: 0
+[66740.212328] [ASoC: PCM ] VBC Close Playback
+[66740.212339] [ASoC: PCM ] return sprd_pcm_close line[1227]
+[66740.264997] [ASoC:BOARD] hook_spk_aw87xx id: 0, gpio: 15, mode: 5, on: 0
+[66740.265202] aw87339_hw_off enter
+[66740.272812] [ASoC:BOARD] aw87339_r spk off
+[66740.272843] [ASoC:BOARD] hook_spk_aw87xx id: 1, gpio: 16, mode: 5, on: 0
+[66740.273035] aw87339_hw_off enter
+[66740.280719] [ASoC:BOARD] aw87339_l spk off
+[66740.280984] [ASoC:SC2721] switch_event Switch DACR(on) Event is PRE_PMD
+[66740.282260] [ASoC:SC2721] switch_event Switch DACL(on) Event is PRE_PMD
+[66740.283666] [ASoC:SC2721] DAC Off
