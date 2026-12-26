@@ -1,4 +1,9 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
+## Round 138（2026-12-26 18:20）E-159 相机真实出帧 PASS
+
+- E-159 PASS：STILL_IMAGE_CAMERA 单次快门 → IMG_20261226_181452.jpg 2,188,276 B，SOF0 4160x3120（13 MP），SOI/EOI 完整，signalstats YAVG 155.7 / SATAVG 4.6（真实场景非黑帧）；dmesg 72514.x 显示 DCAM fourcc 0x3132564e(NV21) 4208x3120→4160x3120 need_isp、720x544 预览路径、snapshot is_path_work/scene_mode 3、MIPI open csi、CPP cpp scale over。
+- 范围：stock 4.4.147 + vendor HAL；自研内核侧相机链路属 P5 集成；闪光灯/前置/AE-AWB 标定 NOT_TESTED。
+- 审计问题：①以 YAVG/SATAVG + JPEG SOF 尺寸 + 内核路径日志作为“真实出帧”判据是否足够，还需不需要连续多帧/不同场景对照？②sensor 型号可否用 /sys 或 i2c 探测直接确证（现仍 UNKNOWN）？
 ## Round 137（2026-12-26 18:00）E-157 框架录音链路 / E-158 麦克风-扬声器声学回环
 
 - E-157 PASS：Camera2 VIDEO_CAMERA（MediaRecorder/AudioSource.MIC）录制期间 AudioFlinger 新建 RECORD input thread（AudioIn_26 tid 23945，Standby no），Frames read 314,880；mp4 有 soun trak；内核 68136.002 Capture rate [48000]→ADC On→68143.317 ADC Off。对照：tinycap root 直写 Captured 0 frames、裸 open /dev/snd/pcmC0D0c Permission denied（与 E-151 tinyplay 同型）→ 录音同样必须走框架。

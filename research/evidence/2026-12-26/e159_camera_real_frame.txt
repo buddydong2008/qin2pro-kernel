@@ -1,0 +1,26 @@
+# E-159 camera real-frame capture (Camera2 STILL_IMAGE_CAMERA -> JPEG)
+# date 2026-12-26 18:14-18:17 CST; device Qin2ProSM2001021418 (Android 11 GSI + stock 4.4.147 #2)
+# user authorization: m24931 (2026-12-25) real camera frame capture, may write JPEG to /data /sdcard
+
+## artifact
+# /sdcard/DCIM/Camera/IMG_20261226_181452.jpg  2,188,276 bytes
+# SOI ffd8 .. EOI ffd9 intact; SOF0 0xC0  baseline JPEG  4160x3120 (13 MP, 4:3)
+# ffmpeg: mjpeg (Baseline) yuvj420p 4160x3120
+# signalstats: YMIN 0  YAVG 155.729  YMAX 208  SATAVG 4.59672  -> normal exposure, real scene (not black/garbage)
+# preview copy: e159_camera_photo_preview.jpg (720x540 downscale)
+
+## kernel pipeline (dmesg 72514.x, session log)
+# [iommu] sprd_iommu_pool_show()-sprd,iommuexl3-dcam restore, map_count 0
+# CAM_CORE: sprd_camioctl_get_path_id : DCAM: fourcc 0x3132564e input 4208 3120 output 4160 3120
+# CAM_CORE: DCAM: input_trim 24 0 4160 3120 need_isp 1 ; scene_mode 1
+# CAM_CORE: DCAM: fourcc 0x3132564e input 4160 3120 output 720 544 (preview path), scene_mode 0
+# CAM_CORE: DCAM: ... is_path_work 0 0 1 0 0, scene_mode 3 (snapshot path active)
+# dcam_bin: sprd_dcam_bin_path_start : set crop_eb
+# SENSOR_CORE: sprd_sensor_io_if_cfg type 1 open 1 mipi state 1 ; sprd_sensor_mipi_if_open: open csi successfully
+# CPP_CORE: sprd_cppcore_ioctl : cpp scale over
+# sensor id:10, vol:0x1c5, temp:41700 (thermal readout during capture)
+
+## conclusion
+# Real sensor frames reach userspace: single 13 MP JPEG (4160x3120) written with correct SOI/EOI,
+# plausible luminance statistics, and matching DCAM/ISP/CPP/MIPI + sensor logs (NV21 fourcc 0x3132564e).
+# NOT tested: flash, front camera, video-mode ISP tuning, 3rd-party camera apps, exposure/white-balance calibration.

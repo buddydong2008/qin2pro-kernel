@@ -1227,3 +1227,11 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 差值 +32.9 dB（mean）/ +24.4 dB（peak），每 0.5 s RMS 在 31.1–63.7 dB 起伏（音符结构）→ 内置麦确实拾到扬声器输出。
 - 局限：每 0.5 s 主峰 414–1678 Hz 跳动、谐波饱和（近场高声压+AGC），基频不可解析，不能据此测音高/THD；INFO：E-155 播放链路的人耳确认仍由用户独立给出。
 - 证据：research/NOTES-147.md、research/evidence/2026-12-26/e158_mic_speaker_loopback.txt。
+
+### C-225 [CONFIRMED] 相机真实出帧（stock 内核 + Android Camera2 HAL）（E-159）
+
+- STILL_IMAGE_CAMERA 单次快门产出 IMG_20261226_181452.jpg **2,188,276 B**，SOI ffd8/EOI ffd9 完整，SOF0 **4160x3120**（13 MP），ffmpeg mjpeg Baseline yuvj420p。
+- signalstats YMIN 0 / **YAVG 155.729** / YMAX 208 / SATAVG 4.60 → 正常曝光真实场景（非黑帧）。
+- 内核日志：sprd,iommuexl3-dcam IOMMU restore → CAM_CORE DCAM fourcc 0x3132564e(NV21) input 4208x3120→output 4160x3120(need_isp 1, scene_mode 1) 与 720x544 预览路径，snapshot is_path_work 0 0 1 0 0/scene_mode 3；SENSOR_CORE mipi open csi successfully；CPP_CORE cpp scale over；sensor id:10 temp 41.7℃。
+- 未测：闪光灯、前置、录像 ISP 调优、第三方相机、AE/AWB 标定；sensor 具体型号仍 UNKNOWN（只证明 13 MP 输出）。
+- 证据：research/NOTES-148.md、research/evidence/2026-12-26/e159_camera_real_frame.txt、e159_camera_photo_preview.jpg。
