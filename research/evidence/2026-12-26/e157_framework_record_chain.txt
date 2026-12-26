@@ -1,0 +1,29 @@
+# E-157 framework audio-recording chain (MediaRecorder -> AudioSource.MIC)
+# date 2026-12-26 16:58-17:03 CST; device Qin2ProSM2001021418 (Android 11 GSI + stock 4.4.147 #2)
+
+## why this method
+# /system/bin has tinycap but no sound-recorder app; no Android SDK/d8 on host -> used Camera2 VIDEO_CAMERA
+# (MediaRecorder AudioSource.MIC) as the AudioRecord-path probe.
+
+## run 1  VID_20261226_165852.mp4 740801 B  9.46 s
+# mp4 boxes: moov/trak[hdlr=vide] moov/trak[hdlr=soun]; soun stsd entry mp4a(0x4b)
+# dmesg 67953.799  VBC vbc_startup vbc_idx(0) stream(0) VBC(DAC01)   <- shutter sound (playback)
+# dmesg 67954.013  [SC2721] Set AUX MIC->ADCR Switch On
+# dmesg 67954.022  [SC2721] Capture rate is [48000]
+# dmesg 67954.128  [SC2721] ADC On
+# dmesg 67964.588  [SC2721] ADC Off            (capture window ~10.46 s)
+
+## run 2  VID_20261226_170154.mp4 634147 B  9.25 s
+# AudioFlinger before: Input thread AudioIn_1E tid23756 IO30 Standby yes  Frames read 458880
+# AudioFlinger during: Input thread AudioIn_26 tid23945 IO38 Standby no   RECORD 44100Hz mono PCM16 HAL 1920
+# AudioFlinger after : both Input threads Standby yes
+# Frames read after run: AudioIn_1E 458880  AudioIn_26 314880 (~7.14 s @44.1k)
+# mp4 soun stsz count 265 AAC samples
+# dmesg 68136.002 Capture rate [48000]; 68136.108 ADC On; 68143.317 ADC Off (7.21 s)
+
+## run 3 (loopback run, see E-158) VID_20261226_173120.mp4 3333899 B 9.29 s
+# 1920x1080 h264 15.4fps + aac 44100 mono 96kb/s; Frames read 391680 (~8.16 s @48k)
+
+## conclusion
+# AudioRecord path through Android framework works: dedicated RECORD input thread created, Standby no while
+# recording, Frames read counter advances, AAC soun track written into mp4, kernel ADC On/Off brackets capture.

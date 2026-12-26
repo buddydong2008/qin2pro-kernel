@@ -1213,3 +1213,17 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 对比 C-216 区间：tinyplay 直写 ALSA 卡死（avail 恒 1920、dma_used_total_cnt 0）→ 必须走框架。
 - 人耳可闻性 PENDING（等用户确认）。
 - 证据：research/NOTES-145.md、research/evidence/2026-12-26/e155_dmesg_play2.txt。
+
+### C-223 [CONFIRMED] Android 框架录音链路可用（E-157）
+
+- Camera2 VIDEO_CAMERA（MediaRecorder/AudioSource.MIC）录制期间 AudioFlinger 新建 RECORD input thread（AudioIn_26 tid 23945，IO 38，Standby no，44.1 kHz mono PCM16，HAL 1920），录制前后 Standby yes；Frames read 314,880（≈7.14 s）。
+- mp4 含 soun trak（mp4a，stsz 265 样本）；内核 dmesg 68136.002 Capture rate [48000] → 68136.108 ADC On → 68143.317 ADC Off（run1 67954.128/67964.588 同型，另见 Set AUX MIC->ADCR Switch On）。
+- 对比：tinycap 直写 ALSA root 下 Captured 0 frames、裸 open /dev/snd/pcmC0D0c Permission denied（与 E-151 tinyplay 卡死同型）→ 录音同样必须走框架。
+- 证据：research/NOTES-147.md、research/evidence/2026-12-26/e157_framework_record_chain.txt。
+
+### C-224 [CONFIRMED] 麦克风-扬声器声学回环可闻（E-158）
+
+- 播放 E-138 melody（volume stream3=8/15）同时用相机录影：录音 volumedetect mean **-32.8 dB** / max **-11.7 dB**（peak 8548≈26% FS，rms 746.6）；同条件播放暂停对照 mean **-65.7 dB** / max **-36.1 dB**。
+- 差值 +32.9 dB（mean）/ +24.4 dB（peak），每 0.5 s RMS 在 31.1–63.7 dB 起伏（音符结构）→ 内置麦确实拾到扬声器输出。
+- 局限：每 0.5 s 主峰 414–1678 Hz 跳动、谐波饱和（近场高声压+AGC），基频不可解析，不能据此测音高/THD；INFO：E-155 播放链路的人耳确认仍由用户独立给出。
+- 证据：research/NOTES-147.md、research/evidence/2026-12-26/e158_mic_speaker_loopback.txt。

@@ -1,0 +1,20 @@
+# E-158 mic<-speaker acoustic loopback (built-in mic records melody played on speaker)
+# date 2026-12-26 17:31-17:33 CST; volume stream3 = 8/15; camera VIDEO_CAMERA 1920x1080 + aac 44100 mono
+
+## source content (E-138 melody_twinkle_c5.wav, 48k stereo 14.69 s)
+# FFT 1.0-6.0 s top peaks: 880.0/880.2/880.4/880.6 Hz (A5) and 784.0/784.6/783.6 Hz (G5)
+
+## recording VID_20261226_173120.mp4 -> vid5.wav (mono 48k)
+# ffmpeg volumedetect: mean_volume -32.8 dB   max_volume -11.7 dB
+# numpy: frames 445565 dur 9.28 s peak 8548 (26% FS) rms 746.6
+# rms per 0.5 s (dB): 31.1 51.2 42.2 61.4 59.0 53.7 53.1 57.1 50.9 60.4 56.8 41.1 46.1 53.5 40.3 63.7 62.5 50.2
+#   -> strongly modulated envelope (note-on/note-off structure), not stationary noise
+# per-0.5s dominant 200-2000 Hz bin: 584 890 528 1446 1536 482 584 414 586 446 614 942 838 590 1584 910 1678 1626
+#   -> harmonic-rich / saturated; fundamental not resolvable (near-field high SPL + mic AGC), pitch unverifiable
+
+## control (same camera, playback paused) VID_20261226_170545.mp4
+# ffmpeg volumedetect: mean_volume -65.7 dB   max_volume -36.1 dB
+
+## delta
+# 32.9 dB mean / 24.4 dB peak above the paused-playback control => built-in mic really picks up
+# loudspeaker output (speaker->air->mic loopback audible). Exact pitch/THD not measurable this way.

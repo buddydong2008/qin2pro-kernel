@@ -1,4 +1,9 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
+## Round 137（2026-12-26 18:00）E-157 框架录音链路 / E-158 麦克风-扬声器声学回环
+
+- E-157 PASS：Camera2 VIDEO_CAMERA（MediaRecorder/AudioSource.MIC）录制期间 AudioFlinger 新建 RECORD input thread（AudioIn_26 tid 23945，Standby no），Frames read 314,880；mp4 有 soun trak；内核 68136.002 Capture rate [48000]→ADC On→68143.317 ADC Off。对照：tinycap root 直写 Captured 0 frames、裸 open /dev/snd/pcmC0D0c Permission denied（与 E-151 tinyplay 同型）→ 录音同样必须走框架。
+- E-158 PASS：播放旋律（stream3=8/15）同时录影，录音 mean -32.8 dB / max -11.7 dB；播放暂停对照 -65.7/-36.1 dB（+32.9 dB）。每 0.5 s RMS 31.1–63.7 dB 起伏。局限：近场饱和，基频不可解析，不能测音高/THD。
+- 审计问题：①E-158 已用同机近场麦回采，是否足以关闭 Round 136 问题①（无需外部声压计）？②若要音高验证，建议外部录音设备方案是否接受为“非本机回环”证据？
 ## Round 136（2026-12-26 16:48）E-155 框架音频链路 / E-156 sendevent 解锁
 
 - E-155 PASS（数字链路）：Retro Music → AudioFlinger(AudioOut_D) → sprd_pcm → VBC → SC2721 DAC → aw87339_l/r 全链启停；Frames written 1,428,480（29.76 s @48k stereo）、PCM RUNNING 且 DMA 推进；与 E-151 tinyplay 卡死形成对照。人耳可闻待用户确认。
