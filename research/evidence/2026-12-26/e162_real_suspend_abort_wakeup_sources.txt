@@ -1,0 +1,40 @@
+# E-162 real (non-pm_test) mem suspend aborts in ~0.6 s - wakeup source inventory
+# date 2026-12-26 18:55-18:57 CST; device Qin2ProSM2001021418; stock 4.4.147 #2 + Android 11 GSI; USB attached
+
+## RTC alarm capability check (writable, IRQ alive)
+# /proc/driver/rtc: rtc_time 10:54:47, alarm_IRQ no, alrm 2012-01-01 (unset)
+# /proc/interrupts: 61: sprd_rtc (spi5.0) Edge, 3 interrupts
+# echo $((now+20)) > /sys/class/rtc/rtc0/wakealarm -> readback 1798282537, /proc/driver/rtc alrm_time 10:55:37 OK
+# echo 0 > wakealarm -> cleared (cancel works)
+
+## real suspend attempt (pm_test = none)
+# armed: wakealarm = now+15 (1798282561); su -c "echo mem > /sys/power/state"
+# [74968.019713] PM: suspend entry 2026-12-26 10:55:46.811816811 UTC
+# [74968.034583] PM: Suspending system (mem)
+# [74968.034604] Suspending console(s) (use no_console_suspend to debug)
+# [74968.468553] PM: suspend of devices complete after 432.618 msecs
+# [74968.471906] PM: late suspend of devices complete after 3.327 msecs
+# [74968.474786] PM: noirq suspend of devices complete after 2.857 msecs
+# [74968.578526] wake up by mbox_tar_ap
+# [74968.578615] mbox: wake up by id = 5
+# [74968.596780] PM: noirq resume of devices complete after 1.716 msecs
+# [74968.598787] PM: early resume of devices complete after 1.758 msecs
+# [74968.634027] PM: resume of devices complete after 35.225 msecs
+# [74968.643508] PM: suspend exit 2026-12-26 10:55:49.576043122 UTC
+#   => total 623.8 ms, suspend never reached deep idle; uptime kept running (74967.91 -> 75040.18)
+# RTC alarm still fired later: [74979.881268] RTC ***** interrupt happen ; [75016.850473] again
+
+## why Android never auto-suspends (same block)
+# PM: has wakeup events in progressing
+#   active wakeup source: charger_wake_lock
+#   active wakeup source: musb-sprd        <- USB gadget/PHY
+#   active wakeup source: pm_message_wakelock
+#   active wakeup source: sprdwl_keep_wakelock   <- WCN/Wi-Fi
+#   active wakeup source: smsg-3-8 / sbuf-5-6-0-rx   <- SIPC (modem/WCN)
+
+## conclusion
+# With USB attached, a real mem suspend is aborted within ~0.6 s by an AP mailbox interrupt (mbox_tar_ap id=5)
+# and by held wakelocks (charger, musb, WCN keep, SIPC). pm_test-level tests (E-160/E-161) still exercise the
+# full suspend/resume code path because pm_test returns after 5 s regardless of wakeup sources.
+# To sustain real suspend: unplug USB (charger + musb), release sprdwl keep wakelock (Wi-Fi off), and expect
+# SIPC/modem traffic as remaining wakeup candidates.

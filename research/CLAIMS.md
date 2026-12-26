@@ -1251,3 +1251,11 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 与 E-102（recovery）同型：platform 后 ADB 掉线是 USB gadget/FunctionFS 层，不是内核 PM 缺陷。
 - 未测：真实长挂起、RTC 唤醒、负载下挂起、连续多轮。
 - 证据：research/NOTES-150.md、research/evidence/2026-12-26/e161_android_platform_suspend.txt。
+
+### C-228 [CONFIRMED] 真实 mem 挂起在 USB 在位时 0.62 s 被 mbox/唤醒源打断；RTC alarm 可用（E-162）
+
+- 真实挂起（pm_test=none）：74968.019 entry → devices 432.6 ms → late 3.3 ms → noirq 2.9 ms → **“wake up by mbox_tar_ap（id=5）”** → resume 35.2 ms → exit 74968.643，合计 623.8 ms；uptime 连续。
+- 活跃唤醒源：charger_wake_lock、musb-sprd、pm_message_wakelock、sprdwl_keep_wakelock、smsg-3-8、sbuf-5-6-0-rx → 充电器 + USB + WCN + SIPC 在位时无法维持深挂起。
+- RTC：/sys/class/rtc/rtc0/wakealarm 可写可清，回读与 /proc/driver/rtc 一致；两次 “RTC ***** interrupt happen”（74979.881/75016.850）证明中断链活着，可作为唤醒源。
+- 解释 E-160/E-161：pm_test 5 s 后强制 resume，绕过唤醒源判定，所以能跑完整路径；真实挂起需先解除上述 wakelock/断开 USB。
+- 证据：research/NOTES-151.md、research/evidence/2026-12-26/e162_real_suspend_abort_wakeup_sources.txt。

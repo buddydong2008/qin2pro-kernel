@@ -1,4 +1,10 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
+## Round 141（2026-12-26 18:58）E-162 真实挂起被唤醒源打断 + RTC alarm 可用
+
+- 关键负结果：pm_test 之外的真实 `echo mem > /sys/power/state` 只维持 **623.8 ms** 就被 `wake up by mbox_tar_ap (id=5)` 拉回；活跃唤醒源 charger_wake_lock、musb-sprd、pm_message_wakelock、sprdwl_keep_wakelock、smsg-3-8、sbuf-5-6-0-rx。
+- 这解释了 E-160/E-161 的 PASS 边界：pm_test 5 s 强制 resume，绕过唤醒源判定 → 只能证明代码路径完好，不能证明设备能长期驻留挂起。TEST-MATRIX 该行已改为 devices/platform PASS + 真实挂起 BLOCKED（USB/WCN 在位）。
+- RTC：wakealarm 可写可清（回读 epoch 与 /proc/driver/rtc 一致），sprd_rtc IRQ 61 有计数、实测两次 interrupt → 真实挂起的唤醒手段具备。
+- 需用户动作才能继续：断 USB + `svc wifi disable` 后再试真实挂起（有不可达风险，等授权）。
 ## Round 140（2026-12-26 18:53）E-161 Android 侧 platform 级 suspend PASS + UDC 自愈
 
 - E-161 PASS：pm_test=platform + state=mem，dmesg 完整往返 —— devices 434.885 ms → late 3.448 ms → **noirq suspend 12.823 ms** → noirq resume 11.252 ms → early 1.496 ms → devices resume 34.727 ms → suspend exit（5 s 窗）。
