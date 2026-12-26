@@ -103,8 +103,8 @@
 | modem/RIL 基线（E-146） | baseband/RIL/SIM 状态可读 | PASS（baseband FM_BASE_18B_W19.10.2_P25.03、ril-daemon running、dsds；SIM ABSENT→OUT_OF_SERVICE） |
 | 电池与热区（E-146） | 电池计/thermal zone/cooling 可读 | PASS（4392mV 34.1°C；cpu 56.9/gpu 55.9/board 49.1°C；thermal-cpufreq max4/5） |
 | GPU 渲染器（E-146） | GLES 渲染器与版本 | PASS（PowerVR Rogue GE8322，OpenGL ES 3.2 build 1.10@5187610） |
-| 电源键短按/再按（E-145 框架注入） | input keyevent 26 | PASS（Awake→Dozing→Awake） |
-| 电源键长按电源菜单（E-145） | 物理长按 3s | NOT_TESTED（注入长按无效，待用户物理按键） |
+| 电源键短按/再按（E-154 物理） | 用户短按两次 | PASS（204 ms→Dozing 并上锁；175 ms→Awake 回锁屏） |
+| 电源键长按电源菜单（E-154 物理） | 用户长按 ~1.1 s | PASS（1123 ms → logcat 16:22:06 GlobalActionsItem 展开） |
 | 系统 STR 二次取证（E-147） | Dozing 下 echo mem 受控尝试 | INCONCLUSIVE（命令链 120s 未返回；suspend_stats 未变 fail=1/-16；dmesg 无 PM 行） |
 | 音频 HAL/ALSA 静态基线（E-148） | 服务/声卡/PCM/工具可读 | PASS（4 卡 4 PCM 组、tiny* 工具齐、AudioIn_16 线程 48k/2ch） |
 | tinycap 直录（E-148） | tinycap -D 0 -d 0..3 | INCONCLUSIVE（0 帧 / d2 No such device；路由未配置 no trigger） |

@@ -1,0 +1,12 @@
+[   65738.120466] EV_KEY       KEY_POWER            DOWN                
+[   65738.120466] EV_SYN       SYN_REPORT           00000000            
+[   65738.324478] EV_KEY       KEY_POWER            UP                  
+[   65738.324478] EV_SYN       SYN_REPORT           00000000            
+[   65739.080742] EV_KEY       KEY_POWER            DOWN                
+[   65739.080742] EV_SYN       SYN_REPORT           00000000            
+[   65739.255886] EV_KEY       KEY_POWER            UP                  
+[   65739.255886] EV_SYN       SYN_REPORT           00000000            
+[   65741.421832] EV_KEY       KEY_POWER            DOWN                
+[   65741.421832] EV_SYN       SYN_REPORT           00000000            
+[   65742.544987] EV_KEY       KEY_POWER            UP                  
+[   65742.544987] EV_SYN       SYN_REPORT           00000000            

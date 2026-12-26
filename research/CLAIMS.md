@@ -1194,3 +1194,9 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 反证/差异：同序列用 `input motionevent` 合成注入时 Gatekeeper 返回 error:1（失败）→ 合成注入与真实触摸在 LockPatternView 上不等价（原因 INFERRED，未定）。据此不得用合成注入验证图案锁。
 - 局限：Dozing 息屏下 `screenrecord` 只产出 5847 B 空 mp4，录屏取证必须点亮屏幕。
 - 证据：research/NOTES-143.md、research/evidence/2026-12-26/e153_unlock_pattern_ev0.log（sha256 5fd358fd…）、e153_unlock_pattern_summary.txt、e153_home_after_unlock.png。
+
+### C-220 [CONFIRMED] 物理电源键三段语义（E-154）
+
+- event1/sprd-gpio-keys 三组 KEY_POWER：204 ms、175 ms、1123 ms；与 state.log `Awake→Dozing（16:21:57）→Awake（16:21:58）`、logcat 16:22:06 GlobalActionsItem 展开一一对应。
+- 结论：短按=灭屏并重新上锁；再短按=亮屏回锁屏；长按 1.1 s=GlobalActions 电源菜单。E-145 的"注入长按无效"仅说明合成输入局限，物理语义正常。
+- 证据：research/NOTES-144.md、research/evidence/2026-12-26/e154_power_key_ev1.log、e154_power_key_state.log、e154_power_key_globalactions.txt。

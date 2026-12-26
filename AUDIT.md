@@ -1,4 +1,9 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
+## Round 135（2026-12-26 16:27）E-154 电源键物理语义
+
+- E-154 PASS：短按 204 ms→Dozing 并重新上锁；再短按 175 ms→Awake 回锁屏；长按 1123 ms→GlobalActions 展开（logcat 16:22:06）。E-145 的注入长按无效到此解释清楚，物理层无缺陷。
+- 附带：设备每次灭屏都会重新上锁，后续用 E-153 记录的图案 3-2-6-9-5-1-4-8-7 解锁。
+- 审计问题：以 KEY_POWER 时长 + 状态迁移 + GlobalActions 渲染日志三者对齐作为语义证据，是否还有更廉价的反证实验可做？
 ## Round 134（2026-12-26 16:20）E-153 图案锁序列确认
 
 - E-153 PASS：真实触摸捕获反推图案序列 **3-2-6-9-5-1-4-8-7**，解锁成功（isKeyguardShowing=false）；证据 ev0.log 77,599 B + 解析脚本 scripts/parse-evdev-strokes.py。
