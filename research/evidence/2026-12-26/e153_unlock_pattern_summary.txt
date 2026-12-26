@@ -1,0 +1,11 @@
+E-153 触控原始事件解析摘要
+设备: Qin2ProSM2001021418 (Android 11 GSI + stock 4.4.147 #2)
+采集: su -c 'getevent -lt /dev/input/event0' (fts_ts), 2026-12-26 14:33 起常驻
+文件: e153_unlock_pattern_ev0.log (77599 B, 原始)
+解析: scripts/parse-evdev-strokes.py
+
+stroke #0  t=65078.98  dur=0.17s  pts=17   x[364,408] y[547,1033]  seq=[]        (点亮后上滑/误触, 未命中点位)
+stroke #1  t=65080.28  dur=3.49s  pts=356  x[132,465] y[939,1229]  seq=[3,2,6,9,5,1,4,8,7]
+
+结论: 用户真实手指一笔画出的解锁图案 = 3-2-6-9-5-1-4-8-7 (九宫格 1..9, 左上=1)
+解锁结果: isKeyguardShowing=false, mWakefulness=Awake (14:33 采集期间完成)

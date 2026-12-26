@@ -1187,3 +1187,10 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 
 - tinymix 全量 139 项可读写；打开 Mic Function/MIC Bias/ADCL·ADCR Mixer MainMIC/VBC ADCL·ADCR DG Switch 6 项后 tinycap -D 0 -d 0/1/3 各采样率仍 Captured 0 frames，dmesg `[ASoC:SC2721] ADC Off` + `init: Untracked pid 11868 received signal 11` → tinycap 崩溃；-d 2 No such device。6 项复原后 tinymix dump 与初始 diff 为空。
 - 证据：research/NOTES-139.md、research/evidence/2026-12-26/e149_tinycap_sigsegv.txt。
+
+### C-219 [OBSERVED] 设备图案锁真实序列 = 3-2-6-9-5-1-4-8-7（E-153）
+
+- 用 root `getevent -lt /dev/input/event0` 常驻采集用户真实手指解锁过程，按 BTN_TOUCH DOWN/UP 切分得 2 笔；第 #1 笔 3.49 s / 356 点，点位序列 3,2,6,9,5,1,4,8,7，该笔结束后 `isKeyguardShowing=false`、`mWakefulness=Awake`（解锁成功）。
+- 反证/差异：同序列用 `input motionevent` 合成注入时 Gatekeeper 返回 error:1（失败）→ 合成注入与真实触摸在 LockPatternView 上不等价（原因 INFERRED，未定）。据此不得用合成注入验证图案锁。
+- 局限：Dozing 息屏下 `screenrecord` 只产出 5847 B 空 mp4，录屏取证必须点亮屏幕。
+- 证据：research/NOTES-143.md、research/evidence/2026-12-26/e153_unlock_pattern_ev0.log（sha256 5fd358fd…）、e153_unlock_pattern_summary.txt、e153_home_after_unlock.png。
