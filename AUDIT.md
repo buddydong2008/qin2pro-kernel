@@ -1,4 +1,10 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
+## Round 140（2026-12-26 18:53）E-161 Android 侧 platform 级 suspend PASS + UDC 自愈
+
+- E-161 PASS：pm_test=platform + state=mem，dmesg 完整往返 —— devices 434.885 ms → late 3.448 ms → **noirq suspend 12.823 ms** → noirq resume 11.252 ms → early 1.496 ms → devices resume 34.727 ms → suspend exit（5 s 窗）。
+- ADB 触发瞬间掉线、t+3 s 仍无、t+23 s 自动恢复，主机零操作 → 预置 `scripts/android-udc-rebind.sh`（sleep 10；echo > g1/UDC；echo musb-hdrc.0.auto > UDC）有效。uptime 连续 74762.51，未重启 → 与 E-102 recovery 结论同型：platform 后失联是 gadget 层不是 PM 缺陷。
+- 由此 TEST-MATRIX 的 “platform 后 ADB offline 待定位” 在 Android 侧可判 PASS（devices + platform 两级）。
+- 审计问题：①自愈脚本以“事后 10 s 重绑”实现，是否应改为在挂起前注册为 systemd/init 服务以保证无人值守？②下一反证是否做 RTC alarm 真实唤醒（pm_test=none + wakealarm）？
 ## Round 139（2026-12-26 18:43）E-160 Android 侧 suspend/resume（devices 级）PASS
 
 - E-160 PASS：/sys/power/pm_test=devices + state=mem 两轮，PM suspend entry → freeze(user 0.004 s, tasks 0.002 s) → suspend of devices 433.740/433.499 ms → resume of devices 35.494/35.584 ms → suspend exit（各 5 s 窗）；uptime 连续（73808.69→74148.08）、未重启、ADB 掉线后自动恢复。

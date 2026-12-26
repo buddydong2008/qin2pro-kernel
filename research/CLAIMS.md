@@ -1243,3 +1243,11 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 负对照：power 键灭屏仅到 Dozing（stayon 开关两种状态下 uptime 都连续），dmesg 只有 adf/dispc/dsi/dphy/panel resume 与 FTS gesture resume，无 PM suspend entry → USB 在位时 Android 不自动整机 suspend。
 - 未测：platform(noirq) 级在 Android（风险同 E-102）、真实长挂起、RTC 唤醒、音频/相机负载下 suspend。
 - 证据：research/NOTES-149.md、research/evidence/2026-12-26/e160_android_suspend_resume.txt。
+
+### C-227 [CONFIRMED] Android 侧 platform 级 suspend/resume 通过，ADB 掉线可由 UDC rebind 自愈（E-161）
+
+- pm_test=platform + state=mem：74713.272 suspend entry → devices 434.885 ms → late 3.448 ms → **noirq suspend 12.823 ms** → noirq resume 11.252 ms → early 1.496 ms → devices 34.727 ms → Restarting tasks → 74718.809 suspend exit。
+- 触发后 ADB 立即消失，t+3 s 仍无，t+23 s 自动恢复（主机无操作）；预置自愈脚本 `scripts/android-udc-rebind.sh`（sleep 10 → echo > /config/usb_gadget/g1/UDC → echo musb-hdrc.0.auto > UDC）。uptime 连续（74762.51），未重启。
+- 与 E-102（recovery）同型：platform 后 ADB 掉线是 USB gadget/FunctionFS 层，不是内核 PM 缺陷。
+- 未测：真实长挂起、RTC 唤醒、负载下挂起、连续多轮。
+- 证据：research/NOTES-150.md、research/evidence/2026-12-26/e161_android_platform_suspend.txt。

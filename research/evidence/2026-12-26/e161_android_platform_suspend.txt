@@ -1,0 +1,32 @@
+# E-161 Android-side PLATFORM-level suspend/resume (pm_test=platform) with USB gadget self-heal
+# date 2026-12-26 18:51-18:52 CST; device Qin2ProSM2001021418; stock 4.4.147 #2 + Android 11 GSI
+
+## setup
+# UDC name: /sys/class/udc/musb-hdrc.0.auto ; configfs gadget: /config/usb_gadget/g1 (UDC=musb-hdrc.0.auto)
+# self-heal armed BEFORE trigger (root, background):
+#   nohup sh -c "sleep 10; echo > /config/usb_gadget/g1/UDC; sleep 2; echo musb-hdrc.0.auto > /config/usb_gadget/g1/UDC" &
+# trigger:
+#   su -c "echo platform > /sys/power/pm_test; echo mem > /sys/power/state; echo none > /sys/power/pm_test"
+
+## observed (dmesg)
+# [74713.272580] PM: suspend entry 2026-12-26 10:51:32.064688032 UTC
+# [74713.288464] PM: Suspending system (mem)
+# [74713.724545] PM: suspend of devices complete after 434.885 msecs
+# [74713.728017] PM: late suspend of devices complete after 3.448 msecs
+# [74713.740854] PM: noirq suspend of devices complete after 12.823 msecs
+# [74718.752535] PM: noirq resume of devices complete after 11.252 msecs
+# [74718.754196] PM: early resume of devices complete after 1.496 msecs
+# [74718.788936] PM: resume of devices complete after 34.727 msecs
+# [74718.791179] Restarting tasks ... done.
+# [74718.809224] PM: suspend exit 2026-12-26 10:51:37.601339105 UTC
+
+## availability
+# immediately after trigger: adb serial gone (USB suspended)
+# t+3 s: still gone; t+23 s: Qin2ProSM2001021418 back as "device" without any host action
+# /proc/uptime continuous (74762.51 after) -> no reboot; mWakefulness=Dozing (screen was off)
+
+## conclusion
+# Platform-level (incl. late + noirq stages) suspend/resume completes in Android: 434.9 ms device suspend,
+# 12.8 ms noirq suspend, 11.3 ms noirq resume, 34.7 ms device resume, no hang, no reboot.
+# The USB/ADB drop after platform suspend is a gadget-level issue and IS recovered by UDC rebind
+# (echo > UDC; echo musb-hdrc.0.auto > UDC) - same class as E-102 in recovery.
