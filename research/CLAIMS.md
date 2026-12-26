@@ -1235,3 +1235,11 @@ CONFIRMED 仅用于与主张匹配的直接证据。2026-12-19 更新：已取�
 - 内核日志：sprd,iommuexl3-dcam IOMMU restore → CAM_CORE DCAM fourcc 0x3132564e(NV21) input 4208x3120→output 4160x3120(need_isp 1, scene_mode 1) 与 720x544 预览路径，snapshot is_path_work 0 0 1 0 0/scene_mode 3；SENSOR_CORE mipi open csi successfully；CPP_CORE cpp scale over；sensor id:10 temp 41.7℃。
 - 未测：闪光灯、前置、录像 ISP 调优、第三方相机、AE/AWB 标定；sensor 具体型号仍 UNKNOWN（只证明 13 MP 输出）。
 - 证据：research/NOTES-148.md、research/evidence/2026-12-26/e159_camera_real_frame.txt、e159_camera_photo_preview.jpg。
+
+### C-226 [CONFIRMED] Android 侧内核 suspend/resume 设备级可用（E-160）
+
+- /sys/power/pm_test=devices + /sys/power/state=mem（root）两轮：suspend entry → freeze(user 0.004 s / tasks 0.002 s) → suspend of devices complete **433.740 / 433.499 ms** → resume of devices complete **35.494 / 35.584 ms** → suspend exit，各 5 s 测试窗自动恢复。
+- /proc/uptime 连续（73808.69→74148.08），设备未重启；ADB 在 suspend 期间掉线后 **自动恢复**（无需重插/UDC rebind）。
+- 负对照：power 键灭屏仅到 Dozing（stayon 开关两种状态下 uptime 都连续），dmesg 只有 adf/dispc/dsi/dphy/panel resume 与 FTS gesture resume，无 PM suspend entry → USB 在位时 Android 不自动整机 suspend。
+- 未测：platform(noirq) 级在 Android（风险同 E-102）、真实长挂起、RTC 唤醒、音频/相机负载下 suspend。
+- 证据：research/NOTES-149.md、research/evidence/2026-12-26/e160_android_suspend_resume.txt。

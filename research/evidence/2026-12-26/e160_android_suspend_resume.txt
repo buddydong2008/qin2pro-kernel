@@ -1,0 +1,31 @@
+# E-160 Android-side kernel suspend/resume (pm_test devices) — stock 4.4.147 + Android 11 GSI
+# date 2026-12-26 18:37-18:42 CST; device Qin2ProSM2001021418
+
+## negative control first: power-key screen off does NOT suspend
+# 18:37 stayon=true: keyevent 26 -> mWakefulness=Dozing; /proc/uptime 73808.69 -> 73828.20 -> 73832.65
+# 18:38 stayon=false + stay_on_while_plugged_in=0: keyevent 26 -> Dozing; uptime 73896.55 -> 73901.02
+# dmesg only display resume events (adf_runtime_resume/dispc/dsi/dphy/panel resume OK, FTS gesture resume);
+# no "PM: suspend entry" -> Android does not auto-suspend with USB attached (host/USB wakelock).
+
+## kernel STR via /sys/power/pm_test = devices (auto-resume after ~5 s)
+# round 1 (18:38:48 UTC 10:38):
+#   [73949.895742] PM: suspend entry 2026-12-26 10:38:48.616839338 UTC
+#   [73949.918667] Freezing user space processes ... (elapsed 0.004 seconds) done.
+#   [73949.923018] Freezing remaining freezable tasks ... (elapsed 0.002 seconds) done.
+#   [73949.925706] PM: Suspending system (mem)
+#   [73950.360834] PM: suspend of devices complete after 433.740 msecs
+#   [73955.396765] PM: resume of devices complete after 35.494 msecs
+#   [73955.406070] PM: suspend exit 2026-12-26 10:38:54.127176565 UTC
+# round 2 (18:41:26 UTC 10:41): 433.499 ms / 35.584 ms, suspend exit 10:41:32.008
+# post-test: /proc/uptime continuous (first 73808.69 ... later 74148.08), device did not reboot;
+# ADB dropped during each suspend window and recovered automatically (no replug, no UDC rebind needed).
+
+## conclusion
+# Kernel suspend/resume device-level path works on stock 4.4.147 under Android 11 GSI: freeze,
+# device suspend 433-434 ms, resume 35-36 ms, no hang, uptime continuous, ADB self-recovers.
+# NOT tested: platform(noirq) level in Android (known USB FunctionFS risk from E-102), real long suspend,
+# wakeup-source driven resume (RTC/alarm), suspend during audio/camera activity.
+
+## note
+# pm_test file is not readable as non-root and /sys/power/state write requires root + valid arg;
+# final echo none > pm_test restores normal mode.

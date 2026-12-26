@@ -1,4 +1,10 @@
 # AUDIT.md — 独立审计入口（Qin 2 Pro 内核重建）
+## Round 139（2026-12-26 18:43）E-160 Android 侧 suspend/resume（devices 级）PASS
+
+- E-160 PASS：/sys/power/pm_test=devices + state=mem 两轮，PM suspend entry → freeze(user 0.004 s, tasks 0.002 s) → suspend of devices 433.740/433.499 ms → resume of devices 35.494/35.584 ms → suspend exit（各 5 s 窗）；uptime 连续（73808.69→74148.08）、未重启、ADB 掉线后自动恢复。
+- 负对照有价值：power 键灭屏只到 Dozing（stayon true/false 都如此），无 PM suspend entry → USB 在位时 Android 不会自动整机 suspend；所以“能挂起”必须靠 pm_test/state 直接触发，不能拿灭屏当 suspend 证据。
+- 距 E-155 播放 / E-158 回环：声学链路已独立可证；C-222 的“人耳听到”仍待用户一句话确认（不阻塞其他 P4 项）。
+- 审计问题：①pm_test=devices 是否足以代表“真实 suspend”门槛，还是要强制做 platform/真实 mem（含 USB gadget 自愈脚本）？②RTC alarm 唤醒（/sys/class/rtc/rtc0/wakealarm）作为下一步反证是否更划算？
 ## Round 138（2026-12-26 18:20）E-159 相机真实出帧 PASS
 
 - E-159 PASS：STILL_IMAGE_CAMERA 单次快门 → IMG_20261226_181452.jpg 2,188,276 B，SOF0 4160x3120（13 MP），SOI/EOI 完整，signalstats YAVG 155.7 / SATAVG 4.6（真实场景非黑帧）；dmesg 72514.x 显示 DCAM fourcc 0x3132564e(NV21) 4208x3120→4160x3120 need_isp、720x544 预览路径、snapshot is_path_work/scene_mode 3、MIPI open csi、CPP cpp scale over。
