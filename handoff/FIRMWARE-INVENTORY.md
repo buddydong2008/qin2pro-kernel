@@ -36,3 +36,12 @@
 ## 5. 参考
 
 - research/MANIFEST.md §4、§4a；NOTES-004、NOTES-005；C-023、C-026。
+## 6. boot / recovery 提取件副本（2026-12-29）
+目录：`D:\Downloads\qin2pro-firmware\boot-recovery\`（4 个文件共 157,286,400 B，SHA-256 与 MANIFEST §4/§4a 一致）。
+
+| 文件 | 大小 (B) | SHA-256 |
+|---|---|---|
+| domestic-build251-boot.img | 36,700,160 | `ee2bd8c9705755655a80f3047e216863ebd2ed3cbc999146f3c887deac7973b3` |
+| domestic-build251-recovery.img | 41,943,040 | `c6ab4836e699a3643b4859d4095cf5bfb305d1ce7094234aa7d97d0c88ab3c8e` |
+| intl-build12117-boot.img | 36,700,160 | `97a1ca7441910e59bc72527c2b046f741c9fe223f6b4eaa4e212d475a5033b8b` |
+| intl-build12117-recovery.img | 41,943,040 | `cf5b8caf3f4d51ba0dfba71e47a55b811016e97d0865110ad671c1bc8157e5a9` |
