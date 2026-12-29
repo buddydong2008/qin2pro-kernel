@@ -79,7 +79,7 @@ E-004/E-005 静态派生证据（同目录，纯文本已入库；无 IMEI 明�
 Pi 路径：ZIP `/home/pi/spd-tools/q2p国际版系统.zip`；解压 `/home/pi/spd-tools/q2p-intl/q2p/`；PAC 解包 `/home/pi/spd-tools/q2p-intl/extracted/`（unsparse 子目录）；设备只读镜像 `/home/pi/spd-tools/q2p-intl/device/`。
 | 材料 | 大小 (B) | SHA-256 | 说明 |
 |---|---|---|---|
-| q2p国际版系统.zip | 1,473,412,138 | `5390e2791e25ef4d6e1cdbf6ef32afb3fd196333716222fa6b02edd11abbe243` | 含 PAC、ResearchDownload R23.19.3301、SPRD USB 驱动；私有 |
+| q2p国际版系统.zip | 1,473,412,138 | `5390e2791e25ef4d6e1cdbf6ef32afb3fd196333716222fa6b02edd11abbe243` | 含 PAC、ResearchDownload R23.19.3301、SPRD USB 驱动；私有；2026-12-29 已拷到本机 `D:\Downloads\q2p国际版系统.zip` 并重算一致（完整固件清单见 handoff/FIRMWARE-INVENTORY.md） |
 | s9863a1h10_Natv-user-gms_SHARKL3_9863A_9.pac | 3,551,458,525 | `f3ad3d4e509528deaaecf4338442a5c12d27d10ae89f6ff07b83708222b2ce36` | build 12117 内容；XML 含 FlashTypeID=1/NVBackup 等 |
 | extracted/system.img | 3,145,728,000 | `b2d2343b98c077b6479e64eb23b56a2240879e6e8ac5fb07d7c94d9905fb124d` | SPRD 12117，Android 9；与现网 system 分区同尺寸 |
 | extracted/vendor.img（sparse） | 238,481,640 | `92562f48c58b7a6f108e268ae8c50abf4207322a8d44d16571c8a650f8c21b` | sparse 原始文件 |
